@@ -1,0 +1,112 @@
+{
+  "provenance": {
+    "git_revision": "refs/tags/phase-04^{commit}",
+    "protocol_commit": "de3862e130457e7a58ad41bc8ebe2149ec94ddba",
+    "protocol_sha256": "968c54cc2882eb9154ac456133560e8972e9ea499578e35b278b77d8c9e0f601",
+    "source_sha256": {
+      "run_phase4.py": "151e8d10b3bdc6127452aa9b593063662ee6fc9b65d5bf8bab1e3890305e16f4",
+      "phase4/baselines.py": "d9fbe30660a8c4ba538cd375944cbed87fab220a5e33ad982f7bb624706ed95c",
+      "phase4/causality.py": "4ddfd88c32228798b841fe804f9b4fc9d20c0b2bed1193820057d8ea981aac31",
+      "phase4/checks.py": "161c2d22edef2d075cac63ac065f76a27149946b6e713ccb6c4ee4e7ee1d4292",
+      "phase4/data.py": "2c6b635693e588a098966ec2774933f95a70324524f7de8d1e561f6ae27efbfd",
+      "phase4/metrics.py": "6c50b284501b5de24e83ab0edad64a8edb46c51621c0b2ba8f93157f105f6b80",
+      "phase4/outputs.py": "d975fdf986e001ee13bb62a925e0629a9a7dffead3dc3eb415bf0e661c13f8cf"
+    },
+    "data_sha256": "f2c7d5025dec4e92e7feae367a5f7ccf58789a10ac6b54bdf15976c599f9dd39",
+    "manifest_sha256": "f0523392a406f164146f729e567ec8cfc32fffc17ccb53277ba50e58e077207d",
+    "train_table_sha256": "6f6aee8a03f82a6fff3e109f54b99f5bfb2820f5f90725f862cf4452f974547b",
+    "python": "3.12.16",
+    "libraries": {
+      "numpy": "2.5.4",
+      "pandas": "3.1.1",
+      "matplotlib": "3.11.2",
+      "Pillow": "13.0.0"
+    },
+    "config": {
+      "seed": 42,
+      "outer_folds": 5,
+      "repeats": 3,
+      "patient_bootstrap": 2000,
+      "interval": "95% percentile",
+      "backend": "Agg",
+      "partition": "train",
+      "task_definitions": {
+        "T2": "change_motor_UPDRS",
+        "T1": "motor_UPDRS"
+      },
+      "legitimate_methods": {
+        "T2": [
+          "mean",
+          "zero",
+          "time",
+          "static_time"
+        ],
+        "T1": [
+          "mean",
+          "time",
+          "static_time"
+        ]
+      },
+      "configuration_source": "docs/evaluation_protocol.md"
+    }
+  },
+  "files": {
+    "reports/figures/phase_04/01_patient_mae.png": {
+      "sha256": "823fe5480f559541e49a40832590039b3689e032f6f1f208fc59051c9433ebbb"
+    },
+    "reports/figures/phase_04/02_time_predictions.png": {
+      "sha256": "c565920c8e4b3fe4ad65a0c46451aa8eec8d4b57e186a86e29204b211396f32b"
+    },
+    "reports/figures/phase_04/03_progression_errors.png": {
+      "sha256": "8eabf553a33b29be0bb197aa000ccfa7c2e085029ca68de66f49bdfc582db8ee"
+    },
+    "reports/phase_04/baselines.csv": {
+      "sha256": "2a00dc64650b20a0b200c4d8057662b7ed8c02ee9c5e5e1a81e8616a2a3a7428",
+      "rows": 14
+    },
+    "reports/phase_04/ceiling_oof.csv": {
+      "sha256": "7cb83c7266f2beae0d39afdeed42fa8734b856a448b1a3277e96fc7a6ce73483",
+      "rows": 2862
+    },
+    "reports/phase_04/ceiling_patient_errors.csv": {
+      "sha256": "00fb12875813d9a1e20dbc9ca46ab5732cc7122fccb9a4483d76d3dc1ece6890",
+      "rows": 100
+    },
+    "reports/phase_04/ceiling_references.csv": {
+      "sha256": "07337e6d8985157886f837e118b196e37db32c6a544b6f77a461968918ebac63",
+      "rows": 4
+    },
+    "reports/phase_04/feature_sets.json": {
+      "sha256": "d409c0637ce0c7f61ce7d578f5f42db253c6342463ec7281091da2ce625d92c5"
+    },
+    "reports/phase_04/folds.csv": {
+      "sha256": "442215af799e30ac5974fe16a4405235869a003e73b1e621a80120edd0dc140d",
+      "rows": 75
+    },
+    "reports/phase_04/oof_predictions.csv": {
+      "sha256": "b67ce5740930e9c11176e0f82bbcb507082c6503824bb0b8ec593bfdf8eb566d",
+      "rows": 10590
+    },
+    "reports/phase_04/paired_baseline_differences.csv": {
+      "sha256": "58687b882f5e8a29d4297e7ae6a4d608230eb4eab31abb921dff7ca1cf4007b6",
+      "rows": 14
+    },
+    "reports/phase_04/patient_errors.csv": {
+      "sha256": "1136ed27ab2ff4e5ee568ec0ecd992fb407e1d08653043e1392bbe380edafa37",
+      "rows": 350
+    },
+    "reports/phase_04/phase_05_checklist.md": {
+      "sha256": "04a653157ee9b16882a827e1c9d8cdca2668205b392867a055b396cf495cc13b"
+    },
+    "reports/phase_04/report.md": {
+      "sha256": "934092f05ad4c85e19a0c6ba63d1e58bb7ddce8c085d19327cffe1736993c304"
+    },
+    "reports/phase_04/runs.csv": {
+      "sha256": "fb01b14795a26e420c3cb113a38e6acd40670e076142b0837f85bf43b9123544",
+      "rows": 105
+    },
+    "reports/phase_04/verification.json": {
+      "sha256": "884abfa636f89a4dd7c869f173e7e9269209ae6f653dba75f2ec0fe992a57263"
+    }
+  }
+}

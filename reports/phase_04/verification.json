@@ -1,0 +1,69 @@
+{
+  "provenance": {
+    "git_revision": "refs/tags/phase-04^{commit}",
+    "protocol_commit": "de3862e130457e7a58ad41bc8ebe2149ec94ddba",
+    "protocol_sha256": "968c54cc2882eb9154ac456133560e8972e9ea499578e35b278b77d8c9e0f601",
+    "source_sha256": {
+      "run_phase4.py": "151e8d10b3bdc6127452aa9b593063662ee6fc9b65d5bf8bab1e3890305e16f4",
+      "phase4/baselines.py": "d9fbe30660a8c4ba538cd375944cbed87fab220a5e33ad982f7bb624706ed95c",
+      "phase4/causality.py": "4ddfd88c32228798b841fe804f9b4fc9d20c0b2bed1193820057d8ea981aac31",
+      "phase4/checks.py": "161c2d22edef2d075cac63ac065f76a27149946b6e713ccb6c4ee4e7ee1d4292",
+      "phase4/data.py": "2c6b635693e588a098966ec2774933f95a70324524f7de8d1e561f6ae27efbfd",
+      "phase4/metrics.py": "6c50b284501b5de24e83ab0edad64a8edb46c51621c0b2ba8f93157f105f6b80",
+      "phase4/outputs.py": "d975fdf986e001ee13bb62a925e0629a9a7dffead3dc3eb415bf0e661c13f8cf"
+    },
+    "data_sha256": "f2c7d5025dec4e92e7feae367a5f7ccf58789a10ac6b54bdf15976c599f9dd39",
+    "manifest_sha256": "f0523392a406f164146f729e567ec8cfc32fffc17ccb53277ba50e58e077207d",
+    "train_table_sha256": "6f6aee8a03f82a6fff3e109f54b99f5bfb2820f5f90725f862cf4452f974547b",
+    "python": "3.12.16",
+    "libraries": {
+      "numpy": "2.5.4",
+      "pandas": "3.1.1",
+      "matplotlib": "3.11.2",
+      "Pillow": "13.0.0"
+    },
+    "config": {
+      "seed": 42,
+      "outer_folds": 5,
+      "repeats": 3,
+      "patient_bootstrap": 2000,
+      "interval": "95% percentile",
+      "backend": "Agg",
+      "partition": "train",
+      "task_definitions": {
+        "T2": "change_motor_UPDRS",
+        "T1": "motor_UPDRS"
+      },
+      "legitimate_methods": {
+        "T2": [
+          "mean",
+          "zero",
+          "time",
+          "static_time"
+        ],
+        "T1": [
+          "mean",
+          "time",
+          "static_time"
+        ]
+      },
+      "configuration_source": "docs/evaluation_protocol.md"
+    }
+  },
+  "loader_provenance_and_checksum": "passed",
+  "holdout_guard_before_io": "passed",
+  "disjoint_patient_splits": 15,
+  "evaluation_noise_fit_parameter_invariance": "passed",
+  "toy_metrics_and_weighted_tie_ranks": "passed",
+  "bootstrap_and_paired_alignment": "passed",
+  "separate_diagnostic_eligibility_and_formulas": "passed",
+  "run_log_rows": 105,
+  "exhaustive_causality": {
+    "training_days": 582,
+    "registered_features": 122,
+    "scenarios_per_day": 3,
+    "feature_bytes": "identical"
+  },
+  "recorded_causality_seconds": 35.578,
+  "determinism": "Published only after every output matches a second full build byte for byte."
+}

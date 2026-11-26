@@ -1,0 +1,16 @@
+# {"config":{"backend":"Agg","configuration_source":"docs/evaluation_protocol.md","interval":"95% percentile","legitimate_methods":{"T1":["mean","time","static_time"],"T2":["mean","zero","time","static_time"]},"outer_folds":5,"partition":"train","patient_bootstrap":2000,"repeats":3,"seed":42,"task_definitions":{"T1":"motor_UPDRS","T2":"change_motor_UPDRS"}},"data_sha256":"f2c7d5025dec4e92e7feae367a5f7ccf58789a10ac6b54bdf15976c599f9dd39","git_revision":"refs/tags/phase-04^{commit}","libraries":{"Pillow":"13.0.0","matplotlib":"3.11.2","numpy":"2.5.4","pandas":"3.1.1"},"manifest_sha256":"f0523392a406f164146f729e567ec8cfc32fffc17ccb53277ba50e58e077207d","protocol_commit":"de3862e130457e7a58ad41bc8ebe2149ec94ddba","protocol_sha256":"968c54cc2882eb9154ac456133560e8972e9ea499578e35b278b77d8c9e0f601","python":"3.12.16","source_sha256":{"phase4/baselines.py":"d9fbe30660a8c4ba538cd375944cbed87fab220a5e33ad982f7bb624706ed95c","phase4/causality.py":"4ddfd88c32228798b841fe804f9b4fc9d20c0b2bed1193820057d8ea981aac31","phase4/checks.py":"161c2d22edef2d075cac63ac065f76a27149946b6e713ccb6c4ee4e7ee1d4292","phase4/data.py":"2c6b635693e588a098966ec2774933f95a70324524f7de8d1e561f6ae27efbfd","phase4/metrics.py":"6c50b284501b5de24e83ab0edad64a8edb46c51621c0b2ba8f93157f105f6b80","phase4/outputs.py":"d975fdf986e001ee13bb62a925e0629a9a7dffead3dc3eb415bf0e661c13f8cf","run_phase4.py":"151e8d10b3bdc6127452aa9b593063662ee6fc9b65d5bf8bab1e3890305e16f4"},"train_table_sha256":"6f6aee8a03f82a6fff3e109f54b99f5bfb2820f5f90725f862cf4452f974547b"}
+task,subset,model,full_cohort_comparator,mae_minus_comparator,ci_low,ci_high
+T2,all,mean,time,2.321183919856156e-05,-0.12203380253434971,0.11739656241281865
+T2,all,zero,time,0.019891152550427022,-0.10621604357764959,0.13632729155602083
+T2,all,time,time,0.0,0.0,0.0
+T2,all,static_time,time,0.06679993408226587,-0.02884450517727745,0.18709335253475448
+T2,exact28,mean,time,-0.032470009694095275,-0.1596574423267329,0.09907104694324145
+T2,exact28,zero,time,-0.004104459890737033,-0.14019549665239542,0.13435628980796957
+T2,exact28,time,time,0.0,0.0,0.0
+T2,exact28,static_time,time,0.03713076190178041,-0.03109357306707633,0.12212405714778514
+T1,all,mean,mean,0.0,0.0,0.0
+T1,all,time,mean,0.0027318915701325026,-0.018576562789618268,0.02276141631087216
+T1,all,static_time,mean,0.2541016195510182,-0.8811386428224087,1.3577944153136707
+T1,exact28,mean,mean,0.0,0.0,0.0
+T1,exact28,time,mean,-0.01090970741970576,-0.046741926243927645,0.023335665348563087
+T1,exact28,static_time,mean,0.24592064331521557,-0.8124070507396844,1.3069832350842177

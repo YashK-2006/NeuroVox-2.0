@@ -1,0 +1,19 @@
+{
+  "training_days": 582,
+  "registered_features": 122,
+  "scenarios_per_day": 3,
+  "feature_bytes": "identical",
+  "runtime_seconds": 35.578,
+  "protocol_commit": "de3862e130457e7a58ad41bc8ebe2149ec94ddba",
+  "data_sha256": "f2c7d5025dec4e92e7feae367a5f7ccf58789a10ac6b54bdf15976c599f9dd39",
+  "seed": 42,
+  "python": "3.12.16",
+  "libraries": {
+    "pandas": "3.1.1",
+    "numpy": "2.5.4",
+    "matplotlib": "3.11.2",
+    "Pillow": "13.0.0"
+  },
+  "implementation_sha256": "4ddfd88c32228798b841fe804f9b4fc9d20c0b2bed1193820057d8ea981aac31",
+  "timing_scope": "loading, rebuilding three raw perturbations and comparing features at all training cutoffs"
+}
