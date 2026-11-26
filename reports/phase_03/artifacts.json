@@ -1,0 +1,142 @@
+{
+  "provenance": {
+    "git_revision": "refs/tags/phase-03^{commit}",
+    "data_sha256": "f2c7d5025dec4e92e7feae367a5f7ccf58789a10ac6b54bdf15976c599f9dd39",
+    "manifest_sha256": "f0523392a406f164146f729e567ec8cfc32fffc17ccb53277ba50e58e077207d",
+    "python": "3.12.16",
+    "libraries": {
+      "numpy": "2.5.4",
+      "pandas": "3.1.1",
+      "matplotlib": "3.11.2",
+      "Pillow": "13.0.0"
+    },
+    "config": {
+      "seed": 42,
+      "elapsed_day": "floor(test_time)",
+      "cutoff": "end of observed day",
+      "time_feature": "median(test_time)",
+      "daily_voice": "median",
+      "within_day_spread": "linear Q75-Q25",
+      "windows": [
+        7,
+        14,
+        28
+      ],
+      "trailing_interval": "(t-w,t]",
+      "baseline_days": 3,
+      "baseline_before_ready": "missing",
+      "min_valid_days_per_slope": 3,
+      "horizon": 28,
+      "tolerance": 4,
+      "tie": "earlier",
+      "bend_threshold": 0.001,
+      "nominal_visit_days": [
+        0,
+        90,
+        180
+      ],
+      "schedule_tolerance": 14,
+      "confirmed_clinic_records": "unavailable",
+      "example_rule": "Phase 2 middle coverage rank",
+      "percentiles": [
+        0,
+        0.05,
+        0.25,
+        0.5,
+        0.75,
+        0.95,
+        1
+      ],
+      "quantiles": "linear",
+      "sd_ddof": 1,
+      "fit_models": false,
+      "imputation": false,
+      "scaling": false,
+      "backend": "Agg",
+      "random_cutoffs_per_training_patient": 2
+    }
+  },
+  "artifacts": {
+    "data/processed/phase_03/features_registry.csv": {
+      "sha256": "267c12f6e8f35c67840c9d846c80486396c4b7390c8b10eae57f7a1f432fa483",
+      "rows": 122
+    },
+    "data/processed/phase_03/test.csv": {
+      "sha256": "6433b39e0e38365b7592be30461ee191ebccdd79ea258ab3308c270610af9ccc",
+      "rows": 307
+    },
+    "data/processed/phase_03/train.csv": {
+      "sha256": "6f6aee8a03f82a6fff3e109f54b99f5bfb2820f5f90725f862cf4452f974547b",
+      "rows": 582
+    },
+    "data/processed/phase_03/validation.csv": {
+      "sha256": "9b87be0218256de3935ad189f2325ff30eb9fa558b818644035ca90557c6a08b",
+      "rows": 101
+    },
+    "reports/figures/phase_03/01_targets.png": {
+      "sha256": "e4222cc22741691c5faef91587206e0002378b0a0b4d91384248330044cd0b48"
+    },
+    "reports/figures/phase_03/02_horizons.png": {
+      "sha256": "3e7da780bf535b79c903b941c0a4bf7ea0711eefd73c85e3a573be55aeebc23b"
+    },
+    "reports/figures/phase_03/03_timeline.png": {
+      "sha256": "901473bd9a731e1c613354d6bd14a3a0c6fb490709520faa8bb0ef126bdc76ab"
+    },
+    "reports/phase_03/candidate_consecutive_changes.csv": {
+      "sha256": "6ca2fa1a00e3b06b7aa362b041a1057a9b6590101591d6be324b73bee8863c5e",
+      "rows": 49
+    },
+    "reports/phase_03/candidate_nowcast.csv": {
+      "sha256": "e3e06af1b14e32a82439bce717e58ef1b498fb8baf533ed8b9e250ba990d0b7d",
+      "rows": 74
+    },
+    "reports/phase_03/partition_counts.csv": {
+      "sha256": "103c2affe34cde4cef0b88d90f4a3a5488d55949fa868ebc8fcd655dc29d6566",
+      "rows": 3
+    },
+    "reports/phase_03/phase_03_report.md": {
+      "sha256": "9cf7beb210ae05eee40ea95936db9e5ac8f4c0cb3f0b7028fa011345120aa801"
+    },
+    "reports/phase_03/phase_04_checklist.md": {
+      "sha256": "7da53d6c42d66d52ae10eabba05757799c2875bfda3bbc534d0a2ef74bd61c80"
+    },
+    "reports/phase_03/train_acoustic_identities.csv": {
+      "sha256": "59d9c42d41879bccd91cf767d974cec0b37525d01f64932dfec460a99c1e5399",
+      "rows": 4
+    },
+    "reports/phase_03/train_anchor_by_patient.csv": {
+      "sha256": "4af3e383cad314a4c23fd52e3c906b8dcfdb2c2172f0180d861346cf6721c2a6",
+      "rows": 25
+    },
+    "reports/phase_03/train_anchor_candidates.csv": {
+      "sha256": "93fab3fc66756c2793433220049d2f869c5e8c9dd72ffdcf8092dbf3a5fb6b69",
+      "rows": 74
+    },
+    "reports/phase_03/train_horizons.csv": {
+      "sha256": "1fe4adc44a4b04a6a16eea2e82b7173d41fb5dffa160be627514394fe956b19b",
+      "rows": 9
+    },
+    "reports/phase_03/train_missingness.csv": {
+      "sha256": "ba973a432f80b95b32b8e7e492950e7424d38ef6a2e30a414b6aeb0e317afca5",
+      "rows": 5
+    },
+    "reports/phase_03/train_summary.json": {
+      "sha256": "c0f6b871ef179f15325266b0ed0f3627b27f3426acf434ddba949d3b98616840"
+    },
+    "reports/phase_03/train_target_distributions.csv": {
+      "sha256": "ccc4cd3a091120ff29584cc754ea4b9d8e3c72cdff7c9ef6678809d5689f9189",
+      "rows": 2
+    },
+    "reports/phase_03/verification.json": {
+      "sha256": "35ae5134f9b77adad332cf9e558d2cd8314bc6a05c895b2512a88993b1d55752"
+    },
+    "reports/phase_03/verified_consecutive_changes.csv": {
+      "sha256": "67613b0a132e6f1bdf2c27ee62b1efc8146e4c3240b0ef53f280cafd0685ba72",
+      "rows": 0
+    },
+    "reports/phase_03/verified_nowcast.csv": {
+      "sha256": "3f6b52c249a8f3c95b7933c1dfafaeede74f8aed4e91f3b5a7c0e4afa57833a7",
+      "rows": 0
+    }
+  }
+}

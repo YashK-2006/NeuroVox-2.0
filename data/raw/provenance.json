@@ -1,0 +1,16 @@
+{
+  "dataset": "Parkinsons Telemonitoring",
+  "creators": "Athanasios Tsanas and Max Little",
+  "doi": "10.24432/C5ZS3N",
+  "license": "CC BY 4.0",
+  "landing_page": "https://archive.ics.uci.edu/dataset/189/parkinsons+telemonitoring",
+  "source_url": "https://archive.ics.uci.edu/static/public/189/parkinsons+telemonitoring.zip",
+  "filename": "parkinsons_updrs.data",
+  "sha256": "f2c7d5025dec4e92e7feae367a5f7ccf58789a10ac6b54bdf15976c599f9dd39",
+  "retrieved_at": "2026-11-26T21:54:32+05:30",
+  "archive_sha256": "2f82bb0ef96fa7d8d7edf4d97b89173e07c2cca7723440a64bc38918a83345df",
+  "members_sha256": {
+    "parkinsons_updrs.data": "f2c7d5025dec4e92e7feae367a5f7ccf58789a10ac6b54bdf15976c599f9dd39",
+    "parkinsons_updrs.names": "744dc2835eab5c0fc744c638e5e6b05e656788f60f8aa2aba9d48e21c629f7c2"
+  }
+}

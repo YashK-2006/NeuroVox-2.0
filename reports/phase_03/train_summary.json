@@ -1,0 +1,72 @@
+{
+  "provenance": {
+    "git_revision": "refs/tags/phase-03^{commit}",
+    "data_sha256": "f2c7d5025dec4e92e7feae367a5f7ccf58789a10ac6b54bdf15976c599f9dd39",
+    "manifest_sha256": "f0523392a406f164146f729e567ec8cfc32fffc17ccb53277ba50e58e077207d",
+    "python": "3.12.16",
+    "libraries": {
+      "numpy": "2.5.4",
+      "pandas": "3.1.1",
+      "matplotlib": "3.11.2",
+      "Pillow": "13.0.0"
+    },
+    "config": {
+      "seed": 42,
+      "elapsed_day": "floor(test_time)",
+      "cutoff": "end of observed day",
+      "time_feature": "median(test_time)",
+      "daily_voice": "median",
+      "within_day_spread": "linear Q75-Q25",
+      "windows": [
+        7,
+        14,
+        28
+      ],
+      "trailing_interval": "(t-w,t]",
+      "baseline_days": 3,
+      "baseline_before_ready": "missing",
+      "min_valid_days_per_slope": 3,
+      "horizon": 28,
+      "tolerance": 4,
+      "tie": "earlier",
+      "bend_threshold": 0.001,
+      "nominal_visit_days": [
+        0,
+        90,
+        180
+      ],
+      "schedule_tolerance": 14,
+      "confirmed_clinic_records": "unavailable",
+      "example_rule": "Phase 2 middle coverage rank",
+      "percentiles": [
+        0,
+        0.05,
+        0.25,
+        0.5,
+        0.75,
+        0.95,
+        1
+      ],
+      "quantiles": "linear",
+      "sd_ddof": 1,
+      "fit_models": false,
+      "imputation": false,
+      "scaling": false,
+      "backend": "Agg",
+      "random_cutoffs_per_training_patient": 2
+    }
+  },
+  "t2_zero_change_mae_points": 1.3223970852017937,
+  "max_within_day_motor_range": 0.0030000000000001137,
+  "t2_both_candidate_endpoints": 0,
+  "sensitivity_rows_nowcast_then_change": {
+    "candidate": [
+      74,
+      49
+    ],
+    "verified": [
+      0,
+      0
+    ]
+  }
+}

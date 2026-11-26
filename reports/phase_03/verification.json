@@ -1,0 +1,70 @@
+{
+  "provenance": {
+    "git_revision": "refs/tags/phase-03^{commit}",
+    "data_sha256": "f2c7d5025dec4e92e7feae367a5f7ccf58789a10ac6b54bdf15976c599f9dd39",
+    "manifest_sha256": "f0523392a406f164146f729e567ec8cfc32fffc17ccb53277ba50e58e077207d",
+    "python": "3.12.16",
+    "libraries": {
+      "numpy": "2.5.4",
+      "pandas": "3.1.1",
+      "matplotlib": "3.11.2",
+      "Pillow": "13.0.0"
+    },
+    "config": {
+      "seed": 42,
+      "elapsed_day": "floor(test_time)",
+      "cutoff": "end of observed day",
+      "time_feature": "median(test_time)",
+      "daily_voice": "median",
+      "within_day_spread": "linear Q75-Q25",
+      "windows": [
+        7,
+        14,
+        28
+      ],
+      "trailing_interval": "(t-w,t]",
+      "baseline_days": 3,
+      "baseline_before_ready": "missing",
+      "min_valid_days_per_slope": 3,
+      "horizon": 28,
+      "tolerance": 4,
+      "tie": "earlier",
+      "bend_threshold": 0.001,
+      "nominal_visit_days": [
+        0,
+        90,
+        180
+      ],
+      "schedule_tolerance": 14,
+      "confirmed_clinic_records": "unavailable",
+      "example_rule": "Phase 2 middle coverage rank",
+      "percentiles": [
+        0,
+        0.05,
+        0.25,
+        0.5,
+        0.75,
+        0.95,
+        1
+      ],
+      "quantiles": "linear",
+      "sd_ddof": 1,
+      "fit_models": false,
+      "imputation": false,
+      "scaling": false,
+      "backend": "Agg",
+      "random_cutoffs_per_training_patient": 2
+    }
+  },
+  "synthetic_irregular_matching": "passed",
+  "three_day_baseline_and_windows": "passed",
+  "candidate_localization_and_flat_curve": "passed",
+  "partition_and_phase2_reconciliation": "passed",
+  "brute_force_training_targets": 582,
+  "random_training_cutoffs_each_perturbation": 50,
+  "future_noise_feature_bytes": "identical",
+  "past_non_candidate_label_noise_feature_bytes": "identical",
+  "all_past_label_noise_feature_bytes": "identical",
+  "holdout_replacement_train_csv_bytes": "identical",
+  "determinism": "Publication requires two complete byte-identical staged runs."
+}

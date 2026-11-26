@@ -1,0 +1,7 @@
+# {"config":{"backend":"Agg","baseline_before_ready":"missing","baseline_days":3,"bend_threshold":0.001,"confirmed_clinic_records":"unavailable","cutoff":"end of observed day","daily_voice":"median","elapsed_day":"floor(test_time)","example_rule":"Phase 2 middle coverage rank","fit_models":false,"horizon":28,"imputation":false,"min_valid_days_per_slope":3,"nominal_visit_days":[0,90,180],"percentiles":[0,0.05,0.25,0.5,0.75,0.95,1],"quantiles":"linear","random_cutoffs_per_training_patient":2,"scaling":false,"schedule_tolerance":14,"sd_ddof":1,"seed":42,"tie":"earlier","time_feature":"median(test_time)","tolerance":4,"trailing_interval":"(t-w,t]","windows":[7,14,28],"within_day_spread":"linear Q75-Q25"},"data_sha256":"f2c7d5025dec4e92e7feae367a5f7ccf58789a10ac6b54bdf15976c599f9dd39","git_revision":"refs/tags/phase-03^{commit}","libraries":{"Pillow":"13.0.0","matplotlib":"3.11.2","numpy":"2.5.4","pandas":"3.1.1"},"manifest_sha256":"f0523392a406f164146f729e567ec8cfc32fffc17ccb53277ba50e58e077207d","python":"3.12.16"}
+group,features,cells,missing_cells,days_with_missing,missing_pct
+static,2,1164,0,0,0.0
+time,1,582,0,0,0.0
+voice_today,33,19206,0,0,0.0
+voice_history,83,48306,2016,76,4.173394609365296
+clinical_history,3,1746,1746,582,100.0

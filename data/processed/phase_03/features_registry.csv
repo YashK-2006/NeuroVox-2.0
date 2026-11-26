@@ -1,0 +1,124 @@
+# {"config":{"backend":"Agg","baseline_before_ready":"missing","baseline_days":3,"bend_threshold":0.001,"confirmed_clinic_records":"unavailable","cutoff":"end of observed day","daily_voice":"median","elapsed_day":"floor(test_time)","example_rule":"Phase 2 middle coverage rank","fit_models":false,"horizon":28,"imputation":false,"min_valid_days_per_slope":3,"nominal_visit_days":[0,90,180],"percentiles":[0,0.05,0.25,0.5,0.75,0.95,1],"quantiles":"linear","random_cutoffs_per_training_patient":2,"scaling":false,"schedule_tolerance":14,"sd_ddof":1,"seed":42,"tie":"earlier","time_feature":"median(test_time)","tolerance":4,"trailing_interval":"(t-w,t]","windows":[7,14,28],"within_day_spread":"linear Q75-Q25"},"data_sha256":"f2c7d5025dec4e92e7feae367a5f7ccf58789a10ac6b54bdf15976c599f9dd39","git_revision":"refs/tags/phase-03^{commit}","libraries":{"Pillow":"13.0.0","matplotlib":"3.11.2","numpy":"2.5.4","pandas":"3.1.1"},"manifest_sha256":"f0523392a406f164146f729e567ec8cfc32fffc17ccb53277ba50e58e077207d","python":"3.12.16"}
+name,group,definition,causal_window
+age,static,Age in years,observed by t
+sex,static,Released demographic code,observed by t
+days_since_recruitment,time,Median fractional test_time,day t
+n_takes,voice_today,Number of source recordings,day t
+Jitter(%),voice_today,Daily median of Jitter(%),day t
+Jitter(%)__iqr,voice_today,Q75 minus Q25 of Jitter(%),day t
+Jitter(%)__baseline_delta,voice_history,Daily median minus frozen three-day median of Jitter(%),first 3 observed days through t; missing until day 3 of observation
+Jitter(%)__median_7d,voice_history,Median of observed daily medians of Jitter(%),"(t-7,t]"
+Jitter(%)__median_14d,voice_history,Median of observed daily medians of Jitter(%),"(t-14,t]"
+Jitter(%)__median_28d,voice_history,Median of observed daily medians of Jitter(%),"(t-28,t]"
+Jitter(%)__slope_28d,voice_history,"OLS slope of Jitter(%) per elapsed day, at least 3 valid days","(t-28,t]"
+Jitter(Abs),voice_today,Daily median of Jitter(Abs),day t
+Jitter(Abs)__iqr,voice_today,Q75 minus Q25 of Jitter(Abs),day t
+Jitter(Abs)__baseline_delta,voice_history,Daily median minus frozen three-day median of Jitter(Abs),first 3 observed days through t; missing until day 3 of observation
+Jitter(Abs)__median_7d,voice_history,Median of observed daily medians of Jitter(Abs),"(t-7,t]"
+Jitter(Abs)__median_14d,voice_history,Median of observed daily medians of Jitter(Abs),"(t-14,t]"
+Jitter(Abs)__median_28d,voice_history,Median of observed daily medians of Jitter(Abs),"(t-28,t]"
+Jitter(Abs)__slope_28d,voice_history,"OLS slope of Jitter(Abs) per elapsed day, at least 3 valid days","(t-28,t]"
+Jitter:RAP,voice_today,Daily median of Jitter:RAP,day t
+Jitter:RAP__iqr,voice_today,Q75 minus Q25 of Jitter:RAP,day t
+Jitter:RAP__baseline_delta,voice_history,Daily median minus frozen three-day median of Jitter:RAP,first 3 observed days through t; missing until day 3 of observation
+Jitter:RAP__median_7d,voice_history,Median of observed daily medians of Jitter:RAP,"(t-7,t]"
+Jitter:RAP__median_14d,voice_history,Median of observed daily medians of Jitter:RAP,"(t-14,t]"
+Jitter:RAP__median_28d,voice_history,Median of observed daily medians of Jitter:RAP,"(t-28,t]"
+Jitter:RAP__slope_28d,voice_history,"OLS slope of Jitter:RAP per elapsed day, at least 3 valid days","(t-28,t]"
+Jitter:PPQ5,voice_today,Daily median of Jitter:PPQ5,day t
+Jitter:PPQ5__iqr,voice_today,Q75 minus Q25 of Jitter:PPQ5,day t
+Jitter:PPQ5__baseline_delta,voice_history,Daily median minus frozen three-day median of Jitter:PPQ5,first 3 observed days through t; missing until day 3 of observation
+Jitter:PPQ5__median_7d,voice_history,Median of observed daily medians of Jitter:PPQ5,"(t-7,t]"
+Jitter:PPQ5__median_14d,voice_history,Median of observed daily medians of Jitter:PPQ5,"(t-14,t]"
+Jitter:PPQ5__median_28d,voice_history,Median of observed daily medians of Jitter:PPQ5,"(t-28,t]"
+Jitter:PPQ5__slope_28d,voice_history,"OLS slope of Jitter:PPQ5 per elapsed day, at least 3 valid days","(t-28,t]"
+Jitter:DDP,voice_today,Daily median of Jitter:DDP,day t
+Jitter:DDP__iqr,voice_today,Q75 minus Q25 of Jitter:DDP,day t
+Jitter:DDP__baseline_delta,voice_history,Daily median minus frozen three-day median of Jitter:DDP,first 3 observed days through t; missing until day 3 of observation
+Jitter:DDP__median_7d,voice_history,Median of observed daily medians of Jitter:DDP,"(t-7,t]"
+Jitter:DDP__median_14d,voice_history,Median of observed daily medians of Jitter:DDP,"(t-14,t]"
+Jitter:DDP__median_28d,voice_history,Median of observed daily medians of Jitter:DDP,"(t-28,t]"
+Jitter:DDP__slope_28d,voice_history,"OLS slope of Jitter:DDP per elapsed day, at least 3 valid days","(t-28,t]"
+Shimmer,voice_today,Daily median of Shimmer,day t
+Shimmer__iqr,voice_today,Q75 minus Q25 of Shimmer,day t
+Shimmer__baseline_delta,voice_history,Daily median minus frozen three-day median of Shimmer,first 3 observed days through t; missing until day 3 of observation
+Shimmer__median_7d,voice_history,Median of observed daily medians of Shimmer,"(t-7,t]"
+Shimmer__median_14d,voice_history,Median of observed daily medians of Shimmer,"(t-14,t]"
+Shimmer__median_28d,voice_history,Median of observed daily medians of Shimmer,"(t-28,t]"
+Shimmer__slope_28d,voice_history,"OLS slope of Shimmer per elapsed day, at least 3 valid days","(t-28,t]"
+Shimmer(dB),voice_today,Daily median of Shimmer(dB),day t
+Shimmer(dB)__iqr,voice_today,Q75 minus Q25 of Shimmer(dB),day t
+Shimmer(dB)__baseline_delta,voice_history,Daily median minus frozen three-day median of Shimmer(dB),first 3 observed days through t; missing until day 3 of observation
+Shimmer(dB)__median_7d,voice_history,Median of observed daily medians of Shimmer(dB),"(t-7,t]"
+Shimmer(dB)__median_14d,voice_history,Median of observed daily medians of Shimmer(dB),"(t-14,t]"
+Shimmer(dB)__median_28d,voice_history,Median of observed daily medians of Shimmer(dB),"(t-28,t]"
+Shimmer(dB)__slope_28d,voice_history,"OLS slope of Shimmer(dB) per elapsed day, at least 3 valid days","(t-28,t]"
+Shimmer:APQ3,voice_today,Daily median of Shimmer:APQ3,day t
+Shimmer:APQ3__iqr,voice_today,Q75 minus Q25 of Shimmer:APQ3,day t
+Shimmer:APQ3__baseline_delta,voice_history,Daily median minus frozen three-day median of Shimmer:APQ3,first 3 observed days through t; missing until day 3 of observation
+Shimmer:APQ3__median_7d,voice_history,Median of observed daily medians of Shimmer:APQ3,"(t-7,t]"
+Shimmer:APQ3__median_14d,voice_history,Median of observed daily medians of Shimmer:APQ3,"(t-14,t]"
+Shimmer:APQ3__median_28d,voice_history,Median of observed daily medians of Shimmer:APQ3,"(t-28,t]"
+Shimmer:APQ3__slope_28d,voice_history,"OLS slope of Shimmer:APQ3 per elapsed day, at least 3 valid days","(t-28,t]"
+Shimmer:APQ5,voice_today,Daily median of Shimmer:APQ5,day t
+Shimmer:APQ5__iqr,voice_today,Q75 minus Q25 of Shimmer:APQ5,day t
+Shimmer:APQ5__baseline_delta,voice_history,Daily median minus frozen three-day median of Shimmer:APQ5,first 3 observed days through t; missing until day 3 of observation
+Shimmer:APQ5__median_7d,voice_history,Median of observed daily medians of Shimmer:APQ5,"(t-7,t]"
+Shimmer:APQ5__median_14d,voice_history,Median of observed daily medians of Shimmer:APQ5,"(t-14,t]"
+Shimmer:APQ5__median_28d,voice_history,Median of observed daily medians of Shimmer:APQ5,"(t-28,t]"
+Shimmer:APQ5__slope_28d,voice_history,"OLS slope of Shimmer:APQ5 per elapsed day, at least 3 valid days","(t-28,t]"
+Shimmer:APQ11,voice_today,Daily median of Shimmer:APQ11,day t
+Shimmer:APQ11__iqr,voice_today,Q75 minus Q25 of Shimmer:APQ11,day t
+Shimmer:APQ11__baseline_delta,voice_history,Daily median minus frozen three-day median of Shimmer:APQ11,first 3 observed days through t; missing until day 3 of observation
+Shimmer:APQ11__median_7d,voice_history,Median of observed daily medians of Shimmer:APQ11,"(t-7,t]"
+Shimmer:APQ11__median_14d,voice_history,Median of observed daily medians of Shimmer:APQ11,"(t-14,t]"
+Shimmer:APQ11__median_28d,voice_history,Median of observed daily medians of Shimmer:APQ11,"(t-28,t]"
+Shimmer:APQ11__slope_28d,voice_history,"OLS slope of Shimmer:APQ11 per elapsed day, at least 3 valid days","(t-28,t]"
+Shimmer:DDA,voice_today,Daily median of Shimmer:DDA,day t
+Shimmer:DDA__iqr,voice_today,Q75 minus Q25 of Shimmer:DDA,day t
+Shimmer:DDA__baseline_delta,voice_history,Daily median minus frozen three-day median of Shimmer:DDA,first 3 observed days through t; missing until day 3 of observation
+Shimmer:DDA__median_7d,voice_history,Median of observed daily medians of Shimmer:DDA,"(t-7,t]"
+Shimmer:DDA__median_14d,voice_history,Median of observed daily medians of Shimmer:DDA,"(t-14,t]"
+Shimmer:DDA__median_28d,voice_history,Median of observed daily medians of Shimmer:DDA,"(t-28,t]"
+Shimmer:DDA__slope_28d,voice_history,"OLS slope of Shimmer:DDA per elapsed day, at least 3 valid days","(t-28,t]"
+NHR,voice_today,Daily median of NHR,day t
+NHR__iqr,voice_today,Q75 minus Q25 of NHR,day t
+NHR__baseline_delta,voice_history,Daily median minus frozen three-day median of NHR,first 3 observed days through t; missing until day 3 of observation
+NHR__median_7d,voice_history,Median of observed daily medians of NHR,"(t-7,t]"
+NHR__median_14d,voice_history,Median of observed daily medians of NHR,"(t-14,t]"
+NHR__median_28d,voice_history,Median of observed daily medians of NHR,"(t-28,t]"
+NHR__slope_28d,voice_history,"OLS slope of NHR per elapsed day, at least 3 valid days","(t-28,t]"
+HNR,voice_today,Daily median of HNR,day t
+HNR__iqr,voice_today,Q75 minus Q25 of HNR,day t
+HNR__baseline_delta,voice_history,Daily median minus frozen three-day median of HNR,first 3 observed days through t; missing until day 3 of observation
+HNR__median_7d,voice_history,Median of observed daily medians of HNR,"(t-7,t]"
+HNR__median_14d,voice_history,Median of observed daily medians of HNR,"(t-14,t]"
+HNR__median_28d,voice_history,Median of observed daily medians of HNR,"(t-28,t]"
+HNR__slope_28d,voice_history,"OLS slope of HNR per elapsed day, at least 3 valid days","(t-28,t]"
+RPDE,voice_today,Daily median of RPDE,day t
+RPDE__iqr,voice_today,Q75 minus Q25 of RPDE,day t
+RPDE__baseline_delta,voice_history,Daily median minus frozen three-day median of RPDE,first 3 observed days through t; missing until day 3 of observation
+RPDE__median_7d,voice_history,Median of observed daily medians of RPDE,"(t-7,t]"
+RPDE__median_14d,voice_history,Median of observed daily medians of RPDE,"(t-14,t]"
+RPDE__median_28d,voice_history,Median of observed daily medians of RPDE,"(t-28,t]"
+RPDE__slope_28d,voice_history,"OLS slope of RPDE per elapsed day, at least 3 valid days","(t-28,t]"
+DFA,voice_today,Daily median of DFA,day t
+DFA__iqr,voice_today,Q75 minus Q25 of DFA,day t
+DFA__baseline_delta,voice_history,Daily median minus frozen three-day median of DFA,first 3 observed days through t; missing until day 3 of observation
+DFA__median_7d,voice_history,Median of observed daily medians of DFA,"(t-7,t]"
+DFA__median_14d,voice_history,Median of observed daily medians of DFA,"(t-14,t]"
+DFA__median_28d,voice_history,Median of observed daily medians of DFA,"(t-28,t]"
+DFA__slope_28d,voice_history,"OLS slope of DFA per elapsed day, at least 3 valid days","(t-28,t]"
+PPE,voice_today,Daily median of PPE,day t
+PPE__iqr,voice_today,Q75 minus Q25 of PPE,day t
+PPE__baseline_delta,voice_history,Daily median minus frozen three-day median of PPE,first 3 observed days through t; missing until day 3 of observation
+PPE__median_7d,voice_history,Median of observed daily medians of PPE,"(t-7,t]"
+PPE__median_14d,voice_history,Median of observed daily medians of PPE,"(t-14,t]"
+PPE__median_28d,voice_history,Median of observed daily medians of PPE,"(t-28,t]"
+PPE__slope_28d,voice_history,"OLS slope of PPE per elapsed day, at least 3 valid days","(t-28,t]"
+observed_days_7d,voice_history,Number of distinct observed patient-days,"(t-7,t]"
+observed_days_14d,voice_history,Number of distinct observed patient-days,"(t-14,t]"
+observed_days_28d,voice_history,Number of distinct observed patient-days,"(t-28,t]"
+last_anchor_motor_UPDRS,clinical_history,Motor score at latest confirmed clinical assessment (unavailable in UCI),available clinic visits through t
+days_since_last_anchor,clinical_history,Elapsed days since latest confirmed clinical assessment (unavailable in UCI),available clinic visits through t
+last_two_anchor_slope,clinical_history,Change in independently confirmed scores per elapsed day (unavailable in UCI),available clinic visits through t

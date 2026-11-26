@@ -1,0 +1,65 @@
+{
+  "seed": 42,
+  "split_method": "PCG64 permutation of sorted numeric IDs, first 25 train, next 13 test, last 4 validation",
+  "manifest_sha256": "f0523392a406f164146f729e567ec8cfc32fffc17ccb53277ba50e58e077207d",
+  "input_recordings": 5875,
+  "mapped_recordings": 5875,
+  "distinct_assigned_patients": 42,
+  "overlapping_patients": 0,
+  "exploratory_ids": [
+    5,
+    6,
+    7,
+    8,
+    11,
+    16,
+    17,
+    18,
+    19,
+    21,
+    22,
+    24,
+    25,
+    26,
+    27,
+    29,
+    30,
+    31,
+    32,
+    33,
+    36,
+    38,
+    39,
+    40,
+    42
+  ],
+  "example_ids_in_coverage_order": [
+    32,
+    27,
+    29
+  ],
+  "exploratory_recordings": 3465,
+  "exploratory_patient_days": 582,
+  "train_quality": {
+    "missing": 0,
+    "infinite": 0,
+    "exact_extra": 0,
+    "exact_rows": 0,
+    "repeated_times": 890,
+    "rows_at_repeated_times": 2840,
+    "same_day_groups": 582,
+    "rows_on_repeated_days": 3465,
+    "negative_time_rows": 6,
+    "negative_time_ids": [
+      42
+    ]
+  },
+  "verified_png_files": [
+    "01_split.png",
+    "02_coverage.png",
+    "03_motor_updrs.png",
+    "04_acoustics.png",
+    "05_acoustic_trends.png",
+    "06_correlation.png"
+  ]
+}
