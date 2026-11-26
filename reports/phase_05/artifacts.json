@@ -1,0 +1,182 @@
+{
+  "provenance": {
+    "git_revision": "refs/tags/phase-05^{commit}",
+    "protocol_commit": "de3862e130457e7a58ad41bc8ebe2149ec94ddba",
+    "protocol_sha256": "968c54cc2882eb9154ac456133560e8972e9ea499578e35b278b77d8c9e0f601",
+    "source_sha256": {
+      "run_phase4.py": "151e8d10b3bdc6127452aa9b593063662ee6fc9b65d5bf8bab1e3890305e16f4",
+      "phase4/baselines.py": "d9fbe30660a8c4ba538cd375944cbed87fab220a5e33ad982f7bb624706ed95c",
+      "phase4/causality.py": "4ddfd88c32228798b841fe804f9b4fc9d20c0b2bed1193820057d8ea981aac31",
+      "phase4/checks.py": "161c2d22edef2d075cac63ac065f76a27149946b6e713ccb6c4ee4e7ee1d4292",
+      "phase4/data.py": "2c6b635693e588a098966ec2774933f95a70324524f7de8d1e561f6ae27efbfd",
+      "phase4/metrics.py": "6c50b284501b5de24e83ab0edad64a8edb46c51621c0b2ba8f93157f105f6b80",
+      "phase4/outputs.py": "d975fdf986e001ee13bb62a925e0629a9a7dffead3dc3eb415bf0e661c13f8cf",
+      "run_phase5.py": "1cdbc03ad4e5c5777212c2ee23f8abbbcfcee4661f22d51d5714b42029108476",
+      "phase5/fit.py": "2f49efaeb1b6d80532fc8f99a43319df24008081fd2f355249e88ae736b64a43",
+      "phase5/models.py": "0560e46a7e58448e2f7badc875e4decbe2733868dea3987b223da0a635da07e7",
+      "phase5/nested.py": "701e117f442eedad408e2ab5ba1a37c7aafae03a42d5c60abb074a3cb05ec4fb",
+      "phase5/results.py": "52181528b41228444396df39e24cf779a3871e71405ae4ce8628af655710878d"
+    },
+    "data_sha256": "f2c7d5025dec4e92e7feae367a5f7ccf58789a10ac6b54bdf15976c599f9dd39",
+    "manifest_sha256": "f0523392a406f164146f729e567ec8cfc32fffc17ccb53277ba50e58e077207d",
+    "train_table_sha256": "6f6aee8a03f82a6fff3e109f54b99f5bfb2820f5f90725f862cf4452f974547b",
+    "python": "3.12.16",
+    "libraries": {
+      "numpy": "2.5.4",
+      "pandas": "3.1.1",
+      "matplotlib": "3.11.2",
+      "Pillow": "13.0.0",
+      "scikit-learn": "1.9.1",
+      "scipy": "1.18.1",
+      "lightgbm": "4.7.0",
+      "joblib": "1.6.0",
+      "threadpoolctl": "3.8.0"
+    },
+    "config": {
+      "seed": 42,
+      "outer_folds": 5,
+      "repeats": 3,
+      "patient_bootstrap": 2000,
+      "interval": "95% percentile",
+      "backend": "Agg",
+      "partition": "train",
+      "task_definitions": {
+        "T2": "change_motor_UPDRS",
+        "T1": "motor_UPDRS"
+      },
+      "legitimate_methods": {
+        "T2": [
+          "mean",
+          "zero",
+          "time",
+          "static_time"
+        ],
+        "T1": [
+          "mean",
+          "time",
+          "static_time"
+        ]
+      },
+      "configuration_source": "docs/phase_05_plan.md",
+      "grid": [
+        [
+          "ridge",
+          {
+            "alpha": 10.0
+          }
+        ],
+        [
+          "ridge",
+          {
+            "alpha": 1000.0
+          }
+        ],
+        [
+          "elastic_net",
+          {
+            "alpha": 0.1,
+            "l1_ratio": 0.5
+          }
+        ],
+        [
+          "elastic_net",
+          {
+            "alpha": 1.0,
+            "l1_ratio": 0.5
+          }
+        ],
+        [
+          "random_forest",
+          {
+            "min_samples_leaf": 5
+          }
+        ],
+        [
+          "random_forest",
+          {
+            "min_samples_leaf": 20
+          }
+        ],
+        [
+          "lightgbm",
+          {
+            "num_leaves": 3
+          }
+        ],
+        [
+          "lightgbm",
+          {
+            "num_leaves": 7
+          }
+        ]
+      ],
+      "inner_folds": 3,
+      "primary": "REDUCED_voice_time_static",
+      "freeze_task": "T2"
+    },
+    "phase4_commit": "89ac688c5b3be8bb0eb1a688a785fc41268a60c2",
+    "registration_blob": "4d96a410da85cbfdd76c73792c70d1da126ab8d6"
+  },
+  "files": {
+    "models/phase_05/T1.joblib": {
+      "sha256": "1b546840e427c43d1d18cf28745534fbc8fd1694820e69b9a6dfa7c254e51a16"
+    },
+    "models/phase_05/T2.joblib": {
+      "sha256": "ff0324f3fc033634bb1741c8bbfcc38d78a6027d18da8360a0c48e474cb755aa"
+    },
+    "models/phase_05/fit_summary.json": {
+      "sha256": "7b154c0d5ad9db16eee5732ce5812841bba7c8a01c5c39a513e1202432771b1e"
+    },
+    "models/phase_05/frozen_config.json": {
+      "sha256": "4db4a8d08a7b98c2b89d3b7696c3646cbcd47158b1a65e589d47ad5105d2b571"
+    },
+    "reports/phase_05/decision.csv": {
+      "sha256": "e03f1b2ba5085f46851f5c2654dbd6da660a3ba451e0937da74d342cab8b1400",
+      "rows": 2
+    },
+    "reports/phase_05/features.json": {
+      "sha256": "5a2988b8a92730d3203dd9abda57976d5bebbc9c3e20f8f453cf9a0aaa953544"
+    },
+    "reports/phase_05/fit_log.csv": {
+      "sha256": "1b9b4ff2a850841369755a6b2047ec00fa46cd339ce849e2fc9e41fb5967da2a",
+      "rows": 5366
+    },
+    "reports/phase_05/metrics.csv": {
+      "sha256": "9d0529106750ee25e0cf06f9850fa257631aa440e417e194282ebb8945e88490",
+      "rows": 48
+    },
+    "reports/phase_05/outer_predictions.csv": {
+      "sha256": "0144217d90e31f5084d09deb0e62aafea2ccb65ed4413466c24d3bb8a3d4e949",
+      "rows": 33924
+    },
+    "reports/phase_05/paired_comparisons.csv": {
+      "sha256": "6af0e75eb6bbf82e2bea2693dcec43bc2e836933c98cf7473d27dfe441175400",
+      "rows": 44
+    },
+    "reports/phase_05/paired_patient_errors.csv": {
+      "sha256": "4d7466ca9f830d5983e2e0712bee74e800b435265db1b9cd00190628f8365d61",
+      "rows": 50
+    },
+    "reports/phase_05/patient_errors.csv": {
+      "sha256": "ffa913bc8863a42364152e3611fa8ee78a044f1cf9396f18300ca62c9d76ac1a",
+      "rows": 1200
+    },
+    "reports/phase_05/preprocessing.json.gz": {
+      "sha256": "d7a2f8c99624419cb6bcf949e204028d30e15bdd66b665e277748166d1b9585f"
+    },
+    "reports/phase_05/real_visits.csv": {
+      "sha256": "16c1927bde672439b77d2ad1b8b99683af64e42bf0b0400ca5a478729988d614",
+      "rows": 2
+    },
+    "reports/phase_05/report.md": {
+      "sha256": "57cdd17551e7aa2076f44e38c9cf4a6de9b61d3bc2602bfd522a66b94c93d474"
+    },
+    "reports/phase_05/selection.csv": {
+      "sha256": "3a89cafb53cb518c05ac4c021d71c94150e3d75990f21b7b0fe3ab3724d5a4e6",
+      "rows": 1688
+    },
+    "reports/phase_05/verification.json": {
+      "sha256": "e2ac4f130bf929cf7db89aac42245814181253e6f1d213b3ebc664f1f89516e8"
+    }
+  }
+}

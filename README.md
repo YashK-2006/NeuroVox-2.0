@@ -45,3 +45,17 @@ The flag table uses one-based source recording numbers, excluding the CSV header
 A clean run on 26 November 2026 downloaded the UCI archive into an empty raw directory and rebuilt the split and all reports. An offline rerun reused the manifest without rewriting it. Both runs reproduced the same SHA-256 hashes for all 19 files comprising the manifest and report outputs. A third run replaced every held-out value except subject ID with zero in a temporary in-memory copy. All 19 hashes still matched, including each of the six PNGs.
 
 The verified manifest SHA-256 is `f0523392a406f164146f729e567ec8cfc32fffc17ccb53277ba50e58e077207d`.
+
+## Phase 5 · Nested voice-model comparison
+
+From the repository root, use the Phase 3 and Phase 4 artifacts bundled with the clone and the local Git tags. Install the additional pinned Python packages. LightGBM requires its OpenMP runtime (libomp on macOS).
+
+```sh
+.venv/bin/python -m pip install -r requirements-phase5.txt
+.venv/bin/python -m unittest discover -s tests
+.venv/bin/python run_phase5.py
+```
+
+The runner uses the guarded training loader, the registered model grid and the frozen outer folds. Each output CSV includes a provenance line before the header (`skiprows=1`). The run log references the corresponding preprocessing record by key. LightGBM consumes raw values with missing entries, Random Forest uses medians and indicators, and linear models additionally standardize them. Load trusted task bundles from `models/phase_05` with joblib and call `phase5.models.predict_frozen(bundle, patient_days)` for predictions on the specified ordered features.
+
+[Registration](docs/phase_05_plan.md) · [Results and limitations](reports/phase_05/report.md) · [Frozen configuration](models/phase_05/frozen_config.json) · [Artifact checksums](reports/phase_05/artifacts.json)
