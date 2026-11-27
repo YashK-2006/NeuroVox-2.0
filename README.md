@@ -59,3 +59,9 @@ From the repository root, use the Phase 3 and Phase 4 artifacts bundled with the
 The runner uses the guarded training loader, the registered model grid and the frozen outer folds. Each output CSV includes a provenance line before the header (`skiprows=1`). The run log references the corresponding preprocessing record by key. LightGBM consumes raw values with missing entries, Random Forest uses medians and indicators, and linear models additionally standardize them. Load trusted task bundles from `models/phase_05` with joblib and call `phase5.models.predict_frozen(bundle, patient_days)` for predictions on the specified ordered features.
 
 [Registration](docs/phase_05_plan.md) · [Results and limitations](reports/phase_05/report.md) · [Frozen configuration](models/phase_05/frozen_config.json) · [Artifact checksums](reports/phase_05/artifacts.json)
+
+## Phase 6 · Exploratory within-patient associations
+
+From the pinned Phase 5 environment run `env -u PHASE8_UNLOCK .venv/bin/python run_phase6.py`. The runner verifies the local amendment tag and frozen inputs, analyzes training patient-days, and requires two byte-identical builds before publishing the tables, figures and report. Read the CSVs with `skiprows=1`. Run the verification suite with `.venv/bin/python -m unittest discover -s tests`.
+
+[Registered amendment](docs/phase6_amendment.md) · [Exploratory findings](reports/phase_06/report.md) · [Output checksums](reports/phase_06/artifacts.json)

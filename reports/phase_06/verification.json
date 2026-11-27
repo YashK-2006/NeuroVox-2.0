@@ -1,0 +1,89 @@
+{
+  "provenance": {
+    "git_revision": "refs/tags/phase-06^{commit}",
+    "amendment_commit": "c3412bbde82299f9e1c2eeedb1e4352e2c65bf6e",
+    "data_sha256": "f2c7d5025dec4e92e7feae367a5f7ccf58789a10ac6b54bdf15976c599f9dd39",
+    "input_sha256": {
+      "reports/phase_03/artifacts.json": "32ea3d4270bd3679a04e3cf02099c91456e1b59512718273e72454f2a6e083a2",
+      "reports/phase_04/artifacts.json": "8508086e8013b73460f61922655f426207b86e51e527b1fd34e63de9ed749d5d",
+      "reports/phase_05/artifacts.json": "2bfc8dd2681fa47d9a3cd23b85e1440f26330550e2fbdbc3b34aac6eeecea047",
+      "split_manifest.csv": "f0523392a406f164146f729e567ec8cfc32fffc17ccb53277ba50e58e077207d",
+      "docs/evaluation_protocol.md": "968c54cc2882eb9154ac456133560e8972e9ea499578e35b278b77d8c9e0f601",
+      "models/phase_05/T1.joblib": "1b546840e427c43d1d18cf28745534fbc8fd1694820e69b9a6dfa7c254e51a16",
+      "models/phase_05/T2.joblib": "ff0324f3fc033634bb1741c8bbfcc38d78a6027d18da8360a0c48e474cb755aa",
+      "data/processed/phase_03/train.csv": "6f6aee8a03f82a6fff3e109f54b99f5bfb2820f5f90725f862cf4452f974547b",
+      "data/processed/phase_03/features_registry.csv": "267c12f6e8f35c67840c9d846c80486396c4b7390c8b10eae57f7a1f432fa483",
+      "reports/phase_04/folds.csv": "442215af799e30ac5974fe16a4405235869a003e73b1e621a80120edd0dc140d",
+      "reports/phase_03/partition_counts.csv": "103c2affe34cde4cef0b88d90f4a3a5488d55949fa868ebc8fcd655dc29d6566",
+      "docs/phase6_amendment.md": "fd19a50f387b9b79fd907c42ea8c98e388232f962cd817a3f4d6278e312d610a"
+    },
+    "source_sha256": {
+      "run_phase6.py": "a75e59bdb77026e7d1ea0933c82c91c0a23a8f149ccc1f06476e5d6796a88dd2",
+      "phase6/explanations.py": "d3a547b842a54f18fa96662c991d2b4b2d41a13bae2d1f341d5fae7f98513769",
+      "phase6/reporting.py": "4090a7edb76a518ca059b5a98efdb996e775f69bcba2b6280020c2fa676d4afa",
+      "phase6/statistics.py": "b36de0eec867ec6e2f462ab01cd3ecb1940b6c79d9070cf0dc575ee426ae30b4"
+    },
+    "python": "3.12.16",
+    "libraries": {
+      "numpy": "2.5.4",
+      "pandas": "3.1.1",
+      "matplotlib": "3.11.2",
+      "Pillow": "13.0.0",
+      "scikit-learn": "1.9.1",
+      "scipy": "1.18.1",
+      "lightgbm": "4.7.0",
+      "joblib": "1.6.0",
+      "threadpoolctl": "3.8.0"
+    },
+    "config": {
+      "seed": 42,
+      "partition": "train",
+      "exploratory": true,
+      "bootstrap_draws": 2000,
+      "circular_shifts": 2000,
+      "min_pairs": 10,
+      "bh_q": 0.1,
+      "group_permutations": 100,
+      "plan": "docs/phase6_amendment.md",
+      "backend": "Agg"
+    }
+  },
+  "phase8_unlock": "unset",
+  "partitions_read": [
+    "train"
+  ],
+  "runtime_io_guard": "active for both holdout tables and pooled raw data",
+  "lock_probes": "test and validation rejected before I/O",
+  "training_patient_ids": [
+    5,
+    6,
+    7,
+    8,
+    11,
+    16,
+    17,
+    18,
+    19,
+    21,
+    22,
+    24,
+    25,
+    26,
+    27,
+    29,
+    30,
+    31,
+    32,
+    33,
+    36,
+    38,
+    39,
+    40,
+    42
+  ],
+  "training_days": 582,
+  "fold_membership_verified": true,
+  "frozen_model_and_table_hashes_verified": true,
+  "shap_reconstruction": "all training and fold evaluation rows within 1e-11 points",
+  "rerun_requirement": "Published only after two independent builds match byte for byte."
+}
