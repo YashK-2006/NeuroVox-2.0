@@ -1,0 +1,318 @@
+{
+  "phase": 9,
+  "verified_at": "2026-11-27T15:51:24+05:30",
+  "base_commit": "683a49544ad9690b67dce4970bfa39b67f50aae7",
+  "release_git_ref": "refs/tags/phase-09",
+  "seed_for_synthetic_tests": 42,
+  "software": {
+    "python": "3.12.16",
+    "os": "macOS-27.2.1-arm64-arm-64bit",
+    "praat": "6.1.38",
+    "streamlit": "1.67.0",
+    "praat-parselmouth": "0.4.7",
+    "numpy": "2.5.5",
+    "soundfile": "0.14.0",
+    "playwright": "1.65.2"
+  },
+  "source_file_sha256": {
+    "docs/phase9_app.md": "39764fa4fbb9688b80877719d08fcaef2a75bb0427f14cc03bf7ac799fc92598",
+    "phase9/acoustics.py": "3d9d7747d4d4eb4b0270daa7e367b89f23cd86bf746578a08afca5e690b818d9",
+    "phase9/study.py": "3da289be87d77b808f3e701ec40168a91156e158223f68001ce2734d445147eb",
+    "phase9/test_acoustics.py": "a45cedad40b2d03923788eac0782953454975c02fe9a56279968f253d4d5ecb4",
+    "phase9/ui/workspace.css": "6830dd6089c0f96bdbc344e0f4e370b640e5a17d19fae25f311774681bc5797f",
+    "phase9/ui/workspace.html": "764917e3b4c87e52198749f40436f1b9df45e3c99d6508e6f0e292a6c7bf565e",
+    "phase9/ui/workspace.js": "99f7202588dba58de7c7805b64a857e3bcdb971ca5647dbda9beaffc87bcc658",
+    "phase9/verify_browser.py": "c8953e357cf9b9f270c38add977c64f7cb8b7d6655c9c90a47540c2d52c2c3fa",
+    "phase9/verify_capture.py": "caeba532904423bab74f11a637169df7f929d60c589c2494655d9d075207328d",
+    "requirements-phase9-verify.txt": "81bb587a5923d5b6ec38b079cf961531333c417f0cb3b182543f3abe7b1584c5",
+    "requirements-phase9.txt": "2d02412d25543b6359578345f4606e49aa36feaddc01c90e6083641ef32e838d",
+    "streamlit_app.py": "e8a9267a5568276fe13be633a2ec02be49d3b4ec13de7dd10ee5a78fd4097ca2"
+  },
+  "phase8": {
+    "unlock_environment_variable": "unset",
+    "original_tracked_files_intact": 188,
+    "locked_verifier_output": "Saved hashes, figures, membership, registered MAEs, interval coverage and earlier artifacts verified while locked.",
+    "aggregate_inputs_sha256": {
+      "paired_comparisons.csv": "adc912b73fb555db92707a7a9dba94e1f1eac734bf8f24add061537d0e65209e",
+      "intervals.csv": "3b59bb8ca65d8061dcb884ea0aece3269572ec34a1d067a3a6a6198bb6cb58f4"
+    },
+    "raw_uci_sha256_from_frozen_provenance": "f2c7d5025dec4e92e7feae367a5f7ccf58789a10ac6b54bdf15976c599f9dd39"
+  },
+  "settings": {
+    "WAV input": "Mono or stereo · 8–96 kHz · up to 30 s and 12 MiB. Stereo channels are averaged.",
+    "Quality checks": "Retake at ≥0.5% of frames near full scale (|sample| ≥0.99 on any channel), or mono RMS below −50 dBFS.",
+    "Segment": "Longest continuous Praat-voiced run, at least 0.70 s. Use up to the middle 3 s, rounded to sample boundaries.",
+    "Pitch & pulses": "Autocorrelation pitch · 60–600 Hz · 10 ms frames. Periodic cross-correlation pulses on the selected segment.",
+    "Perturbation": "Period limits 0.8/600 to 1.25/60 s · maximum period factor 1.3 · maximum amplitude factor 1.6.",
+    "Harmonicity": "Praat cross-correlation · 10 ms step · 60 Hz minimum pitch · silence threshold 0.1 · 1 period per window.",
+    "Noise ratio": "NHR is the mean of 10^(−HNR_frame/10) across valid frames. Live measurements may differ from the precomputed UCI features.",
+    "Engine": "Parselmouth 0.4.7 · Praat 6.1.38"
+  },
+  "server_health": "ok",
+  "screening": "unavailable: no participant-labelled case/control audio or compatible evaluated classifier in checkout",
+  "source_audio": {
+    "author": "Hotdesk",
+    "title": "AcousticsAustraliaArticle_dataset: audio samples _ vowel phonation",
+    "doi_url": "https://doi.org/10.5281/zenodo.7098345",
+    "license": "cc-by-4.0",
+    "filename": "P01_VWL.wav",
+    "published_checksum": "md5:b6a93278c253c77dbf7ce12ac535f8c7",
+    "duration_seconds": 5.480354166666666,
+    "start": 1.2401666666666666,
+    "end": 4.240166666666667,
+    "start_sample": 59528,
+    "end_sample": 203528,
+    "sample_rate": 48000,
+    "rows": [
+      {
+        "name": "Jitter",
+        "unit": "%",
+        "value": 0.6790595501552265
+      },
+      {
+        "name": "Jitter (absolute)",
+        "unit": "µs",
+        "value": 71.03614236284298
+      },
+      {
+        "name": "Jitter (RAP)",
+        "unit": "%",
+        "value": 0.31933026506089285
+      },
+      {
+        "name": "Jitter (PPQ5)",
+        "unit": "%",
+        "value": 0.4097830061996345
+      },
+      {
+        "name": "Jitter (DDP)",
+        "unit": "%",
+        "value": 0.9579907951826786
+      },
+      {
+        "name": "Shimmer",
+        "unit": "%",
+        "value": 6.2296341819188745
+      },
+      {
+        "name": "Shimmer (dB)",
+        "unit": "dB",
+        "value": 0.5654857507834139
+      },
+      {
+        "name": "Shimmer (APQ3)",
+        "unit": "%",
+        "value": 2.811734920300475
+      },
+      {
+        "name": "Shimmer (APQ5)",
+        "unit": "%",
+        "value": 4.042350531157949
+      },
+      {
+        "name": "Shimmer (APQ11)",
+        "unit": "%",
+        "value": 6.919873797933265
+      },
+      {
+        "name": "Shimmer (DDA)",
+        "unit": "%",
+        "value": 8.435204760901424
+      },
+      {
+        "name": "HNR",
+        "unit": "dB",
+        "value": 15.023384270301497
+      },
+      {
+        "name": "NHR",
+        "unit": "ratio",
+        "value": 0.0445908586439383
+      }
+    ],
+    "wav_sha256": "f9d940f2c177b059e8fc7d5ead1e38beee4a614f156234fea3c254e9d3aafab7",
+    "parselmouth_version": "0.4.7",
+    "praat_version": "6.1.38",
+    "extraction_spec": "phase-09",
+    "pitch_floor": 60.0,
+    "pitch_ceiling": 600.0
+  },
+  "acoustic_unit_tests": {
+    "run": 4,
+    "failures": 0,
+    "errors": 0,
+    "cases": [
+      "test_historical_cohorts",
+      "test_limited_wav_input",
+      "test_retake_reasons",
+      "test_segment_and_scale"
+    ],
+    "fixture_reextract_identical": true
+  },
+  "browser_workflows": {
+    "chrome": {
+      "status": "passed",
+      "measurements": 13,
+      "segment": [
+        1.2401666666666666,
+        4.240166666666667
+      ],
+      "desktop": [
+        1440,
+        1050
+      ],
+      "phone": [
+        390,
+        844
+      ],
+      "browser_errors": [],
+      "browser_version": "158.0.8127.37"
+    },
+    "webkit": {
+      "status": "passed",
+      "measurements": 13,
+      "segment": [
+        1.2401666666666666,
+        4.240166666666667
+      ],
+      "desktop": [
+        1440,
+        1050
+      ],
+      "phone": [
+        390,
+        844
+      ],
+      "browser_errors": [],
+      "browser_version": "27.2"
+    }
+  },
+  "checks_per_browser": [
+    "empty, ready, complete and retake states",
+    "playback advances, seek, zoom and hover",
+    "valid WAV extraction and segment display",
+    "CSV measurement count, endpoints and original WAV digest",
+    "settings and consent-based session history",
+    "replace an analyzed WAV, silence, clipping, unvoiced noise, invalid WAV and clear",
+    "cohort and interval navigation",
+    "computed backdrop blur on navigation, record and playback",
+    "phone panel stacking and horizontal bounds"
+  ],
+  "chromium_microphone": {
+    "physical": {
+      "state": "captured",
+      "device": "Default - OnePlus Buds 4 (Bluetooth)",
+      "elapsed": "0:03 / 0:30",
+      "duration": "3.22 s",
+      "track_released": true
+    },
+    "virtual": {
+      "state": "captured",
+      "device": "Fake Default Audio Input",
+      "elapsed": "0:03 / 0:30",
+      "duration": "3.15 s",
+      "track_released": true,
+      "extraction": "complete"
+    },
+    "denied": {
+      "state": "denied handled",
+      "upload_available": true
+    }
+  },
+  "earlier_physical_device_probe": {
+    "device": "Default - MacBook Air Microphone (Built-in)",
+    "duration": "3.17 s",
+    "track_released": true
+  },
+  "limits": [
+    "Safari WebDriver refused a session because Allow remote automation is off in Safari Settings. Playwright WebKit passed.",
+    "Phone-size viewports were tested; a physical iPhone was not tested.",
+    "Real device tests verified capture and stop; end-to-end vocal extraction was verified using the published vowel via upload and virtual microphone."
+  ],
+  "screenshots": {
+    "reports/phase_09/screenshots/chrome_analyzed.png": {
+      "sha256": "14f23936c606cef5a805ac323e7a78e98c8f5c80129f4bf8c56eabd6f30ceca1",
+      "pixels": [
+        1440,
+        1050
+      ]
+    },
+    "reports/phase_09/screenshots/chrome_empty.png": {
+      "sha256": "15d028b577cae82d064c1b65bd83294387f37da034c07774650b96f1f3f39e10",
+      "pixels": [
+        1440,
+        1050
+      ]
+    },
+    "reports/phase_09/screenshots/chrome_phone_analyzed.png": {
+      "sha256": "301eba786eab09b9a3ef1244a1bfc86055545c7b89fbadc2d47e4277765a6ba4",
+      "pixels": [
+        390,
+        1605
+      ]
+    },
+    "reports/phase_09/screenshots/chrome_phone_empty.png": {
+      "sha256": "16d2e0412a5f4358de3982c0901257db26c2a6701201939050632e643d9ae924",
+      "pixels": [
+        390,
+        844
+      ]
+    },
+    "reports/phase_09/screenshots/chrome_retake.png": {
+      "sha256": "a3efdbca8ccd0ab73de2ccd5c8b8e8718d463b71c8d223b64ea91685e4f77490",
+      "pixels": [
+        1440,
+        1050
+      ]
+    },
+    "reports/phase_09/screenshots/chrome_study.png": {
+      "sha256": "170ccc3533bac6934ecdafc2ac29edeed4c9de7d1560f41b4c2f61e3b797c7df",
+      "pixels": [
+        1440,
+        1050
+      ]
+    },
+    "reports/phase_09/screenshots/webkit_analyzed.png": {
+      "sha256": "8cfa464ab90fec414ee8e92180ad87d8ddfdc44df9c48b8d79627333a8268214",
+      "pixels": [
+        1440,
+        1050
+      ]
+    },
+    "reports/phase_09/screenshots/webkit_empty.png": {
+      "sha256": "4a0e2d93e99b9b6b089fd77ab46eaad4e24003e9229c8dc8fc498b36feef9128",
+      "pixels": [
+        1440,
+        1050
+      ]
+    },
+    "reports/phase_09/screenshots/webkit_phone_analyzed.png": {
+      "sha256": "c2b7e31306dc09a5a39c2100b0b7b99398cf4334c42459aaa829fb7230102f7a",
+      "pixels": [
+        390,
+        1605
+      ]
+    },
+    "reports/phase_09/screenshots/webkit_phone_empty.png": {
+      "sha256": "1d0d01ac87a177cb1ea12e0b0ebe4ecba025762b12159afd91685bef18c73982",
+      "pixels": [
+        390,
+        844
+      ]
+    },
+    "reports/phase_09/screenshots/webkit_retake.png": {
+      "sha256": "bb65b4dba25507d4b1f40db4ca4637e8435714b2d6d3be94f9feb0ba7b048340",
+      "pixels": [
+        1440,
+        1050
+      ]
+    },
+    "reports/phase_09/screenshots/webkit_study.png": {
+      "sha256": "c45388af4ddb9abb2bed5beb2f8834111dcf40114f200cdb66d41e001eebbc5e",
+      "pixels": [
+        1440,
+        1050
+      ]
+    }
+  }
+}

@@ -1,0 +1,855 @@
+const icons = {
+  mic: '<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0014 0v-2M12 19v3m-4 0h8"/>',
+  wave: '<path d="M2 12h3l2-7 3 14 3-17 3 18 2-10 2 2h2"/>',
+  book: '<path d="M3 4c3-1 6 0 9 2 3-2 6-3 9-2v15c-3-1-6 0-9 2-3-2-6-3-9-2zM12 6v15"/>',
+  upload:
+    '<path d="M12 15V3m-4 4 4-4 4 4M4 15v4c0 1 1 2 2 2h12c1 0 2-1 2-2v-4"/>',
+  scan: '<path d="M3 8V5c0-1 1-2 2-2h3m8 0h3c1 0 2 1 2 2v3m0 8v3c0 1-1 2-2 2h-3m-8 0H5c-1 0-2-1-2-2v-3M5 12h3l2-4 3 8 2-4h4"/>',
+  sliders:
+    '<path d="M3 6h6m4 0h8M3 12h11m4 0h3M3 18h3m4 0h11"/><circle cx="11" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="8" cy="18" r="2"/>',
+  shield: '<path d="m12 2 8 3v6c0 5-4 8-8 11-4-3-8-6-8-11V5zM12 8v5m0 3h.01"/>',
+  play: '<path d="m8 4 12 8-12 8z"/>',
+  pause: '<path d="M8 5v14m8-14v14"/>',
+  download: '<path d="M12 3v12m-4-4 4 4 4-4M4 17v3h16v-3"/>',
+};
+const svg = (key) =>
+  '<svg viewBox="0 0 24 24" aria-hidden="true">' + icons[key] + "</svg>";
+function element(tag, text) {
+  const e = document.createElement(tag);
+  if (text != null) e.textContent = text;
+  return e;
+}
+function clock(s) {
+  s = Math.max(0, Math.floor(s || 0));
+  return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+}
+function format(n) {
+  return n == null
+    ? "Unavailable"
+    : n.toLocaleString("en-US", {
+        maximumFractionDigits: 3,
+        minimumFractionDigits: 2,
+      });
+}
+function paintSize(canvas) {
+  const w = canvas.clientWidth,
+    h = canvas.clientHeight,
+    dpr = Math.min(devicePixelRatio || 1, 2);
+  if (!w || !h) return null;
+  canvas.width = Math.round(w * dpr);
+  canvas.height = Math.round(h * dpr);
+  const c = canvas.getContext("2d");
+  c.scale(dpr, dpr);
+  return { c, w, h };
+}
+function ribbon(canvas) {
+  const s = paintSize(canvas);
+  if (!s) return;
+  const { c, w, h } = s;
+  // A decorative interference ribbon. The measured waveform has its own canvas and axes.
+  const glow = c.createRadialGradient(
+    0.59 * w,
+    0.56 * h,
+    0,
+    0.59 * w,
+    0.56 * h,
+    w * 0.42,
+  );
+  glow.addColorStop(0, "rgba(66,86,190,.15)");
+  glow.addColorStop(1, "rgba(43,93,160,0)");
+  c.fillStyle = glow;
+  c.fillRect(0, 0, w, h);
+  for (let j = 0; j < 66; j++) {
+    const v = j / 65;
+    const grad = c.createLinearGradient(0, 0, w, 0);
+    grad.addColorStop(0, "rgba(114,136,251,0)");
+    grad.addColorStop(0.23, "rgba(119,141,255,.58)");
+    grad.addColorStop(0.54, "rgba(158,164,255,.80)");
+    grad.addColorStop(0.76, "rgba(100,220,247,.78)");
+    grad.addColorStop(1, "rgba(98,213,253,0)");
+    c.strokeStyle = grad;
+    c.lineWidth = 0.78;
+    c.beginPath();
+    for (let i = 0; i <= 240; i++) {
+      const t = i / 240,
+        env = Math.pow(Math.sin(Math.PI * t), 0.85);
+      const wave =
+        Math.sin(2 * Math.PI * (1.42 * t + 0.38 * v) + 0.7) *
+        (0.54 + 0.22 * Math.sin(Math.PI * t));
+      const y =
+        h *
+        (0.49 +
+          env *
+            (wave * 0.44 +
+              (v - 0.5) * 0.26 +
+              Math.sin(t * 16 + v * 4) * 0.055));
+      if (i) c.lineTo(t * w, y);
+      else c.moveTo(0, y);
+    }
+    c.stroke();
+  }
+}
+function wavBlob(chunks, rate) {
+  const n = chunks.reduce((a, b) => a + b.length, 0),
+    buf = new ArrayBuffer(44 + 2 * n),
+    d = new DataView(buf);
+  const str = (i, t) =>
+    [...t].forEach((c, k) => d.setUint8(i + k, c.charCodeAt(0)));
+  str(0, "RIFF");
+  d.setUint32(4, 36 + n * 2, true);
+  str(8, "WAVE");
+  str(12, "fmt ");
+  d.setUint32(16, 16, true);
+  d.setUint16(20, 1, true);
+  d.setUint16(22, 1, true);
+  d.setUint32(24, rate, true);
+  d.setUint32(28, rate * 2, true);
+  d.setUint16(32, 2, true);
+  d.setUint16(34, 16, true);
+  str(36, "data");
+  d.setUint32(40, n * 2, true);
+  let k = 44;
+  for (const chunk of chunks)
+    for (const v of chunk) {
+      const x = Math.max(-1, Math.min(1, v));
+      d.setInt16(k, Math.round(x * (x < 0 ? 32768 : 32767)), true);
+      k += 2;
+    }
+  return new Blob([buf], { type: "audio/wav" });
+}
+function asBase64(blob) {
+  return new Promise((ok, fail) => {
+    const r = new FileReader();
+    r.onload = () => ok(r.result.split(",")[1]);
+    r.onerror = fail;
+    r.readAsDataURL(blob);
+  });
+}
+function makeWorkspace(root, emit) {
+  const $ = (id) => root.querySelector("#" + id),
+    audio = $("audio"),
+    plot = $("plot");
+  root
+    .querySelectorAll("[data-icon]")
+    .forEach((e) => (e.innerHTML = svg(e.dataset.icon)));
+  let token = "",
+    state = "waiting",
+    sample = null,
+    result = null,
+    url = "",
+    pcm = null,
+    zoom = 1,
+    offset = 0,
+    hoverX = null,
+    recording = null,
+    pending = false,
+    view = "voice",
+    alive = true;
+  const history = new Map(),
+    keyNames = ["Jitter", "Shimmer", "HNR", "NHR"],
+    units = ["%", "%", "dB", "ratio"];
+  const saved = new Set();
+  function status(next, message = "") {
+    state = next;
+    const names = {
+      waiting: "Waiting",
+      loading: "Loading",
+      requesting: "Microphone access",
+      recording: "Recording",
+      ready: "Ready",
+      analyzing: "Analyzing",
+      complete: "Complete",
+      retake: "Retake",
+    };
+    $("status").textContent = names[next];
+    $("status").dataset.state = next;
+    $("feedback").textContent = message;
+    const busy = ["requesting", "loading", "analyzing"].includes(next);
+    $("analyze").disabled = next !== "ready";
+    $("analyze").querySelector("span").textContent =
+      next === "analyzing" ? "Analyzing…" : "Analyze sample";
+    $("upload").disabled = next === "recording";
+    $("record").disabled = next === "requesting";
+    $("clear").disabled = next === "waiting";
+    $("record").dataset.active = next === "recording";
+    $("recLabel").textContent =
+      next === "recording"
+        ? "Stop recording"
+        : next === "requesting"
+          ? "Requesting access…"
+          : "Start recording";
+    $("record").setAttribute(
+      "aria-label",
+      next === "recording" ? "Stop recording" : "Start recording",
+    );
+    $("status").setAttribute("aria-busy", String(busy));
+    $("plotempty").hidden = !!sample;
+    $("plotempty").innerHTML =
+      svg("wave") +
+      (next === "recording" ? "Recording audio" : "Waiting for audio");
+  }
+  function playbackUI() {
+    const t = audio.currentTime || 0;
+    $("playtime").textContent = clock(t);
+    $("seek").value = t;
+    $("play").innerHTML = svg(audio.paused ? "play" : "pause");
+    $("play").setAttribute(
+      "aria-label",
+      audio.paused ? "Play sample" : "Pause sample",
+    );
+  }
+  function forgetSample() {
+    audio.pause();
+    audio.removeAttribute("src");
+    audio.load();
+    if (url) URL.revokeObjectURL(url);
+    url = "";
+    sample = null;
+    pcm = null;
+    result = null;
+    zoom = 1;
+    offset = 0;
+    hoverX = null;
+    $("hover").hidden = true;
+    $("play").disabled = $("seek").disabled = true;
+    $("length").textContent = "0:00";
+    $("timer").textContent = "00:00";
+    $("wavnote").textContent = "Listen back before analyzing.";
+    $("plotempty").hidden = false;
+    $("full").open = false;
+    playbackUI();
+    measurements();
+    chart();
+  }
+  function fresh() {
+    token = crypto.randomUUID();
+    pending = false;
+    forgetSample();
+    return token;
+  }
+  function clear() {
+    disposeMic();
+    fresh();
+    status("waiting");
+    emit({ op: "clear", token });
+  }
+  async function load(blob, name) {
+    disposeMic();
+    const id = fresh();
+    status("loading");
+    if (blob.size > 12 * 1024 * 1024) {
+      emit({ op: "clear", token });
+      status("retake", "Choose a WAV file under 12 MiB.");
+      return;
+    }
+    try {
+      const wav = await asBase64(blob);
+      if (id === token) {
+        pending = true;
+        emit({ op: "load", token, wav, name });
+      }
+    } catch {
+      if (id === token) {
+        emit({ op: "clear", token });
+        status(
+          "retake",
+          "The file could not be read. Choose a local WAV file.",
+        );
+      }
+    }
+  }
+  function setAudio(v) {
+    const raw = Uint8Array.from(atob(v.playback), (c) => c.charCodeAt(0));
+    url = URL.createObjectURL(new Blob([raw], { type: "audio/wav" }));
+    audio.src = url;
+    // The server serializes the mono preview as little-endian PCM16 WAV.
+    const dv = new DataView(raw.buffer);
+    let off = 12,
+      len = 0;
+    while (off + 8 <= raw.length) {
+      len = dv.getUint32(off + 4, true);
+      if (dv.getUint32(off) === 0x64617461) {
+        off += 8;
+        break;
+      }
+      off += 8 + len + (len % 2);
+    }
+    pcm = new Int16Array(raw.buffer, off, len / 2);
+    sample = { name: v.name, duration: v.duration, rate: v.rate };
+    $("play").disabled = $("seek").disabled = false;
+    $("seek").max = v.duration;
+    $("length").textContent = v.duration.toFixed(2) + " s";
+    $("timer").textContent = v.duration.toFixed(2) + " s";
+    $("plotempty").hidden = true;
+  }
+  function receive(v) {
+    if (!v || v.token !== token) return;
+    if (!pending && state !== "waiting") return;
+    pending = false;
+    if (v.playback && !sample) setAudio(v);
+    result = v.result || null;
+    status(v.status, v.error || "");
+    if (sample)
+      $("wavnote").textContent =
+        sample.name +
+        " · " +
+        sample.rate / 1000 +
+        " kHz" +
+        (result
+          ? " · Analyzed " +
+            result.start.toFixed(3) +
+            "–" +
+            result.end.toFixed(3) +
+            " s"
+          : " · Listen back before analyzing.");
+    measurements();
+    chart();
+  }
+  function chart() {
+    const s = paintSize(plot);
+    if (!s) return;
+    const { c, w, h } = s,
+      L = 45,
+      R = w - 10,
+      T = 10,
+      B = h - 30;
+    const duration = sample?.duration || 1,
+      span = duration / zoom;
+    offset = Math.max(0, Math.min(offset, duration - span));
+    const X = (t) => L + ((t - offset) / span) * (R - L),
+      Y = (a) => T + ((1 - a) / 2) * (B - T);
+    c.font = "10px -apple-system,Arial";
+    c.fillStyle = "#b3c5d9";
+    c.strokeStyle = "#8bb3cc23";
+    c.lineWidth = 1;
+    for (const amp of [-1, 0, 1]) {
+      c.beginPath();
+      c.moveTo(L, Y(amp));
+      c.lineTo(R, Y(amp));
+      c.stroke();
+      c.textAlign = "right";
+      c.fillText(String(amp), L - 5, Y(amp) + 3);
+    }
+    c.save();
+    c.translate(10, (T + B) / 2);
+    c.rotate(-Math.PI / 2);
+    c.textAlign = "center";
+    c.fillText("Amplitude", 0, 0);
+    c.restore();
+    for (let j = 0; j <= 4; j++) {
+      const x = L + ((R - L) * j) / 4;
+      c.beginPath();
+      c.moveTo(x, T);
+      c.lineTo(x, B);
+      c.stroke();
+      c.textAlign = j === 4 ? "right" : j === 0 ? "left" : "center";
+      if (sample || j === 0)
+        c.fillText(
+          (offset + (span * j) / 4).toFixed(sample ? 2 : 0),
+          x,
+          B + 12,
+        );
+    }
+    c.textAlign = "center";
+    c.fillText("Time (s)", (L + R) / 2, h - 4);
+    c.save();
+    c.beginPath();
+    c.rect(L, T, R - L, B - T);
+    c.clip();
+    if (result) {
+      c.fillStyle = "#51e6d528";
+      c.fillRect(X(result.start), T, X(result.end) - X(result.start), B - T);
+      c.strokeStyle = "#88edd2";
+      c.setLineDash([3, 3]);
+      for (const t of [result.start, result.end]) {
+        c.beginPath();
+        c.moveTo(X(t), T);
+        c.lineTo(X(t), B);
+        c.stroke();
+      }
+      c.setLineDash([]);
+    }
+    if (pcm) {
+      c.beginPath();
+      c.strokeStyle = "#76e1ff";
+      c.lineWidth = 1.3;
+      for (let x = L; x < R; x++) {
+        const a = Math.floor(
+            (offset + ((x - L) * span) / (R - L)) * sample.rate,
+          ),
+          b = Math.min(
+            pcm.length,
+            Math.max(
+              a + 1,
+              Math.floor(
+                (offset + ((x + 1 - L) * span) / (R - L)) * sample.rate,
+              ),
+            ),
+          );
+        let mn = 1,
+          mx = -1;
+        for (let i = a; i < b; i++) {
+          const value = pcm[i] / 32768;
+          mn = Math.min(value, mn);
+          mx = Math.max(value, mx);
+        }
+        if (b > a) {
+          c.moveTo(x, Y(mn));
+          c.lineTo(x, Y(mx) + 0.65);
+        }
+      }
+      c.stroke();
+      if (hoverX !== null) {
+        const x = Math.max(L, Math.min(R, hoverX)),
+          t = offset + ((x - L) * span) / (R - L);
+        const a =
+          pcm[Math.min(pcm.length - 1, Math.floor(t * sample.rate))] / 32768;
+        $("hover").textContent = t.toFixed(3) + " s · " + a.toFixed(3);
+        $("hover").hidden = false;
+        c.strokeStyle = "#d8f3ff94";
+        c.beginPath();
+        c.moveTo(x, T);
+        c.lineTo(x, B);
+        c.stroke();
+      }
+    }
+    c.restore();
+    $("plus").disabled = !pcm || zoom >= 32;
+    $("minus").disabled = $("zoomreset").disabled = !pcm || zoom <= 1;
+    $("zoomreset").textContent = zoom + "×";
+  }
+  function changeZoom(z) {
+    const old = zoom;
+    zoom = Math.max(1, Math.min(32, z));
+    if (sample) offset += (sample.duration * (1 / old - 1 / zoom)) / 2;
+    chart();
+  }
+  $("plus").onclick = () => changeZoom(zoom * 2);
+  $("minus").onclick = () => changeZoom(zoom / 2);
+  $("zoomreset").onclick = () => changeZoom(1);
+  let drag = null;
+  plot.onpointerdown = (e) => {
+    if (sample) {
+      drag = [e.clientX, offset];
+      plot.setPointerCapture(e.pointerId);
+    }
+  };
+  plot.onpointermove = (e) => {
+    if (!sample) return;
+    hoverX = e.clientX - plot.getBoundingClientRect().left;
+    if (drag)
+      offset =
+        drag[1] -
+        ((e.clientX - drag[0]) * sample.duration) /
+          zoom /
+          (plot.clientWidth - 55);
+    chart();
+  };
+  plot.onpointerup = plot.onpointercancel = () => (drag = null);
+  plot.onpointerleave = () => {
+    hoverX = null;
+    $("hover").hidden = true;
+    chart();
+  };
+  plot.onkeydown = (e) => {
+    if (!sample) return;
+    if (["+", "=", "-", "ArrowLeft", "ArrowRight"].includes(e.key)) {
+      e.preventDefault();
+      if (e.key.startsWith("Arrow")) {
+        offset +=
+          ((e.key === "ArrowLeft" ? -1 : 1) * sample.duration) / zoom / 4;
+        chart();
+      } else changeZoom(zoom * (e.key === "-" ? 0.5 : 2));
+    }
+  };
+  $("play").onclick = async () => {
+    if (audio.paused) {
+      try {
+        await audio.play();
+      } catch {
+        $("feedback").textContent =
+          "Playback failed. Try uploading the sample again.";
+      }
+    } else audio.pause();
+  };
+  audio.ontimeupdate =
+    audio.onpause =
+    audio.onplay =
+    audio.onended =
+      playbackUI;
+  $("seek").oninput = () => (audio.currentTime = Number($("seek").value));
+  $("upload").onclick = () => $("file").click();
+  $("file").onchange = (e) => {
+    const f = e.target.files[0];
+    e.target.value = "";
+    if (f) load(f, f.name);
+  };
+  $("clear").onclick = clear;
+  $("analyze").onclick = () => {
+    if (!sample) return;
+    audio.pause();
+    status("analyzing");
+    pending = true;
+    emit({ op: "analyze", token });
+  };
+  function disposeMic() {
+    const r = recording;
+    if (!r) return;
+    recording = null;
+    clearInterval(r.timer);
+    r.source?.disconnect();
+    r.node?.disconnect();
+    r.stream?.getTracks().forEach((t) => t.stop());
+    if (r.ctx?.state !== "closed") r.ctx?.close().catch(() => {});
+  }
+  async function start() {
+    if (recording) {
+      const r = recording;
+      disposeMic();
+      if (r.chunks.length)
+        load(wavBlob(r.chunks, r.rate), "Microphone recording");
+      else {
+        status(
+          "retake",
+          "No audio arrived. Check the input device and try again.",
+        );
+      }
+      return;
+    }
+    const id = fresh();
+    emit({ op: "clear", token: id });
+    status(
+      "requesting",
+      "Allow microphone access in your browser, or choose Upload WAV.",
+    );
+    let stream, ctx;
+    try {
+      if (!navigator.mediaDevices?.getUserMedia)
+        throw new Error(
+          "Microphone capture requires localhost or HTTPS. Open the local app or upload a WAV.",
+        );
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          channelCount: 1,
+          echoCancellation: false,
+          noiseSuppression: false,
+          autoGainControl: false,
+        },
+      });
+      if (id !== token || !alive) {
+        stream.getTracks().forEach((t) => t.stop());
+        return;
+      }
+      ctx = new AudioContext();
+      await ctx.resume();
+      const source = ctx.createMediaStreamSource(stream);
+      const worklet = URL.createObjectURL(
+        new Blob(
+          [
+            "class Capture extends AudioWorkletProcessor {process(inputs){const x=inputs[0]?.[0];if(x?.length)this.port.postMessage(x.slice());return true;}} registerProcessor('nv-pcm',Capture);",
+          ],
+          { type: "text/javascript" },
+        ),
+      );
+      try {
+        await ctx.audioWorklet.addModule(worklet);
+      } finally {
+        URL.revokeObjectURL(worklet);
+      }
+      if (id !== token || !alive) {
+        stream.getTracks().forEach((t) => t.stop());
+        await ctx.close();
+        return;
+      }
+      const node = new AudioWorkletNode(ctx, "nv-pcm"),
+        mute = ctx.createGain();
+      mute.gain.value = 0;
+      const r = {
+        stream,
+        ctx,
+        source,
+        node,
+        chunks: [],
+        rate: ctx.sampleRate,
+        n: 0,
+      };
+      recording = r;
+      node.port.onmessage = (e) => {
+        if (recording !== r) return;
+        const left = r.rate * 30 - r.n;
+        const chunk = e.data.subarray(0, Math.min(left, e.data.length));
+        r.chunks.push(chunk);
+        r.n += chunk.length;
+        if (r.n >= r.rate * 30) start();
+      };
+      source.connect(node);
+      node.connect(mute);
+      mute.connect(ctx.destination);
+      status("recording");
+      r.timer = setInterval(() => {
+        $("timer").textContent = clock(r.n / r.rate) + " / 0:30";
+      }, 100);
+      stream.getAudioTracks()[0].onended = () => {
+        if (recording === r) {
+          disposeMic();
+          status(
+            "retake",
+            "Microphone disconnected. Reconnect it or upload a WAV.",
+          );
+        }
+      };
+    } catch (err) {
+      stream?.getTracks().forEach((t) => t.stop());
+      if (ctx && ctx.state !== "closed") ctx.close().catch(() => {});
+      if (id !== token || !alive) return;
+      const reasons = {
+        NotAllowedError:
+          "Microphone permission was denied. Allow microphone access for this local page, or choose Upload WAV.",
+        NotFoundError:
+          "No microphone was found. Connect an input or choose Upload WAV.",
+        NotReadableError:
+          "The microphone is unavailable. Close other recording apps, or upload a WAV.",
+      };
+      status(
+        "retake",
+        reasons[err.name] ||
+          "Microphone capture failed. " +
+            err.message +
+            " You can upload a WAV instead.",
+      );
+    }
+  }
+  $("record").onclick = start;
+  function row(body, values) {
+    const tr = element("tr");
+    values.forEach((v) => tr.append(element("td", v)));
+    body.append(tr);
+  }
+  function measurements() {
+    $("tiles").replaceChildren();
+    keyNames.forEach((name, i) => {
+      const tile = element("div");
+      tile.className = "tile";
+      const val = result?.rows.find((r) => r.name === name)?.value;
+      const strong = element("strong", result ? format(val) : "—");
+      if (result && val == null) strong.style.fontSize = "12px";
+      tile.append(element("small", name), strong, element("span", units[i]));
+      $("tiles").append(tile);
+    });
+    $("measureRows").replaceChildren();
+    $("full").hidden = !result;
+    if (result) {
+      result.rows.forEach((r) =>
+        row($("measureRows"), [r.name, format(r.value), r.unit]),
+      );
+      $("measureNote").textContent =
+        "Analyzed segment · " +
+        result.start.toFixed(3) +
+        "–" +
+        result.end.toFixed(3) +
+        " s";
+    } else
+      $("measureNote").textContent =
+        "Analyze a sample to see its measurements.";
+    historyUI();
+  }
+  $("csv").onclick = () => {
+    if (!result) return;
+    const lines = [
+      "measurement,value,unit,segment_start_s,segment_end_s,sample_rate_hz,start_sample,end_sample,wav_sha256,parselmouth_version,praat_version,extraction_spec,pitch_floor_hz,pitch_ceiling_hz",
+      ...result.rows.map((r) =>
+        [
+          r.name,
+          r.value ?? "Unavailable",
+          r.unit,
+          result.start,
+          result.end,
+          result.sample_rate,
+          result.start_sample,
+          result.end_sample,
+          result.wav_sha256,
+          result.parselmouth_version,
+          result.praat_version,
+          result.extraction_spec,
+          result.pitch_floor,
+          result.pitch_ceiling,
+        ].join(","),
+      ),
+    ];
+    const u = URL.createObjectURL(
+        new Blob([lines.join("\r\n") + "\r\n"], { type: "text/csv" }),
+      ),
+      a = element("a");
+    a.href = u;
+    a.download = "NeuroVox-measurements.csv";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(u), 1000);
+  };
+  function historyUI() {
+    const id = $("profile").value.trim(),
+      items = history.get(id) || [];
+    $("save").disabled =
+      !result || !id || !$("consent").checked || saved.has(id + "|" + token);
+    $("forget").disabled = !items.length;
+    const target = $("historyRows");
+    target.replaceChildren();
+    if (!items.length) return;
+    const table = element("table"),
+      head = element("thead"),
+      tr = element("tr");
+    [
+      "Recording",
+      "Time",
+      ...keyNames.map((n, i) => n + " Δ (" + units[i] + ")"),
+    ].forEach((n) => tr.append(element("th", n)));
+    head.append(tr);
+    table.append(head);
+    const body = element("tbody");
+    items.forEach((item, i) =>
+      row(body, [
+        String(i + 1),
+        item.time,
+        ...item.values.map((v, k) =>
+          v == null || items[0].values[k] == null
+            ? "Unavailable"
+            : format(v - items[0].values[k]),
+        ),
+      ]),
+    );
+    table.append(body);
+    target.append(
+      element("p", "Change from this profile’s first saved sample"),
+      table,
+    );
+  }
+  $("save").onclick = () => {
+    const id = $("profile").value.trim();
+    if (!result || !id || !$("consent").checked) return;
+    const items = history.get(id) || [];
+    items.push({
+      time: new Date().toLocaleTimeString(),
+      values: keyNames.map(
+        (n) => result.rows.find((r) => r.name === n)?.value ?? null,
+      ),
+    });
+    history.set(id, items);
+    saved.add(id + "|" + token);
+    historyUI();
+  };
+  $("profile").oninput = () => {
+    $("consent").checked = false;
+    historyUI();
+  };
+  $("consent").onchange = historyUI;
+  $("forget").onclick = () => {
+    const id = $("profile").value.trim();
+    history.delete(id);
+    for (const k of saved) if (k.startsWith(id + "|")) saved.delete(k);
+    $("consent").checked = false;
+    historyUI();
+  };
+  function nav(next) {
+    view = next;
+    const v = view === "voice";
+    $("voicePage").hidden = !v;
+    $("studyPage").hidden = v;
+    $("voiceNav").toggleAttribute("aria-current", v);
+    $("studyNav").toggleAttribute("aria-current", !v);
+    $(v ? "voiceNav" : "studyNav").setAttribute("aria-current", "page");
+    $("title").textContent = v ? "Voice analysis" : "Study results";
+    $("subtitle").textContent = v
+      ? "Capture a sustained vowel and explore its acoustic measurements."
+      : "Historical motor-score estimates from the frozen telemonitoring study.";
+    if (!v) {
+      audio.pause();
+      if (recording || state === "requesting") clear();
+    } else chart();
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+  $("voiceNav").onclick = () => nav("voice");
+  $("brand").onclick = (e) => {
+    e.preventDefault();
+    nav("voice");
+  };
+  $("studyNav").onclick = $("studyLink").onclick = () => nav("study");
+  function study(data) {
+    $("settings").replaceChildren();
+    for (const [k, v] of data.settings)
+      $("settings").append(element("dt", k), element("dd", v));
+    $("cohorts").className = "cohorts";
+    $("cohorts").replaceChildren();
+    $("intervals").replaceChildren();
+    for (const partition of ["test", "validation"]) {
+      const entries = data.study.filter((s) => s.partition === partition),
+        label = partition === "test" ? "Test" : "Validation";
+      const div = element("div");
+      div.className = "cohort";
+      div.append(
+        element("h3", label + " cohort · " + entries[0].patients + " patients"),
+      );
+      const table = element("table");
+      table.innerHTML =
+        "<thead><tr><th>Task</th><th>Days</th><th>Frozen MAE</th><th>Baseline MAE</th></tr></thead>";
+      const body = element("tbody");
+      for (const r of entries) {
+        row(body, [
+          r.task,
+          r.days,
+          Number(r.model_mae).toFixed(3),
+          Number(r.baseline_mae).toFixed(3) +
+            " · " +
+            (r.task === "T1" ? "mean" : "time only"),
+        ]);
+        row($("intervals"), [
+          label,
+          r.task,
+          Number(r.width).toFixed(3),
+          (Number(r.patient_macro_coverage) * 100).toFixed(1) + "%",
+        ]);
+      }
+      table.append(body);
+      div.append(table);
+      $("cohorts").append(div);
+    }
+  }
+  const observer = new ResizeObserver(() => {
+    ribbon($("ribbon"));
+    chart();
+  });
+  observer.observe($("ribbon"));
+  observer.observe(plot);
+  window.addEventListener("pagehide", disposeMic, { once: true });
+  measurements();
+  status("waiting");
+  chart();
+  ribbon($("ribbon"));
+  return {
+    receive,
+    study,
+    dispose() {
+      alive = false;
+      disposeMic();
+      observer.disconnect();
+      audio.pause();
+      if (url) URL.revokeObjectURL(url);
+      window.removeEventListener("pagehide", disposeMic);
+    },
+  };
+}
+export default function (component) {
+  const root = component.parentElement.querySelector(".nv");
+  if (!root.workspace) {
+    root.workspace = makeWorkspace(root, (action) =>
+      component.setTriggerValue("action", action),
+    );
+    root.workspace.study(component.data);
+    const mo = new MutationObserver(() => {
+      if (!root.isConnected) {
+        root.workspace.dispose();
+        mo.disconnect();
+      }
+    });
+    mo.observe(document.body, { childList: true, subtree: true });
+  }
+  root.workspace.receive(component.data.view);
+}

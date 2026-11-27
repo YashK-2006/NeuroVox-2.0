@@ -1,0 +1,213 @@
+<main class="nv">
+  <header class="top">
+    <a class="wordmark" href="#voice" id="brand" aria-label="NeuroVox 2.0 home"
+      ><span class="logo" aria-hidden="true"
+        ><i></i><i></i><i></i><i></i><i></i></span
+      >NeuroVox <span class="version">2.0</span></a
+    >
+    <nav class="glass switch" aria-label="Workspace">
+      <button id="voiceNav" aria-current="page">
+        <i data-icon="wave"></i>Voice Analysis</button
+      ><button id="studyNav"><i data-icon="book"></i>Study Results</button>
+    </nav>
+    <span class="local"><i></i>Local session</span>
+  </header>
+  <section class="intro">
+    <div>
+      <h1 id="title">Voice analysis</h1>
+      <p id="subtitle">
+        Capture a sustained vowel and explore its acoustic measurements.
+      </p>
+    </div>
+    <canvas id="ribbon" aria-hidden="true"></canvas>
+  </section>
+  <div id="voicePage">
+    <div class="workgrid">
+      <section class="panel capture">
+        <div class="paneltop">
+          <span class="sectionmark"><i data-icon="mic"></i>Voice capture</span
+          ><span class="status" id="status" role="status">Waiting</span>
+        </div>
+        <h2>Give me the voice sample.</h2>
+        <p class="guide">
+          Find a quiet room. Sustain an “ah” at a comfortable pitch and volume
+          for 2–4 seconds.
+        </p>
+        <div class="recrow">
+          <button class="record glass" id="record" aria-label="Start recording">
+            <span></span>
+          </button>
+          <div>
+            <strong id="recLabel">Start recording</strong
+            ><small id="timer">00:00</small>
+          </div>
+          <button class="glass upload" id="upload">
+            <i data-icon="upload"></i>Upload WAV</button
+          ><input
+            id="file"
+            type="file"
+            accept=".wav,audio/wav,audio/x-wav"
+            hidden
+          />
+        </div>
+        <p class="feedback" id="feedback" role="status"></p>
+        <div class="actions">
+          <button class="analyze" id="analyze" disabled>
+            <i data-icon="scan"></i><span>Analyze sample</span></button
+          ><button id="clear" class="quiet" disabled>Clear sample</button>
+        </div>
+      </section>
+      <section class="panel wavepanel">
+        <div class="paneltop">
+          <h2>Waveform</h2>
+          <div class="zooms">
+            <button id="minus" title="Zoom out" aria-label="Zoom out" disabled>
+              −</button
+            ><button id="zoomreset" title="Reset zoom" disabled>1×</button
+            ><button id="plus" title="Zoom in" aria-label="Zoom in" disabled>
+              +
+            </button>
+          </div>
+        </div>
+        <div class="plotwrap">
+          <canvas
+            id="plot"
+            tabindex="0"
+            role="img"
+            aria-label="Amplitude versus time waveform. Use plus and minus to zoom and arrow keys to pan."
+          ></canvas>
+          <div id="plotempty"><i data-icon="wave"></i>Waiting for audio</div>
+          <output id="hover" hidden></output>
+        </div>
+        <div class="glass player">
+          <button id="play" aria-label="Play sample" disabled>
+            <i data-icon="play"></i></button
+          ><span id="playtime">0:00</span
+          ><input
+            aria-label="Playback position"
+            id="seek"
+            type="range"
+            min="0"
+            max="1"
+            step=".001"
+            value="0"
+            disabled
+          /><span id="length">0:00</span>
+        </div>
+        <audio id="audio" preload="metadata"></audio>
+        <div class="wavnote" id="wavnote">Listen back before analyzing.</div>
+      </section>
+    </div>
+    <div class="resultgrid">
+      <section class="panel">
+        <div class="paneltop">
+          <h2>Acoustic measurements</h2>
+          <i class="subicon" data-icon="sliders"></i>
+        </div>
+        <div class="tiles" id="tiles"></div>
+        <div id="measureNote">Analyze a sample to see its measurements.</div>
+        <details id="full" hidden>
+          <summary>All measurements</summary>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Measurement</th>
+                  <th>Value</th>
+                  <th>Unit</th>
+                </tr>
+              </thead>
+              <tbody id="measureRows"></tbody>
+            </table>
+          </div>
+          <button id="csv" class="secondary">
+            <i data-icon="download"></i>Download CSV
+          </button>
+        </details>
+        <details>
+          <summary>Extraction settings</summary>
+          <dl id="settings"></dl>
+        </details>
+      </section>
+      <section class="panel screening">
+        <div class="paneltop">
+          <span class="sectionmark"
+            ><i data-icon="shield"></i>Parkinson’s screening</span
+          >
+        </div>
+        <h2>Screening unavailable</h2>
+        <p class="guide">
+          This project has no screening model evaluated on recordings from both
+          Parkinson’s and control participants.
+        </p>
+        <button id="studyLink" class="link">
+          View study results <span aria-hidden="true">↗</span>
+        </button>
+      </section>
+    </div>
+    <details class="panel history">
+      <summary>Session history</summary>
+      <p class="guide">
+        Save measurements under a pseudonym to compare recordings with that
+        profile’s first sample. History lasts for this browser session.
+      </p>
+      <label
+        >Profile ID
+        <input id="profile" maxlength="32" value="Subject 01" /></label
+      ><label
+        ><input type="checkbox" id="consent" /> I consent to keeping these
+        measurements in this session.</label
+      >
+      <div class="historyactions">
+        <button class="secondary" id="save" disabled>Save measurements</button
+        ><button class="quiet" id="forget" disabled>
+          Forget profile history
+        </button>
+      </div>
+      <div id="historyRows" class="scroll"></div>
+    </details>
+  </div>
+  <section id="studyPage" hidden>
+    <div class="panel historical">
+      <div class="paneltop">
+        <h2>Frozen model performance</h2>
+        <span class="status">Phase 8</span>
+      </div>
+      <p class="guide">
+        Historical UCI telemonitoring study. T1 estimates current motor
+        severity. T2 estimates change about 28 days ahead. Lower mean absolute
+        error (MAE) is better.
+      </p>
+      <div id="cohorts"></div>
+    </div>
+    <div class="panel intervalpanel">
+      <h2>Fixed prediction intervals</h2>
+      <p class="guide">
+        Widths are in motor UPDRS points. Coverage gives each patient equal
+        weight.
+      </p>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Cohort</th>
+              <th>Task</th>
+              <th>Width</th>
+              <th>Coverage</th>
+            </tr>
+          </thead>
+          <tbody id="intervals"></tbody>
+        </table>
+      </div>
+    </div>
+    <p class="studyfoot">
+      The frozen models missed both registered test comparisons. T2 produced a
+      constant prediction. The released motor scores are interpolated between
+      clinical assessments.
+    </p>
+  </section>
+  <footer class="foot">
+    <span class="tinywave" aria-hidden="true">∿</span> NeuroVox 2.0
+    <span>Research prototype</span>
+  </footer>
+</main>
