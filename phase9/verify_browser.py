@@ -28,6 +28,8 @@ def browser_checks(engine, page, recording, temp, shots):
         expect(loc("#status")).to_have_text(value, timeout=20000)
 
     states("Waiting")
+    expect(loc("#privacyNote")).to_be_visible()
+    expect(loc("#csv")).to_be_hidden()
     expect(loc("#analyze")).to_be_disabled()
     expect(loc("#play")).to_be_disabled()
     # The compact header and the two top panels must share their intended rows.
@@ -50,6 +52,7 @@ def browser_checks(engine, page, recording, temp, shots):
     expect(loc("#audio")).to_have_js_property("paused", False)
     page.wait_for_timeout(300)
     assert loc("#audio").evaluate("(e)=>e.currentTime") > 0
+    expect(loc("#playhead")).to_be_visible()
     loc("#play").click()
     loc("#plus").click()
     expect(loc("#zoomreset")).to_have_text("2×")
@@ -60,13 +63,16 @@ def browser_checks(engine, page, recording, temp, shots):
     loc("#seek").press("ArrowRight")
     loc("#analyze").click()
     states("Complete")
+    loc("#viewResults").click()
+    expect(loc("#measureTitle")).to_be_focused()
+    expect(loc("#tiles")).to_contain_text("Variation in cycle length")
     assert len(loc("#measureRows tr").all()) == 13
     expect(loc("#tiles")).to_contain_text("HNR")
     expect(loc("#wavnote")).to_contain_text("Analyzed")
     loc("#plot").hover()
     loc("#title").hover()
     shot("analyzed")
-    loc("#full summary").click()
+    expect(loc("#full")).not_to_have_attribute("open", "")
     with page.expect_download() as download:
         loc("#csv").click()
     file = temp / f"{engine}-measurements.csv"
@@ -79,6 +85,8 @@ def browser_checks(engine, page, recording, temp, shots):
         r["wav_sha256"] == hashlib.sha256(recording.read_bytes()).hexdigest()
         for r in values
     )
+    loc("#full summary").click()
+    expect(loc("#measureRows tr").first).to_be_visible()
     loc("#full summary").click()
     loc("details").filter(has=loc("#settings")).locator("summary").click()
     expect(loc("#settings")).to_contain_text("60–600")
@@ -98,9 +106,12 @@ def browser_checks(engine, page, recording, temp, shots):
     ):
         loc("#file").set_input_files(temp / file)
         states("Ready")
+        expect(loc("#csv")).to_be_hidden()
+        expect(loc("#viewResults")).to_be_hidden()
         expect(loc("#full")).to_be_hidden()
         loc("#analyze").click()
         states("Retake")
+        expect(loc("#record")).to_have_attribute("aria-label", "Record again")
         expect(loc("#feedback")).to_contain_text(message)
         if file == "silence.wav":
             shot("retake")
@@ -137,6 +148,9 @@ def browser_checks(engine, page, recording, temp, shots):
         a["y"] + a["height"] <= b["y"] + 1 for a, b in itertools.pairwise(panels)
     ), panels
     shot("phone_empty")
+    for selector in ("#upload", "#play", "#plus"):
+        bounds = loc(selector).bounding_box()
+        assert min(bounds["width"], bounds["height"]) >= 44, (selector, bounds)
     loc("#file").set_input_files(recording)
     states("Ready")
     loc("#analyze").click()

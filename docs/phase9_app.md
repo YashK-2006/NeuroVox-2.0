@@ -16,9 +16,9 @@ Open http://127.0.0.1:8509. Allow microphone access in the browser and operating
 
 ## Voice Analysis
 
-1. Record a comfortable sustained “ah” in a quiet room or choose **Upload WAV**. The recorder uses the browser’s microphone stream and an AudioWorklet to assemble mono PCM WAV in memory. The timer shows elapsed time. Recording stops at 30 seconds, or when the user presses Stop.
-2. Listen back. Hover over the waveform to read amplitude and time. Use the zoom buttons, drag horizontally to pan, or focus the chart and press +/− and the arrow keys. The playback slider seeks within the original clip.
-3. Choose **Analyze sample**. The shaded interval with dashed edges identifies the samples presented to Praat. The table and CSV include each computed measurement. Unavailable values are labelled explicitly. Clear or replace the sample to remove that result.
+1. Record a comfortable sustained “ah” in a quiet room or choose **Upload WAV**. While recording, the meter shows the recent microphone signal level in dBFS and gives guidance if it is very quiet or near full scale. Stop keeps the sample for playback. **Discard recording** clears it. Recording stops automatically at 30 seconds.
+2. Listen back. A marker tracks playback on the waveform. Hover to read amplitude and time. Use the zoom buttons, drag horizontally to pan, or focus the chart and press +/− and the arrow keys. The playback slider seeks within the original clip.
+3. Choose **Analyze sample**, then **View measurements** to jump to the results. The shaded interval with dashed edges identifies the samples presented to Praat. **Export CSV** downloads all measurements directly from the results header. Unavailable values are labelled explicitly. Clear or replace the sample to remove that result.
 4. Optional session history stores measurements under a pseudonymous profile after explicit consent. Changes are relative to that profile’s first saved measurements. **Forget profile history** removes those entries. Clear sample discards the active audio and analysis. Audio and profile history use volatile session memory. CSV export is a user-initiated download.
 
 ## What is measured

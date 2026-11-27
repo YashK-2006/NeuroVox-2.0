@@ -61,10 +61,15 @@ def probe(pw, mode, wave):
                 or "Device permission request did not complete within 10 s",
             }
         page.wait_for_timeout(3100)
+        expect(loc("#inputLevel")).to_be_visible()
+        if mode == "virtual":
+            expect(loc("#levelTip")).to_have_text("Picking up sound", timeout=4000)
+            assert -60 < int(loc("#levelMeter").get_attribute("aria-valuenow")) <= 0
         label = page.evaluate("window.testTrack.label")
         timer = loc("#timer").inner_text()
         loc("#record").click()
         expect(loc("#status")).to_have_text("Ready", timeout=12000)
+        expect(loc("#inputLevel")).to_be_hidden()
         expect(loc("#play")).to_be_enabled()
         assert page.evaluate("window.testTrack.readyState") == "ended"
         assert float(loc("#length").inner_text().split()[0]) > 1

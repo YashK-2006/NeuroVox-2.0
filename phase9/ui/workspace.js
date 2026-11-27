@@ -10,6 +10,8 @@ const icons = {
   shield: '<path d="m12 2 8 3v6c0 5-4 8-8 11-4-3-8-6-8-11V5zM12 8v5m0 3h.01"/>',
   play: '<path d="m8 4 12 8-12 8z"/>',
   pause: '<path d="M8 5v14m8-14v14"/>',
+  lock: '<rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 018 0v3"/>',
+  down: '<path d="M12 4v15m-6-6 6 6 6-6"/>',
   download: '<path d="M12 3v12m-4-4 4 4 4-4M4 17v3h16v-3"/>',
 };
 const svg = (key) =>
@@ -147,7 +149,13 @@ function makeWorkspace(root, emit) {
     alive = true;
   const history = new Map(),
     keyNames = ["Jitter", "Shimmer", "HNR", "NHR"],
-    units = ["%", "%", "dB", "ratio"];
+    units = ["%", "%", "dB", "ratio"],
+    meanings = [
+      "Variation in cycle length",
+      "Variation in cycle amplitude",
+      "Harmonics relative to noise",
+      "Noise relative to harmonics",
+    ];
   const saved = new Set();
   function status(next, message = "") {
     state = next;
@@ -164,6 +172,18 @@ function makeWorkspace(root, emit) {
     $("status").textContent = names[next];
     $("status").dataset.state = next;
     $("feedback").textContent = message;
+    $("feedback").dataset.issue = String(next === "retake");
+    $("privacyNote").hidden = next !== "waiting";
+    $("inputLevel").hidden = next !== "recording";
+    $("analyze").hidden = !["ready", "analyzing"].includes(next);
+    $("viewResults").hidden = next !== "complete";
+    $("clear").hidden = next === "waiting";
+    $("clear").textContent =
+      next === "recording"
+        ? "Discard recording"
+        : next === "requesting"
+          ? "Cancel"
+          : "Clear sample";
     const busy = ["requesting", "loading", "analyzing"].includes(next);
     $("analyze").disabled = next !== "ready";
     $("analyze").querySelector("span").textContent =
@@ -177,21 +197,34 @@ function makeWorkspace(root, emit) {
         ? "Stop recording"
         : next === "requesting"
           ? "Requesting access…"
-          : "Start recording";
-    $("record").setAttribute(
-      "aria-label",
-      next === "recording" ? "Stop recording" : "Start recording",
-    );
+          : next === "retake"
+            ? "Record again"
+            : sample
+              ? "Record new sample"
+              : "Start recording";
+    $("record").setAttribute("aria-label", $("recLabel").textContent);
     $("status").setAttribute("aria-busy", String(busy));
     $("plotempty").hidden = !!sample;
     $("plotempty").innerHTML =
       svg("wave") +
       (next === "recording" ? "Recording audio" : "Waiting for audio");
   }
+  function updatePlayhead() {
+    const head = $("playhead");
+    const fraction = sample
+      ? ((audio.currentTime - offset) * zoom) / sample.duration
+      : -1;
+    head.hidden =
+      !sample || audio.currentTime <= 0 || fraction < 0 || fraction > 1;
+    if (!head.hidden)
+      head.style.left = 45 + fraction * (plot.clientWidth - 55) + "px";
+  }
   function playbackUI() {
     const t = audio.currentTime || 0;
     $("playtime").textContent = clock(t);
     $("seek").value = t;
+    $("seek").setAttribute("aria-valuetext", t.toFixed(1) + " seconds");
+    updatePlayhead();
     $("play").innerHTML = svg(audio.paused ? "play" : "pause");
     $("play").setAttribute(
       "aria-label",
@@ -213,7 +246,7 @@ function makeWorkspace(root, emit) {
     $("hover").hidden = true;
     $("play").disabled = $("seek").disabled = true;
     $("length").textContent = "0:00";
-    $("timer").textContent = "00:00";
+    $("timer").textContent = "Microphone";
     $("wavnote").textContent = "Listen back before analyzing.";
     $("plotempty").hidden = false;
     $("full").open = false;
@@ -305,6 +338,10 @@ function makeWorkspace(root, emit) {
     measurements();
     chart();
   }
+  $("viewResults").onclick = () => {
+    $("measureTitle").focus({ preventScroll: true });
+    $("measureTitle").scrollIntoView({ block: "start" });
+  };
   function chart() {
     const s = paintSize(plot);
     if (!s) return;
@@ -417,6 +454,7 @@ function makeWorkspace(root, emit) {
     $("plus").disabled = !pcm || zoom >= 32;
     $("minus").disabled = $("zoomreset").disabled = !pcm || zoom <= 1;
     $("zoomreset").textContent = zoom + "×";
+    updatePlayhead();
   }
   function changeZoom(z) {
     const old = zoom;
@@ -477,7 +515,10 @@ function makeWorkspace(root, emit) {
     audio.onplay =
     audio.onended =
       playbackUI;
-  $("seek").oninput = () => (audio.currentTime = Number($("seek").value));
+  $("seek").oninput = () => {
+    audio.currentTime = Number($("seek").value);
+    playbackUI();
+  };
   $("upload").onclick = () => $("file").click();
   $("file").onchange = (e) => {
     const f = e.target.files[0];
@@ -501,6 +542,30 @@ function makeWorkspace(root, emit) {
     r.node?.disconnect();
     r.stream?.getTracks().forEach((t) => t.stop());
     if (r.ctx?.state !== "closed") r.ctx?.close().catch(() => {});
+  }
+  function inputLevel(r) {
+    const db =
+      r.frames && r.power ? 10 * Math.log10(r.power / r.frames) : -Infinity;
+    const display = Number.isFinite(db) ? Math.round(db) + " dBFS" : "Silence";
+    const level = Math.max(-60, Math.min(0, db));
+    const clipping = r.frames > 0 && r.loud / r.frames >= 0.005;
+    const tip = !r.frames
+      ? "Listening for input…"
+      : clipping
+        ? "Near full scale · Move a little farther away."
+        : db < -50
+          ? "Very quiet · Move closer or check the microphone."
+          : "Picking up sound";
+    $("levelValue").textContent = display;
+    $("levelMeter").style.setProperty(
+      "--level",
+      ((level + 60) / 60) * 100 + "%",
+    );
+    $("levelMeter").setAttribute("aria-valuenow", String(Math.round(level)));
+    $("levelMeter").setAttribute("aria-valuetext", display);
+    $("inputLevel").dataset.high = String(clipping);
+    if ($("levelTip").textContent !== tip) $("levelTip").textContent = tip;
+    r.frames = r.power = r.loud = 0;
   }
   async function start() {
     if (recording) {
@@ -572,6 +637,9 @@ function makeWorkspace(root, emit) {
         chunks: [],
         rate: ctx.sampleRate,
         n: 0,
+        frames: 0,
+        power: 0,
+        loud: 0,
       };
       recording = r;
       node.port.onmessage = (e) => {
@@ -580,15 +648,23 @@ function makeWorkspace(root, emit) {
         const chunk = e.data.subarray(0, Math.min(left, e.data.length));
         r.chunks.push(chunk);
         r.n += chunk.length;
+        r.frames += chunk.length;
+        for (const x of chunk) {
+          r.power += x * x;
+          if (Math.abs(x) >= 0.99) r.loud++;
+        }
         if (r.n >= r.rate * 30) start();
       };
       source.connect(node);
       node.connect(mute);
       mute.connect(ctx.destination);
       status("recording");
+      $("timer").textContent = "0:00 / 0:30";
+      inputLevel(r);
       r.timer = setInterval(() => {
         $("timer").textContent = clock(r.n / r.rate) + " / 0:30";
-      }, 100);
+        inputLevel(r);
+      }, 200);
       stream.getAudioTracks()[0].onended = () => {
         if (recording === r) {
           disposeMic();
@@ -633,12 +709,19 @@ function makeWorkspace(root, emit) {
       const val = result?.rows.find((r) => r.name === name)?.value;
       const strong = element("strong", result ? format(val) : "—");
       if (result && val == null) strong.style.fontSize = "12px";
-      tile.append(element("small", name), strong, element("span", units[i]));
+      const value = element("div");
+      value.className = "tile-value";
+      value.append(strong);
+      if (val != null) value.append(element("span", units[i]));
+      tile.append(element("small", name), value, element("p", meanings[i]));
       $("tiles").append(tile);
     });
     $("measureRows").replaceChildren();
     $("full").hidden = !result;
+    $("csv").hidden = !result;
     if (result) {
+      $("full").querySelector("summary").textContent =
+        "All " + result.rows.length + " measurements";
       result.rows.forEach((r) =>
         row($("measureRows"), [r.name, format(r.value), r.unit]),
       );
@@ -650,7 +733,7 @@ function makeWorkspace(root, emit) {
         " s";
     } else
       $("measureNote").textContent =
-        "Analyze a sample to see its measurements.";
+        "Values appear after you analyze a sample.";
     historyUI();
   }
   $("csv").onclick = () => {
@@ -749,6 +832,7 @@ function makeWorkspace(root, emit) {
     historyUI();
   };
   function nav(next) {
+    const changed = view !== next;
     view = next;
     const v = view === "voice";
     $("voicePage").hidden = !v;
@@ -764,7 +848,8 @@ function makeWorkspace(root, emit) {
       audio.pause();
       if (recording || state === "requesting") clear();
     } else chart();
-    window.scrollTo({ top: 0, behavior: "instant" });
+    if (changed) $("title").focus({ preventScroll: true });
+    root.querySelector(".top").scrollIntoView({ block: "start" });
   }
   $("voiceNav").onclick = () => nav("voice");
   $("brand").onclick = (e) => {

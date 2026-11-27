@@ -368,6 +368,10 @@ i svg {
   display: block;
   font-size: 14px;
 }
+.record-label {
+  cursor: pointer;
+  padding: 6px 0;
+}
 .recrow small {
   font:
     12px/1.5 ui-monospace,
@@ -421,6 +425,56 @@ i svg {
   align-items: center;
   gap: 13px;
   margin-top: auto;
+  min-height: 52px;
+  flex-wrap: wrap;
+}
+.privacy-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #b8c7dc;
+  font-size: 13px;
+}
+.privacy-note i {
+  color: #8cb8b9;
+}
+.input-level {
+  border: 1px solid #7897ba44;
+  border-radius: 12px;
+  background: #101b2a;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+}
+.level-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+}
+#levelValue {
+  color: var(--cyan);
+  font-variant-numeric: tabular-nums;
+}
+.level-track {
+  margin: 8px 0;
+  background: #354157;
+  border-radius: 5px;
+  height: 7px;
+  overflow: hidden;
+}
+.level-track span {
+  display: block;
+  width: var(--level, 0%);
+  height: 100%;
+  background: var(--teal);
+}
+.input-level[data-high="true"] .level-track span {
+  background: #ffb29d;
+}
+#levelTip {
+  font-size: 12px;
+  color: #ced9ea;
 }
 .analyze {
   font-size: 14px;
@@ -447,6 +501,12 @@ i svg {
 }
 .feedback:empty {
   display: none;
+}
+.feedback[data-issue="true"]:not(:empty) {
+  padding: 10px 13px;
+  border-inline-start: 3px solid #f2a68f;
+  border-radius: 3px 9px 9px 3px;
+  background: #5a343d54;
 }
 .wavepanel {
   background: linear-gradient(140deg, #19263cf7, #121d2efb);
@@ -484,6 +544,21 @@ i svg {
   height: 100%;
   display: block;
   touch-action: pan-y;
+}
+#playhead {
+  position: absolute;
+  top: 10px;
+  bottom: 30px;
+  width: 2px;
+  background: #f2f8ff;
+  pointer-events: none;
+}
+#playhead::before {
+  content: "";
+  position: absolute;
+  left: -3px;
+  border: 4px solid transparent;
+  border-top-color: #f2f8ff;
 }
 #plotempty {
   position: absolute;
@@ -549,6 +624,7 @@ i svg {
   margin-top: 9px;
   color: #b5c3d8;
   font-size: 12px;
+  overflow-wrap: anywhere;
 }
 .wavepanel audio {
   display: none;
@@ -579,6 +655,38 @@ i svg {
 .tile span {
   font-size: 11px;
   color: #9cabc1;
+}
+.tile-value {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.tile-value span {
+  color: #bbc9db;
+  font-size: 13px;
+}
+.tile p {
+  margin-top: 3px;
+  color: #bdcadc;
+  font-size: 12px;
+  line-height: 1.35;
+}
+.export {
+  flex: none;
+  padding: 7px 11px;
+  border: 1px solid #59887f;
+  background: #173735;
+  color: #b7f7e8;
+  font-size: 13px;
+  font-weight: 600;
+}
+#measureTitle {
+  scroll-margin-top: 18px;
+}
+#measureTitle:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 4px;
 }
 #measureNote {
   font-size: 12px;
@@ -689,6 +797,13 @@ td {
 .historical .guide {
   max-width: 780px;
 }
+.studyfinding {
+  margin-top: 14px;
+  padding-left: 12px;
+  border-left: 2px solid #86a9de;
+  color: #d7e2f2;
+  font-size: 14px;
+}
 .cohorts {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -783,7 +898,7 @@ td {
     font-size: 20px;
   }
   .intro {
-    min-height: 144px;
+    min-height: 115px;
   }
   .intro p {
     max-width: 79%;
@@ -816,7 +931,38 @@ td {
     margin: 19px 0;
   }
   .tiles {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .tile {
+    padding: 10px 12px;
+  }
+  .record-label {
+    min-height: 44px;
+  }
+  .upload,
+  .analyze,
+  .quiet,
+  .switch button,
+  .zooms button,
+  .export,
+  .player button,
+  .link,
+  summary {
+    min-height: 44px;
+  }
+  summary {
+    align-content: center;
+  }
+  .zooms button,
+  .player button {
+    min-width: 44px;
+  }
+  .player input {
+    height: 44px;
+  }
+  .player {
+    padding-block: 2px;
   }
   .tile strong {
     font-size: 20px;

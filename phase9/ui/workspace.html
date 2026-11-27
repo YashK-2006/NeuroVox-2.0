@@ -14,7 +14,7 @@
   </header>
   <section class="intro">
     <div>
-      <h1 id="title">Voice analysis</h1>
+      <h1 id="title" tabindex="-1">Voice analysis</h1>
       <p id="subtitle">
         Capture a sustained vowel and explore its acoustic measurements.
       </p>
@@ -37,10 +37,10 @@
           <button class="record glass" id="record" aria-label="Start recording">
             <span></span>
           </button>
-          <div>
+          <label class="record-label" for="record">
             <strong id="recLabel">Start recording</strong
-            ><small id="timer">00:00</small>
-          </div>
+            ><small id="timer">Microphone</small>
+          </label>
           <button class="glass upload" id="upload">
             <i data-icon="upload"></i>Upload WAV</button
           ><input
@@ -50,11 +50,34 @@
             hidden
           />
         </div>
+        <div class="input-level" id="inputLevel" hidden>
+          <div class="level-heading">
+            <strong>Microphone level</strong><span id="levelValue"></span>
+          </div>
+          <div
+            class="level-track"
+            id="levelMeter"
+            role="meter"
+            aria-label="Microphone input level in dBFS"
+            aria-valuemin="-60"
+            aria-valuemax="0"
+            aria-valuenow="-60"
+          >
+            <span></span>
+          </div>
+          <p id="levelTip" role="status"></p>
+        </div>
         <p class="feedback" id="feedback" role="status"></p>
         <div class="actions">
+          <span id="privacyNote" class="privacy-note"
+            ><i data-icon="lock"></i>Audio stays in this local session.</span
+          >
           <button class="analyze" id="analyze" disabled>
             <i data-icon="scan"></i><span>Analyze sample</span></button
-          ><button id="clear" class="quiet" disabled>Clear sample</button>
+          ><button class="analyze" id="viewResults" hidden>
+            View measurements <i data-icon="down"></i>
+          </button>
+          <button id="clear" class="quiet" disabled>Clear sample</button>
         </div>
       </section>
       <section class="panel wavepanel">
@@ -76,6 +99,7 @@
             role="img"
             aria-label="Amplitude versus time waveform. Use plus and minus to zoom and arrow keys to pan."
           ></canvas>
+          <div id="playhead" aria-hidden="true" hidden></div>
           <div id="plotempty"><i data-icon="wave"></i>Waiting for audio</div>
           <output id="hover" hidden></output>
         </div>
@@ -101,8 +125,10 @@
     <div class="resultgrid">
       <section class="panel">
         <div class="paneltop">
-          <h2>Acoustic measurements</h2>
-          <i class="subicon" data-icon="sliders"></i>
+          <h2 id="measureTitle" tabindex="-1">Acoustic measurements</h2>
+          <button id="csv" class="export" hidden>
+            <i data-icon="download"></i>Export CSV
+          </button>
         </div>
         <div class="tiles" id="tiles"></div>
         <div id="measureNote">Analyze a sample to see its measurements.</div>
@@ -120,9 +146,6 @@
               <tbody id="measureRows"></tbody>
             </table>
           </div>
-          <button id="csv" class="secondary">
-            <i data-icon="download"></i>Download CSV
-          </button>
         </details>
         <details>
           <summary>Extraction settings</summary>
@@ -174,9 +197,13 @@
         <span class="status">Phase 8</span>
       </div>
       <p class="guide">
-        Historical UCI telemonitoring study. T1 estimates current motor
-        severity. T2 estimates change about 28 days ahead. Lower mean absolute
-        error (MAE) is better.
+        T1 estimates current motor severity. T2 estimates change about 28 days
+        ahead. Mean absolute error (MAE) is measured in motor UPDRS points.
+        Lower values indicate smaller errors.
+      </p>
+      <p class="studyfinding">
+        On the test cohort, the frozen models missed the registered improvement
+        threshold for both tasks.
       </p>
       <div id="cohorts"></div>
     </div>
@@ -201,9 +228,8 @@
       </div>
     </div>
     <p class="studyfoot">
-      The frozen models missed both registered test comparisons. T2 produced a
-      constant prediction. The released motor scores are interpolated between
-      clinical assessments.
+      T2 produced a constant prediction. The released motor scores are
+      interpolated between clinical assessments.
     </p>
   </section>
   <footer class="foot">
