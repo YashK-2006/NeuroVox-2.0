@@ -1,0 +1,24 @@
+source,partition,group,timing,clips,usable_clips,people
+SYNTHETIC FIXTURE,test,PD,before,9,9,2
+SYNTHETIC FIXTURE,test,PD,missing,1,1,1
+SYNTHETIC FIXTURE,test,PD,no PD medication,5,2,1
+SYNTHETIC FIXTURE,test,PD,other time,3,3,2
+SYNTHETIC FIXTURE,test,control,after,12,12,2
+SYNTHETIC FIXTURE,test,control,before,6,6,1
+SYNTHETIC FIXTURE,test,control,missing,2,2,1
+SYNTHETIC FIXTURE,test,control,no PD medication,5,5,1
+SYNTHETIC FIXTURE,test,control,other time,1,1,1
+SYNTHETIC FIXTURE,train,PD,after,19,18,4
+SYNTHETIC FIXTURE,train,PD,before,13,13,2
+SYNTHETIC FIXTURE,train,PD,missing,17,17,3
+SYNTHETIC FIXTURE,train,PD,no PD medication,6,6,2
+SYNTHETIC FIXTURE,train,PD,other time,10,10,1
+SYNTHETIC FIXTURE,train,control,after,6,6,2
+SYNTHETIC FIXTURE,train,control,before,18,16,3
+SYNTHETIC FIXTURE,train,control,missing,11,11,2
+SYNTHETIC FIXTURE,train,control,no PD medication,3,3,2
+SYNTHETIC FIXTURE,train,control,other time,18,17,3
+SYNTHETIC FIXTURE,validation,PD,no PD medication,10,10,1
+SYNTHETIC FIXTURE,validation,PD,other time,5,5,1
+SYNTHETIC FIXTURE,validation,control,missing,5,5,1
+SYNTHETIC FIXTURE,validation,control,no PD medication,10,10,1

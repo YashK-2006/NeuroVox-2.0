@@ -1,0 +1,4 @@
+-r requirements-screening.txt
+synapseclient==4.15.0
+matplotlib==3.11.2
+av==19.0.2

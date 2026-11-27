@@ -1,0 +1,16 @@
+{
+  "acoustic": {
+    "C": 0.01,
+    "threshold": 0.0
+  },
+  "age_sex": {
+    "C": 0.1,
+    "age_median": 51.0,
+    "threshold": 0.5
+  },
+  "dummy": {
+    "C": null,
+    "threshold": 0.0
+  },
+  "source": "SYNTHETIC FIXTURE"
+}

@@ -1,0 +1,58 @@
+{
+  "aggregate_hashes": {
+    "cohort_audit.json": "5acdaeef8186f37da540c13f1f9dc2878724ef42a5e9e07c581a66b5c0397d05",
+    "cohort_counts.csv": "485527d294be031ea2442d085e26191c50926af06fa4e7199a7b8d0c22cae8ea",
+    "feature_schema.json": "b1dc8b4ad0f0fd408d00804cc94525f3ed520fc2197a29c4b107b4026e68d423",
+    "frozen_choices.json": "a0868865deef0775374c28afe2e431132bdfb691fa55c1c5627b4296be65cbf5",
+    "medication_timing.csv": "2dd2133f2f85f80eebb7c3678329e7e7d88a77546d4d49976d616594088653ef",
+    "metrics.csv": "4ef5dde800a8cd241e250c58859bd19f24cd1db68a35fbbba3cf2e1160b15d76",
+    "model_card.md": "62bc3ee1b1a764fd0063585a7e827a738e2c5a4341e0a2e7a5bcfd7d7fda94f5",
+    "quality_exclusions.png": "7a59e01f55563153fb3e15257d76f8b6af5176203a26315d8dde4bc0eb52e62a",
+    "quality_outcomes.csv": "c5ea86385b7f949f3baabaca2dc56c3c3d43d91b87c5fef6272940743e622254",
+    "recording_days.csv": "8bb6918a2807997667e1839c7f844ad7409ca3c321d701b120bf983175ff8203",
+    "recording_days.png": "95129decf6cbd7a47bef267aa09931ff8a096962d4ae9e7b9def04cf711c32a7",
+    "report.md": "7a3fc2749767b13b0d986bda389c5c38df8f476bc307bb086b5946fc77e66ab6",
+    "score_variation.png": "0385d1e69de23c345297fb0da06e1426269079ecc49dab3b09732be2c3c8e186",
+    "survey_feasibility.json": "85a117aedaa0b2d7ad0391b2f3e72956a0533fd14606d39937ef617499c49c01",
+    "survey_items.csv": "6c71d30cad42f9a03bebdea7b7b4a0ac801857a153bb8ad07c6520cec9a4055f",
+    "switching.csv": "21c6c6fe9a3ed446a93a4111f0a5f1e6ccbff50a53b24de8c2c16a22295b807b",
+    "verification.json": "82dac943fb2bf20a117b847ee36307b71cbbb3c644fc063f19ce3020f4a525fe",
+    "within_person_sd.csv": "06b88873bdc12f0009840ac171175ae75a6dcaba5ffef3695f8fe72d7ad43962"
+  },
+  "app_reference_parity": {
+    "app_result": "Screening unavailable",
+    "bit_identical_model_inputs": 11,
+    "browser_version": "158.0.8127.37",
+    "classification_performed": false,
+    "measurement_rows_equal": 13,
+    "reference_wav_sha256": "f9d940f2c177b059e8fc7d5ead1e38beee4a614f156234fea3c254e9d3aafab7",
+    "segment_sample_bounds": [
+      59528,
+      203528
+    ]
+  },
+  "fixture_audio_files_opened": 191,
+  "fixture_candidate_events": 195,
+  "fixture_usable_clips": 188,
+  "physical_device_or_patient_validation": false,
+  "private_outputs_excluded_from_shared_directory": true,
+  "public_schema_access": "no authenticated Synapse session",
+  "real_clips_processed": 0,
+  "real_speakers_processed": 0,
+  "run_type": "synthetic data plus an unrelated public reference WAV",
+  "source_commit_before_work": "65b522541311e07822315854478036ec3cc8315a",
+  "tests_passed": 14,
+  "two_fresh_runs": {
+    "aggregate_files_compared": 18,
+    "aggregate_outputs_byte_identical": true,
+    "batch_sizes": [
+      32,
+      13
+    ],
+    "model_bundle_byte_identical": true,
+    "private_predictions_byte_identical": true,
+    "seed": 42,
+    "split_byte_identical": true
+  },
+  "uci_phase8_verifier_passed_locked": true
+}

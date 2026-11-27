@@ -1,0 +1,73 @@
+{
+  "extractor": "phase9.acoustics.analyze via screening.features.extract",
+  "fields": [
+    {
+      "input": true,
+      "name": "Jitter",
+      "unit": "%"
+    },
+    {
+      "input": true,
+      "name": "Jitter (absolute)",
+      "unit": "\u00b5s"
+    },
+    {
+      "input": true,
+      "name": "Jitter (RAP)",
+      "unit": "%"
+    },
+    {
+      "input": true,
+      "name": "Jitter (PPQ5)",
+      "unit": "%"
+    },
+    {
+      "input": false,
+      "name": "Jitter (DDP)",
+      "unit": "%"
+    },
+    {
+      "input": true,
+      "name": "Shimmer",
+      "unit": "%"
+    },
+    {
+      "input": true,
+      "name": "Shimmer (dB)",
+      "unit": "dB"
+    },
+    {
+      "input": true,
+      "name": "Shimmer (APQ3)",
+      "unit": "%"
+    },
+    {
+      "input": true,
+      "name": "Shimmer (APQ5)",
+      "unit": "%"
+    },
+    {
+      "input": true,
+      "name": "Shimmer (APQ11)",
+      "unit": "%"
+    },
+    {
+      "input": false,
+      "name": "Shimmer (DDA)",
+      "unit": "%"
+    },
+    {
+      "input": true,
+      "name": "HNR",
+      "unit": "dB"
+    },
+    {
+      "input": true,
+      "name": "NHR",
+      "unit": "ratio"
+    }
+  ],
+  "positive_class": "PD",
+  "unavailable_input": "abstain",
+  "version": "mpower-app-v1"
+}

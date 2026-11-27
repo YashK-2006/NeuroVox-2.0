@@ -1,0 +1,14 @@
+source,partition,group,outcome,clips
+SYNTHETIC FIXTURE,test,PD,clipping,1
+SYNTHETIC FIXTURE,test,PD,low_level,1
+SYNTHETIC FIXTURE,test,PD,unverified_vowel,1
+SYNTHETIC FIXTURE,test,PD,usable,15
+SYNTHETIC FIXTURE,test,control,usable,26
+SYNTHETIC FIXTURE,train,PD,missing_file,1
+SYNTHETIC FIXTURE,train,PD,usable,64
+SYNTHETIC FIXTURE,train,control,duplicate_handle,1
+SYNTHETIC FIXTURE,train,control,invalid_timestamp,1
+SYNTHETIC FIXTURE,train,control,missing_handle,1
+SYNTHETIC FIXTURE,train,control,usable,53
+SYNTHETIC FIXTURE,validation,PD,usable,15
+SYNTHETIC FIXTURE,validation,control,usable,15

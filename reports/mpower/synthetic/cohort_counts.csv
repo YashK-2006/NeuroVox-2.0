@@ -1,0 +1,17 @@
+source,partition,group,stage,people,clips,patient_days,median_clips,median_days,people_2days,people_5days,people_10days,pass_fraction
+SYNTHETIC FIXTURE,all,PD,candidate,20,98,90,5.0,3.5,15,10,5,1.0
+SYNTHETIC FIXTURE,all,PD,usable,20,94,90,4.0,3.5,15,10,5,0.9591836734693877
+SYNTHETIC FIXTURE,all,control,candidate,20,97,90,4.5,3.5,15,10,5,1.0
+SYNTHETIC FIXTURE,all,control,usable,20,94,90,4.0,3.5,15,10,5,0.9690721649484536
+SYNTHETIC FIXTURE,test,PD,candidate,6,18,13,2.5,2.0,4,1,0,1.0
+SYNTHETIC FIXTURE,test,PD,usable,6,15,13,2.0,2.0,4,1,0,0.8333333333333334
+SYNTHETIC FIXTURE,test,control,candidate,6,26,25,3.5,3.5,5,3,1,1.0
+SYNTHETIC FIXTURE,test,control,usable,6,26,25,3.5,3.5,5,3,1,1.0
+SYNTHETIC FIXTURE,train,PD,candidate,12,65,62,5.0,5.0,9,7,4,1.0
+SYNTHETIC FIXTURE,train,PD,usable,12,64,62,5.0,5.0,9,7,4,0.9846153846153847
+SYNTHETIC FIXTURE,train,control,candidate,12,56,50,3.5,2.0,8,5,3,1.0
+SYNTHETIC FIXTURE,train,control,usable,12,53,50,2.5,2.0,8,5,3,0.9464285714285714
+SYNTHETIC FIXTURE,validation,PD,candidate,2,15,15,7.5,7.5,2,2,1,1.0
+SYNTHETIC FIXTURE,validation,PD,usable,2,15,15,7.5,7.5,2,2,1,1.0
+SYNTHETIC FIXTURE,validation,control,candidate,2,15,15,7.5,7.5,2,2,1,1.0
+SYNTHETIC FIXTURE,validation,control,usable,2,15,15,7.5,7.5,2,2,1,1.0

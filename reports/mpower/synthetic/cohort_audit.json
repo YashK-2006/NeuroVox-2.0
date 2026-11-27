@@ -1,0 +1,19 @@
+{
+  "absent_diagnosis": 1,
+  "conflicting_diagnosis": 1,
+  "linked_rows": 196,
+  "metadata_duplicate_handle": 1,
+  "metadata_duplicate_record": 1,
+  "metadata_invalid_timestamp": 1,
+  "metadata_missing_handle": 1,
+  "missing_survey_id": 0,
+  "missing_voice_id": 1,
+  "no_demographic_join": 1,
+  "source": "SYNTHETIC FIXTURE",
+  "survey_people_PD": 20,
+  "survey_people_absent_diagnosis": 1,
+  "survey_people_conflicting_diagnosis": 1,
+  "survey_people_control": 20,
+  "survey_rows": 43,
+  "voice_rows": 200
+}

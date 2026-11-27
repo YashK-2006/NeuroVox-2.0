@@ -1,0 +1,17 @@
+{
+  "complete_item_rows": 66,
+  "complete_people": 40,
+  "conflicting_id_rows": 0,
+  "dated_rows": 67,
+  "exact_duplicate_rows": 0,
+  "first_date": "2020-01-01",
+  "last_date": "2020-02-03",
+  "pair_and_both_days_voice_people": 20,
+  "pair_and_origin_voice_people": 26,
+  "people_with_24_32_day_pair": 26,
+  "people_with_same_day_voice": 40,
+  "repeated_complete_people": 26,
+  "source": "SYNTHETIC FIXTURE",
+  "status": "available",
+  "survey_rows": 67
+}

@@ -1,0 +1,17 @@
+source,group,stage,days,people
+SYNTHETIC FIXTURE,PD,candidate,1,5
+SYNTHETIC FIXTURE,PD,candidate,2,5
+SYNTHETIC FIXTURE,PD,candidate,5,5
+SYNTHETIC FIXTURE,PD,candidate,10,5
+SYNTHETIC FIXTURE,PD,usable,1,5
+SYNTHETIC FIXTURE,PD,usable,2,5
+SYNTHETIC FIXTURE,PD,usable,5,5
+SYNTHETIC FIXTURE,PD,usable,10,5
+SYNTHETIC FIXTURE,control,candidate,1,5
+SYNTHETIC FIXTURE,control,candidate,2,5
+SYNTHETIC FIXTURE,control,candidate,5,5
+SYNTHETIC FIXTURE,control,candidate,10,5
+SYNTHETIC FIXTURE,control,usable,1,5
+SYNTHETIC FIXTURE,control,usable,2,5
+SYNTHETIC FIXTURE,control,usable,5,5
+SYNTHETIC FIXTURE,control,usable,10,5

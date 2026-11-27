@@ -1,0 +1,3 @@
+source,group,repeat_speakers,ever_switched,mean_adjacent_switch_fraction
+SYNTHETIC FIXTURE,PD,4,4,0.875
+SYNTHETIC FIXTURE,control,5,4,0.6333333333333333

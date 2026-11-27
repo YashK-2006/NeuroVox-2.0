@@ -1,0 +1,46 @@
+{
+  "all_candidate_rows_accounted_for": true,
+  "bootstrap_draws": 2000,
+  "code_sha256": {
+    "docs/mpower.md": "bc8282657a23921cf490f4331f77de1d3b05d4578cdc95130a53f5517aa05437",
+    "mpower/__init__.py": "fc6999caf7f4b9c6c0bc6935e23505b5667e32b0735a202e7230b2560cfda2bf",
+    "mpower/audio.py": "6ab6e37ee367347c0ddd1bac57a0e9ddd0fd6a7f4a269bbc430196ab01a60309",
+    "mpower/cohort.py": "03614562c03037c16a4e0635e3369d7e8145aa29342d75d878ec2c8368809a79",
+    "mpower/fixture.py": "41ee96b5b40dcd6a17654bee20b1e406155063cbd36e16268d049683d668a12e",
+    "mpower/models.py": "652ed70c4f072e8ab1b8614c7dffc56bb7cb60f61c8e9548465b589cdb2d88cf",
+    "mpower/source.py": "4a32b602ad655da7e81d976d7917f57f39fda302cf797304378ed1e91a2d572f",
+    "mpower/summaries.py": "8ce26537543e3105593ad71c497bfb14c361c81cd6975daf040a4bf52a5573b0",
+    "mpower/test_benchmark.py": "d2e85091c82493c4645b94803de20cefe46f35f7c3d82825ccb726999b8e7605",
+    "mpower/workflow.py": "72d0fb375e9cc40d4b952f6fcb63d62af9fba36bea25205f91b6d0fefc86b77c",
+    "phase9/acoustics.py": "0e0e1bc6b9d7169069f5993abe6594931149e7f3fa3477d56352bc330105166a",
+    "phase9/vowel.py": "8ea9f0d953b1ef43a5a1a6c445b676cb6d0f9f50bc0015b3e2a75fe4b56bc24f",
+    "phase9/vowel_model.json": "1ae87f042fd30ea5425759b5322ae059a84d73d1c4b125e0c22191f6cc1ec146",
+    "requirements-mpower.txt": "793a10e05ceb361b8004242bc99dc0858f294efd41e4dbdfe0891288576303fe",
+    "screening/features.py": "d341a2f37a718d6a73ebdd8bb4b6870a76575cb45099e91754a9defdfd21fdd6",
+    "screening/model.py": "58116d3391b55d5ad76664e8c8d8d7635d44087a6f79fb72f07c492857dbcec6",
+    "screening/schema_v1.json": "a04ce5ba5b0445e4f3b280fab2f2d5e90c6b3a2c578eb12e66b8794c39ab00ba"
+  },
+  "freeze_sha256": "2be32337448f30e91c1061a40d714a9c69e059e0fe74e04b52f5c749a758238c",
+  "model_reload_identical": true,
+  "pilot": {
+    "clips": 3,
+    "decoded": 2,
+    "usable": 2
+  },
+  "seed": 42,
+  "source": "SYNTHETIC FIXTURE",
+  "split_disjoint": true,
+  "versions": {
+    "av": "19.0.2",
+    "joblib": "1.6.0",
+    "matplotlib": "3.11.2",
+    "numpy": "2.5.5",
+    "pandas": "3.1.1",
+    "praat-parselmouth": "0.4.7",
+    "python": "3.12.16",
+    "scikit-learn": "1.9.1",
+    "scipy": "1.18.1",
+    "soundfile": "0.14.0",
+    "synapseclient": "4.15.0"
+  }
+}
