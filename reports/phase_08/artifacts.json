@@ -1,0 +1,66 @@
+{
+  "provenance": {
+    "base_commit": "5820d626d5b917ec2ac584f5c9aa5350f8aa88d7",
+    "pre_test_freeze_commit": "69b969530761a67fc6d9560bad4b01ef61d8db9d",
+    "data_sha256": "f2c7d5025dec4e92e7feae367a5f7ccf58789a10ac6b54bdf15976c599f9dd39",
+    "python": "3.12.16",
+    "libraries": {
+      "numpy": "2.5.4",
+      "pandas": "3.1.1",
+      "matplotlib": "3.11.2",
+      "Pillow": "13.0.0",
+      "scikit-learn": "1.9.1",
+      "scipy": "1.18.1",
+      "lightgbm": "4.7.0",
+      "joblib": "1.6.0",
+      "threadpoolctl": "3.8.0"
+    },
+    "input_sha256": {
+      "docs/phase7_protocol.md": "429530ceb9ba6768e07900250078e0b194873e17ee17a7ff29a7ef448d8b07c9",
+      "models/phase_05/frozen_config.json": "4db4a8d08a7b98c2b89d3b7696c3646cbcd47158b1a65e589d47ad5105d2b571",
+      "split_manifest.csv": "f0523392a406f164146f729e567ec8cfc32fffc17ccb53277ba50e58e077207d",
+      "data/processed/phase_03/train.csv": "6f6aee8a03f82a6fff3e109f54b99f5bfb2820f5f90725f862cf4452f974547b",
+      "models/phase_05/T2.joblib": "ff0324f3fc033634bb1741c8bbfcc38d78a6027d18da8360a0c48e474cb755aa",
+      "models/phase_05/T1.joblib": "1b546840e427c43d1d18cf28745534fbc8fd1694820e69b9a6dfa7c254e51a16",
+      "reports/phase_04/baselines.csv": "2a00dc64650b20a0b200c4d8057662b7ed8c02ee9c5e5e1a81e8616a2a3a7428",
+      "reports/phase_05/decision.csv": "e03f1b2ba5085f46851f5c2654dbd6da660a3ba451e0937da74d342cab8b1400",
+      "reports/phase_07/summary.csv": "ed295e9f86977abecea8e117a90570f4f60166a77c0ede13027c35caeaff22b1",
+      "reports/phase_03/partition_counts.csv": "103c2affe34cde4cef0b88d90f4a3a5488d55949fa868ebc8fcd655dc29d6566"
+    },
+    "source_sha256": {
+      "run_phase8.py": "036ffeb9f30190c8582c058ada3ffecb82896709710257219fcd071c196d12e6",
+      "phase8/evaluation.py": "2ea289f91d8bb3d406e0f1823f4391164a9a1fafdc2a09818cedc04caad6e01a",
+      "phase8/reporting.py": "2aab880ed450324c2b1d3723966ce1cd5cb2d3e8b5eae194d006b3603d08ec72"
+    },
+    "training_state_sha256": "5f5f140bb8a88503cf6e01e96be94931942f6b41ffd845daa7d7f4a193036460",
+    "phase8_protocol_sha256": "b971cd8e2cc0b7e651600dc60b3b2bc9e13fc87ae40ca5c602fb4e698e9c3edf",
+    "config": {
+      "seed": 42,
+      "comparators": {
+        "T2": "time",
+        "T1": "mean"
+      },
+      "bootstrap_draws": 2000,
+      "required_relative_improvement": 0.05,
+      "paired_ci_upper_below": 0,
+      "radii": {
+        "T1": 13.291123594646344,
+        "T2": 3.4421095571095575
+      },
+      "eligibility": "all and exact28",
+      "backend": "Agg"
+    }
+  },
+  "files": {
+    "reports/phase_08/intervals.csv": "3b59bb8ca65d8061dcb884ea0aece3269572ec34a1d067a3a6a6198bb6cb58f4",
+    "reports/phase_08/metrics.csv": "0d60bf2824f0798060712ccfcb6649f2c3aed8ef56ee2d8d1208a2b56decccbb",
+    "reports/phase_08/paired_comparisons.csv": "adc912b73fb555db92707a7a9dba94e1f1eac734bf8f24add061537d0e65209e",
+    "reports/phase_08/per_patient.csv": "ea68d7d57a7bb31657378739b555574f346a6814dada219e2918beaf1c957b83",
+    "reports/phase_08/predictions.csv": "60a99ce5528a0f9a856f64ee5faaa2fa62e185c8590db8957c836ae69d39b68a",
+    "reports/phase_08/report.md": "67061738a4f6cb49a0a5aae274dc571ad62968a969a08c828cebaad1890110fe",
+    "reports/phase_08/start.json": "6ccd0046e885146aaa906fafe88c0f6de5c32eafe43d5b6a58cf8a1f08d9936e",
+    "reports/phase_08/verification.json": "9384dc5f35e4a0705723455c05fbcedb499484ea7efc452a12b6d6e29b2f5f0c",
+    "reports/figures/phase_08/01_paired_mae.png": "8fcecb274b32759b5842c2630c71573e6dbadaad664762b1835e93ff7ccc1d28",
+    "reports/figures/phase_08/02_patient_coverage.png": "9d9898b490aad57f718905f900040df5e0aec3a6be84a01252d38da3ccf82b1e"
+  }
+}
