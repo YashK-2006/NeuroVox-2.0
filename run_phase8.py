@@ -26,9 +26,9 @@ from phase8.evaluation import COMPARATOR, fit_baselines, predict_partition, summ
 from phase8.reporting import OUT, FIG, render
 
 BASE="5820d626d5b917ec2ac584f5c9aa5350f8aa88d7"
-TAG="pre-test-freeze"
+TAG="pre-test-freeze-v2"
 PLAN="docs/phase8_protocol.md"
-STATE="models/phase_08/training_state.json"
+STATE="phase8/training_state.json"
 PARTITIONS=("test","validation")
 LOCK="PHASE8_UNLOCK"
 
@@ -66,8 +66,13 @@ def original_integrity():
 
 def require_freeze():
     tip=git("rev-parse",TAG)
-    if git("rev-parse","HEAD")!=tip or git("rev-parse",TAG+"^")!=BASE:
+    if git("rev-parse","HEAD")!=tip or git("rev-parse",TAG+"^")!=git("rev-parse","pre-test-freeze"):
         raise ValueError("Final evaluation requires the exact pre-test-freeze checkout")
+    if git("rev-parse","pre-test-freeze^")!=BASE:
+        raise ValueError("Initial freeze does not extend the Phase 7 tag")
+    for name, initial in ((STATE,"models/phase_08/training_state.json"),(PLAN,PLAN)):
+        if git("hash-object",name)!=git("rev-parse","pre-test-freeze:"+initial):
+            raise ValueError("Freeze correction changed registered parameters or analysis plan")
     subprocess.run(["git","diff","--quiet",tip,"--"],cwd=ROOT,check=True)
     return tip
 
