@@ -1,0 +1,21 @@
+{
+  "version": "neurovoz-sustained-a-v1",
+  "extractor": "phase9.acoustics.analyze/decode at phase-09",
+  "positive_class": "PD",
+  "unavailable_input": "abstain",
+  "fields": [
+    {"name":"Jitter","unit":"%","input":true},
+    {"name":"Jitter (absolute)","unit":"µs","input":true},
+    {"name":"Jitter (RAP)","unit":"%","input":true},
+    {"name":"Jitter (PPQ5)","unit":"%","input":true},
+    {"name":"Jitter (DDP)","unit":"%","input":false},
+    {"name":"Shimmer","unit":"%","input":true},
+    {"name":"Shimmer (dB)","unit":"dB","input":true},
+    {"name":"Shimmer (APQ3)","unit":"%","input":true},
+    {"name":"Shimmer (APQ5)","unit":"%","input":true},
+    {"name":"Shimmer (APQ11)","unit":"%","input":true},
+    {"name":"Shimmer (DDA)","unit":"%","input":false},
+    {"name":"HNR","unit":"dB","input":true},
+    {"name":"NHR","unit":"ratio","input":true}
+  ]
+}

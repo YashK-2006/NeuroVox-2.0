@@ -1,0 +1,119 @@
+{
+  "checked_at": "2026-11-27T16:27:39+05:30",
+  "source_commit_phase9": "617184e08486ff303ecde1fd3c5cc8ed06477730",
+  "host": "macOS-27.2.1-arm64-arm-64bit",
+  "software": {
+    "python": "3.12.16",
+    "praat-parselmouth": "0.4.7",
+    "soundfile": "0.14.0",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "pandas": "3.1.1",
+    "scikit-learn": "1.9.1",
+    "joblib": "1.6.0",
+    "streamlit": "1.67.0",
+    "playwright": "1.65.2"
+  },
+  "seed": 42,
+  "configuration_sha256": {
+    "screening/corpus.py": "8cd6066c93f2a441498280cc35f575af8e4b2c34c8ee7c911ab19d6994bcf279",
+    "screening/features.py": "d341a2f37a718d6a73ebdd8bb4b6870a76575cb45099e91754a9defdfd21fdd6",
+    "screening/model.py": "58116d3391b55d5ad76664e8c8d8d7635d44087a6f79fb72f07c492857dbcec6",
+    "screening/workflow.py": "bb885b3984c29637e825586d56e04b37d8ab8c04ca2077622a1b6c95fe23d35b",
+    "screening/schema_v1.json": "a04ce5ba5b0445e4f3b280fab2f2d5e90c6b3a2c578eb12e66b8794c39ab00ba",
+    "phase9/acoustics.py": "3d9d7747d4d4eb4b0270daa7e367b89f23cd86bf746578a08afca5e690b818d9",
+    "docs/screening_protocol.md": "d6b13cecb664a0970ea3115a00417ade48affe82aee2b757dd8feccb69986ee1",
+    "requirements-screening.txt": "2878be951902aee41fd34ce0515021aa27f019974bd8bde63ac93ad4aad3b7ee"
+  },
+  "schema": "neurovoz-sustained-a-v1",
+  "release": {
+    "observed_utc": "2026-11-27T10:56:18+00:00",
+    "url": "https://zenodo.org/records/13647600",
+    "doi": "10.5281/zenodo.13647600",
+    "release_version_index": 3,
+    "published": "2024-09-03",
+    "access": {
+      "embargo": {
+        "active": false,
+        "reason": null
+      },
+      "files": "restricted",
+      "record": "public",
+      "status": "restricted"
+    },
+    "rights": [
+      {
+        "description": {
+          "en": "You accept the Data Agreement Usage detailed in the request access method."
+        },
+        "title": {
+          "en": "Other"
+        }
+      },
+      {
+        "description": {
+          "en": ""
+        },
+        "icon": "cc-by-nc-nd-icon",
+        "id": "cc-by-nc-nd-4.0",
+        "props": {
+          "scheme": "spdx",
+          "url": "https://creativecommons.org/licenses/by-nc-nd/4.0/legalcode"
+        },
+        "title": {
+          "en": "Creative Commons Attribution Non Commercial No Derivatives 4.0 International"
+        }
+      }
+    ],
+    "agreement_html_sha256": "b6dbea208236f0554e984d17a88ee2e66a0cdd991804dea3acf64b3fbc33e850",
+    "file_listing": {
+      "url": "https://zenodo.org/api/records/13647600/files",
+      "http_status": 403,
+      "message": "Permission denied."
+    }
+  },
+  "published_all_tasks_counts": {
+    "participants": 112,
+    "PD": 54,
+    "HC": 58,
+    "all_tasks_audio_files": 2977
+  },
+  "eligible_neurovoz_counts": null,
+  "neurovoz_recordings_obtained": 0,
+  "neurovoz_participants_fitted": 0,
+  "neurovoz_participants_scored": 0,
+  "clinical_metrics": null,
+  "authorized_corpus_observed": false,
+  "screening_available": false,
+  "feature_parity": {
+    "reference_wav_sha256": "f9d940f2c177b059e8fc7d5ead1e38beee4a614f156234fea3c254e9d3aafab7",
+    "segment_sample_bounds": [
+      59528,
+      203528
+    ],
+    "measurement_rows_equal": 13,
+    "bit_identical_model_inputs": 11,
+    "browser_version": "158.0.8127.37",
+    "app_result": "Screening unavailable",
+    "classification_performed": false
+  },
+  "reference_recording": "https://doi.org/10.5281/zenodo.7098345",
+  "tests_passed": 7,
+  "unittest_output": [
+    "test_grouped_stages (screening.test_workflow.WorkflowTests.test_grouped_stages) ... ok",
+    "test_incomplete_inputs_abstain (screening.test_workflow.WorkflowTests.test_incomplete_inputs_abstain) ... ok",
+    "test_metrics_aggregation_and_uncertainty (screening.test_workflow.WorkflowTests.test_metrics_aggregation_and_uncertainty) ... ok",
+    "test_historical_cohorts (phase9.test_acoustics.AcousticTests.test_historical_cohorts) ... ok",
+    "test_limited_wav_input (phase9.test_acoustics.AcousticTests.test_limited_wav_input) ... ok",
+    "test_retake_reasons (phase9.test_acoustics.AcousticTests.test_retake_reasons) ... ok",
+    "test_segment_and_scale (phase9.test_acoustics.AcousticTests.test_segment_and_scale) ... ok",
+    "",
+    "----------------------------------------------------------------------",
+    "Ran 7 tests in 3.677s",
+    "",
+    "OK"
+  ],
+  "model_reload_evidence": "temporary artificial WAVs only; discarded after test",
+  "phase8_unlock": "unset",
+  "phase8_locked_verifier": "Saved hashes, figures, membership, registered MAEs, interval coverage and earlier artifacts verified while locked."
+}
