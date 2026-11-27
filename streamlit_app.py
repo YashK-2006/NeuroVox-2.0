@@ -8,13 +8,14 @@ from pathlib import Path
 import parselmouth
 import streamlit as st
 
-from phase9.acoustics import MAX_BYTES, SETTINGS, Retake, analyze, decode
+from phase9.acoustics import MAX_BYTES, SETTINGS, Retake, decode, measure, prepare
+from phase9.story import story_facts
 from phase9.study import study_rows
 
 if "PHASE8_UNLOCK" in os.environ:
     raise RuntimeError("Launch the app with PHASE8_UNLOCK unset.")
 st.set_page_config(
-    page_title="NeuroVox 2.0 · Voice Analysis",
+    page_title="NeuroVox 2.0",
     layout="wide",
     initial_sidebar_state="collapsed",
 )
@@ -24,10 +25,16 @@ st.html("""<style>
 [data-testid="stAppViewContainer"],.stApp{background:radial-gradient(ellipse at 18% -5%,#292446 0,transparent 48%),radial-gradient(ellipse at 92% 16%,#162c46 0,transparent 45%),#090e1b;color-scheme:dark;}
 [data-testid="stMainBlockContainer"]{width:100%;max-width:1330px;padding:0 clamp(16px,4.2vw,60px) 30px;box-sizing:border-box}
 </style>""")
+story = (UI / "story/story.html").read_text()
+for mode in ("frequency", "amplitude"):
+    encoded = base64.b64encode((UI / f"story/{mode}.png").read_bytes()).decode("ascii")
+    story = story.replace(
+        f"STORY_{mode.upper()}_PNG", "data:image/png;base64," + encoded
+    )
 workspace = st.components.v2.component(
     "neurovox_workspace",
-    html=(UI / "workspace.html").read_text(),
-    css=(UI / "workspace.css").read_text(),
+    html=(UI / "workspace.html").read_text().replace("<!-- PROJECT STORY -->", story),
+    css=(UI / "workspace.css").read_text() + (UI / "story/story.css").read_text(),
     js=(UI / "workspace.js").read_text(),
 )
 
@@ -51,7 +58,8 @@ def handle_audio():
             ):
                 raise Retake("Choose a WAV file under 12 MiB.")
             sample = decode(base64.b64decode(payload, validate=True))
-            st.session_state.audio_sample = sample
+            bounds = prepare(sample)
+            st.session_state.audio_sample = (sample, bounds)
             view.update(
                 status="ready",
                 name=str(action.get("name", "Voice sample"))[:110],
@@ -61,7 +69,7 @@ def handle_audio():
             )
         elif op == "analyze" and st.session_state.get("audio_sample") is not None:
             view.update(
-                result=analyze(st.session_state.audio_sample), status="complete"
+                result=measure(*st.session_state.audio_sample), status="complete"
             )
     except (Retake, binascii.Error, parselmouth.PraatError) as exc:
         view.pop("result", None)
@@ -69,7 +77,7 @@ def handle_audio():
             status="retake",
             error=str(exc)
             if isinstance(exc, Retake)
-            else "The sample could not be measured. Try a fresh PCM WAV of a steady vowel.",
+            else "The sample could not be measured. Try a fresh PCM WAV of one steady “ah” (/a/).",
         )
 
 
@@ -79,6 +87,7 @@ workspace(
         "view": st.session_state.get("view", {"status": "waiting", "token": ""}),
         "settings": SETTINGS,
         "study": study_rows(),
+        "story": story_facts(),
     },
     on_action_change=handle_audio,
 )

@@ -9,6 +9,8 @@ import parselmouth as pm
 import soundfile as sf
 from parselmouth.praat import call
 
+from phase9.vowel import TIP, accepts_ah
+
 MAX_BYTES = 12 * 1024 * 1024
 MAX_SECONDS = 30
 STEP = 0.01
@@ -23,6 +25,10 @@ SETTINGS = [
     (
         "Quality checks",
         "Retake at ≥0.5% of frames near full scale (|sample| ≥0.99 on any channel), or mono RMS below −50 dBFS.",
+    ),
+    (
+        "Accepted sound",
+        "One sustained open /a/ (ah). The local vowel check runs across the recording before it can be analyzed.",
     ),
     (
         "Segment",
@@ -102,7 +108,8 @@ def decode(blob: bytes) -> Sample:
     )
 
 
-def analyze(sample: Sample):
+def prepare(sample: Sample):
+    """Check quality and vowel identity before exposing a sample for analysis."""
     if sample.clipping >= 0.005:
         raise Retake(
             f"{sample.clipping:.1%} of frames reach near full scale. Move farther from the microphone or lower the input gain."
@@ -130,6 +137,18 @@ def analyze(sample: Sample):
     end = min(sample.duration, pitch.xs()[ends[best] - 1] + STEP / 2)
     center, half = (start + end) / 2, min(3.0, end - start) / 2
     i, j = round((center - half) * sample.rate), round((center + half) * sample.rate)
+    if not accepts_ah(sound, pitch, i / sample.rate, j / sample.rate):
+        raise Retake("We couldn’t verify a single sustained /a/. " + TIP)
+    return i, j
+
+
+def analyze(sample: Sample):
+    return measure(sample, prepare(sample))
+
+
+def measure(sample: Sample, bounds: tuple[int, int]):
+    """Measure a previously accepted sample at its verified sample boundaries."""
+    i, j = bounds
     segment = pm.Sound(sample.mono[i:j], sampling_frequency=sample.rate)
     pulses = call(segment, "To PointProcess (periodic, cc)", FLOOR, CEILING)
     limits = (0.0, 0.0, 0.8 / CEILING, 1.25 / FLOOR, 1.3)
@@ -188,7 +207,7 @@ def analyze(sample: Sample):
         "wav_sha256": sample.wav_sha256,
         "parselmouth_version": pm.__version__,
         "praat_version": pm.PRAAT_VERSION,
-        "extraction_spec": "phase-09",
+        "extraction_spec": "phase-09+sustained-a-1",
         "pitch_floor": FLOOR,
         "pitch_ceiling": CEILING,
     }

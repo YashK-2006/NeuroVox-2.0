@@ -1,0 +1,202 @@
+<section id="storyPage" aria-labelledby="storyTitle">
+  <div class="story-hero">
+    <div class="story-lead">
+      <p class="story-byline">
+        SRM IST <span aria-hidden="true">/</span> Electronics &amp;
+        Communication Engineering
+      </p>
+      <h1 id="storyTitle" tabindex="-1">
+        Listening between<br /><em>clinic visits.</em>
+      </h1>
+      <p class="story-motive">
+        A motor assessment captures one visit. Could a vowel recorded at home
+        help us track how movement changes between visits for people with early
+        Parkinson’s?
+      </p>
+      <div class="story-actions">
+        <button id="journeyLink" class="story-primary">
+          Explore our journey <i data-icon="down"></i>
+        </button>
+        <a href="#voice" class="story-open"
+          >Open Voice Analysis <span aria-hidden="true">↗</span></a
+        >
+      </div>
+    </div>
+    <figure class="signal-card">
+      <div class="signal-head">
+        <h2>Inside a sustained vowel</h2>
+        <i data-icon="wave" aria-hidden="true"></i>
+      </div>
+      <div
+        class="signal-modes"
+        role="group"
+        aria-label="View of the same recording"
+      >
+        <button
+          aria-pressed="true"
+          aria-controls="signalFrequency"
+          id="frequencyButton"
+        >
+          Spectrogram
+        </button>
+        <button
+          aria-pressed="false"
+          aria-controls="signalAmplitude"
+          id="amplitudeButton"
+        >
+          Waveform
+        </button>
+      </div>
+      <img
+        id="signalFrequency"
+        width="936"
+        height="413"
+        src="STORY_FREQUENCY_PNG"
+        alt="Frequency over time. Parallel bright bands persist through the sustained vowel."
+      />
+      <img
+        id="signalAmplitude"
+        width="936"
+        height="413"
+        src="STORY_AMPLITUDE_PNG"
+        alt="Amplitude over time. The sound varies in strength across the recording."
+        hidden
+      />
+      <figcaption>
+        <p id="signalCaption" aria-live="polite">
+          Brighter bands show frequencies with more energy as the vowel is held.
+        </p>
+        <a
+          href="https://doi.org/10.5281/zenodo.7098345"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Reference vowel · Hotdesk · CC BY 4.0 ↗</a
+        >
+      </figcaption>
+    </figure>
+  </div>
+  <section class="story-scale" aria-label="UCI telemonitoring study in numbers">
+    <dl>
+      <div>
+        <dt>Voice recordings</dt>
+        <dd id="storyRecordings"></dd>
+      </div>
+      <div>
+        <dt>Study participants</dt>
+        <dd id="storyPatients"></dd>
+      </div>
+      <div>
+        <dt>Acoustic measures</dt>
+        <dd id="storyMeasures"></dd>
+      </div>
+      <div>
+        <dt>Forecast horizon</dt>
+        <dd id="storyHorizon"></dd>
+      </div>
+    </dl>
+    <a
+      href="https://archive.ics.uci.edu/dataset/189/parkinsons+telemonitoring"
+      target="_blank"
+      rel="noopener noreferrer"
+      >UCI Parkinsons Telemonitoring ↗</a
+    >
+  </section>
+  <div class="story-build">
+    <section aria-labelledby="journeyTitle">
+      <h2 class="story-section-title" id="journeyTitle" tabindex="-1">
+        Our build journey
+      </h2>
+      <div class="story-timeline">
+        <details open>
+          <summary>
+            <span class="phase-label">Phase 1</span
+            ><strong>Ask a question we could test</strong>
+          </summary>
+          <p>
+            At Review 0, we chose two questions. Could voice help estimate a
+            patient’s motor score today? Could earlier changes in voice help
+            forecast their change in score about a month later?
+          </p>
+        </details>
+        <details>
+          <summary>
+            <span class="phase-label">Phases 2–3</span
+            ><strong>Turn repeated takes into patient days</strong>
+          </summary>
+          <p>
+            The UCI release already contained voice measurements. We audited the
+            takes, summarized each day by its median and built voice histories
+            using only recordings available by that day. We matched each
+            forecast to a later observation from the same person.
+          </p>
+        </details>
+        <details>
+          <summary>
+            <span class="phase-label">Phases 4–5</span
+            ><strong>Give simple baselines a fair chance</strong>
+          </summary>
+          <p>
+            We registered the comparison before training. Using separate groups
+            of patients in each fold, we tried regularized regression, random
+            forests and gradient boosting. We froze the model and preprocessing
+            before opening the test cohort.
+          </p>
+        </details>
+        <details>
+          <summary>
+            <span class="phase-label">Phases 6–8</span
+            ><strong>Examine what the predictions meant</strong>
+          </summary>
+          <p>
+            We checked whether jitter, shimmer and other measures tracked
+            changes within a person, estimated error ranges by leaving out whole
+            patients, and evaluated the frozen models. The progression model
+            returned the same forecast for every input.
+          </p>
+        </details>
+        <details>
+          <summary>
+            <span class="phase-label">Phase 9 &amp; screening</span
+            ><strong>Bring a real voice into the browser</strong>
+          </summary>
+          <p>
+            We connected microphone capture and WAV upload to Praat through
+            Python and Parselmouth. The app highlights the segment it measured.
+            A separate Parkinson’s screening workflow awaits approved
+            case/control recordings and evaluation on unseen speakers.
+          </p>
+          <a class="story-inline-link" href="#voice"
+            >Try a voice sample <span aria-hidden="true">→</span></a
+          >
+        </details>
+      </div>
+    </section>
+    <aside class="story-evidence">
+      <section class="people-card">
+        <h2>One person, one partition</h2>
+        <p>
+          We kept every recording from a person together. The final test asked
+          how well the models worked on people they had never seen.
+        </p>
+        <div id="peopleGrid" class="people-grid" aria-hidden="true"></div>
+        <dl
+          id="peopleLegend"
+          class="people-legend"
+          aria-label="Participants by partition"
+        ></dl>
+      </section>
+      <section class="story-finding">
+        <h2>What we learned</h2>
+        <p>
+          On the test patients, neither model met the registered threshold for
+          improvement. The released scores between clinic visits were
+          interpolated, which limits what the forecasts tell us about day-to-day
+          symptoms.
+        </p>
+        <a class="story-inline-link" href="#study"
+          >See the study results <span aria-hidden="true">→</span></a
+        >
+      </section>
+    </aside>
+  </div>
+</section>

@@ -1,27 +1,28 @@
 <main class="nv">
   <header class="top">
-    <a class="wordmark" href="#voice" id="brand" aria-label="NeuroVox 2.0 home"
+    <a class="wordmark" href="#story" id="brand" aria-label="NeuroVox 2.0 home"
       ><span class="logo" aria-hidden="true"
         ><i></i><i></i><i></i><i></i><i></i></span
       >NeuroVox <span class="version">2.0</span></a
     >
     <nav class="glass switch" aria-label="Workspace">
-      <button id="voiceNav" aria-current="page">
-        <i data-icon="wave"></i>Voice Analysis</button
+      <button id="storyNav" aria-current="page">Our Story</button>
+      <button id="voiceNav"><i data-icon="wave"></i>Voice Analysis</button
       ><button id="studyNav"><i data-icon="book"></i>Study Results</button>
     </nav>
     <span class="local"><i></i>Local session</span>
   </header>
-  <section class="intro">
+  <!-- PROJECT STORY -->
+  <section class="intro" hidden>
     <div>
       <h1 id="title" tabindex="-1">Voice analysis</h1>
       <p id="subtitle">
-        Capture a sustained vowel and explore its acoustic measurements.
+        Record one sustained “ah” (/a/) and explore its acoustic measurements.
       </p>
     </div>
     <canvas id="ribbon" aria-hidden="true"></canvas>
   </section>
-  <div id="voicePage">
+  <div id="voicePage" hidden>
     <div class="workgrid">
       <section class="panel capture">
         <div class="paneltop">
@@ -30,8 +31,8 @@
         </div>
         <h2>Give me the voice sample.</h2>
         <p class="guide">
-          Find a quiet room. Sustain an “ah” at a comfortable pitch and volume
-          for 2–4 seconds.
+          Hold one steady “ah” (/a/, as in “father”) for 2–4 seconds at a
+          comfortable speaking pitch and volume. Use the same vowel for WAV uploads.
         </p>
         <div class="recrow">
           <button class="record glass" id="record" aria-label="Start recording">

@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 from playwright.sync_api import expect, sync_playwright
 
-from phase9.test_acoustics import wav
+from phase9.test_acoustics import synthetic_vowel, wav
 
 URL = "http://127.0.0.1:8509"
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,6 +27,20 @@ def browser_checks(engine, page, recording, temp, shots):
     def states(value):
         expect(loc("#status")).to_have_text(value, timeout=20000)
 
+    expect(loc("#storyPage")).to_be_visible()
+    expect(loc("#voicePage")).to_be_hidden()
+    expect(loc("#storyRecordings")).to_have_text("5,875")
+    assert loc("#peopleGrid i").count() == 42
+    expect(loc("#signalFrequency")).to_be_visible()
+    loc("#amplitudeButton").click()
+    expect(loc("#signalAmplitude")).to_be_visible()
+    expect(loc("#signalFrequency")).to_be_hidden()
+    loc("#frequencyButton").click()
+    loc("#journeyLink").click()
+    expect(loc("#journeyTitle")).to_be_focused()
+    loc(".story-timeline summary").nth(2).click()
+    expect(loc(".story-timeline details").nth(2).locator("p")).to_be_visible()
+    loc(".story-open").click()
     states("Waiting")
     expect(loc("#privacyNote")).to_be_visible()
     expect(loc("#csv")).to_be_hidden()
@@ -62,6 +76,11 @@ def browser_checks(engine, page, recording, temp, shots):
     loc("#seek").focus()
     loc("#seek").press("ArrowRight")
     loc("#analyze").click()
+    states("Complete")
+    loc("#storyNav").click()
+    expect(loc("#storyPage")).to_be_visible()
+    page.go_back()
+    expect(loc("#voicePage")).to_be_visible()
     states("Complete")
     loc("#viewResults").click()
     expect(loc("#measureTitle")).to_be_focused()
@@ -103,14 +122,15 @@ def browser_checks(engine, page, recording, temp, shots):
         ("silence.wav", "too low"),
         ("clipping.wav", "full scale"),
         ("noise.wav", "continuous voiced"),
+        ("other-vowel.wav", "single sustained /a/"),
     ):
         loc("#file").set_input_files(temp / file)
-        states("Ready")
+        states("Retake")
+        expect(loc("#play")).to_be_disabled()
+        expect(loc("#analyze")).to_be_disabled()
         expect(loc("#csv")).to_be_hidden()
         expect(loc("#viewResults")).to_be_hidden()
         expect(loc("#full")).to_be_hidden()
-        loc("#analyze").click()
-        states("Retake")
         expect(loc("#record")).to_have_attribute("aria-label", "Record again")
         expect(loc("#feedback")).to_contain_text(message)
         if file == "silence.wav":
@@ -131,9 +151,20 @@ def browser_checks(engine, page, recording, temp, shots):
     loc("#studyLink").click()
     expect(loc("#studyPage")).to_be_visible()
     loc("#brand").click()
-    expect(loc("#voicePage")).to_be_visible()
+    expect(loc("#storyPage")).to_be_visible()
     page.set_viewport_size({"width": 390, "height": 844})
     page.wait_for_timeout(250)
+    for selector in (
+        ".signal-card",
+        ".people-card",
+        ".story-scale",
+        ".story-timeline",
+        ".switch",
+    ):
+        bounds = loc(selector).bounding_box()
+        assert bounds["x"] >= 0 and bounds["x"] + bounds["width"] <= 391
+    loc("#voiceNav").click()
+    expect(loc("#voicePage")).to_be_visible()
     panels = [
         loc(x).bounding_box()
         for x in (
@@ -180,6 +211,9 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
         tmp = Path(folder)
+        (tmp / "other-vowel.wav").write_bytes(
+            wav(synthetic_vowel(formants=(300, 800, 2300)))
+        )
         (tmp / "invalid.wav").write_bytes(b"ordinary text")
         (tmp / "silence.wav").write_bytes(wav(np.zeros(32000)))
         (tmp / "clipping.wav").write_bytes(wav(np.tile([1.0, -1.0], 16000)))

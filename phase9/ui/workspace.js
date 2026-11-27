@@ -145,7 +145,7 @@ function makeWorkspace(root, emit) {
     hoverX = null,
     recording = null,
     pending = false,
-    view = "voice",
+    view = "story",
     alive = true;
   const history = new Map(),
     keyNames = ["Jitter", "Shimmer", "HNR", "NHR"],
@@ -161,7 +161,7 @@ function makeWorkspace(root, emit) {
     state = next;
     const names = {
       waiting: "Waiting",
-      loading: "Loading",
+      loading: "Checking /a/…",
       requesting: "Microphone access",
       recording: "Recording",
       ready: "Ready",
@@ -831,33 +831,91 @@ function makeWorkspace(root, emit) {
     $("consent").checked = false;
     historyUI();
   };
-  function nav(next) {
+  function route() {
+    const next = location.hash.slice(1);
+    return ["voice", "study"].includes(next) ? next : "story";
+  }
+  function nav(next, initial = false) {
     const changed = view !== next;
     view = next;
-    const v = view === "voice";
-    $("voicePage").hidden = !v;
-    $("studyPage").hidden = v;
-    $("voiceNav").toggleAttribute("aria-current", v);
-    $("studyNav").toggleAttribute("aria-current", !v);
-    $(v ? "voiceNav" : "studyNav").setAttribute("aria-current", "page");
-    $("title").textContent = v ? "Voice analysis" : "Study results";
-    $("subtitle").textContent = v
-      ? "Capture a sustained vowel and explore its acoustic measurements."
+    for (const page of ["story", "voice", "study"]) {
+      $(page + "Page").hidden = page !== next;
+      const button = $(page + "Nav");
+      if (page === next) button.setAttribute("aria-current", "page");
+      else button.removeAttribute("aria-current");
+    }
+    root.querySelector(".intro").hidden = next === "story";
+    const voice = next === "voice";
+    $("title").textContent = voice ? "Voice analysis" : "Study results";
+    $("subtitle").textContent = voice
+      ? "Record a sustained “ah” (/a/) and explore its acoustic measurements."
       : "Historical motor-score estimates from the frozen telemonitoring study.";
-    if (!v) {
+    if (!voice) {
       audio.pause();
       if (recording || state === "requesting") clear();
     } else chart();
-    if (changed) $("title").focus({ preventScroll: true });
-    root.querySelector(".top").scrollIntoView({ block: "start" });
+    if (!initial) {
+      if (changed)
+        $(next === "story" ? "storyTitle" : "title").focus({
+          preventScroll: true,
+        });
+      root.querySelector(".top").scrollIntoView({ block: "start" });
+    }
   }
-  $("voiceNav").onclick = () => nav("voice");
-  $("brand").onclick = (e) => {
-    e.preventDefault();
-    nav("voice");
+  const syncRoute = () => nav(route());
+  function go(page) {
+    if (location.hash === "#" + page) nav(page);
+    else location.hash = page;
+  }
+  window.addEventListener("hashchange", syncRoute);
+  for (const page of ["story", "voice", "study"])
+    $(page + "Nav").onclick = () => go(page);
+  $("studyLink").onclick = () => go("study");
+  $("journeyLink").onclick = () => {
+    $("journeyTitle").focus({ preventScroll: true });
+    $("journeyTitle").scrollIntoView({ block: "start" });
   };
-  $("studyNav").onclick = $("studyLink").onclick = () => nav("study");
+  function signal(frequency) {
+    $("signalFrequency").hidden = !frequency;
+    $("signalAmplitude").hidden = frequency;
+    $("frequencyButton").setAttribute("aria-pressed", String(frequency));
+    $("amplitudeButton").setAttribute("aria-pressed", String(!frequency));
+    $("signalCaption").textContent = frequency
+      ? "Brighter bands show frequencies with more energy as the vowel is held."
+      : "The height of the trace shows how strongly the microphone signal varies from moment to moment.";
+  }
+  $("frequencyButton").onclick = () => signal(true);
+  $("amplitudeButton").onclick = () => signal(false);
+  function story(data) {
+    $("storyRecordings").textContent = data.recordings.toLocaleString("en-US");
+    $("storyPatients").textContent = Object.values(data.patients).reduce(
+      (sum, n) => sum + n,
+      0,
+    );
+    $("storyMeasures").textContent = data.features;
+    $("storyHorizon").textContent = "≈" + data.horizon + " days";
+    for (const [key, title] of [
+      ["train", "Train"],
+      ["test", "Test"],
+      ["validation", "Validation"],
+    ]) {
+      const count = data.patients[key];
+      for (let i = 0; i < count; i++) {
+        const dot = element("i");
+        dot.dataset.cohort = key;
+        $("peopleGrid").append(dot);
+      }
+      const group = element("div"),
+        term = element("dt"),
+        dot = element("i");
+      group.dataset.cohort = key;
+      term.append(dot, title);
+      group.append(term, element("dd", String(count)));
+      $("peopleLegend").append(group);
+    }
+  }
   function study(data) {
+    story(data.story);
     $("settings").replaceChildren();
     for (const [k, v] of data.settings)
       $("settings").append(element("dt", k), element("dd", v));
@@ -904,6 +962,7 @@ function makeWorkspace(root, emit) {
   observer.observe($("ribbon"));
   observer.observe(plot);
   window.addEventListener("pagehide", disposeMic, { once: true });
+  nav(route(), true);
   measurements();
   status("waiting");
   chart();
@@ -918,6 +977,7 @@ function makeWorkspace(root, emit) {
       audio.pause();
       if (url) URL.revokeObjectURL(url);
       window.removeEventListener("pagehide", disposeMic);
+      window.removeEventListener("hashchange", syncRoute);
     },
   };
 }

@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import re
 from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
@@ -11,7 +12,7 @@ from phase9.verify_browser import URL
 
 def probe(pw, mode, wave):
     args = ["--use-fake-ui-for-media-stream"] if mode != "denied" else []
-    if mode == "virtual":
+    if mode in ("virtual", "virtual-retake"):
         args.extend(
             [
                 "--use-fake-device-for-media-stream",
@@ -40,7 +41,7 @@ def probe(pw, mode, wave):
         page.add_init_script("""const gum=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
         navigator.mediaDevices.getUserMedia=async (opts)=>{const stream=await gum(opts);
         window.testTrack=stream.getAudioTracks()[0];return stream;};""")
-        page.goto(URL)
+        page.goto(URL + "/#voice")
         loc = page.locator
         expect(loc("#record")).to_be_visible(timeout=15000)
         loc("#record").click()
@@ -53,7 +54,7 @@ def probe(pw, mode, wave):
         try:
             expect(loc("#status")).to_have_text("Recording", timeout=10000)
         except AssertionError:
-            if mode == "virtual":
+            if mode in ("virtual", "virtual-retake"):
                 raise
             return {
                 "state": loc("#status").inner_text(),
@@ -68,6 +69,24 @@ def probe(pw, mode, wave):
         label = page.evaluate("window.testTrack.label")
         timer = loc("#timer").inner_text()
         loc("#record").click()
+        if mode in ("virtual-retake", "physical"):
+            expect(loc("#status")).to_have_text(
+                re.compile(r"^(Ready|Retake)$"), timeout=12000
+            )
+            if mode == "virtual-retake" or loc("#status").inner_text() == "Retake":
+                expect(loc("#status")).to_have_text("Retake")
+                if mode == "virtual-retake":
+                    expect(loc("#feedback")).to_contain_text("single sustained /a/")
+                expect(loc("#analyze")).to_be_disabled()
+                expect(loc("#full")).to_be_hidden()
+                assert page.evaluate("window.testTrack.readyState") == "ended"
+                return {
+                    "state": "captured; retake",
+                    "device": label,
+                    "elapsed": timer,
+                    "track_released": True,
+                    "feedback": loc("#feedback").inner_text(),
+                }
         expect(loc("#status")).to_have_text("Ready", timeout=12000)
         expect(loc("#inputLevel")).to_be_hidden()
         expect(loc("#play")).to_be_enabled()
@@ -93,7 +112,9 @@ def probe(pw, mode, wave):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=["denied", "virtual", "physical"])
+    parser.add_argument(
+        "mode", choices=["denied", "virtual", "virtual-retake", "physical"]
+    )
     parser.add_argument("wave", type=Path, nargs="?", default=Path("unused.wav"))
     args = parser.parse_args()
     with sync_playwright() as pw:

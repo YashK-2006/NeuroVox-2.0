@@ -20,7 +20,7 @@ def verify(wav, url):
     with sync_playwright() as pw, TemporaryDirectory() as tmp:
         browser = pw.chromium.launch(channel="chrome")
         page = browser.new_page(accept_downloads=True)
-        page.goto(url)
+        page.goto(url.split("#", 1)[0] + "#voice")
         expect(page.locator("#status")).to_have_text("Waiting")
         page.locator("#file").set_input_files(wav)
         expect(page.locator("#status")).to_have_text("Ready", timeout=20000)

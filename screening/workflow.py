@@ -49,6 +49,8 @@ def inputs():
         ),
         ROOT / "screening/schema_v1.json",
         ROOT / "phase9/acoustics.py",
+        ROOT / "phase9/vowel.py",
+        ROOT / "phase9/vowel_model.json",
         ROOT / "docs/screening_protocol.md",
         ROOT / "requirements-screening.txt",
     ]

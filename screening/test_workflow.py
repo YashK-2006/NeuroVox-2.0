@@ -9,7 +9,7 @@ import joblib
 import numpy as np
 import pandas as pd
 
-from phase9.test_acoustics import wav
+from phase9.test_acoustics import synthetic_vowel, wav
 from screening import workflow
 from screening.corpus import inventory
 from screening.features import INPUTS, vector
@@ -21,7 +21,6 @@ def fixture(root):
     audios.mkdir(parents=True)
     (root / "metadata").mkdir()
     rng = np.random.default_rng(42)
-    t = np.arange(16000 * 2) / 16000
     for j, group in enumerate(("HC", "PD")):
         ids = list(range(16 * j + 1, 16 * j + 17))
         (root / "metadata" / f"metadata_{group.lower()}.csv").write_text(
@@ -29,9 +28,7 @@ def fixture(root):
         )
         for i in ids:
             for rep in (1, 2):
-                y = 0.18 * np.sin(2 * np.pi * t * (130 + i)) + rng.normal(
-                    0, 0.001 * rep, len(t)
-                )
+                y = synthetic_vowel(130 + i) + rng.normal(0, 0.001 * rep, 32000)
                 (audios / f"{group}_A{rep}_{i:04d}.wav").write_bytes(wav(y))
     (audios / "HC_FREE_0001.wav").write_bytes(b"non-target task never decoded")
 
