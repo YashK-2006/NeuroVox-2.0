@@ -65,3 +65,9 @@ The runner uses the guarded training loader, the registered model grid and the f
 From the pinned Phase 5 environment run `env -u PHASE8_UNLOCK .venv/bin/python run_phase6.py`. The runner verifies the local amendment tag and frozen inputs, analyzes training patient-days, and requires two byte-identical builds before publishing the tables, figures and report. Read the CSVs with `skiprows=1`. Run the verification suite with `.venv/bin/python -m unittest discover -s tests`.
 
 [Registered amendment](docs/phase6_amendment.md) · [Exploratory findings](reports/phase_06/report.md) · [Output checksums](reports/phase_06/artifacts.json)
+
+## Phase 7 · Descriptive motor UPDRS ranges
+
+Run `env -u PHASE8_UNLOCK .venv/bin/python run_phase7.py` with the pinned Phase 5 environment. The runner leaves out whole training patients for point prediction and estimates each held patient's range using calibration fits that also exclude that patient. CSVs contain one provenance line before the header.
+
+[Protocol](docs/phase7_protocol.md) · [Results and figures](reports/phase_07/report.md) · [Daily errors and intervals](reports/phase_07/daily_errors.csv) · [Verification](reports/phase_07/verification.json)
