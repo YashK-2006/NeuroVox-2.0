@@ -1,0 +1,27 @@
+{
+  "baseline_scored_same_cohort": true,
+  "bundle_sha256": "9814d0a39bf4ae01d19b77932e894318f5a02487ecc28f2b1ca2c4921366ff41",
+  "evaluated_takes": 99,
+  "external_data_source": "public mirror",
+  "features_and_model_frozen": true,
+  "predictions_sha256": "7f3531f97f699ad2768f6d62137976e84e59411f27ee7f12fd03669c6476c081",
+  "primary_speaker_keys_unique": true,
+  "primary_speakers": 47,
+  "published_files": {
+    "confusion.png": "1e85c887b92087f5b8ddc228f5943cf68ca79fd4adabd559a989b40424d36357",
+    "coverage.csv": "89761d74b21d5bd6e73687ca8bf72b34e96efcf0e913fedd2df8e61ea45334db",
+    "inventory.csv": "85c606c74f8c0da9c68d872ab33b5395319b549994e264fca72823ffa45b6fed",
+    "no_score_reasons.csv": "5b28ffb16df9bbadafab8081f85633bdbb00e020e08e72e08c3e7ec57fff3069",
+    "performance.csv": "c1f877f93072e2ee3481c8c870bcfa9877c77aa49709e93fb6ab8b593a3cf16e",
+    "recording_conditions.csv": "b945791ee8fa657d37d36e617b32445f40bfe420ce70ac061c8be6b17604b605",
+    "repeatability.csv": "602d8c6be51b31fb9961ea0103a968c4027912054ca9ec148f30e521bc96c8d9",
+    "report.md": "cfcb0aff5eef4a1147d1164e5519db4b12249c630080c4fa49b6ad9e08385374",
+    "visit_sensitivity.csv": "ca973dae6db43b6597f5c68184f05003ff2a41e078a5f4841f360dff97b07200"
+  },
+  "registration_sha256": "a40507d5c1619fa6492b490f8f0dcc5ee2c90a3625744591468cef2891199854",
+  "registration_verified": true,
+  "scorable_takes": 99,
+  "scoring_batches": 1,
+  "seed": 42,
+  "uci_unlock": "unset"
+}

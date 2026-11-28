@@ -1,0 +1,109 @@
+{
+  "all_wavs_by_cohort": {
+    "HC": 349,
+    "PD": 437,
+    "YHC": 45
+  },
+  "bundle_sha256": "9814d0a39bf4ae01d19b77932e894318f5a02487ecc28f2b1ca2c4921366ff41",
+  "bytes": 592905531,
+  "coef": [
+    0.20965326190686628,
+    -0.03459996998731556,
+    0.015758039757380722,
+    -0.560555305939901
+  ],
+  "compared_corpora": {
+    "Figshare_real": 81,
+    "PC_GITA_real": 300,
+    "generated": 11998
+  },
+  "distribution": "attributed public mirror",
+  "doi": "10.21227/aw6b-tg17",
+  "duplicate_audit": {
+    "conflicting_speakers": 0,
+    "file_hash_duplicate_copies": 0,
+    "previous_overlap_speakers": 0,
+    "signal_hash_duplicate_copies": 0,
+    "window_hash_duplicate_copies": 0,
+    "within_speaker_repeated_copies": 0
+  },
+  "exact_code_links": 1,
+  "external_scores_computed_at_registration": 0,
+  "feature_order": [
+    "Pitch",
+    "Jitter",
+    "Shimmer",
+    "HNR"
+  ],
+  "frozen_files": {
+    "docs/short_voice_protocol.md": "53e14095b087bac8274bd40d7f29594d4169ff55d3fc3c3276548a68a25d5919",
+    "phase9/acoustics.py": "0e0e1bc6b9d7169069f5993abe6594931149e7f3fa3477d56352bc330105166a",
+    "reports/short_voice/feature_schema_v1.json": "bda9969d680ba2511729664bad31d94fbea08764dae923375ff66667b4cfee71",
+    "reports/short_voice/model_card.md": "c8817fc024fe26a872684f5ca79293d297096caec4766fab518aa9053b370478",
+    "reports/short_voice/performance.csv": "d916b65c372f25ed7bf6b8073261d740ada144376c7025b03c16e61b507a41ee",
+    "reports/short_voice/provenance.json": "21bad041e0ef9fa47a3277951283a343de11ae67362308c7edeb7de7c35e01b1",
+    "reports/short_voice/report.md": "c69883aa8ee20cee09002896aab212a0d19219159afd84c3a1bc028d03d99dde",
+    "screening/features.py": "d341a2f37a718d6a73ebdd8bb4b6870a76575cb45099e91754a9defdfd21fdd6",
+    "screening/schema_v1.json": "a04ce5ba5b0445e4f3b280fab2f2d5e90c6b3a2c578eb12e66b8794c39ab00ba",
+    "shortvoice/acoustics.py": "869d1a4578b03a9333dc82a6cad230be33b1cbe27cd4098bf5bf38c60f3efe70",
+    "shortvoice/evaluation.py": "c1b4954becf3bb2bdec8df945f558590cc1247024dc41eeda406672984650e91",
+    "shortvoice/inventory.py": "7cb5e9237cb9eb0b525e39ba94c966d883ef375df12c032961f0971821870ab5",
+    "shortvoice/model.py": "c2c503c874e6b4abe7ca6ca81d6d6d137e11ace74217e7b95cf6fe95efced3c2"
+  },
+  "implementation": {
+    "cohort.py": "b5e3457b7bc430afab4cd1bc7a1d6a7d17c175a16584aebf737aba2f3decb722",
+    "freeze.py": "4a2418596a91c0b794719553c570f6e805b5291cbf73e6974a14412b4953e198",
+    "report.py": "d6c2102a6a01652675873d75b7d71c8753c840980d82b3c8d6afb917f19a998a",
+    "run.py": "629b265bdd1fab1cb2f03542c175259c79b0886b5e46b5af7853217ca32a1e5b"
+  },
+  "imputation_medians": [
+    166.18938145598023,
+    0.4225819547200408,
+    4.503487873151755,
+    17.960229210034207
+  ],
+  "intercept": 0.0029173061210192026,
+  "mirror_revision": "26008aa5918bf294bb3bd3fd4095ba69f01d4178",
+  "official_access": "IEEE DataPort sign-in for the ZIP",
+  "prior": [
+    0.5,
+    0.5
+  ],
+  "private_files": {
+    "features.csv": "6e8b6eb1cbed980d22d40f27852a301c71057bbdc1b37b8b39efe70ef00ac86d",
+    "speaker_visits.csv": "4a726d31fb909b2c27c5f5f6db9d91b3872f0dccc69031ada5992b0ce6401b95"
+  },
+  "protocol_sha256": "49bfb014d76f01b9ddc917212a030a1506f67f90d9bbfa6db11e07d104d4f71f",
+  "publisher_hash_available": false,
+  "reference_commit": "f712b2b11edc485016093c225885029b543c4757",
+  "reordered_code_links": 2,
+  "scaler_mean": [
+    168.06232629257363,
+    0.5568222643370383,
+    5.378373759940539,
+    17.80974642965367
+  ],
+  "scaler_scale": [
+    49.67004145435445,
+    0.46428528440205274,
+    2.9998392217513987,
+    4.3753996311700245
+  ],
+  "source_sha256": "3c4cd221345f7a81f0eeaceedf44dedbfd33b08ecd18ab5a3307edefcfbacfed",
+  "threshold": 0.0,
+  "units": {
+    "HNR": "dB",
+    "Jitter": "%",
+    "Pitch": "Hz",
+    "Shimmer": "%"
+  },
+  "versions": {
+    "joblib": "1.6.0",
+    "numpy": "2.5.5",
+    "pandas": "3.1.1",
+    "praat-parselmouth": "0.4.7",
+    "scikit-learn": "1.9.1",
+    "scipy": "1.18.1",
+    "soundfile": "0.14.0"
+  }
+}

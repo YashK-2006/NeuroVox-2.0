@@ -1,0 +1,27 @@
+{
+  "C": 1.0,
+  "bundle_sha256": "17be72cdfb964b7c6bbd68aecadb3005db529294c54da6b0971315005c94dd67",
+  "class_speakers": {
+    "HC": 13,
+    "PD": 15
+  },
+  "external_predictions_sha256": "7f3531f97f699ad2768f6d62137976e84e59411f27ee7f12fd03669c6476c081",
+  "external_registration_sha256": "a40507d5c1619fa6492b490f8f0dcc5ee2c90a3625744591468cef2891199854",
+  "features": [
+    "Pitch",
+    "Jitter",
+    "Shimmer",
+    "HNR"
+  ],
+  "fit_speakers": 28,
+  "fit_takes": 60,
+  "frozen_external_predictions_intact": true,
+  "no_features_from_test_used_in_fit": true,
+  "protocol_sha256": "c17ef982a1a575486445de2c4e5ff0a56849f36dc847baaf2fb9f4bc794f6794",
+  "seed": 42,
+  "speaker_partition_overlap": 0,
+  "split_sha256": "27e2770b46a364b8d42e8321da0fb19395a3c8212be45a925f2e8cd148389195",
+  "threshold": 0.0,
+  "uci_unlock": "unset",
+  "validation_and_test_first_takes_only": true
+}

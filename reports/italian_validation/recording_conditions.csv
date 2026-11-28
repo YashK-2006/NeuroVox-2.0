@@ -1,0 +1,7 @@
+group,take,condition,rate,channels,subtype,takes,decoded_durations,min_s,median_s,max_s
+HC,1,maximal sustained phonation,16000,1,PCM_16,22,22,5.804625,11.6618125,22.144
+HC,2,five-second sustained phonation,16000,1,PCM_16,22,22,5.6420625,6.06,8.7419375
+PD,1,maximal sustained phonation,16000,1,PCM_16,18,18,4.375,12.09375,19.78125
+PD,1,maximal sustained phonation,44100,1,PCM_16,10,10,10.46,17.53749433106576,27.6
+PD,2,five-second sustained phonation,16000,1,PCM_16,17,17,5.375,5.75,17.6875
+PD,2,five-second sustained phonation,44100,1,PCM_16,10,10,6.47,7.831519274376417,22.000725623582767

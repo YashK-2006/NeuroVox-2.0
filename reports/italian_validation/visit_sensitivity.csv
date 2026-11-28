@@ -1,0 +1,3 @@
+model,eligible,scored,tn,fp,fn,tp,sensitivity,specificity,balanced_accuracy,auc
+frozen_acoustic,50,50,11,11,24,4,0.14285714285714285,0.5,0.3214285714285714,0.20779220779220778
+training_prior,50,50,22,0,28,0,0.0,1.0,0.5,0.5
