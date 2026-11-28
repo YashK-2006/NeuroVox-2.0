@@ -16,7 +16,7 @@ from phase9.study import study_rows
 from phase9.vowel import TIP
 from screening.figshare_inference import classify
 
-RESEARCH_MODE = False  # Public entry point is measurement-only during the research experiment.
+RESEARCH_MODE = os.environ.get("NEUROVOX_FIGSHARE_RESEARCH") == "1"
 
 if "PHASE8_UNLOCK" in os.environ:
     raise RuntimeError("Launch the app with PHASE8_UNLOCK unset.")
