@@ -1,0 +1,6 @@
+*
+!.gitignore
+!README.md
+!uci-telemonitoring/
+uci-telemonitoring/*
+!uci-telemonitoring/raw

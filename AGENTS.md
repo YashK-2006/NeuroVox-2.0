@@ -1,0 +1,1 @@
+Store dataset downloads, extracted recordings, and source metadata under the project-root `datsets/` folder. Use a named subfolder for each new source and update `datsets/README.md` when adding a dataset. Keep participant files and raw audio out of Git. Preserve the recorded inputs and paths of frozen experiments when organizing existing data.
