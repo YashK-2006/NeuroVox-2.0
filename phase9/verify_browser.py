@@ -1,4 +1,4 @@
-"""Browser checks against an already running local app. Audio fixtures stay in a temp directory."""
+"""Browser checks against an isolated local app. Audio fixtures stay in a temp directory."""
 
 import argparse
 import csv
@@ -12,8 +12,8 @@ import numpy as np
 from playwright.sync_api import expect, sync_playwright
 
 from phase9.test_acoustics import synthetic_vowel, wav
+from phase9.verify_session import test_workspace
 
-URL = "http://127.0.0.1:8509"
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "reports/phase_09/screenshots"
 
@@ -21,8 +21,8 @@ OUT = ROOT / "reports/phase_09/screenshots"
 def browser_checks(engine, page, recording, temp, shots):
     errors = []
     page.on("pageerror", lambda err: errors.append(str(err)))
-    page.goto(URL)
     loc = page.locator
+    loc("#storyNav").click()
 
     def states(value):
         expect(loc("#status")).to_have_text(value, timeout=20000)
@@ -68,9 +68,8 @@ def browser_checks(engine, page, recording, temp, shots):
     expect(loc("#play")).to_have_attribute("aria-label", "Pause sample")
     expect(loc("#audio")).to_have_js_property("paused", False)
     expect(loc("#segmentAudio")).to_have_js_property("paused", True)
-    page.wait_for_timeout(300)
-    assert loc("#audio").evaluate("(e)=>e.currentTime") > 0
     expect(loc("#playhead")).to_be_visible()
+    assert loc("#audio").evaluate("(e)=>e.currentTime") > 0
     loc("#play").click()
     loc("#plus").click()
     expect(loc("#zoomreset")).to_have_text("2×")
@@ -121,13 +120,6 @@ def browser_checks(engine, page, recording, temp, shots):
     loc("details").filter(has=loc("#settings")).locator("summary").click()
     expect(loc("#settings")).to_contain_text("60–600")
     loc("details").filter(has=loc("#settings")).locator("summary").click()
-    loc(".history summary").click()
-    loc("#consent").check()
-    loc("#save").click()
-    expect(loc("#historyRows")).to_contain_text("first saved")
-    loc("#forget").click()
-    expect(loc("#historyRows")).to_be_empty()
-    loc(".history summary").click()
     # Replace analyzed input; prior measured values and CSV must immediately disappear.
     for file, message in (
         ("silence.wav", "too low"),
@@ -226,7 +218,7 @@ def main():
     p.add_argument("--screenshots", action="store_true")
     args = p.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
+    with tempfile.TemporaryDirectory() as folder, test_workspace() as url, sync_playwright() as pw:
         tmp = Path(folder)
         (tmp / "other-vowel.wav").write_bytes(
             wav(synthetic_vowel(formants=(300, 800, 2300)))
@@ -247,8 +239,10 @@ def main():
             reduced_motion="reduce",
             accept_downloads=True,
         )
+        page = ctx.new_page()
+        page.goto(url + "/#voice")
         result = browser_checks(
-            args.engine, ctx.new_page(), args.recording.resolve(), tmp, args.screenshots
+            args.engine, page, args.recording.resolve(), tmp, args.screenshots
         )
         result["browser_version"] = browser.version
         print(json.dumps(result, indent=2))

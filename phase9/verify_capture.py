@@ -7,10 +7,10 @@ from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
 
-from phase9.verify_browser import URL
+from phase9.verify_session import test_workspace
 
 
-def probe(pw, mode, wave):
+def probe(pw, mode, wave, url):
     args = ["--use-fake-ui-for-media-stream"] if mode != "denied" else []
     if mode in ("virtual", "virtual-retake"):
         args.extend(
@@ -33,7 +33,7 @@ def probe(pw, mode, wave):
                 {
                     "permission": {"name": "microphone"},
                     "setting": "denied",
-                    "origin": URL,
+                    "origin": url,
                     "browserContextId": context_id,
                 },
             )
@@ -41,7 +41,7 @@ def probe(pw, mode, wave):
         page.add_init_script("""const gum=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
         navigator.mediaDevices.getUserMedia=async (opts)=>{const stream=await gum(opts);
         window.testTrack=stream.getAudioTracks()[0];return stream;};""")
-        page.goto(URL + "/#voice")
+        page.goto(url + "/#voice")
         loc = page.locator
         expect(loc("#record")).to_be_visible(timeout=15000)
         loc("#record").click()
@@ -117,5 +117,5 @@ if __name__ == "__main__":
     )
     parser.add_argument("wave", type=Path, nargs="?", default=Path("unused.wav"))
     args = parser.parse_args()
-    with sync_playwright() as pw:
-        print(json.dumps(probe(pw, args.mode, args.wave), indent=2))
+    with test_workspace() as url, sync_playwright() as pw:
+        print(json.dumps(probe(pw, args.mode, args.wave, url), indent=2))

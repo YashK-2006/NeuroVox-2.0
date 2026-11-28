@@ -26,7 +26,7 @@ env -u PHASE8_UNLOCK -u NEUROVOX_FIGSHARE_RESEARCH .venv-phase9/bin/streamlit ru
   --server.address=127.0.0.1 --server.port=8509
 ```
 
-Open **Voice Analysis**, record a steady “ah” for 2–4 seconds, then choose **Analyze sample**. WAV upload also works without microphone permission. Audio stays in local session memory. [Open the local workspace](http://127.0.0.1:8509/#voice)
+Open **Voice Analysis**, record a steady “ah” for 2–4 seconds, then choose **Analyze sample**. WAV upload also works without microphone permission. The server processes audio in session memory. [Open the local workspace](http://127.0.0.1:8509/#voice)
 
 <details>
 <summary><strong>Open the Figshare research classifier</strong></summary>
@@ -41,6 +41,16 @@ env -u PHASE8_UNLOCK NEUROVOX_FIGSHARE_RESEARCH=1 .venv-phase9/bin/streamlit run
 After a recording passes the quality checks, the panel shows the score, cutoff and contribution of each acoustic feature. Clinical use and accuracy on laptop microphones remain unvalidated. [Open the local research workspace](http://127.0.0.1:8516/#voice) · [Figshare evaluation](reports/figshare_augmentation/report.md)
 
 </details>
+
+### Deploy the voice workspace
+
+Use Python 3.12, install the root `requirements.txt`, and select `streamlit_app.py` as the entry point. For a host that supplies a port, the start command is:
+
+```sh
+streamlit run streamlit_app.py --server.address=0.0.0.0 --server.port="${PORT:-8501}" --server.headless=true
+```
+
+Serve the app over HTTPS for microphone access. Visitors can record or upload a WAV immediately. The public entry point has no patient database, registration form, or admin route. Measurements and playback belong to the current session; users can download their own measurement CSV.
 
 ## Read the waveform
 

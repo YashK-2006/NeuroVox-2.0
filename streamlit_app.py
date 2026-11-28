@@ -3,6 +3,7 @@
 import base64
 import binascii
 import os
+import uuid
 from pathlib import Path
 
 import parselmouth
@@ -40,8 +41,7 @@ workspace = st.components.v2.component(
     "neurovox_workspace",
     html=(UI / "workspace.html").read_text().replace("<!-- PROJECT STORY -->", story).replace(
         "<!-- FIGSHARE RESEARCH -->", (UI / "figshare_panel.html").read_text() if RESEARCH_MODE
-        else '<h2>Screening unavailable</h2><p class="guide">This workspace provides acoustic measurements.</p>'
-        '<a class="link" href="http://127.0.0.1:8516/#voice">Open local Figshare research screen ↗</a>'
+        else '<h2>Acoustic measurements only</h2><p class="guide">This workspace reports voice measurements. Disease classification is disabled.</p>'
     ),
     css=(UI / "workspace.css").read_text() + (UI / "story/story.css").read_text(),
     js=(UI / "workspace.js").read_text(),
@@ -53,6 +53,10 @@ def handle_audio():
     if not isinstance(action, dict):
         return
     op, token = action.get("op"), str(action.get("token", ""))[:100]
+    try:
+        token = str(uuid.UUID(token))
+    except ValueError:
+        return
     if op in ("load", "clear"):
         st.session_state.pop("audio_sample", None)
         st.session_state.view = {"token": token, "status": "waiting"}
@@ -86,9 +90,8 @@ def handle_audio():
                 result["screening"] = classify(result)
                 view["result"] = result
             view["status"] = "complete" if RESEARCH_MODE else "ready"
-        elif op == "analyze" and st.session_state.get("audio_sample") is not None:
-            if not RESEARCH_MODE:
-                view.update(result=measure(*st.session_state.audio_sample), status="complete")
+        elif op == "analyze" and not RESEARCH_MODE and st.session_state.get("audio_sample") is not None:
+            view.update(result=measure(*st.session_state.audio_sample), status="complete")
     except (Retake, binascii.Error, parselmouth.PraatError) as exc:
         view.pop("result", None)
         view.update(

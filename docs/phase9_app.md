@@ -19,7 +19,7 @@ Open http://127.0.0.1:8509. Allow microphone access in the browser and operating
 1. Record a comfortable sustained “ah” in a quiet room or choose **Upload WAV**. While recording, the meter shows the recent microphone signal level in dBFS and gives guidance if it is very quiet or near full scale. Stop submits the sample for the sustained /a/ check. A passing sample becomes available for playback. **Discard recording** clears it. Recording stops automatically at 30 seconds.
 2. Listen back. A marker tracks playback on the waveform. Hover to read amplitude and time. Use the zoom buttons, drag horizontally to pan, or focus the chart and press +/− and the arrow keys. The playback slider seeks within the original clip.
 3. Choose **Analyze sample**, then **View measurements** to jump to the results. The shaded interval with dashed edges identifies the samples presented to Praat. **Export CSV** downloads all measurements directly from the results header. Unavailable values are labelled explicitly. Clear or replace the sample to remove that result.
-4. Optional session history stores measurements under a pseudonymous profile after explicit consent. Changes are relative to that profile’s first saved measurements. **Forget profile history** removes those entries. Clear sample discards the active audio and analysis. Audio and profile history use volatile session memory. CSV export is a user-initiated download.
+4. Export CSV to keep the current measurements. Clear sample discards the active audio and results.
 
 ## What is measured
 
@@ -31,7 +31,7 @@ Praat periodic cross-correlation pulses yield five jitter and six shimmer measur
 
 ## Screening and the historical study
 
-Screening is unavailable. The repository contains numerical UCI #189 voice measurements from Parkinson’s patients and frozen regressors for motor severity and future change. No compatible evaluated case/control screening classifier or participant-labelled Parkinson’s/control raw audio was found in this checkout. Screening sensitivity, specificity and probability calibration are therefore unavailable. The app never sends live acoustic measurements to those regressors.
+The default workspace measures the voice. The opt-in Figshare workspace also shows the research class, score, cutoff and acoustic contributions. Both open directly in an anonymous session. Clinical and laptop-microphone accuracy remain unvalidated. The separate UCI 189 regressors remain frozen. [Research model evaluation](../reports/figshare_augmentation/report.md)
 
 The Study Results view displays eligible days, frozen and comparator MAE, fixed interval width and patient-average coverage. T1 uses the training mean comparator and T2 uses time only. All displayed historical numbers come from the verified aggregate CSVs. [Final study report](../reports/phase_08/report.md)
 
@@ -55,6 +55,6 @@ The physical probe briefly records from the default microphone and clears the cl
 
 ## Opening story and sustained /a/ input
 
-The home screen opens on **Our Story**. It presents the project motivation, the patient split and the path from Review 0 to the microphone prototype. Visitors can toggle between a waveform and a spectrogram of the same published vowel. Both plots are generated from Hotdesk’s reference WAV; the UCI study supplied numerical voice measurements. The totals come from checksummed aggregate study files. Bookmark http://127.0.0.1:8509/#voice for the recorder or http://127.0.0.1:8509/#study for the saved results. [Reference recording and licence](https://doi.org/10.5281/zenodo.7098345)
+Choose **Our Story** from the voice workspace. It presents the project motivation, the patient split and the path from Review 0 to the microphone prototype. Visitors can toggle between a waveform and a spectrogram of the same published vowel. Both plots are generated from Hotdesk’s reference WAV; the UCI study supplied numerical voice measurements. The totals come from checksummed aggregate study files. Bookmark http://127.0.0.1:8509/#voice for the recorder or http://127.0.0.1:8509/#study for the saved results. [Reference recording and licence](https://doi.org/10.5281/zenodo.7098345)
 
-Record one uninterrupted open “ah” (/a/, as in “father”) at a comfortable speaking pitch. Microphone recordings and uploads pass the same on-device check before playback and analysis are enabled. When the check cannot verify /a/, the app clears the previous result, requests a retake and withholds measurement and export. The vowel checker can reject a genuine “ah,” particularly when sung. [Vowel-check results, sources and reproduction](../reports/voice_input/report.md)
+Record one uninterrupted open “ah” (/a/, as in “father”) at a comfortable speaking pitch. Microphone recordings and uploads pass the same server-side quality check before analysis. Decodable recordings remain available for playback. When the check cannot verify /a/, the app clears the previous result, requests a retake and withholds measurement and export. The vowel checker can reject a genuine “ah,” particularly when sung. [Vowel-check results, sources and reproduction](../reports/voice_input/report.md)

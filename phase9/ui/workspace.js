@@ -233,8 +233,7 @@ function makeWorkspace(root, emit) {
     pending = false,
     view = "story",
     alive = true;
-  const history = new Map(),
-    keyNames = ["Jitter", "Shimmer", "HNR", "NHR"],
+  const keyNames = ["Jitter", "Shimmer", "HNR", "NHR"],
     units = ["%", "%", "dB", "ratio"],
     meanings = [
       "Variation in cycle length",
@@ -242,7 +241,6 @@ function makeWorkspace(root, emit) {
       "Harmonics relative to noise",
       "Noise relative to harmonics",
     ];
-  const saved = new Set();
   function status(next, message = "") {
     state = next;
     screeningResult();
@@ -719,7 +717,7 @@ function makeWorkspace(root, emit) {
     try {
       if (!navigator.mediaDevices?.getUserMedia)
         throw new Error(
-          "Microphone capture requires localhost or HTTPS. Open the local app or upload a WAV.",
+          "Microphone capture requires localhost or HTTPS. Open the app over HTTPS or upload a WAV.",
         );
       stream = await navigator.mediaDevices.getUserMedia({
         audio: {
@@ -808,7 +806,7 @@ function makeWorkspace(root, emit) {
       if (id !== token || !alive) return;
       const reasons = {
         NotAllowedError:
-          "Microphone permission was denied. Allow microphone access for this local page, or choose Upload WAV.",
+          "Microphone permission was denied. Allow microphone access for this page, or choose Upload WAV.",
         NotFoundError:
           "No microphone was found. Connect an input or choose Upload WAV.",
         NotReadableError:
@@ -912,7 +910,6 @@ function makeWorkspace(root, emit) {
     } else
       $("measureNote").textContent =
         "Values appear after you analyze a sample.";
-    historyUI();
   }
   $("csv").onclick = () => {
     if (!result) return;
@@ -946,72 +943,9 @@ function makeWorkspace(root, emit) {
     a.click();
     setTimeout(() => URL.revokeObjectURL(u), 1000);
   };
-  function historyUI() {
-    const id = $("profile").value.trim(),
-      items = history.get(id) || [];
-    $("save").disabled =
-      !result || !id || !$("consent").checked || saved.has(id + "|" + token);
-    $("forget").disabled = !items.length;
-    const target = $("historyRows");
-    target.replaceChildren();
-    if (!items.length) return;
-    const table = element("table"),
-      head = element("thead"),
-      tr = element("tr");
-    [
-      "Recording",
-      "Time",
-      ...keyNames.map((n, i) => n + " Δ (" + units[i] + ")"),
-    ].forEach((n) => tr.append(element("th", n)));
-    head.append(tr);
-    table.append(head);
-    const body = element("tbody");
-    items.forEach((item, i) =>
-      row(body, [
-        String(i + 1),
-        item.time,
-        ...item.values.map((v, k) =>
-          v == null || items[0].values[k] == null
-            ? "Unavailable"
-            : format(v - items[0].values[k]),
-        ),
-      ]),
-    );
-    table.append(body);
-    target.append(
-      element("p", "Change from this profile’s first saved sample"),
-      table,
-    );
-  }
-  $("save").onclick = () => {
-    const id = $("profile").value.trim();
-    if (!result || !id || !$("consent").checked) return;
-    const items = history.get(id) || [];
-    items.push({
-      time: new Date().toLocaleTimeString(),
-      values: keyNames.map(
-        (n) => result.rows.find((r) => r.name === n)?.value ?? null,
-      ),
-    });
-    history.set(id, items);
-    saved.add(id + "|" + token);
-    historyUI();
-  };
-  $("profile").oninput = () => {
-    $("consent").checked = false;
-    historyUI();
-  };
-  $("consent").onchange = historyUI;
-  $("forget").onclick = () => {
-    const id = $("profile").value.trim();
-    history.delete(id);
-    for (const k of saved) if (k.startsWith(id + "|")) saved.delete(k);
-    $("consent").checked = false;
-    historyUI();
-  };
   function route() {
     const next = location.hash.slice(1);
-    return ["voice", "study"].includes(next) ? next : "story";
+    return ["story", "study"].includes(next) ? next : "voice";
   }
   function nav(next, initial = false) {
     const changed = view !== next;

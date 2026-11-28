@@ -10,7 +10,7 @@
       <button id="voiceNav"><i data-icon="wave"></i>Voice Analysis</button
       ><button id="studyNav"><i data-icon="book"></i>Study Results</button>
     </nav>
-    <span class="local"><i></i>Local session</span>
+    <span class="local"><i></i>Session only</span>
   </header>
   <!-- PROJECT STORY -->
   <section class="intro" hidden>
@@ -71,7 +71,7 @@
         <p class="feedback" id="feedback" role="status"></p>
         <div class="actions">
           <span id="privacyNote" class="privacy-note"
-            ><i data-icon="lock"></i>Audio stays in this local session.</span
+            ><i data-icon="lock"></i>Audio is processed on the app server for this session.</span
           >
           <button class="analyze" id="analyze" disabled>
             <i data-icon="scan"></i><span>Analyze sample</span></button
@@ -179,27 +179,6 @@
         </button>
       </section>
     </div>
-    <details class="panel history">
-      <summary>Session history</summary>
-      <p class="guide">
-        Save measurements under a pseudonym to compare recordings with that
-        profile’s first sample. History lasts for this browser session.
-      </p>
-      <label
-        >Profile ID
-        <input id="profile" maxlength="32" value="Subject 01" /></label
-      ><label
-        ><input type="checkbox" id="consent" /> I consent to keeping these
-        measurements in this session.</label
-      >
-      <div class="historyactions">
-        <button class="secondary" id="save" disabled>Save measurements</button
-        ><button class="quiet" id="forget" disabled>
-          Forget profile history
-        </button>
-      </div>
-      <div id="historyRows" class="scroll"></div>
-    </details>
   </div>
   <section id="studyPage" hidden>
     <div class="panel historical">

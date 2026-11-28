@@ -764,36 +764,6 @@ td {
   font-size: 13px;
   margin-top: 10px;
 }
-.history {
-  margin-top: 16px;
-  padding: 14px 23px;
-  background: #131c2b;
-}
-.history label {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  margin: 14px 12px 2px 0;
-}
-.history input:not([type="checkbox"]) {
-  background: #121a28;
-  border: 1px solid #6e839b;
-  border-radius: 6px;
-  padding: 5px 8px;
-  max-width: 140px;
-}
-.history input[type="checkbox"] {
-  accent-color: var(--teal);
-}
-.historyactions {
-  display: flex;
-  gap: 14px;
-  align-items: baseline;
-}
-.history #historyRows {
-  margin-top: 10px;
-}
 .historical .guide {
   max-width: 780px;
 }
@@ -917,8 +887,7 @@ td {
   .panel {
     border-radius: 18px;
   }
-  .resultgrid,
-  .history {
+  .resultgrid {
     margin-top: 12px;
   }
   .upload {
