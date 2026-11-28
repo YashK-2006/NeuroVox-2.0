@@ -159,6 +159,7 @@ function makeWorkspace(root, emit) {
   const saved = new Set();
   function status(next, message = "") {
     state = next;
+    screeningResult();
     const names = {
       waiting: "Waiting",
       loading: "Checking /a/…",
@@ -171,7 +172,13 @@ function makeWorkspace(root, emit) {
     };
     $("status").textContent = names[next];
     $("status").dataset.state = next;
-    $("feedback").textContent = message;
+    if ($("screenClass") && next === "complete") {
+      $("feedback").textContent = result?.screening?.status === "scored"
+        ? $("screenClass").textContent + ". This voice model cannot diagnose or rule out Parkinson’s."
+        : "No screening result. " + ($("screenScore").textContent || "Record another sustained “ah”.");
+    } else {
+      $("feedback").textContent = ($("screenClass") && next === "retake" ? "No screening result. " : "") + message;
+    }
     $("feedback").dataset.issue = String(next === "retake");
     $("privacyNote").hidden = next !== "waiting";
     $("inputLevel").hidden = next !== "recording";
@@ -339,9 +346,11 @@ function makeWorkspace(root, emit) {
     chart();
   }
   $("viewResults").onclick = () => {
-    $("measureTitle").focus({ preventScroll: true });
-    $("measureTitle").scrollIntoView({ block: "start" });
+    const target = $("screenClass") || $("measureTitle");
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ block: "start" });
   };
+  if ($("screenClass")) $("viewResults").querySelector("span").textContent = "View screening explanation";
   function chart() {
     const s = paintSize(plot);
     if (!s) return;
@@ -700,6 +709,56 @@ function makeWorkspace(root, emit) {
     const tr = element("tr");
     values.forEach((v) => tr.append(element("td", v)));
     body.append(tr);
+  }
+  function screeningResult() {
+    if ($("screenClass")) {
+      const screening = result?.screening;
+      const scored = screening?.status === "scored";
+      $("screenClass").textContent = scored
+        ? "Voice model prediction: " + (screening.label === "PD" ? "Parkinson’s disease (PD)" : "Healthy control (HC)")
+        : screening || state === "retake" ? "Insufficient recording quality" : "Awaiting recording";
+      const margin = scored ? screening.score - screening.threshold : 0;
+      $("screenScore").textContent = scored
+        ? "The model assigns PD at " + screening.threshold.toFixed(3) + " or higher, and healthy control below it. " +
+          "This recording scored " + screening.score.toFixed(3) + ", " +
+          (margin === 0 ? "exactly at the cutoff" : (Math.abs(margin) < 0.001 ? "less than 0.001" : Math.abs(margin).toFixed(3)) +
+            " points " + (margin > 0 ? "above" : "below") + " the cutoff") +
+          ", so the model assigned " + (screening.label === "PD" ? "PD." : "healthy control.")
+        : screening?.reason || "";
+      const terms = scored && screening.terms;
+      $("screenWhy").hidden = !terms;
+      $("screenDrivers").replaceChildren();
+      $("screenTerms").replaceChildren();
+      $("screenSum").textContent = "";
+      $("screenWindow").textContent = "";
+      if (!terms) return;
+      const ordered = [...terms].sort((a, b) => Math.abs(b.points) - Math.abs(a.points));
+      const signed = n => (n >= 0 ? "+" : "−") + Math.abs(n).toFixed(3);
+      const reading = (n, unit) => Number(n.toPrecision(4)) + " " + unit;
+      const describe = name => name.startsWith("Jitter") ? "cycle timing variation"
+        : name.startsWith("Shimmer") ? "cycle loudness variation"
+        : name === "HNR" ? "harmonics relative to noise" : "noise relative to harmonics";
+      for (const direction of [1, -1]) {
+        const t = ordered.find(x => direction * x.points > 0);
+        if (t) $("screenDrivers").append(element("li",
+          t.name + " (" + describe(t.name) + ") contributed " + signed(t.points) +
+          " points, the largest shift toward " + (direction > 0 ? "PD" : "healthy control") +
+          ". Measured " + reading(t.value, t.unit) + " versus a training average of " + reading(t.mean, t.unit) + "."));
+      }
+      const fmt = n => Number(n.toPrecision(4)).toString();
+      ordered.forEach(t => row($("screenTerms"), [t.name + " (" + t.unit + ")",
+        "(" + fmt(t.value) + " − " + fmt(t.mean) + ") ÷ " + fmt(t.scale) + " × " + fmt(t.weight),
+        signed(t.points)]));
+      const shift = terms.reduce((s,t) => s + t.points, 0);
+      const base = screening.intercept;
+      $("screenSum").textContent = "At the average values of the 11 training recordings, the model starts at " +
+        base.toFixed(3) + " (" + (base >= screening.threshold ? "PD" : "healthy-control") + " side of the cutoff). " +
+        "Together, your measurements " + (shift < 0 ? "lowered" : "raised") + " it by " +
+        Math.abs(shift).toFixed(3) + " points: " + base.toFixed(3) + (shift < 0 ? " − " : " + ") +
+        Math.abs(shift).toFixed(3) + " ≈ " + screening.score.toFixed(3) + ".";
+      $("screenWindow").textContent = "The app measured the sustained vowel from " + result.start.toFixed(2) +
+        " to " + result.end.toFixed(2) + " seconds. It used cycle timing (jitter), cycle loudness (shimmer), and harmonic and noise measures.";
+    }
   }
   function measurements() {
     $("tiles").replaceChildren();

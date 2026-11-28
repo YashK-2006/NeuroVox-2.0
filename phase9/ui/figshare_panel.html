@@ -1,0 +1,23 @@
+<h2 id="screenClass" tabindex="-1" aria-live="polite">Awaiting recording</h2>
+<p id="screenScore" class="guide"></p>
+<div id="screenWhy" hidden>
+  <p id="screenSum" class="guide"></p>
+  <strong>What mattered most in this recording?</strong>
+  <ul id="screenDrivers"></ul>
+  <strong>Why this cutoff?</strong>
+  <p class="guide">Of five cutoffs tested on four validation recordings, −0.500 gave the highest
+    average of the PD and control detection rates, counting the two groups equally.
+    The score is measured in model points. It cannot tell you the probability that you have Parkinson’s.</p>
+  <strong>How each measurement contributed</strong>
+    <p class="guide" id="screenWindow"></p>
+    <p class="guide">For each measurement, the model subtracts the training average, divides by the training
+      standard deviation (the typical spread), and multiplies by its learned weight.
+      Positive points move the score toward PD and negative points toward healthy control. Values below are rounded.</p>
+    <div class="scroll"><table>
+      <thead><tr><th>Measurement</th><th>(Recording − average) ÷ spread × weight</th><th>Points</th></tr></thead>
+      <tbody id="screenTerms"></tbody>
+    </table></div>
+</div>
+<p class="guide">The Figshare research classifier runs when you stop recording or upload a WAV.
+  The model scored 8 of 24 held-out telephone recordings and classified 3 of 5 scored controls as PD.
+  Clinical use and live microphone accuracy have not been validated.</p>

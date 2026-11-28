@@ -1,0 +1,12 @@
+partition,group,reason,speakers
+test,HC,"We couldn’t verify a single sustained /a/. Please hold only one open “ah” (/a/, as in “father”) for 2–4 seconds, then try again.",4
+test,HC,scored,3
+test,PD,"We couldn’t verify a single sustained /a/. Please hold only one open “ah” (/a/, as in “father”) for 2–4 seconds, then try again.",4
+test,PD,scored,2
+train,HC,"We couldn’t verify a single sustained /a/. Please hold only one open “ah” (/a/, as in “father”) for 2–4 seconds, then try again.",12
+train,HC,scored,1
+train,PD,"We couldn’t verify a single sustained /a/. Please hold only one open “ah” (/a/, as in “father”) for 2–4 seconds, then try again.",7
+train,PD,scored,7
+validation,HC,"We couldn’t verify a single sustained /a/. Please hold only one open “ah” (/a/, as in “father”) for 2–4 seconds, then try again.",2
+validation,PD,missing designated VA2,1
+validation,PD,scored,2

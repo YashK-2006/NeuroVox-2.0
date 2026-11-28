@@ -1,0 +1,64 @@
+{
+  "protocol_sha256": "7a11738b26f123f31e695f68ed00759313c678d6a69e298cac3a51cc62470313",
+  "input_sha256": {},
+  "rows_read": {},
+  "missing_files_or_columns": {
+    "participants.csv": [
+      "participant_id",
+      "diagnosis",
+      "treatment_start"
+    ],
+    "voice.csv": [
+      "participant_id",
+      "recording_id",
+      "day",
+      "task",
+      "origin",
+      "audio_path",
+      "available_at_baseline"
+    ],
+    "exams.csv": [
+      "participant_id",
+      "exam_id",
+      "day",
+      "visit_role",
+      "instrument",
+      "version",
+      "mode",
+      "rater",
+      "provenance",
+      "components",
+      "total",
+      "med_state"
+    ]
+  },
+  "horizons": [
+    {
+      "days": 28,
+      "tolerance": 7,
+      "linked_patients": null,
+      "linked_pairs": null,
+      "comparable_patients": null,
+      "comparable_pairs": null
+    },
+    {
+      "days": 91,
+      "tolerance": 21,
+      "linked_patients": null,
+      "linked_pairs": null,
+      "comparable_patients": null,
+      "comparable_pairs": null
+    },
+    {
+      "days": 182,
+      "tolerance": 30,
+      "linked_patients": null,
+      "linked_pairs": null,
+      "comparable_patients": null,
+      "comparable_pairs": null
+    }
+  ],
+  "selected_days": null,
+  "fitted_models": 0,
+  "status": "required inputs unavailable"
+}

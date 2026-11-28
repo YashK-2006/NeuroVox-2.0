@@ -11,6 +11,9 @@ import streamlit as st
 from phase9.acoustics import MAX_BYTES, SETTINGS, Retake, decode, measure, prepare
 from phase9.story import story_facts
 from phase9.study import study_rows
+from screening.figshare_inference import classify
+
+RESEARCH_MODE = os.environ.get("NEUROVOX_FIGSHARE_RESEARCH") == "1"
 
 if "PHASE8_UNLOCK" in os.environ:
     raise RuntimeError("Launch the app with PHASE8_UNLOCK unset.")
@@ -33,7 +36,11 @@ for mode in ("frequency", "amplitude"):
     )
 workspace = st.components.v2.component(
     "neurovox_workspace",
-    html=(UI / "workspace.html").read_text().replace("<!-- PROJECT STORY -->", story),
+    html=(UI / "workspace.html").read_text().replace("<!-- PROJECT STORY -->", story).replace(
+        "<!-- FIGSHARE RESEARCH -->", (UI / "figshare_panel.html").read_text() if RESEARCH_MODE
+        else '<h2>Screening unavailable</h2><p class="guide">This workspace provides acoustic measurements.</p>'
+        '<a class="link" href="http://127.0.0.1:8516/#voice">Open local Figshare research screen ↗</a>'
+    ),
     css=(UI / "workspace.css").read_text() + (UI / "story/story.css").read_text(),
     js=(UI / "workspace.js").read_text(),
 )
@@ -60,17 +67,20 @@ def handle_audio():
             sample = decode(base64.b64decode(payload, validate=True))
             bounds = prepare(sample)
             st.session_state.audio_sample = (sample, bounds)
+            if RESEARCH_MODE:
+                result = measure(sample, bounds)
+                result["screening"] = classify(result)
+                view["result"] = result
             view.update(
-                status="ready",
+                status="complete" if RESEARCH_MODE else "ready",
                 name=str(action.get("name", "Voice sample"))[:110],
                 rate=sample.rate,
                 duration=sample.duration,
                 playback=base64.b64encode(sample.playback()).decode("ascii"),
             )
         elif op == "analyze" and st.session_state.get("audio_sample") is not None:
-            view.update(
-                result=measure(*st.session_state.audio_sample), status="complete"
-            )
+            if not RESEARCH_MODE:
+                view.update(result=measure(*st.session_state.audio_sample), status="complete")
     except (Retake, binascii.Error, parselmouth.PraatError) as exc:
         view.pop("result", None)
         view.update(

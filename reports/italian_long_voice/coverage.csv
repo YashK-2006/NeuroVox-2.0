@@ -1,0 +1,7 @@
+partition,group,enrolled,scored,coverage
+test,HC,7,3,0.42857142857142855
+test,PD,6,2,0.3333333333333333
+train,HC,13,1,0.07692307692307693
+train,PD,14,7,0.5
+validation,HC,2,0,0.0
+validation,PD,3,2,0.6666666666666666

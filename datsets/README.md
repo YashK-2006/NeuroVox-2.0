@@ -1,16 +1,18 @@
 # NeuroVox datasets
 
-Save each new dataset under `datsets/<source-name>/` in the project root. Put the downloaded archive, its source metadata and any extracted recordings together. Use this location when configuring a new download or extraction. Dataset contents here are local and excluded from Git.
+Save each new dataset under `datsets/<source-name>/` in the project root. Keep its source metadata beside the recordings. Once every ZIP member has been verified against its extracted copy, the ZIP can be removed. Dataset contents here are local and excluded from Git.
 
 | Folder | Contents |
 |---|---|
-| `italian/` | Complete Italian Parkinson’s Voice and Speech ZIP (`italian.zip`) and the extracted cohort folders |
-| `pc-gita/` | Zenodo 17753641 repository ZIP and its extracted source tree, including the original PC-GITA sustained vowels |
-| `figshare-and-bigvsan/` | Figshare 23849127 control and PD WAV archives, demographics and metadata; the two separately released BigVSAN generated archives |
-| `uci-telemonitoring/` | Official UCI 189 ZIP. The `raw/` link opens the tracked, frozen dataset, names and provenance under `data/raw/` |
-| `vocalset/` | Local VocalSet recordings used to build and check the sustained-vowel gate |
-| `saarbruecken-vowels/` | Saarbrücken vowel subsets for training, development and independent checks |
-| `hotdesk-vowels/` | Local vowel reference WAVs from Zenodo 7098345 and release metadata |
+| `watch-pd/` | WATCH-PD source metadata and reserved location for an authorized longitudinal release. See the [motor-progression feasibility report](../reports/observed_motor/report.md). |
+| `italian/` | Complete extracted Italian Parkinson’s Voice and Speech dataset and source metadata |
+| `pc-gita/` | Extracted Zenodo 17753641 source tree, including the recordings from its three nested archives |
+| `figshare-and-bigvsan/` | Extracted Figshare Parkinson’s WAVs in `PD_AH/`, the control WAV archive, demographics, source metadata and both BigVSAN generated archives |
+| `uci-telemonitoring/` | The `raw/` link opens the frozen UCI 189 dataset, names and provenance under `data/raw/` |
+| `ah-phonation-classification/` | VocalSet, Saarbrücken and Hotdesk inputs used to train or verify the sustained “ah” classifier |
+| `vocalset/`, `saarbruecken-vowels/`, `hotdesk-vowels/` | Compatibility links into `ah-phonation-classification/` that preserve paths recorded by frozen experiments |
 | `mpower-synthetic-fixture/` | Generated test input for the mPower software benchmark. The original private fixture is retained for historical runs that check its absolute source path |
 
-The previous Italian, PC-GITA and augmentation source paths on this Mac resolve to this collection. Trained models and experiment results retain their recorded locations. The real mPower and NeuroVoz corpora have not been acquired for this project.
+For a fresh run of the frozen PC-GITA inventory, restore the original repository ZIP, set `SHORTVOICE_ZIP` to its path, and extract the three nested ZIPs to their original locations under `pc-gita/`. The frozen Figshare ingestion and Italian preparation also read original ZIPs and may require restoring them. Saved models and reports remain available in their existing locations. [PC-GITA snapshot](https://zenodo.org/records/17753641) · [Figshare release](https://doi.org/10.6084/m9.figshare.23849127) · [Italian release](https://doi.org/10.21227/aw6b-tg17)
+
+The real mPower and NeuroVoz corpora have not been acquired for this project.

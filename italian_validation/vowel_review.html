@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sustained vowel listening review</title><style>
+*{box-sizing:border-box} body{font:16px/1.5 system-ui,sans-serif;color:#203444;background:#fafbf9;max-width:1000px;margin:auto;padding:1.2rem}
+h1{font-size:1.6rem} header,nav,.players{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+button,select,input,textarea{font:inherit;border:1px solid #a8b2bc;border-radius:5px;padding:.4rem;background:white}
+button{cursor:pointer} button:focus-visible,select:focus-visible{outline:3px solid #1d7484} img{width:100%} audio{max-width:100%;display:block}
+label{display:block;margin:.65rem 0} .question{display:grid;grid-template-columns:minmax(0,1fr) minmax(11rem,25%);gap:.5rem;align-items:center}
+small{color:#405767} textarea{width:100%} section{padding:.7em 0;border-top:1px solid #cbd4d8} input[type=number]{width:6em}
+</style>
+<header><h1>Sustained vowel listening review</h1><button id="export">Export review CSV</button></header>
+<p>Listen to the full recording, then the selected segment. The shaded area shows the segment on the full waveform and pitch track. Blank stretches on the pitch track mean the tracker returned no pitch. Pulse marks show estimated cycle times. Use the central close-up to compare the marks with the waveform, and listen for pauses, noise or another sound. Irregular-sounding voicing alone is insufficient reason to call a segment unusable.</p>
+<nav><button id="prev">Previous</button><label>Recording <select id="pick"></select></label><button id="next">Next</button></nav>
+<section><div class="players"><div>Full recording <audio controls id="full" preload="metadata"></audio></div><div>Selected segment <audio controls id="segment" preload="metadata"></audio></div></div>
+<small id="times"></small><img id="plot" alt="Full waveform and pitch with segment boundaries, segment pulse times and close-up"></section>
+<section><label class="question">A. Does the full recording contain a sustained /a/? <select id="full_a"></select></label>
+<label class="question">B. Did the selected segment capture the usable part? <select id="segment_capture"></select></label>
+<label>If it missed a usable part, give approximate times in the full recording:
+ <input id="usable_start_s" type="number" min="0" step="any" aria-label="Start seconds"> to
+ <input id="usable_end_s" type="number" min="0" step="any" aria-label="End seconds"> seconds.</label>
+<label class="question">C. Is the selected segment adequate for pulse-based jitter and shimmer measurement? <select id="pulse_adequacy"></select></label>
+<label>Short reason <textarea rows="2" id="reason"></textarea></label></section>
+<p id="progress" role="status"></p><small>Reopen this file in the same browser to resume. Export the CSV before closing to keep a separate copy. The export includes every recording, including unfinished rows. You can also edit the packet’s blank_review.csv in Numbers and export a completed CSV.</small>
+<script>
+const clips = /*CLIPS*/[];
+const fields=['review_id','full_a','segment_capture','pulse_adequacy','usable_start_s','usable_end_s','reason'];
+const byId=id=>document.getElementById(id);
+const key='vowel-review-'+clips[0].id;
+let saved={},idx=0,persistent=true;
+try{saved=JSON.parse(localStorage.getItem(key)||'{}');idx=Number(localStorage.getItem(key+'-position')||0)}catch{persistent=false}
+const choices={full_a:['Yes','No','Uncertain'],segment_capture:['Yes','No','Uncertain','No segment selected'],pulse_adequacy:['Adequate','Inadequate','Uncertain','No segment selected']};
+for(const [field,opts] of Object.entries(choices)){byId(field).add(new Option('Choose…',''));for(const opt of opts)byId(field).add(new Option(opt,opt))}
+clips.forEach((c,n)=>byId('pick').add(new Option((n+1)+' / '+clips.length+' · '+c.id,n)));
+function progress(){
+ const complete=clips.filter(c=>Object.keys(choices).every(f=>saved[c.id]?.[f])).length;
+ byId('progress').textContent=complete+' of '+clips.length+' rated. '+(persistent?'Answers saved in this browser.':'Browser storage unavailable. Export CSV before closing.');
+}
+function show(n){
+ idx=Math.max(0,Math.min(clips.length-1,n));const c=clips[idx];byId('pick').value=idx;
+ for(const name of ['full','segment'])byId(name).src='media/'+c.id+'-'+name+'.wav';
+ byId('plot').src='media/'+c.id+'.png';
+ byId('times').textContent='Full recording '+c.duration.toFixed(3)+' s · selected '+c.start.toFixed(3)+'–'+c.end.toFixed(3)+' s';
+ fields.slice(1).forEach(f=>byId(f).value=saved[c.id]?.[f]||'');
+ byId('prev').disabled=idx===0;byId('next').disabled=idx===clips.length-1;
+ try{localStorage.setItem(key+'-position',idx)}catch{persistent=false}progress()
+}
+fields.slice(1).forEach(f=>byId(f).addEventListener('input',()=>{
+ const id=clips[idx].id;saved[id]??={};saved[id][f]=byId(f).value;
+ try{localStorage.setItem(key,JSON.stringify(saved))}catch{persistent=false}progress()
+}));
+byId('pick').onchange=e=>show(Number(e.target.value));
+byId('prev').onclick=()=>show(idx-1);byId('next').onclick=()=>show(idx+1);
+byId('export').onclick=()=>{
+ const quote=s=>'"'+String(s).replaceAll('"','""')+'"';
+ const rows=[fields,...clips.map(c=>[c.id,...fields.slice(1).map(f=>saved[c.id]?.[f]||'')])];
+ const url=URL.createObjectURL(new Blob([rows.map(r=>r.map(quote).join(',')).join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'}));
+ const a=document.createElement('a');a.href=url;a.download='vowel-review.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)
+};show(idx);
+</script></html>

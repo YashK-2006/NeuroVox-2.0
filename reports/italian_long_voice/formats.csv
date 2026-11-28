@@ -1,0 +1,4 @@
+group,rate,channels,recordings
+HC,16000.0,1.0,22
+PD,16000.0,1.0,14
+PD,44100.0,1.0,8
