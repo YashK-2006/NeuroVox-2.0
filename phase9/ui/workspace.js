@@ -843,6 +843,7 @@ function makeWorkspace(root, emit) {
           ", so the model assigned " + (screening.label === "PD" ? "PD." : "healthy control.")
         : screening?.reason || "";
       const terms = scored && screening.terms;
+      $("plainResult").hidden = !terms;
       $("screenWhy").hidden = !terms;
       $("screenDrivers").replaceChildren();
       $("screenTerms").replaceChildren();
@@ -855,6 +856,33 @@ function makeWorkspace(root, emit) {
       const describe = name => name.startsWith("Jitter") ? "cycle timing variation"
         : name.startsWith("Shimmer") ? "cycle loudness variation"
         : name === "HNR" ? "harmonics relative to noise" : "noise relative to harmonics";
+      const netShift = terms.reduce((sum, t) => sum + t.points, 0);
+      const pdDriver = ordered.find(t => t.points > 0);
+      const controlDriver = ordered.find(t => t.points < 0);
+      const plainFeature = t => t.name.startsWith("Jitter")
+        ? "the timing variation between vocal cycles"
+        : t.name.startsWith("Shimmer")
+          ? "the loudness variation between vocal cycles"
+          : t.name === "HNR"
+            ? "the balance of the voice’s regular tone and background noise"
+            : "the amount of noise relative to the voice’s regular tone";
+      const gap = Math.abs(margin);
+      const closeness = "The score was " + gap.toFixed(3) + " model points from the cutoff" +
+        (gap < 0.1 ? ", so it was a close result and small measurement changes could move it across the cutoff" : "");
+      $("plainTitle").textContent = screening.label === "PD"
+        ? "This recording was flagged for a Parkinson’s-like voice pattern"
+        : "This recording was classified as more like the healthy-control examples";
+      $("plainMeaning").textContent = screening.label === "PD"
+        ? "In this research model, the combined voice measurements fell on the Parkinson’s side of the cutoff. This is a flag from the model, not a finding that you have Parkinson’s disease."
+        : "In this research model, the combined voice measurements fell on the healthy-control side of the cutoff. This does not prove that you are free of Parkinson’s disease.";
+      const capitalize = text => text.charAt(0).toUpperCase() + text.slice(1);
+      const drivers = [];
+      if (pdDriver) drivers.push(capitalize(plainFeature(pdDriver)) + " moved the score toward the Parkinson’s side");
+      if (controlDriver) drivers.push(plainFeature(controlDriver) + " moved it toward the healthy-control side");
+      $("plainReason").textContent = closeness + ". " +
+        drivers.join(", while ") + ". Taken together, all 11 measurements moved the score " +
+        (netShift >= 0 ? "toward the Parkinson’s side" : "toward the healthy-control side") +
+        ". The model then combined that movement with its starting score to make the classification above.";
       for (const direction of [1, -1]) {
         const t = ordered.find(x => direction * x.points > 0);
         if (t) $("screenDrivers").append(element("li",
