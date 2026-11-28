@@ -14,7 +14,7 @@ from phase9.recording_trace import recording_trace
 from phase9.story import story_facts
 from phase9.study import study_rows
 from phase9.vowel import TIP
-from screening.figshare_inference import classify
+from screening.figshare_inference import classify, classify_bigvsan
 
 RESEARCH_MODE = os.environ.get("NEUROVOX_FIGSHARE_RESEARCH") == "1"
 
@@ -88,6 +88,7 @@ def handle_audio():
             if RESEARCH_MODE:
                 result = measure(sample, bounds)
                 result["screening"] = classify(result)
+                result["bigvsan"] = classify_bigvsan(sample)
                 view["result"] = result
             view["status"] = "complete" if RESEARCH_MODE else "ready"
         elif op == "analyze" and not RESEARCH_MODE and st.session_state.get("audio_sample") is not None:

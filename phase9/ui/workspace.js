@@ -827,9 +827,14 @@ function makeWorkspace(root, emit) {
     values.forEach((v) => tr.append(element("td", v)));
     body.append(tr);
   }
+  if ($("modelChoice")) $("modelChoice").onchange = screeningResult;
   function screeningResult() {
     if ($("screenClass")) {
-      const screening = result?.screening;
+      const choice = $("modelChoice").value;
+      const combined = choice === "bigvsan";
+      $("realEvidence").hidden = $("realCutoff").hidden = combined;
+      $("combinedEvidence").hidden = $("combinedCutoff").hidden = !combined;
+      const screening = result?.[choice];
       const scored = screening?.status === "scored";
       $("screenClass").textContent = scored
         ? "Voice model prediction: " + (screening.label === "PD" ? "Parkinson’s disease (PD)" : "Healthy control (HC)")
@@ -853,13 +858,13 @@ function makeWorkspace(root, emit) {
       const ordered = [...terms].sort((a, b) => Math.abs(b.points) - Math.abs(a.points));
       const signed = n => (n >= 0 ? "+" : "−") + Math.abs(n).toFixed(3);
       const reading = (n, unit) => Number(n.toPrecision(4)) + " " + unit;
-      const describe = name => name.startsWith("Jitter") ? "cycle timing variation"
+      const describe = name => name === "Pitch" ? "voice pitch" : name.startsWith("Jitter") ? "cycle timing variation"
         : name.startsWith("Shimmer") ? "cycle loudness variation"
         : name === "HNR" ? "harmonics relative to noise" : "noise relative to harmonics";
       const netShift = terms.reduce((sum, t) => sum + t.points, 0);
       const pdDriver = ordered.find(t => t.points > 0);
       const controlDriver = ordered.find(t => t.points < 0);
-      const plainFeature = t => t.name.startsWith("Jitter")
+      const plainFeature = t => t.name === "Pitch" ? "the pitch of your voice" : t.name.startsWith("Jitter")
         ? "the timing variation between vocal cycles"
         : t.name.startsWith("Shimmer")
           ? "the loudness variation between vocal cycles"
@@ -880,7 +885,7 @@ function makeWorkspace(root, emit) {
       if (pdDriver) drivers.push(capitalize(plainFeature(pdDriver)) + " moved the score toward the Parkinson’s side");
       if (controlDriver) drivers.push(plainFeature(controlDriver) + " moved it toward the healthy-control side");
       $("plainReason").textContent = closeness + ". " +
-        drivers.join(", while ") + ". Taken together, all 11 measurements moved the score " +
+        drivers.join(", while ") + ". Taken together, all " + terms.length + " measurements moved the score " +
         (netShift >= 0 ? "toward the Parkinson’s side" : "toward the healthy-control side") +
         ". The model then combined that movement with its starting score to make the classification above.";
       for (const direction of [1, -1]) {
@@ -896,13 +901,13 @@ function makeWorkspace(root, emit) {
         signed(t.points)]));
       const shift = terms.reduce((s,t) => s + t.points, 0);
       const base = screening.intercept;
-      $("screenSum").textContent = "At the average values of the 11 training recordings, the model starts at " +
+      $("screenSum").textContent = (combined ? "At the weighted training averages, the combined model starts at " : "At the average values of the 11 training recordings, the model starts at ") +
         base.toFixed(3) + " (" + (base >= screening.threshold ? "PD" : "healthy-control") + " side of the cutoff). " +
         "Together, your measurements " + (shift < 0 ? "lowered" : "raised") + " it by " +
         Math.abs(shift).toFixed(3) + " points: " + base.toFixed(3) + (shift < 0 ? " − " : " + ") +
         Math.abs(shift).toFixed(3) + " ≈ " + screening.score.toFixed(3) + ".";
-      $("screenWindow").textContent = "The app measured the sustained vowel from " + result.start.toFixed(2) +
-        " to " + result.end.toFixed(2) + " seconds. It used cycle timing (jitter), cycle loudness (shimmer), and harmonic and noise measures.";
+      $("screenWindow").textContent = "The app measured the sustained vowel from " + (screening.start ?? result.start).toFixed(2) +
+        " to " + (screening.end ?? result.end).toFixed(2) + (combined ? " seconds. It used pitch, jitter, shimmer and harmonicity." : " seconds. It used cycle timing (jitter), cycle loudness (shimmer), and harmonic and noise measures.");
     }
   }
   function measurements() {
