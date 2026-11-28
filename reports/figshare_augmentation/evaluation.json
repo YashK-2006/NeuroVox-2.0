@@ -1,0 +1,105 @@
+{
+  "augmentation_status": "No compatible generated clips; B would duplicate A",
+  "figshare_md5": {
+    "Demographics_age_sex.xlsx": "15bfde0fcb441c55dcd2fc3138c3a672",
+    "HC_AH.zip": "55fd33d365380372dcfbae4f7f520246",
+    "PD_AH.zip": "2e525e419abdad509e5cbf201e30ef36"
+  },
+  "frozen_sha256": "28581cf6230929605bc194f18f19f803c1facc1b7684cebadd5b0244ed0bc9f6",
+  "generated_sha256": {
+    "HC": "24170356c8ca2c438aacd73a2dc22f7ffc40bb48a39ef2832399078317cbd3ef",
+    "PD": "5212d4252866f1103fa7ce2f822ff18c4ef35dc09bb1f5beb5f70397a79738b1"
+  },
+  "models": {
+    "A": {
+      "balanced_accuracy": 0.7,
+      "features": [
+        "Jitter",
+        "Jitter (absolute)",
+        "Jitter (RAP)",
+        "Jitter (PPQ5)",
+        "Shimmer",
+        "Shimmer (dB)",
+        "Shimmer (APQ3)",
+        "Shimmer (APQ5)",
+        "Shimmer (APQ11)",
+        "HNR",
+        "NHR"
+      ],
+      "fn": 0,
+      "fp": 3,
+      "generated_train": 0,
+      "real_train": 11,
+      "roc_auc": 0.7333333333333333,
+      "sensitivity": 1.0,
+      "specificity": 0.4,
+      "threshold": -0.5,
+      "tn": 2,
+      "tp": 3
+    }
+  },
+  "seed": 42,
+  "snapshot": {
+    "md5": "73114285c7f75c4934b3e32393c92074",
+    "members": [
+      "ardominguezm-parkinson-tda-rmt-spectral-80304bd/",
+      "ardominguezm-parkinson-tda-rmt-spectral-80304bd/LICENSE",
+      "ardominguezm-parkinson-tda-rmt-spectral-80304bd/README.md",
+      "ardominguezm-parkinson-tda-rmt-spectral-80304bd/data/",
+      "ardominguezm-parkinson-tda-rmt-spectral-80304bd/data/readme.md",
+      "ardominguezm-parkinson-tda-rmt-spectral-80304bd/data/real_signals/",
+      "ardominguezm-parkinson-tda-rmt-spectral-80304bd/data/real_signals/control_files_short_24khz.zip",
+      "ardominguezm-parkinson-tda-rmt-spectral-80304bd/data/real_signals/pathological_files_short_24khz.zip",
+      "ardominguezm-parkinson-tda-rmt-spectral-80304bd/data/real_signals/read",
+      "ardominguezm-parkinson-tda-rmt-spectral-80304bd/data/synthetic_signals/",
+      "ardominguezm-parkinson-tda-rmt-spectral-80304bd/data/synthetic_signals/pathological_files_short_24khz.zip",
+      "ardominguezm-parkinson-tda-rmt-spectral-80304bd/data/synthetic_signals/readme.md",
+      "ardominguezm-parkinson-tda-rmt-spectral-80304bd/requirements.txt",
+      "ardominguezm-parkinson-tda-rmt-spectral-80304bd/src/",
+      "ardominguezm-parkinson-tda-rmt-spectral-80304bd/src/feature_extraction.py",
+      "ardominguezm-parkinson-tda-rmt-spectral-80304bd/src/main_experiment.py",
+      "ardominguezm-parkinson-tda-rmt-spectral-80304bd/src/redundancy_analysis.py",
+      "ardominguezm-parkinson-tda-rmt-spectral-80304bd/src/statistical_tests.py",
+      "ardominguezm-parkinson-tda-rmt-spectral-80304bd/src/utils.py",
+      "ardominguezm-parkinson-tda-rmt-spectral-80304bd/src/visualization_tools.py"
+    ],
+    "nested": {
+      "ardominguezm-parkinson-tda-rmt-spectral-80304bd/data/real_signals/control_files_short_24khz.zip": {
+        "audio": 150,
+        "formats": {
+          "24000Hz/PCM_16/1ch/11520frames": 150
+        },
+        "members": 300,
+        "phase9_outcomes": {
+          "Signal level is too low. Check the microphone input, move closer and sustain a comfortable \u201cah\u201d.": 19,
+          "The clip is too short for a stable voiced segment. Hold one steady \u201cah\u201d for 2\u20134 seconds.": 131
+        },
+        "sha256": "f895807a5e9a40524088a47b97ef5cd89b78d5e5d7b843f853fd4272058ae708"
+      },
+      "ardominguezm-parkinson-tda-rmt-spectral-80304bd/data/real_signals/pathological_files_short_24khz.zip": {
+        "audio": 150,
+        "formats": {
+          "24000Hz/PCM_16/1ch/11520frames": 150
+        },
+        "members": 300,
+        "phase9_outcomes": {
+          "The clip is too short for a stable voiced segment. Hold one steady \u201cah\u201d for 2\u20134 seconds.": 150
+        },
+        "sha256": "0f5a22840f84d057f5a483da5ee141f28252678e0558283b95753c7cace7e43d"
+      },
+      "ardominguezm-parkinson-tda-rmt-spectral-80304bd/data/synthetic_signals/pathological_files_short_24khz.zip": {
+        "audio": 150,
+        "formats": {
+          "24000Hz/PCM_16/1ch/11520frames": 150
+        },
+        "members": 300,
+        "phase9_outcomes": {
+          "The clip is too short for a stable voiced segment. Hold one steady \u201cah\u201d for 2\u20134 seconds.": 150
+        },
+        "sha256": "0f5a22840f84d057f5a483da5ee141f28252678e0558283b95753c7cace7e43d"
+      }
+    },
+    "sha256": "c2cfac20480a7d9448ab0270ec930bca91c68ad443ec0c49b64ab565b60a2639"
+  },
+  "test_cohort": "Figshare real participants"
+}

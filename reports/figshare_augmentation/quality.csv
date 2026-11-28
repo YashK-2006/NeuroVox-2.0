@@ -1,0 +1,20 @@
+source,partition,group,reason,clips
+BigVSAN,train,HC,"Signal level is too low. Check the microphone input, move closer and sustain a comfortable “ah”.",760
+BigVSAN,train,HC,The clip is too short for a stable voiced segment. Hold one steady “ah” for 2–4 seconds.,5239
+BigVSAN,train,PD,The clip is too short for a stable voiced segment. Hold one steady “ah” for 2–4 seconds.,5999
+Figshare,test,HC,"We couldn’t verify a single sustained /a/. Please hold only one open “ah” (/a/, as in “father”) for 2–4 seconds, then try again.",7
+Figshare,test,HC,usable,5
+Figshare,test,PD,Clipping,1
+Figshare,test,PD,"We couldn’t verify a single sustained /a/. Please hold only one open “ah” (/a/, as in “father”) for 2–4 seconds, then try again.",8
+Figshare,test,PD,usable,3
+Figshare,train,HC,Clipping,1
+Figshare,train,HC,"We couldn’t verify a single sustained /a/. Please hold only one open “ah” (/a/, as in “father”) for 2–4 seconds, then try again.",18
+Figshare,train,HC,usable,6
+Figshare,train,PD,Clipping,2
+Figshare,train,PD,"We couldn’t verify a single sustained /a/. Please hold only one open “ah” (/a/, as in “father”) for 2–4 seconds, then try again.",17
+Figshare,train,PD,usable,5
+Figshare,validation,HC,"We couldn’t verify a single sustained /a/. Please hold only one open “ah” (/a/, as in “father”) for 2–4 seconds, then try again.",1
+Figshare,validation,HC,usable,3
+Figshare,validation,PD,Clipping,1
+Figshare,validation,PD,"We couldn’t verify a single sustained /a/. Please hold only one open “ah” (/a/, as in “father”) for 2–4 seconds, then try again.",2
+Figshare,validation,PD,usable,1

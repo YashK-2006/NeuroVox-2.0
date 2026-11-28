@@ -1,0 +1,12 @@
+{
+  "reference_wav_sha256": "954940a639bdeece3fbb5ee414ae78b775a704aa7c72b6459746e3025093ab63",
+  "segment_sample_bounds": [
+    4842,
+    28842
+  ],
+  "measurement_rows_equal": 13,
+  "bit_identical_model_inputs": 11,
+  "browser_version": "158.0.8127.37",
+  "app_result": "Screening unavailable",
+  "classification_performed": false
+}
