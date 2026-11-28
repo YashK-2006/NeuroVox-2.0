@@ -8,6 +8,8 @@ Save each new dataset under `datsets/<source-name>/` in the project root. Keep i
 | `italian/` | Complete extracted Italian Parkinson’s Voice and Speech dataset and source metadata |
 | `pc-gita/` | Extracted Zenodo 17753641 source tree, including the recordings from its three nested archives |
 | `figshare-and-bigvsan/` | Extracted Figshare Parkinson’s WAVs in `PD_AH/`, the control WAV archive, demographics, source metadata and both BigVSAN generated archives |
+| `uci-parkinsons-174/` | Oxford detection dataset, original archive, root classification CSV, dictionary and checksum metadata. [Experiment](../docs/uci174_protocol.md) |
+
 | `uci-telemonitoring/` | The `raw/` link opens the frozen UCI 189 dataset, names and provenance under `data/raw/` |
 | `ah-phonation-classification/` | VocalSet, Saarbrücken and Hotdesk inputs used to train or verify the sustained “ah” classifier |
 | `vocalset/`, `saarbruecken-vowels/`, `hotdesk-vowels/` | Compatibility links into `ah-phonation-classification/` that preserve paths recorded by frozen experiments |

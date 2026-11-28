@@ -91,6 +91,89 @@ function ribbon(canvas) {
     c.stroke();
   }
 }
+// All three traces use seconds from the start of the full recording.
+function drawRecordingTraces($, sample, offset, span) {
+  const {rate, trace} = sample;
+  const start = trace.first / rate, end = trace.last / rate;
+  function panel(id, from, to, caption, ylabel, limits) {
+    const {c, w, h} = paintSize($(id));
+    const left = 45, right = w - 10, top = 10, bottom = h - 38;
+    const x = (seconds) => left + (seconds - from) / (to - from) * (right - left);
+    const y = (value) => bottom - (value - limits[0]) / (limits[1] - limits[0]) * (bottom - top);
+    c.font = "11px -apple-system,Arial";
+    c.strokeStyle = "#577087";
+    c.strokeRect(left, top, right - left, bottom - top);
+    c.fillStyle = "#c6d5e5";
+    c.textAlign = "center";
+    c.fillText(caption, (left + right) / 2, h - 4);
+    const decimals = to - from <= 0.1 ? 3 : 2;
+    for (let i = 0; i <= 4; i++) {
+      const time = from + i * (to - from) / 4;
+      c.textAlign = i === 0 ? "left" : i === 4 ? "right" : "center";
+      c.fillText(time.toFixed(decimals), x(time), bottom + 14);
+    }
+    c.save();
+    c.translate(10, (top + bottom) / 2);
+    c.rotate(-Math.PI / 2);
+    c.textAlign = "center";
+    c.fillText(ylabel, 0, 0);
+    c.restore();
+    c.textAlign = "right";
+    if (id !== "pulseTrace") {
+      for (const value of limits)
+        c.fillText(String(+value.toPrecision(3)), left - 4, y(value) + 3);
+    }
+    c.save();
+    c.beginPath();
+    c.rect(left, top, right - left, bottom - top);
+    c.clip();
+    return {c, x, y, top, bottom};
+  }
+  const visiblePitch = trace.pitch_hz.filter(hz => hz > 0);
+  const low = visiblePitch.length ? Math.max(0, Math.floor(Math.min(...visiblePitch) - 5)) : 0;
+  const high = visiblePitch.length ? Math.ceil(Math.max(...visiblePitch) + 5) : 1;
+  const pitch = panel("pitchTrace", offset, offset + span, "Time in full recording (s)", "Pitch (Hz)", [low, high]);
+  pitch.c.fillStyle = "#ffbd5b38";
+  pitch.c.fillRect(pitch.x(start), pitch.top, pitch.x(end) - pitch.x(start), pitch.bottom - pitch.top);
+  pitch.c.fillStyle = "#90dfec";
+  trace.pitch_hz.forEach((hz, i) => {
+    if (hz > 0) pitch.c.fillRect(pitch.x(trace.pitch_start + i * trace.pitch_step) - 1, pitch.y(hz) - 1, 2.4, 2.4);
+  });
+  pitch.c.restore();
+
+  function marks(plot, times, color) {
+    plot.c.strokeStyle = color;
+    plot.c.beginPath();
+    for (const t of times) {
+      plot.c.moveTo(plot.x(t), plot.top);
+      plot.c.lineTo(plot.x(t), plot.bottom);
+    }
+    plot.c.stroke();
+  }
+  const windowLabel = trace.candidate ? "Candidate segment" : "Selected segment";
+  const pulses = panel("pulseTrace", start, end, windowLabel + " · recording time (s)", "Pulse marks", [0, 1]);
+  marks(pulses, trace.pulse_times, "#93d7e5");
+  if (!trace.pulse_times.length) {
+    pulses.c.textAlign = "center";
+    pulses.c.fillText("No pulses detected", pulses.x((start + end) / 2), (pulses.top + pulses.bottom) / 2);
+  }
+  pulses.c.restore();
+
+  const samples = trace.detail_samples;
+  const from = trace.detail_first / rate, to = (trace.detail_first + samples.length - 1) / rate;
+  const peak = Math.max(0.00001, Math.abs(Math.min(...samples)), Math.abs(Math.max(...samples)));
+  const detail = panel("detailTrace", from, to, "Central 70 ms · orange pulse marks · time (s)", "Amplitude", [-peak, peak]);
+  marks(detail, trace.pulse_times.filter(t => t >= from && t <= to), "#ffac58");
+  detail.c.strokeStyle = "#9be5f2";
+  detail.c.beginPath();
+  samples.forEach((v, i) => {
+    const x = detail.x((trace.detail_first + i) / rate);
+    if (i === 0) detail.c.moveTo(x, detail.y(v));
+    else detail.c.lineTo(x, detail.y(v));
+  });
+  detail.c.stroke();
+  detail.c.restore();
+}
 function wavBlob(chunks, rate) {
   const n = chunks.reduce((a, b) => a + b.length, 0),
     buf = new ArrayBuffer(44 + 2 * n),
@@ -130,6 +213,7 @@ function asBase64(blob) {
 function makeWorkspace(root, emit) {
   const $ = (id) => root.querySelector("#" + id),
     audio = $("audio"),
+    segmentAudio = $("segmentAudio"),
     plot = $("plot");
   root
     .querySelectorAll("[data-icon]")
@@ -139,6 +223,8 @@ function makeWorkspace(root, emit) {
     sample = null,
     result = null,
     url = "",
+    segmentUrl = "",
+    traceLayout = "",
     pcm = null,
     zoom = 1,
     offset = 0,
@@ -240,6 +326,14 @@ function makeWorkspace(root, emit) {
   }
   function forgetSample() {
     audio.pause();
+    segmentAudio.pause();
+    segmentAudio.removeAttribute("src");
+    segmentAudio.load();
+    if (segmentUrl) URL.revokeObjectURL(segmentUrl);
+    segmentUrl = "";
+    traceLayout = "";
+    plot.closest(".wavepanel").classList.remove("has-trace");
+    $("recordingTraces").hidden = $("segmentPlayer").hidden = $("fullLabel").hidden = true;
     audio.removeAttribute("src");
     audio.load();
     if (url) URL.revokeObjectURL(url);
@@ -315,7 +409,26 @@ function makeWorkspace(root, emit) {
       off += 8 + len + (len % 2);
     }
     pcm = new Int16Array(raw.buffer, off, len / 2);
-    sample = { name: v.name, duration: v.duration, rate: v.rate };
+    let peak = 1;
+    for (const value of pcm) peak = Math.max(peak, Math.abs(value));
+    sample = { name: v.name, duration: v.duration, rate: v.rate, peak: peak / 32768, trace: v.trace };
+    $("fullLabel").hidden = false;
+    if (v.trace) {
+      const {first, last} = v.trace;
+      // Keep exactly [first, last) samples from the same PCM16 mono preview.
+      const header = raw.slice(0, off);
+      const size = (last - first) * 2;
+      const fields = new DataView(header.buffer);
+      fields.setUint32(4, off - 8 + size, true);
+      fields.setUint32(off - 4, size, true);
+      segmentUrl = URL.createObjectURL(new Blob([header, raw.subarray(off + 2 * first, off + 2 * last)], {type: "audio/wav"}));
+      segmentAudio.src = segmentUrl;
+      const segmentLabel = v.trace.candidate ? "Candidate segment" : "Selected segment";
+      $("segmentPlayer").querySelector("label").textContent = segmentLabel;
+      segmentAudio.setAttribute("aria-label", "Play " + segmentLabel.toLowerCase());
+      plot.closest(".wavepanel").classList.add("has-trace");
+      $("recordingTraces").hidden = $("segmentPlayer").hidden = $("fullLabel").hidden = false;
+    }
     $("play").disabled = $("seek").disabled = false;
     $("seek").max = v.duration;
     $("length").textContent = v.duration.toFixed(2) + " s";
@@ -335,13 +448,11 @@ function makeWorkspace(root, emit) {
         " · " +
         sample.rate / 1000 +
         " kHz" +
-        (result
-          ? " · Analyzed " +
-            result.start.toFixed(3) +
-            "–" +
-            result.end.toFixed(3) +
-            " s"
-          : " · Listen back before analyzing.");
+        " · Full recording " + sample.duration.toFixed(3) + " s" +
+        (sample.trace ? (sample.trace.candidate ? " · Candidate segment (vowel check failed) " :
+          result ? " · Analyzed segment " : " · Selected segment ") +
+          (sample.trace.first / sample.rate).toFixed(3) + "–" +
+          (sample.trace.last / sample.rate).toFixed(3) + " s" : " · No segment selected");
     measurements();
     chart();
   }
@@ -362,19 +473,20 @@ function makeWorkspace(root, emit) {
     const duration = sample?.duration || 1,
       span = duration / zoom;
     offset = Math.max(0, Math.min(offset, duration - span));
+    const peak = sample?.peak || 1;
     const X = (t) => L + ((t - offset) / span) * (R - L),
-      Y = (a) => T + ((1 - a) / 2) * (B - T);
+      Y = (a) => T + ((1 - a / peak) / 2) * (B - T);
     c.font = "10px -apple-system,Arial";
     c.fillStyle = "#b3c5d9";
     c.strokeStyle = "#8bb3cc23";
     c.lineWidth = 1;
-    for (const amp of [-1, 0, 1]) {
+    for (const amp of [-peak, 0, peak]) {
       c.beginPath();
       c.moveTo(L, Y(amp));
       c.lineTo(R, Y(amp));
       c.stroke();
       c.textAlign = "right";
-      c.fillText(String(amp), L - 5, Y(amp) + 3);
+      c.fillText(String(+amp.toPrecision(2)), L - 5, Y(amp) + 3);
     }
     c.save();
     c.translate(10, (T + B) / 2);
@@ -402,12 +514,13 @@ function makeWorkspace(root, emit) {
     c.beginPath();
     c.rect(L, T, R - L, B - T);
     c.clip();
-    if (result) {
-      c.fillStyle = "#51e6d528";
-      c.fillRect(X(result.start), T, X(result.end) - X(result.start), B - T);
-      c.strokeStyle = "#88edd2";
+    if (sample?.trace) {
+      const start = sample.trace.first / sample.rate, end = sample.trace.last / sample.rate;
+      c.fillStyle = "#ffbd5b38";
+      c.fillRect(X(start), T, X(end) - X(start), B - T);
+      c.strokeStyle = "#ffc271";
       c.setLineDash([3, 3]);
-      for (const t of [result.start, result.end]) {
+      for (const t of [start, end]) {
         c.beginPath();
         c.moveTo(X(t), T);
         c.lineTo(X(t), B);
@@ -460,6 +573,11 @@ function makeWorkspace(root, emit) {
       }
     }
     c.restore();
+    const layout = [w, zoom, offset, devicePixelRatio].join("/");
+    if (sample?.trace && layout !== traceLayout) {
+      drawRecordingTraces($, sample, offset, span);
+      traceLayout = layout;
+    }
     $("plus").disabled = !pcm || zoom >= 32;
     $("minus").disabled = $("zoomreset").disabled = !pcm || zoom <= 1;
     $("zoomreset").textContent = zoom + "×";
@@ -521,9 +639,10 @@ function makeWorkspace(root, emit) {
   };
   audio.ontimeupdate =
     audio.onpause =
-    audio.onplay =
     audio.onended =
       playbackUI;
+  audio.onplay = () => { segmentAudio.pause(); playbackUI(); };
+  segmentAudio.onplay = () => audio.pause();
   $("seek").oninput = () => {
     audio.currentTime = Number($("seek").value);
     playbackUI();
@@ -911,6 +1030,7 @@ function makeWorkspace(root, emit) {
       : "Historical motor-score estimates from the frozen telemonitoring study.";
     if (!voice) {
       audio.pause();
+      segmentAudio.pause();
       if (recording || state === "requesting") clear();
     } else chart();
     if (!initial) {
@@ -1034,6 +1154,8 @@ function makeWorkspace(root, emit) {
       disposeMic();
       observer.disconnect();
       audio.pause();
+      segmentAudio.pause();
+      if (segmentUrl) URL.revokeObjectURL(segmentUrl);
       if (url) URL.revokeObjectURL(url);
       window.removeEventListener("pagehide", disposeMic);
       window.removeEventListener("hashchange", syncRoute);

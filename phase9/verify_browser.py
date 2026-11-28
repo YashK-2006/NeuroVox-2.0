@@ -61,9 +61,13 @@ def browser_checks(engine, page, recording, temp, shots):
     shot("empty")
     loc("#file").set_input_files(recording)
     states("Ready")
+    expect(loc("#recordingTraces")).to_be_visible()
+    expect(loc("#segmentAudio")).to_be_visible()
+    loc("#segmentAudio").evaluate("audio => audio.play()")
     loc("#play").click()
     expect(loc("#play")).to_have_attribute("aria-label", "Pause sample")
     expect(loc("#audio")).to_have_js_property("paused", False)
+    expect(loc("#segmentAudio")).to_have_js_property("paused", True)
     page.wait_for_timeout(300)
     assert loc("#audio").evaluate("(e)=>e.currentTime") > 0
     expect(loc("#playhead")).to_be_visible()
@@ -100,6 +104,13 @@ def browser_checks(engine, page, recording, temp, shots):
     assert len(values) == 13 and float(values[0]["segment_end_s"]) > float(
         values[0]["segment_start_s"]
     )
+    bounds = [int(values[0][key]) for key in ("start_sample", "end_sample")]
+    assert loc("#segmentAudio").evaluate("""async (segment, [first, last]) => {
+        const full = segment.closest('.wavepanel').querySelector('#audio');
+        const pcm = async audio => new Int16Array(await (await fetch(audio.src)).arrayBuffer(), 44);
+        const [whole, part] = await Promise.all([pcm(full), pcm(segment)]);
+        return part.length === last - first && part.every((v, i) => v === whole[first + i]);
+    }""", bounds)
     assert all(
         r["wav_sha256"] == hashlib.sha256(recording.read_bytes()).hexdigest()
         for r in values
@@ -126,7 +137,13 @@ def browser_checks(engine, page, recording, temp, shots):
     ):
         loc("#file").set_input_files(temp / file)
         states("Retake")
-        expect(loc("#play")).to_be_disabled()
+        expect(loc("#play")).to_be_enabled()
+        if file == "other-vowel.wav":
+            expect(loc("#recordingTraces")).to_be_visible()
+            expect(loc("#segmentPlayer label")).to_have_text("Candidate segment")
+        else:
+            expect(loc("#recordingTraces")).to_be_hidden()
+            expect(loc("#segmentPlayer")).to_be_hidden()
         expect(loc("#analyze")).to_be_disabled()
         expect(loc("#csv")).to_be_hidden()
         expect(loc("#viewResults")).to_be_hidden()

@@ -9,8 +9,10 @@ import parselmouth
 import streamlit as st
 
 from phase9.acoustics import MAX_BYTES, SETTINGS, Retake, decode, measure, prepare
+from phase9.recording_trace import recording_trace
 from phase9.story import story_facts
 from phase9.study import study_rows
+from phase9.vowel import TIP
 from screening.figshare_inference import classify
 
 RESEARCH_MODE = os.environ.get("NEUROVOX_FIGSHARE_RESEARCH") == "1"
@@ -65,19 +67,25 @@ def handle_audio():
             ):
                 raise Retake("Choose a WAV file under 12 MiB.")
             sample = decode(base64.b64decode(payload, validate=True))
-            bounds = prepare(sample)
-            st.session_state.audio_sample = (sample, bounds)
-            if RESEARCH_MODE:
-                result = measure(sample, bounds)
-                result["screening"] = classify(result)
-                view["result"] = result
             view.update(
-                status="complete" if RESEARCH_MODE else "ready",
                 name=str(action.get("name", "Voice sample"))[:110],
                 rate=sample.rate,
                 duration=sample.duration,
                 playback=base64.b64encode(sample.playback()).decode("ascii"),
             )
+            try:
+                bounds = prepare(sample)
+            except Retake as exc:
+                if str(exc).endswith(TIP):
+                    view["trace"] = recording_trace(sample, None)
+                raise
+            view["trace"] = recording_trace(sample, bounds)
+            st.session_state.audio_sample = (sample, bounds)
+            if RESEARCH_MODE:
+                result = measure(sample, bounds)
+                result["screening"] = classify(result)
+                view["result"] = result
+            view["status"] = "complete" if RESEARCH_MODE else "ready"
         elif op == "analyze" and st.session_state.get("audio_sample") is not None:
             if not RESEARCH_MODE:
                 view.update(result=measure(*st.session_state.audio_sample), status="complete")

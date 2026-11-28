@@ -93,6 +93,32 @@
             </button>
           </div>
         </div>
+        <div class="wave-players">
+          <div>
+            <span class="player-label" id="fullLabel" hidden>Full recording</span>
+            <div class="glass player">
+              <button id="play" aria-label="Play sample" disabled>
+                <i data-icon="play"></i></button
+              ><span id="playtime">0:00</span
+              ><input
+                aria-label="Playback position"
+                id="seek"
+                type="range"
+                min="0"
+                max="1"
+                step=".001"
+                value="0"
+                disabled
+              /><span id="length">0:00</span>
+            </div>
+            <audio id="audio" preload="metadata"></audio>
+          </div>
+          <div id="segmentPlayer" hidden>
+            <label class="player-label" for="segmentAudio">Selected segment</label>
+            <audio id="segmentAudio" controls preload="metadata" aria-label="Play selected segment"></audio>
+          </div>
+        </div>
+        <div class="wavnote" id="wavnote">Listen back before analyzing.</div>
         <div class="plotwrap">
           <canvas
             id="plot"
@@ -104,23 +130,11 @@
           <div id="plotempty"><i data-icon="wave"></i>Waiting for audio</div>
           <output id="hover" hidden></output>
         </div>
-        <div class="glass player">
-          <button id="play" aria-label="Play sample" disabled>
-            <i data-icon="play"></i></button
-          ><span id="playtime">0:00</span
-          ><input
-            aria-label="Playback position"
-            id="seek"
-            type="range"
-            min="0"
-            max="1"
-            step=".001"
-            value="0"
-            disabled
-          /><span id="length">0:00</span>
+        <div id="recordingTraces" hidden>
+          <canvas id="pitchTrace" role="img" aria-label="Pitch in hertz across the recording. Amber shading marks the displayed segment."></canvas>
+          <canvas id="pulseTrace" role="img" aria-label="Detected pulse times across the displayed segment"></canvas>
+          <canvas id="detailTrace" role="img" aria-label="Central 70 milliseconds of the displayed segment, with pulse times in orange"></canvas>
         </div>
-        <audio id="audio" preload="metadata"></audio>
-        <div class="wavnote" id="wavnote">Listen back before analyzing.</div>
       </section>
     </div>
     <div class="resultgrid">

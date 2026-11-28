@@ -1,0 +1,114 @@
+{
+  "training_rows": 195,
+  "speaker_codes": 32,
+  "cross_validation_fits": 8,
+  "full_data_fits": 1,
+  "uci174": {
+    "HC": {
+      "total": 8,
+      "scored": 8,
+      "correct": 6,
+      "wrong": 2,
+      "abstained": 0,
+      "correct_rate": 0.75,
+      "exact_95": [
+        0.3491442055871758,
+        0.9681459737500557
+      ]
+    },
+    "PD": {
+      "total": 24,
+      "scored": 24,
+      "correct": 17,
+      "wrong": 7,
+      "abstained": 0,
+      "correct_rate": 0.7083333333333334,
+      "exact_95": [
+        0.48905218614216694,
+        0.8738479114763087
+      ]
+    },
+    "balanced_accuracy_scored": 0.7291666666666667
+  },
+  "majority_baseline": {
+    "HC": {
+      "total": 8,
+      "scored": 8,
+      "correct": 0,
+      "wrong": 8,
+      "abstained": 0,
+      "correct_rate": 0.0,
+      "exact_95": [
+        0.0,
+        0.3694166475528192
+      ]
+    },
+    "PD": {
+      "total": 24,
+      "scored": 24,
+      "correct": 24,
+      "wrong": 0,
+      "abstained": 0,
+      "correct_rate": 1.0,
+      "exact_95": [
+        0.8575264022774745,
+        1.0
+      ]
+    },
+    "balanced_accuracy_scored": 0.5
+  },
+  "telephone_uci174": {
+    "HC": {
+      "total": 12,
+      "scored": 5,
+      "correct": 0,
+      "wrong": 5,
+      "abstained": 7,
+      "correct_rate": 0.0,
+      "exact_95": [
+        0.0,
+        0.5218237501049814
+      ]
+    },
+    "PD": {
+      "total": 12,
+      "scored": 3,
+      "correct": 2,
+      "wrong": 1,
+      "abstained": 9,
+      "correct_rate": 0.6666666666666666,
+      "exact_95": [
+        0.09429932405024613,
+        0.9915962413403874
+      ]
+    },
+    "balanced_accuracy_scored": 0.3333333333333333
+  },
+  "telephone_figshare": {
+    "HC": {
+      "total": 12,
+      "scored": 5,
+      "correct": 2,
+      "wrong": 3,
+      "abstained": 7,
+      "correct_rate": 0.4,
+      "exact_95": [
+        0.052744950526316926,
+        0.853367200365327
+      ]
+    },
+    "PD": {
+      "total": 12,
+      "scored": 3,
+      "correct": 3,
+      "wrong": 0,
+      "abstained": 9,
+      "correct_rate": 1.0,
+      "exact_95": [
+        0.2924017738212867,
+        1.0
+      ]
+    },
+    "balanced_accuracy_scored": 0.7
+  }
+}

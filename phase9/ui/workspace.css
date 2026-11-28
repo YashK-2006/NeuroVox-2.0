@@ -1043,3 +1043,44 @@ td {
     );
   }
 }
+
+.workgrid:has(.wavepanel.has-trace) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.wave-players {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+.wave-players > div {
+  flex: 1 1 220px;
+  max-width: 440px;
+  min-width: 0;
+}
+.wave-players .player {
+  margin-top: 0;
+  min-height: 40px;
+}
+.player-label {
+  display: block;
+  font-size: 14px;
+  margin-bottom: 7px;
+}
+.wavepanel #segmentAudio {
+  display: block;
+  width: 100%;
+  height: 40px;
+}
+.wavepanel .wavnote {
+  margin: 12px 0 8px;
+}
+#recordingTraces canvas {
+  width: 100%;
+  display: block;
+  height: 145px;
+  background: #101d2d;
+  border-radius: 10px;
+  margin-top: 5px;
+}
