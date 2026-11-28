@@ -1,0 +1,116 @@
+{
+  "diagnostics": [
+    "voiced pitch frames",
+    "pulse count",
+    "periods within bounds",
+    "consecutive in-range period pairs with ratio \u22641.3",
+    "near-full-scale fraction",
+    "whole-clip RMS dBFS"
+  ],
+  "fields": [
+    {
+      "definition": "Median positive original Praat AC pitch at frame centers inside the selected interval.",
+      "name": "Pitch",
+      "primary_candidate": true,
+      "unit": "Hz"
+    },
+    {
+      "definition": "Mean absolute successive period difference divided by mean period.",
+      "name": "Jitter",
+      "primary_candidate": true,
+      "unit": "%"
+    },
+    {
+      "definition": "Mean absolute successive period difference in microseconds.",
+      "name": "Jitter (absolute)",
+      "primary_candidate": false,
+      "unit": "\u00b5s"
+    },
+    {
+      "definition": "Three-period relative average perturbation.",
+      "name": "Jitter (RAP)",
+      "primary_candidate": false,
+      "unit": "%"
+    },
+    {
+      "definition": "Five-period pitch perturbation quotient.",
+      "name": "Jitter (PPQ5)",
+      "primary_candidate": false,
+      "unit": "%"
+    },
+    {
+      "definition": "Mean absolute second period difference divided by mean period; three times RAP.",
+      "name": "Jitter (DDP)",
+      "primary_candidate": false,
+      "unit": "%"
+    },
+    {
+      "definition": "Mean absolute successive amplitude difference divided by mean amplitude.",
+      "name": "Shimmer",
+      "primary_candidate": true,
+      "unit": "%"
+    },
+    {
+      "definition": "Mean absolute log amplitude ratio of successive periods in dB.",
+      "name": "Shimmer (dB)",
+      "primary_candidate": false,
+      "unit": "dB"
+    },
+    {
+      "definition": "Three-period amplitude perturbation quotient.",
+      "name": "Shimmer (APQ3)",
+      "primary_candidate": false,
+      "unit": "%"
+    },
+    {
+      "definition": "Five-period amplitude perturbation quotient.",
+      "name": "Shimmer (APQ5)",
+      "primary_candidate": false,
+      "unit": "%"
+    },
+    {
+      "definition": "Eleven-period amplitude perturbation quotient.",
+      "name": "Shimmer (APQ11)",
+      "primary_candidate": false,
+      "unit": "%"
+    },
+    {
+      "definition": "Second amplitude difference relative to mean amplitude; three times APQ3.",
+      "name": "Shimmer (DDA)",
+      "primary_candidate": false,
+      "unit": "%"
+    },
+    {
+      "definition": "Arithmetic mean of finite Praat harmonicity frames in dB, excluding the \u2212200 sentinel.",
+      "name": "HNR",
+      "primary_candidate": true,
+      "unit": "dB"
+    },
+    {
+      "definition": "Arithmetic mean of 10^(\u2212frame dB/10) across the same valid frames.",
+      "name": "NHR",
+      "primary_candidate": true,
+      "unit": "ratio"
+    }
+  ],
+  "live_settings": {
+    "Accepted sound": "One sustained open /a/ (ah). The local vowel check runs across the recording before it can be analyzed.",
+    "Engine": "Parselmouth 0.4.7 \u00b7 Praat 6.1.38",
+    "Harmonicity": "Praat cross-correlation \u00b7 10 ms step \u00b7 60 Hz minimum pitch \u00b7 silence threshold 0.1 \u00b7 1 period per window.",
+    "Noise ratio": "NHR is the mean of 10^(\u2212HNR_frame/10) across valid frames. Live measurements may differ from the precomputed UCI features.",
+    "Perturbation": "Period limits 0.8/600 to 1.25/60 s \u00b7 maximum period factor 1.3 \u00b7 maximum amplitude factor 1.6.",
+    "Pitch & pulses": "Autocorrelation pitch \u00b7 60\u2013600 Hz \u00b7 10 ms frames. Periodic cross-correlation pulses on the selected segment.",
+    "Quality checks": "Retake at \u22650.5% of frames near full scale (|sample| \u22650.99 on any channel), or mono RMS below \u221250 dBFS.",
+    "Segment": "Longest continuous Praat-voiced run, at least 0.70 s. Use up to the middle 3 s, rounded to sample boundaries.",
+    "WAV input": "Mono or stereo \u00b7 8\u201396 kHz \u00b7 up to 30 s and 12 MiB. Stereo channels are averaged."
+  },
+  "offline_overrides": [
+    "corpus vowel annotation",
+    "no duration minimum",
+    "retain level and clipping flags",
+    "full longest voiced run",
+    "partial-feature recovery",
+    "pitch from original track"
+  ],
+  "version": "pc-gita-short-a-v1"
+}

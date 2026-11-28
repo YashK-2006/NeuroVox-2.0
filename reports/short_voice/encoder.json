@@ -1,0 +1,17 @@
+{
+  "batch_alone_max_abs_difference": 0.0,
+  "dimensions": 768,
+  "frame_range": [
+    8,
+    21
+  ],
+  "identifier": "microsoft/wavlm-base",
+  "ignored_checkpoint_keys": [],
+  "normalization": false,
+  "parameter_count": 94381936,
+  "revision": "efa81aae7ff777e464159e0f877d54eac5b84f81",
+  "sampling_rate": 16000,
+  "tested_padding_samples": 480,
+  "trainable_parameters": 0,
+  "weights_sha256": "b41ab60fdcdc113ff164212c72b371dcd420a5773ca1f6c8f54d6809225ce072"
+}

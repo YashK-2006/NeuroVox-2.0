@@ -1,0 +1,7 @@
+{
+  "error": 3.469446951953614e-18,
+  "intercept": 0.0029173061210192026,
+  "log_odds": -0.018692982035284387,
+  "selection": "nearest median acoustic test log-odds; ties in manifest order",
+  "threshold": 0.0
+}

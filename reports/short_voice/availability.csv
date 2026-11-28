@@ -1,0 +1,253 @@
+scope,group,bin,feature,valid_clips,clips,pct,valid_speakers,speakers,speaker_pct
+all_clips,HC,all,Pitch,150,150,100.0,50,50,100.0
+all_clips,HC,all,Jitter,150,150,100.0,50,50,100.0
+all_clips,HC,all,Jitter (absolute),150,150,100.0,50,50,100.0
+all_clips,HC,all,Jitter (RAP),150,150,100.0,50,50,100.0
+all_clips,HC,all,Jitter (PPQ5),150,150,100.0,50,50,100.0
+all_clips,HC,all,Jitter (DDP),150,150,100.0,50,50,100.0
+all_clips,HC,all,Shimmer,150,150,100.0,50,50,100.0
+all_clips,HC,all,Shimmer (dB),150,150,100.0,50,50,100.0
+all_clips,HC,all,Shimmer (APQ3),150,150,100.0,50,50,100.0
+all_clips,HC,all,Shimmer (APQ5),150,150,100.0,50,50,100.0
+all_clips,HC,all,Shimmer (APQ11),150,150,100.0,50,50,100.0
+all_clips,HC,all,Shimmer (DDA),150,150,100.0,50,50,100.0
+all_clips,HC,all,HNR,150,150,100.0,50,50,100.0
+all_clips,HC,all,NHR,150,150,100.0,50,50,100.0
+all_clips,PD,all,Pitch,150,150,100.0,50,50,100.0
+all_clips,PD,all,Jitter,150,150,100.0,50,50,100.0
+all_clips,PD,all,Jitter (absolute),150,150,100.0,50,50,100.0
+all_clips,PD,all,Jitter (RAP),150,150,100.0,50,50,100.0
+all_clips,PD,all,Jitter (PPQ5),150,150,100.0,50,50,100.0
+all_clips,PD,all,Jitter (DDP),150,150,100.0,50,50,100.0
+all_clips,PD,all,Shimmer,150,150,100.0,50,50,100.0
+all_clips,PD,all,Shimmer (dB),150,150,100.0,50,50,100.0
+all_clips,PD,all,Shimmer (APQ3),150,150,100.0,50,50,100.0
+all_clips,PD,all,Shimmer (APQ5),150,150,100.0,50,50,100.0
+all_clips,PD,all,Shimmer (APQ11),150,150,100.0,50,50,100.0
+all_clips,PD,all,Shimmer (DDA),150,150,100.0,50,50,100.0
+all_clips,PD,all,HNR,150,150,100.0,50,50,100.0
+all_clips,PD,all,NHR,150,150,100.0,50,50,100.0
+development,HC,all,Pitch,105,105,100.0,35,35,100.0
+development,HC,all,Jitter,105,105,100.0,35,35,100.0
+development,HC,all,Jitter (absolute),105,105,100.0,35,35,100.0
+development,HC,all,Jitter (RAP),105,105,100.0,35,35,100.0
+development,HC,all,Jitter (PPQ5),105,105,100.0,35,35,100.0
+development,HC,all,Jitter (DDP),105,105,100.0,35,35,100.0
+development,HC,all,Shimmer,105,105,100.0,35,35,100.0
+development,HC,all,Shimmer (dB),105,105,100.0,35,35,100.0
+development,HC,all,Shimmer (APQ3),105,105,100.0,35,35,100.0
+development,HC,all,Shimmer (APQ5),105,105,100.0,35,35,100.0
+development,HC,all,Shimmer (APQ11),105,105,100.0,35,35,100.0
+development,HC,all,Shimmer (DDA),105,105,100.0,35,35,100.0
+development,HC,all,HNR,105,105,100.0,35,35,100.0
+development,HC,all,NHR,105,105,100.0,35,35,100.0
+development,PD,all,Pitch,105,105,100.0,35,35,100.0
+development,PD,all,Jitter,105,105,100.0,35,35,100.0
+development,PD,all,Jitter (absolute),105,105,100.0,35,35,100.0
+development,PD,all,Jitter (RAP),105,105,100.0,35,35,100.0
+development,PD,all,Jitter (PPQ5),105,105,100.0,35,35,100.0
+development,PD,all,Jitter (DDP),105,105,100.0,35,35,100.0
+development,PD,all,Shimmer,105,105,100.0,35,35,100.0
+development,PD,all,Shimmer (dB),105,105,100.0,35,35,100.0
+development,PD,all,Shimmer (APQ3),105,105,100.0,35,35,100.0
+development,PD,all,Shimmer (APQ5),105,105,100.0,35,35,100.0
+development,PD,all,Shimmer (APQ11),105,105,100.0,35,35,100.0
+development,PD,all,Shimmer (DDA),105,105,100.0,35,35,100.0
+development,PD,all,HNR,105,105,100.0,35,35,100.0
+development,PD,all,NHR,105,105,100.0,35,35,100.0
+voiced_seconds,HC,0.20–<0.30,Pitch,1,1,100.0,1,1,100.0
+voiced_seconds,HC,0.20–<0.30,Jitter,1,1,100.0,1,1,100.0
+voiced_seconds,HC,0.20–<0.30,Jitter (absolute),1,1,100.0,1,1,100.0
+voiced_seconds,HC,0.20–<0.30,Jitter (RAP),1,1,100.0,1,1,100.0
+voiced_seconds,HC,0.20–<0.30,Jitter (PPQ5),1,1,100.0,1,1,100.0
+voiced_seconds,HC,0.20–<0.30,Jitter (DDP),1,1,100.0,1,1,100.0
+voiced_seconds,HC,0.20–<0.30,Shimmer,1,1,100.0,1,1,100.0
+voiced_seconds,HC,0.20–<0.30,Shimmer (dB),1,1,100.0,1,1,100.0
+voiced_seconds,HC,0.20–<0.30,Shimmer (APQ3),1,1,100.0,1,1,100.0
+voiced_seconds,HC,0.20–<0.30,Shimmer (APQ5),1,1,100.0,1,1,100.0
+voiced_seconds,HC,0.20–<0.30,Shimmer (APQ11),1,1,100.0,1,1,100.0
+voiced_seconds,HC,0.20–<0.30,Shimmer (DDA),1,1,100.0,1,1,100.0
+voiced_seconds,HC,0.20–<0.30,HNR,1,1,100.0,1,1,100.0
+voiced_seconds,HC,0.20–<0.30,NHR,1,1,100.0,1,1,100.0
+voiced_seconds,HC,0.30–<0.40,Pitch,3,3,100.0,2,2,100.0
+voiced_seconds,HC,0.30–<0.40,Jitter,3,3,100.0,2,2,100.0
+voiced_seconds,HC,0.30–<0.40,Jitter (absolute),3,3,100.0,2,2,100.0
+voiced_seconds,HC,0.30–<0.40,Jitter (RAP),3,3,100.0,2,2,100.0
+voiced_seconds,HC,0.30–<0.40,Jitter (PPQ5),3,3,100.0,2,2,100.0
+voiced_seconds,HC,0.30–<0.40,Jitter (DDP),3,3,100.0,2,2,100.0
+voiced_seconds,HC,0.30–<0.40,Shimmer,3,3,100.0,2,2,100.0
+voiced_seconds,HC,0.30–<0.40,Shimmer (dB),3,3,100.0,2,2,100.0
+voiced_seconds,HC,0.30–<0.40,Shimmer (APQ3),3,3,100.0,2,2,100.0
+voiced_seconds,HC,0.30–<0.40,Shimmer (APQ5),3,3,100.0,2,2,100.0
+voiced_seconds,HC,0.30–<0.40,Shimmer (APQ11),3,3,100.0,2,2,100.0
+voiced_seconds,HC,0.30–<0.40,Shimmer (DDA),3,3,100.0,2,2,100.0
+voiced_seconds,HC,0.30–<0.40,HNR,3,3,100.0,2,2,100.0
+voiced_seconds,HC,0.30–<0.40,NHR,3,3,100.0,2,2,100.0
+voiced_seconds,HC,≥0.40,Pitch,101,101,100.0,35,35,100.0
+voiced_seconds,HC,≥0.40,Jitter,101,101,100.0,35,35,100.0
+voiced_seconds,HC,≥0.40,Jitter (absolute),101,101,100.0,35,35,100.0
+voiced_seconds,HC,≥0.40,Jitter (RAP),101,101,100.0,35,35,100.0
+voiced_seconds,HC,≥0.40,Jitter (PPQ5),101,101,100.0,35,35,100.0
+voiced_seconds,HC,≥0.40,Jitter (DDP),101,101,100.0,35,35,100.0
+voiced_seconds,HC,≥0.40,Shimmer,101,101,100.0,35,35,100.0
+voiced_seconds,HC,≥0.40,Shimmer (dB),101,101,100.0,35,35,100.0
+voiced_seconds,HC,≥0.40,Shimmer (APQ3),101,101,100.0,35,35,100.0
+voiced_seconds,HC,≥0.40,Shimmer (APQ5),101,101,100.0,35,35,100.0
+voiced_seconds,HC,≥0.40,Shimmer (APQ11),101,101,100.0,35,35,100.0
+voiced_seconds,HC,≥0.40,Shimmer (DDA),101,101,100.0,35,35,100.0
+voiced_seconds,HC,≥0.40,HNR,101,101,100.0,35,35,100.0
+voiced_seconds,HC,≥0.40,NHR,101,101,100.0,35,35,100.0
+voiced_seconds,PD,<0.20,Pitch,1,1,100.0,1,1,100.0
+voiced_seconds,PD,<0.20,Jitter,1,1,100.0,1,1,100.0
+voiced_seconds,PD,<0.20,Jitter (absolute),1,1,100.0,1,1,100.0
+voiced_seconds,PD,<0.20,Jitter (RAP),1,1,100.0,1,1,100.0
+voiced_seconds,PD,<0.20,Jitter (PPQ5),1,1,100.0,1,1,100.0
+voiced_seconds,PD,<0.20,Jitter (DDP),1,1,100.0,1,1,100.0
+voiced_seconds,PD,<0.20,Shimmer,1,1,100.0,1,1,100.0
+voiced_seconds,PD,<0.20,Shimmer (dB),1,1,100.0,1,1,100.0
+voiced_seconds,PD,<0.20,Shimmer (APQ3),1,1,100.0,1,1,100.0
+voiced_seconds,PD,<0.20,Shimmer (APQ5),1,1,100.0,1,1,100.0
+voiced_seconds,PD,<0.20,Shimmer (APQ11),1,1,100.0,1,1,100.0
+voiced_seconds,PD,<0.20,Shimmer (DDA),1,1,100.0,1,1,100.0
+voiced_seconds,PD,<0.20,HNR,1,1,100.0,1,1,100.0
+voiced_seconds,PD,<0.20,NHR,1,1,100.0,1,1,100.0
+voiced_seconds,PD,0.20–<0.30,Pitch,3,3,100.0,2,2,100.0
+voiced_seconds,PD,0.20–<0.30,Jitter,3,3,100.0,2,2,100.0
+voiced_seconds,PD,0.20–<0.30,Jitter (absolute),3,3,100.0,2,2,100.0
+voiced_seconds,PD,0.20–<0.30,Jitter (RAP),3,3,100.0,2,2,100.0
+voiced_seconds,PD,0.20–<0.30,Jitter (PPQ5),3,3,100.0,2,2,100.0
+voiced_seconds,PD,0.20–<0.30,Jitter (DDP),3,3,100.0,2,2,100.0
+voiced_seconds,PD,0.20–<0.30,Shimmer,3,3,100.0,2,2,100.0
+voiced_seconds,PD,0.20–<0.30,Shimmer (dB),3,3,100.0,2,2,100.0
+voiced_seconds,PD,0.20–<0.30,Shimmer (APQ3),3,3,100.0,2,2,100.0
+voiced_seconds,PD,0.20–<0.30,Shimmer (APQ5),3,3,100.0,2,2,100.0
+voiced_seconds,PD,0.20–<0.30,Shimmer (APQ11),3,3,100.0,2,2,100.0
+voiced_seconds,PD,0.20–<0.30,Shimmer (DDA),3,3,100.0,2,2,100.0
+voiced_seconds,PD,0.20–<0.30,HNR,3,3,100.0,2,2,100.0
+voiced_seconds,PD,0.20–<0.30,NHR,3,3,100.0,2,2,100.0
+voiced_seconds,PD,0.30–<0.40,Pitch,11,11,100.0,7,7,100.0
+voiced_seconds,PD,0.30–<0.40,Jitter,11,11,100.0,7,7,100.0
+voiced_seconds,PD,0.30–<0.40,Jitter (absolute),11,11,100.0,7,7,100.0
+voiced_seconds,PD,0.30–<0.40,Jitter (RAP),11,11,100.0,7,7,100.0
+voiced_seconds,PD,0.30–<0.40,Jitter (PPQ5),11,11,100.0,7,7,100.0
+voiced_seconds,PD,0.30–<0.40,Jitter (DDP),11,11,100.0,7,7,100.0
+voiced_seconds,PD,0.30–<0.40,Shimmer,11,11,100.0,7,7,100.0
+voiced_seconds,PD,0.30–<0.40,Shimmer (dB),11,11,100.0,7,7,100.0
+voiced_seconds,PD,0.30–<0.40,Shimmer (APQ3),11,11,100.0,7,7,100.0
+voiced_seconds,PD,0.30–<0.40,Shimmer (APQ5),11,11,100.0,7,7,100.0
+voiced_seconds,PD,0.30–<0.40,Shimmer (APQ11),11,11,100.0,7,7,100.0
+voiced_seconds,PD,0.30–<0.40,Shimmer (DDA),11,11,100.0,7,7,100.0
+voiced_seconds,PD,0.30–<0.40,HNR,11,11,100.0,7,7,100.0
+voiced_seconds,PD,0.30–<0.40,NHR,11,11,100.0,7,7,100.0
+voiced_seconds,PD,≥0.40,Pitch,90,90,100.0,33,33,100.0
+voiced_seconds,PD,≥0.40,Jitter,90,90,100.0,33,33,100.0
+voiced_seconds,PD,≥0.40,Jitter (absolute),90,90,100.0,33,33,100.0
+voiced_seconds,PD,≥0.40,Jitter (RAP),90,90,100.0,33,33,100.0
+voiced_seconds,PD,≥0.40,Jitter (PPQ5),90,90,100.0,33,33,100.0
+voiced_seconds,PD,≥0.40,Jitter (DDP),90,90,100.0,33,33,100.0
+voiced_seconds,PD,≥0.40,Shimmer,90,90,100.0,33,33,100.0
+voiced_seconds,PD,≥0.40,Shimmer (dB),90,90,100.0,33,33,100.0
+voiced_seconds,PD,≥0.40,Shimmer (APQ3),90,90,100.0,33,33,100.0
+voiced_seconds,PD,≥0.40,Shimmer (APQ5),90,90,100.0,33,33,100.0
+voiced_seconds,PD,≥0.40,Shimmer (APQ11),90,90,100.0,33,33,100.0
+voiced_seconds,PD,≥0.40,Shimmer (DDA),90,90,100.0,33,33,100.0
+voiced_seconds,PD,≥0.40,HNR,90,90,100.0,33,33,100.0
+voiced_seconds,PD,≥0.40,NHR,90,90,100.0,33,33,100.0
+period_pairs,HC,0–19,Pitch,1,1,100.0,1,1,100.0
+period_pairs,HC,0–19,Jitter,1,1,100.0,1,1,100.0
+period_pairs,HC,0–19,Jitter (absolute),1,1,100.0,1,1,100.0
+period_pairs,HC,0–19,Jitter (RAP),1,1,100.0,1,1,100.0
+period_pairs,HC,0–19,Jitter (PPQ5),1,1,100.0,1,1,100.0
+period_pairs,HC,0–19,Jitter (DDP),1,1,100.0,1,1,100.0
+period_pairs,HC,0–19,Shimmer,1,1,100.0,1,1,100.0
+period_pairs,HC,0–19,Shimmer (dB),1,1,100.0,1,1,100.0
+period_pairs,HC,0–19,Shimmer (APQ3),1,1,100.0,1,1,100.0
+period_pairs,HC,0–19,Shimmer (APQ5),1,1,100.0,1,1,100.0
+period_pairs,HC,0–19,Shimmer (APQ11),1,1,100.0,1,1,100.0
+period_pairs,HC,0–19,Shimmer (DDA),1,1,100.0,1,1,100.0
+period_pairs,HC,0–19,HNR,1,1,100.0,1,1,100.0
+period_pairs,HC,0–19,NHR,1,1,100.0,1,1,100.0
+period_pairs,HC,20–39,Pitch,7,7,100.0,4,4,100.0
+period_pairs,HC,20–39,Jitter,7,7,100.0,4,4,100.0
+period_pairs,HC,20–39,Jitter (absolute),7,7,100.0,4,4,100.0
+period_pairs,HC,20–39,Jitter (RAP),7,7,100.0,4,4,100.0
+period_pairs,HC,20–39,Jitter (PPQ5),7,7,100.0,4,4,100.0
+period_pairs,HC,20–39,Jitter (DDP),7,7,100.0,4,4,100.0
+period_pairs,HC,20–39,Shimmer,7,7,100.0,4,4,100.0
+period_pairs,HC,20–39,Shimmer (dB),7,7,100.0,4,4,100.0
+period_pairs,HC,20–39,Shimmer (APQ3),7,7,100.0,4,4,100.0
+period_pairs,HC,20–39,Shimmer (APQ5),7,7,100.0,4,4,100.0
+period_pairs,HC,20–39,Shimmer (APQ11),7,7,100.0,4,4,100.0
+period_pairs,HC,20–39,Shimmer (DDA),7,7,100.0,4,4,100.0
+period_pairs,HC,20–39,HNR,7,7,100.0,4,4,100.0
+period_pairs,HC,20–39,NHR,7,7,100.0,4,4,100.0
+period_pairs,HC,40–79,Pitch,78,78,100.0,31,31,100.0
+period_pairs,HC,40–79,Jitter,78,78,100.0,31,31,100.0
+period_pairs,HC,40–79,Jitter (absolute),78,78,100.0,31,31,100.0
+period_pairs,HC,40–79,Jitter (RAP),78,78,100.0,31,31,100.0
+period_pairs,HC,40–79,Jitter (PPQ5),78,78,100.0,31,31,100.0
+period_pairs,HC,40–79,Jitter (DDP),78,78,100.0,31,31,100.0
+period_pairs,HC,40–79,Shimmer,78,78,100.0,31,31,100.0
+period_pairs,HC,40–79,Shimmer (dB),78,78,100.0,31,31,100.0
+period_pairs,HC,40–79,Shimmer (APQ3),78,78,100.0,31,31,100.0
+period_pairs,HC,40–79,Shimmer (APQ5),78,78,100.0,31,31,100.0
+period_pairs,HC,40–79,Shimmer (APQ11),78,78,100.0,31,31,100.0
+period_pairs,HC,40–79,Shimmer (DDA),78,78,100.0,31,31,100.0
+period_pairs,HC,40–79,HNR,78,78,100.0,31,31,100.0
+period_pairs,HC,40–79,NHR,78,78,100.0,31,31,100.0
+period_pairs,HC,80+,Pitch,19,19,100.0,9,9,100.0
+period_pairs,HC,80+,Jitter,19,19,100.0,9,9,100.0
+period_pairs,HC,80+,Jitter (absolute),19,19,100.0,9,9,100.0
+period_pairs,HC,80+,Jitter (RAP),19,19,100.0,9,9,100.0
+period_pairs,HC,80+,Jitter (PPQ5),19,19,100.0,9,9,100.0
+period_pairs,HC,80+,Jitter (DDP),19,19,100.0,9,9,100.0
+period_pairs,HC,80+,Shimmer,19,19,100.0,9,9,100.0
+period_pairs,HC,80+,Shimmer (dB),19,19,100.0,9,9,100.0
+period_pairs,HC,80+,Shimmer (APQ3),19,19,100.0,9,9,100.0
+period_pairs,HC,80+,Shimmer (APQ5),19,19,100.0,9,9,100.0
+period_pairs,HC,80+,Shimmer (APQ11),19,19,100.0,9,9,100.0
+period_pairs,HC,80+,Shimmer (DDA),19,19,100.0,9,9,100.0
+period_pairs,HC,80+,HNR,19,19,100.0,9,9,100.0
+period_pairs,HC,80+,NHR,19,19,100.0,9,9,100.0
+period_pairs,PD,20–39,Pitch,10,10,100.0,6,6,100.0
+period_pairs,PD,20–39,Jitter,10,10,100.0,6,6,100.0
+period_pairs,PD,20–39,Jitter (absolute),10,10,100.0,6,6,100.0
+period_pairs,PD,20–39,Jitter (RAP),10,10,100.0,6,6,100.0
+period_pairs,PD,20–39,Jitter (PPQ5),10,10,100.0,6,6,100.0
+period_pairs,PD,20–39,Jitter (DDP),10,10,100.0,6,6,100.0
+period_pairs,PD,20–39,Shimmer,10,10,100.0,6,6,100.0
+period_pairs,PD,20–39,Shimmer (dB),10,10,100.0,6,6,100.0
+period_pairs,PD,20–39,Shimmer (APQ3),10,10,100.0,6,6,100.0
+period_pairs,PD,20–39,Shimmer (APQ5),10,10,100.0,6,6,100.0
+period_pairs,PD,20–39,Shimmer (APQ11),10,10,100.0,6,6,100.0
+period_pairs,PD,20–39,Shimmer (DDA),10,10,100.0,6,6,100.0
+period_pairs,PD,20–39,HNR,10,10,100.0,6,6,100.0
+period_pairs,PD,20–39,NHR,10,10,100.0,6,6,100.0
+period_pairs,PD,40–79,Pitch,80,80,100.0,31,31,100.0
+period_pairs,PD,40–79,Jitter,80,80,100.0,31,31,100.0
+period_pairs,PD,40–79,Jitter (absolute),80,80,100.0,31,31,100.0
+period_pairs,PD,40–79,Jitter (RAP),80,80,100.0,31,31,100.0
+period_pairs,PD,40–79,Jitter (PPQ5),80,80,100.0,31,31,100.0
+period_pairs,PD,40–79,Jitter (DDP),80,80,100.0,31,31,100.0
+period_pairs,PD,40–79,Shimmer,80,80,100.0,31,31,100.0
+period_pairs,PD,40–79,Shimmer (dB),80,80,100.0,31,31,100.0
+period_pairs,PD,40–79,Shimmer (APQ3),80,80,100.0,31,31,100.0
+period_pairs,PD,40–79,Shimmer (APQ5),80,80,100.0,31,31,100.0
+period_pairs,PD,40–79,Shimmer (APQ11),80,80,100.0,31,31,100.0
+period_pairs,PD,40–79,Shimmer (DDA),80,80,100.0,31,31,100.0
+period_pairs,PD,40–79,HNR,80,80,100.0,31,31,100.0
+period_pairs,PD,40–79,NHR,80,80,100.0,31,31,100.0
+period_pairs,PD,80+,Pitch,15,15,100.0,8,8,100.0
+period_pairs,PD,80+,Jitter,15,15,100.0,8,8,100.0
+period_pairs,PD,80+,Jitter (absolute),15,15,100.0,8,8,100.0
+period_pairs,PD,80+,Jitter (RAP),15,15,100.0,8,8,100.0
+period_pairs,PD,80+,Jitter (PPQ5),15,15,100.0,8,8,100.0
+period_pairs,PD,80+,Jitter (DDP),15,15,100.0,8,8,100.0
+period_pairs,PD,80+,Shimmer,15,15,100.0,8,8,100.0
+period_pairs,PD,80+,Shimmer (dB),15,15,100.0,8,8,100.0
+period_pairs,PD,80+,Shimmer (APQ3),15,15,100.0,8,8,100.0
+period_pairs,PD,80+,Shimmer (APQ5),15,15,100.0,8,8,100.0
+period_pairs,PD,80+,Shimmer (APQ11),15,15,100.0,8,8,100.0
+period_pairs,PD,80+,Shimmer (DDA),15,15,100.0,8,8,100.0
+period_pairs,PD,80+,HNR,15,15,100.0,8,8,100.0
+period_pairs,PD,80+,NHR,15,15,100.0,8,8,100.0

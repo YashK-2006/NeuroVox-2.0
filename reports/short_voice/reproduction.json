@@ -1,0 +1,6 @@
+{
+  "aggregate_files_identical": 34,
+  "checks": "SHA-256 of every generated file including models, predictions, reports, figures and WAV copies",
+  "private_files_identical": 313,
+  "separate_directories": true
+}

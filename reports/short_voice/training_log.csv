@@ -1,0 +1,13 @@
+stage,fold,model,fit_speakers,fit_clips,features,evaluation_speakers,threshold,balanced_accuracy
+grouped_cv,1,A,48,144,4,12,0.0,0.41666666666666663
+grouped_cv,1,B,48,144,768,12,0.0,0.5833333333333333
+grouped_cv,2,A,48,144,4,12,0.0,0.5833333333333333
+grouped_cv,2,B,48,144,768,12,0.0,0.5
+grouped_cv,3,A,48,144,4,12,0.0,0.5
+grouped_cv,3,B,48,144,768,12,0.0,0.75
+grouped_cv,4,A,48,144,4,12,0.0,0.41666666666666663
+grouped_cv,4,B,48,144,768,12,0.0,0.5833333333333333
+grouped_cv,5,A,48,144,4,12,0.0,0.8333333333333334
+grouped_cv,5,B,48,144,768,12,0.0,0.41666666666666663
+validation,0,A,60,180,4,10,0.0,0.6000000000000001
+validation,0,B,60,180,768,10,0.0,0.7

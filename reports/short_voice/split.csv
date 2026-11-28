@@ -1,0 +1,7 @@
+partition,group,speakers,takes
+test,HC,15,45
+test,PD,15,45
+train,HC,30,90
+train,PD,30,90
+validation,HC,5,15
+validation,PD,5,15

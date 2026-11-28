@@ -1,0 +1,7 @@
+partition,group,speakers,takes
+test,HC,0,0
+test,PD,1,2
+train,HC,0,0
+train,PD,4,5
+validation,HC,1,1
+validation,PD,0,0

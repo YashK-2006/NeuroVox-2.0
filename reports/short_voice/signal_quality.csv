@@ -1,0 +1,3 @@
+group,clips,below_minus50,median_dbfs,near_clipping,median_voiced_s,min_pulses,median_pulses,max_pulses,min_pairs,median_pairs,max_pairs
+HC,105,13,-38.25331507333881,0,0.44,16,62.0,128,14,60.0,126
+PD,105,0,-32.92872440339822,0,0.44,30,64.0,127,28,62.0,125

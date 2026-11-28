@@ -1,0 +1,85 @@
+partition,group,feature,reason,count
+test,HC,Pitch,defined,45
+test,HC,Jitter,defined,45
+test,HC,Jitter (absolute),defined,45
+test,HC,Jitter (RAP),defined,45
+test,HC,Jitter (PPQ5),defined,45
+test,HC,Jitter (DDP),defined,45
+test,HC,Shimmer,defined,45
+test,HC,Shimmer (dB),defined,45
+test,HC,Shimmer (APQ3),defined,45
+test,HC,Shimmer (APQ5),defined,45
+test,HC,Shimmer (APQ11),defined,45
+test,HC,Shimmer (DDA),defined,45
+test,HC,HNR,defined,45
+test,HC,NHR,defined,45
+test,PD,Pitch,defined,45
+test,PD,Jitter,defined,45
+test,PD,Jitter (absolute),defined,45
+test,PD,Jitter (RAP),defined,45
+test,PD,Jitter (PPQ5),defined,45
+test,PD,Jitter (DDP),defined,45
+test,PD,Shimmer,defined,45
+test,PD,Shimmer (dB),defined,45
+test,PD,Shimmer (APQ3),defined,45
+test,PD,Shimmer (APQ5),defined,45
+test,PD,Shimmer (APQ11),defined,45
+test,PD,Shimmer (DDA),defined,45
+test,PD,HNR,defined,45
+test,PD,NHR,defined,45
+train,HC,Pitch,defined,90
+train,HC,Jitter,defined,90
+train,HC,Jitter (absolute),defined,90
+train,HC,Jitter (RAP),defined,90
+train,HC,Jitter (PPQ5),defined,90
+train,HC,Jitter (DDP),defined,90
+train,HC,Shimmer,defined,90
+train,HC,Shimmer (dB),defined,90
+train,HC,Shimmer (APQ3),defined,90
+train,HC,Shimmer (APQ5),defined,90
+train,HC,Shimmer (APQ11),defined,90
+train,HC,Shimmer (DDA),defined,90
+train,HC,HNR,defined,90
+train,HC,NHR,defined,90
+train,PD,Pitch,defined,90
+train,PD,Jitter,defined,90
+train,PD,Jitter (absolute),defined,90
+train,PD,Jitter (RAP),defined,90
+train,PD,Jitter (PPQ5),defined,90
+train,PD,Jitter (DDP),defined,90
+train,PD,Shimmer,defined,90
+train,PD,Shimmer (dB),defined,90
+train,PD,Shimmer (APQ3),defined,90
+train,PD,Shimmer (APQ5),defined,90
+train,PD,Shimmer (APQ11),defined,90
+train,PD,Shimmer (DDA),defined,90
+train,PD,HNR,defined,90
+train,PD,NHR,defined,90
+validation,HC,Pitch,defined,15
+validation,HC,Jitter,defined,15
+validation,HC,Jitter (absolute),defined,15
+validation,HC,Jitter (RAP),defined,15
+validation,HC,Jitter (PPQ5),defined,15
+validation,HC,Jitter (DDP),defined,15
+validation,HC,Shimmer,defined,15
+validation,HC,Shimmer (dB),defined,15
+validation,HC,Shimmer (APQ3),defined,15
+validation,HC,Shimmer (APQ5),defined,15
+validation,HC,Shimmer (APQ11),defined,15
+validation,HC,Shimmer (DDA),defined,15
+validation,HC,HNR,defined,15
+validation,HC,NHR,defined,15
+validation,PD,Pitch,defined,15
+validation,PD,Jitter,defined,15
+validation,PD,Jitter (absolute),defined,15
+validation,PD,Jitter (RAP),defined,15
+validation,PD,Jitter (PPQ5),defined,15
+validation,PD,Jitter (DDP),defined,15
+validation,PD,Shimmer,defined,15
+validation,PD,Shimmer (dB),defined,15
+validation,PD,Shimmer (APQ3),defined,15
+validation,PD,Shimmer (APQ5),defined,15
+validation,PD,Shimmer (APQ11),defined,15
+validation,PD,Shimmer (DDA),defined,15
+validation,PD,HNR,defined,15
+validation,PD,NHR,defined,15

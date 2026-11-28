@@ -1,0 +1,5 @@
+model,group,multiple_usable,conflicting
+A,HC,15,6
+A,PD,15,6
+B,HC,15,11
+B,PD,15,10

@@ -1,0 +1,48 @@
+{
+  "archives": [
+    {
+      "sha256": "f895807a5e9a40524088a47b97ef5cd89b78d5e5d7b843f853fd4272058ae708",
+      "source": "data/real_signals/control_files_short_24khz.zip",
+      "wavs": 150
+    },
+    {
+      "sha256": "0f5a22840f84d057f5a483da5ee141f28252678e0558283b95753c7cace7e43d",
+      "source": "data/real_signals/pathological_files_short_24khz.zip",
+      "wavs": 150
+    },
+    {
+      "sha256": "0f5a22840f84d057f5a483da5ee141f28252678e0558283b95753c7cace7e43d",
+      "source": "data/synthetic_signals/pathological_files_short_24khz.zip",
+      "wavs": 150
+    },
+    {
+      "sha256": "24170356c8ca2c438aacd73a2dc22f7ffc40bb48a39ef2832399078317cbd3ef",
+      "source": "pretrained_40_1e5_BigVSAN_generated_control.zip",
+      "wavs": 5999
+    },
+    {
+      "sha256": "5212d4252866f1103fa7ce2f822ff18c4ef35dc09bb1f5beb5f70397a79738b1",
+      "source": "pretrained_40_1e5_BigVSAN_generated_pathological.zip",
+      "wavs": 5999
+    }
+  ],
+  "distinct_decoded": 12298,
+  "distinct_file_hashes": 12298,
+  "exact_duplicate_occurrences": 600,
+  "header_only_duplicates": 0,
+  "occurrences": 12898,
+  "real_vowels": {
+    "a": 300
+  },
+  "snapshot_sha256": "c2cfac20480a7d9448ab0270ec930bca91c68ad443ec0c49b64ab565b60a2639",
+  "split_sha256": "ebbdb2b2ca2f490cd10c9439b740850cd60ba6ae3415204f522deb8514881aba",
+  "takes_per_speaker": {
+    "HC": {
+      "3": 50
+    },
+    "PD": {
+      "3": 50
+    }
+  },
+  "unresolved": 0
+}

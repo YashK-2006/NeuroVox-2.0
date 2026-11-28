@@ -1,0 +1,5 @@
+source_type,group,rate,sample_format,channels,samples,duration,distinct_audio
+generated,HC,24000,PCM_16,1,11520,0.48,5999
+generated,PD,24000,PCM_16,1,11520,0.48,5999
+real,HC,24000,PCM_16,1,11520,0.48,150
+real,PD,24000,PCM_16,1,11520,0.48,150

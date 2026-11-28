@@ -1,0 +1,36 @@
+{
+  "bundle_sha256": "9814d0a39bf4ae01d19b77932e894318f5a02487ecc28f2b1ca2c4921366ff41",
+  "checkout_at_run": "6e17020fafe7dbe65edcd3ef6ae1bae0843d1444",
+  "protocol_sha256": "53e14095b087bac8274bd40d7f29594d4169ff55d3fc3c3276548a68a25d5919",
+  "python": "3.12.16",
+  "seed": 42,
+  "source_sha256": {
+    "__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "acoustics.py": "869d1a4578b03a9333dc82a6cad230be33b1cbe27cd4098bf5bf38c60f3efe70",
+    "audit.py": "076c653a3f07a919ee62d2edc76c2dd159f4ef6c241129b2500637ae2a7e93d6",
+    "common.py": "a615eb9a9e545adc2e9603204b4acb42961fa907ebd2df3552a502e112dfda79",
+    "compare.py": "2c5a31195662ac9eafd6ecbfe479218560c1aad7485247681e325e5b590398f8",
+    "encoder.py": "2f3d83efd80500b796b44617628e1484b91c09be2a8f589ed1d83924e42faf56",
+    "evaluation.py": "c1b4954becf3bb2bdec8df945f558590cc1247024dc41eeda406672984650e91",
+    "extraction.py": "f5b81dd438cf822eb26a698169b9012b0175bf559eb5e68140d79e582d61f09f",
+    "inventory.py": "7cb5e9237cb9eb0b525e39ba94c966d883ef375df12c032961f0971821870ab5",
+    "model.py": "c2c503c874e6b4abe7ca6ca81d6d6d137e11ace74217e7b95cf6fe95efced3c2",
+    "report.py": "60d5eafc6fdc6e819a7cb82c123eb0de6e35497ffbd956c67bf8b3c8e7ba78b9",
+    "run.py": "a401b35b071db336a2ecaaf07735956730f8813cccde948ff8593d51aaf0fd0c",
+    "schema.py": "4fc1169b1c0aa05348203d9c7375cb18165a4826c05424fa486051e79d2eeb13",
+    "verify.py": "18720a028ad832afee7ca4469aa72a5f3c1cc497fe4da1ca54fc0f05520cf72c"
+  },
+  "split_sha256": "ebbdb2b2ca2f490cd10c9439b740850cd60ba6ae3415204f522deb8514881aba",
+  "versions": {
+    "joblib": "1.6.0",
+    "matplotlib": "3.11.2",
+    "numpy": "2.5.5",
+    "pandas": "3.1.1",
+    "praat-parselmouth": "0.4.7",
+    "scikit-learn": "1.9.1",
+    "scipy": "1.18.1",
+    "soundfile": "0.14.0",
+    "torch": "2.9.1",
+    "transformers": "4.57.3"
+  }
+}

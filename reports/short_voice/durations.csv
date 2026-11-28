@@ -1,0 +1,4 @@
+group,clips,file_min,file_max,voiced_min,voiced_median,voiced_max,below_020,from_020_to_030,voiced_at_max
+all,300,0.48,0.48,0.18,0.44,0.44,1,8,236
+HC,150,0.48,0.48,0.24,0.44,0.44,0,1,131
+PD,150,0.48,0.48,0.18,0.44,0.44,1,7,105
