@@ -497,6 +497,44 @@ def render_media(blob, snap):
     private_component("audio", data)
 
 
+def signin_panel(signed_in, auth_ready, setup_pending):
+    with st.container(key="signin_panel"), st.container(key="signin_content"):
+        if signed_in:
+            st.title("You’re signed in", anchor=False)
+            st.write(
+                "Profiles and Voice Lab will open once recording storage and the privacy policy are ready."
+            )
+            link("Explore NeuroVox", "home")
+            st.button("Sign out of NeuroVox", on_click=signout)
+            return
+
+        st.title("Sign in to NeuroVox", anchor=False)
+        if auth_ready:
+            if setup_pending:
+                st.write(
+                    "Google sign-in is available. Profiles and Voice Lab are still being set up."
+                )
+            else:
+                st.write("Use your Google account to continue to Voice Lab.")
+            if st.button(
+                "Continue with Google",
+                type="primary",
+                key="google_login",
+                width="stretch",
+            ):
+                st.login()
+        else:
+            st.write(
+                "Google sign-in is temporarily unavailable. You can explore the recording guide and study results from Home."
+            )
+        st.divider()
+        st.markdown("**Who can listen to my recordings?**")
+        st.write(DISCLOSURE)
+        st.markdown(
+            "[Terms & Conditions](?page=terms) · [Privacy & Recordings](?page=privacy)"
+        )
+
+
 def route(store, policy, missing, page, account, auth_ready):
     if page in ("terms", "privacy"):
         st.markdown(policy[page])
@@ -505,31 +543,8 @@ def route(store, policy, missing, page, account, auth_ready):
         return
     if page == "home":
         return
-    if not store.identity:
-        st.title("Sign in to NeuroVox", anchor=False)
-        if auth_ready:
-            if missing:
-                st.write(
-                    "You can sign in now. Profiles and Voice Lab are still being set up."
-                )
-            if st.button("Continue with Google", type="primary", key="google_login"):
-                st.login()
-        else:
-            st.info(
-                "Google sign-in is temporarily unavailable. You can still explore the recording guide and study results from Home."
-            )
-        st.write(DISCLOSURE)
-        st.markdown(
-            "[Terms & Conditions](?page=terms) · [Privacy & Recordings](?page=privacy)"
-        )
-        return
-    if missing:
-        st.title("You’re signed in", anchor=False)
-        st.write(
-            "Profiles and Voice Lab will open once recording storage and the privacy policy are ready."
-        )
-        link("Return to NeuroVox home", "home")
-        st.button("Sign out of NeuroVox", on_click=signout)
+    if not store.identity or missing:
+        signin_panel(bool(store.identity), auth_ready, bool(missing))
         return
     if (
         page in ("signup", "signin")

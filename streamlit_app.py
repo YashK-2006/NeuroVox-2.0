@@ -36,6 +36,28 @@ st.html("""<style>
 .st-key-account_surface{max-width:62rem;margin:auto;padding:clamp(1rem,4vw,3.5rem);}
 .st-key-account_bar{padding:.4rem clamp(1rem,3vw,3rem);background:#fff;border-bottom:1px solid #ddd}
 .st-key-account_surface button:focus-visible{outline:3px solid #956111;outline-offset:3px}
+/* The recording photograph is editorial. The form and its native OAuth button
+   remain first in reading order at every viewport width. */
+.st-key-account_surface:has(.st-key-signin_panel){max-width:74rem;padding:clamp(1rem,4vw,3.5rem);}
+.st-key-signin_panel{
+  position:relative;isolation:isolate;overflow:hidden;border-radius:1.5rem;
+  border:1px solid #d9d6d1;background:#fff;color:#1f1f1f;
+}
+.st-key-signin_panel::after{
+  content:"";position:absolute;inset:0 0 0 55%;z-index:-1;
+  background:#c5b197 url("app/static/neurovox/mobile.webp") center/cover no-repeat;
+}
+.st-key-signin_content{width:55%;padding:clamp(1.5rem,4.5vw,4rem);gap:.85rem}
+.st-key-signin_content h1{font-family:Inter,Arial,sans-serif;font-size:clamp(2.5rem,4.4vw,4rem);
+  letter-spacing:-.06em;line-height:1.04;font-weight:600;text-wrap:balance}
+.st-key-signin_content p{line-height:1.55}
+.st-key-signin_content hr{margin:.75rem 0 .25rem;border-color:#dedbd6}
+.st-key-google_login button{min-height:3.2rem;border-radius:2rem}
+.st-key-signin_content a{color:#483a29;text-underline-offset:.18em}
+@media(max-width:700px){
+ .st-key-signin_content{width:100%;padding:1.5rem}
+ .st-key-signin_panel::after{display:none}
+}
 </style>""")
 workspace = st.components.v2.component(
     "neurovox_workspace",
