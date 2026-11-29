@@ -60,8 +60,8 @@ def handle_audio():
         portal.go(action["page"])
         return
     try:
-        store, _, missing = portal.context()
-        if missing:
+        store, _, missing, auth_ready = portal.context()
+        if missing or not auth_ready:
             raise portal.Setup("Account setup is incomplete.")
         portal.current_account(store)
     except portal.ERRORS:
@@ -210,7 +210,7 @@ def handle_audio():
                 result["csv"] = portal.exported(take["snapshot"]).decode()
 
 
-store, policy, missing = portal.context()
+store, policy, missing, auth_ready = portal.context()
 page = portal.page_name()
 account = None
 account_error = None
@@ -244,7 +244,7 @@ if page != "home":
                 and not account["accepted"]
             ):
                 page = "signup"
-            portal.route(store, policy, missing, page, account)
+            portal.route(store, policy, missing, page, account, auth_ready)
         except portal.ERRORS as exc:
             portal.failure(exc)
             st.stop()

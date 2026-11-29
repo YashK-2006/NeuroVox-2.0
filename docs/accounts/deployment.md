@@ -39,7 +39,7 @@ python3.12 -m venv .venv-phase9
 env -u PHASE8_UNLOCK .venv-phase9/bin/streamlit run streamlit_app.py --server.address=127.0.0.1 --server.port=8541
 ```
 
-Open `http://localhost:8541`. Without secrets Home, Recording Guide, Study Results and both operator-incomplete policy drafts remain readable. Sign-in and private features require complete settings. Use the root requirements on Cloud. The audio and PostgreSQL packages use binary wheels on supported Python 3.12 Linux platforms. No database server or system audio-capture daemon runs on the app host.
+Open `http://localhost:8541`. Without secrets Home, Recording Guide, Study Results and both operator-incomplete policy drafts remain readable. Google sign-in requires the Google authentication settings. Profile creation and Voice Lab also require the recording store and published policy. Use the root requirements on Cloud. The audio and PostgreSQL packages use binary wheels on supported Python 3.12 Linux platforms. No database server or system audio-capture daemon runs on the app host.
 
 To change either policy or its deployment-specific facts, assign a new version and effective date, review the documents, run `activate-policy` and update the app’s configuration. Writes stop during a policy mismatch. Existing accepted versions remain in the database. Owners can still manage their existing takes. Never silently edit a previously activated version.
 

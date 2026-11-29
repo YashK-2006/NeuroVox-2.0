@@ -68,24 +68,21 @@ def context():
     except FileNotFoundError:
         cfg = {}
     policy, missing = documents(cfg.get("policy", {}))
-    for section, keys in REQUIRED.items():
-        missing.extend(
-            f"{section}.{k}" for k in keys if not cfg.get(section, {}).get(k)
-        )
+    auth = cfg.get("auth", {})
+    records = cfg.get("records", {})
+    missing.extend(f"records.{k}" for k in REQUIRED["records"] if not records.get(k))
+    auth_ready = all(auth.get(k) for k in REQUIRED["auth"]) and (
+        auth.get("server_metadata_url") == DISCOVERY
+        and not auth.get("expose_tokens")
+        and not st.get_option("server.trustedUserHeaders")
+    )
     for key in ("max_audio_mib", "max_decoded_samples"):
         if key in cfg.get("records", {}):
             value = cfg["records"][key]
             if type(value) is not int or value < 1:
                 missing.append("records." + key + " (use a positive integer)")
-    auth = cfg.get("auth", {})
-    if auth.get("server_metadata_url", DISCOVERY) != DISCOVERY or auth.get(
-        "expose_tokens"
-    ):
-        missing.append("auth (use Google discovery and disable token exposure)")
-    if st.get_option("server.trustedUserHeaders"):
-        missing.append("server.trustedUserHeaders (disable identity header overrides)")
     ident = None
-    if getattr(st.user, "is_logged_in", False) and not missing:
+    if getattr(st.user, "is_logged_in", False) and auth_ready:
         claims = st.user.to_dict()
         if (
             claims.get("iss") not in (GOOGLE, "accounts.google.com")
@@ -109,7 +106,7 @@ def context():
         st.session_state.clear()
     st.session_state.principal = key
     store = Store(cfg.get("records", {}), ident, policy["digest"])
-    return store, policy, missing
+    return store, policy, missing, auth_ready
 
 
 def go(page, rid=None):
@@ -500,7 +497,7 @@ def render_media(blob, snap):
     private_component("audio", data)
 
 
-def route(store, policy, missing, page, account):
+def route(store, policy, missing, page, account, auth_ready):
     if page in ("terms", "privacy"):
         st.markdown(policy[page])
         if missing and "[" in policy[page]:
@@ -509,16 +506,31 @@ def route(store, policy, missing, page, account):
     if page == "home":
         return
     if not store.identity:
-        st.title("Continue with Google")
+        st.title("Sign in to NeuroVox", anchor=False)
+        if auth_ready:
+            if missing:
+                st.write(
+                    "You can sign in now. Profiles and Voice Lab are still being set up."
+                )
+            if st.button("Continue with Google", type="primary", key="google_login"):
+                st.login()
+        else:
+            st.info(
+                "Google sign-in is temporarily unavailable. You can still explore the recording guide and study results from Home."
+            )
         st.write(DISCLOSURE)
-        policy_docs(policy)
-        if missing:
-            st.warning("Account access requires these settings: " + ", ".join(missing))
-        elif st.button("Continue with Google", type="primary"):
-            st.login()
+        st.markdown(
+            "[Terms & Conditions](?page=terms) · [Privacy & Recordings](?page=privacy)"
+        )
         return
     if missing:
-        raise Setup("Missing configuration: " + ", ".join(missing))
+        st.title("You’re signed in", anchor=False)
+        st.write(
+            "Profiles and Voice Lab will open once recording storage and the privacy policy are ready."
+        )
+        link("Return to NeuroVox home", "home")
+        st.button("Sign out of NeuroVox", on_click=signout)
+        return
     if (
         page in ("signup", "signin")
         or not account
