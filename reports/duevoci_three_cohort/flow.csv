@@ -1,0 +1,10 @@
+partition,group,speakers,takes,notched,rejected
+test,HC,7,14,0,0
+test,PD,6,10,1,0
+test,YHC,4,8,2,0
+train,HC,12,24,0,2
+train,PD,14,29,1,0
+train,YHC,9,18,8,0
+validation,HC,2,4,0,0
+validation,PD,3,5,0,0
+validation,YHC,2,4,3,0

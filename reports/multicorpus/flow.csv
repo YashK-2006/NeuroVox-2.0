@@ -1,0 +1,36 @@
+corpus,group,partition,reason,0
+Figshare,HC,test,"We couldn’t verify a single sustained /a/. Please hold only one open “ah” (/a/, as in “father”) for 2–4 seconds, then try again.",7
+Figshare,HC,test,usable,5
+Figshare,HC,train,1.1% of frames reach near full scale. Move farther from the microphone or lower the input gain.,1
+Figshare,HC,train,"We couldn’t verify a single sustained /a/. Please hold only one open “ah” (/a/, as in “father”) for 2–4 seconds, then try again.",18
+Figshare,HC,train,usable,6
+Figshare,HC,validation,"We couldn’t verify a single sustained /a/. Please hold only one open “ah” (/a/, as in “father”) for 2–4 seconds, then try again.",1
+Figshare,HC,validation,usable,3
+Figshare,PD,test,8.5% of frames reach near full scale. Move farther from the microphone or lower the input gain.,1
+Figshare,PD,test,"We couldn’t verify a single sustained /a/. Please hold only one open “ah” (/a/, as in “father”) for 2–4 seconds, then try again.",8
+Figshare,PD,test,usable,3
+Figshare,PD,train,0.5% of frames reach near full scale. Move farther from the microphone or lower the input gain.,1
+Figshare,PD,train,3.5% of frames reach near full scale. Move farther from the microphone or lower the input gain.,1
+Figshare,PD,train,"We couldn’t verify a single sustained /a/. Please hold only one open “ah” (/a/, as in “father”) for 2–4 seconds, then try again.",17
+Figshare,PD,train,usable,5
+Figshare,PD,validation,9.7% of frames reach near full scale. Move farther from the microphone or lower the input gain.,1
+Figshare,PD,validation,"We couldn’t verify a single sustained /a/. Please hold only one open “ah” (/a/, as in “father”) for 2–4 seconds, then try again.",2
+Figshare,PD,validation,usable,1
+Italian,HC,test,"We couldn’t verify a single sustained /a/. Please hold only one open “ah” (/a/, as in “father”) for 2–4 seconds, then try again.",9
+Italian,HC,test,usable,5
+Italian,HC,train,"We couldn’t verify a single sustained /a/. Please hold only one open “ah” (/a/, as in “father”) for 2–4 seconds, then try again.",21
+Italian,HC,train,usable,5
+Italian,HC,validation,"We couldn’t verify a single sustained /a/. Please hold only one open “ah” (/a/, as in “father”) for 2–4 seconds, then try again.",4
+Italian,PD,test,"We couldn’t verify a single sustained /a/. Please hold only one open “ah” (/a/, as in “father”) for 2–4 seconds, then try again.",8
+Italian,PD,test,usable,4
+Italian,PD,train,"We couldn’t verify a single sustained /a/. Please hold only one open “ah” (/a/, as in “father”) for 2–4 seconds, then try again.",18
+Italian,PD,train,usable,12
+Italian,PD,validation,Too little continuous voiced sound. Hold one steady “ah” for 2–4 seconds without pauses or whispering.,1
+Italian,PD,validation,"We couldn’t verify a single sustained /a/. Please hold only one open “ah” (/a/, as in “father”) for 2–4 seconds, then try again.",1
+Italian,PD,validation,usable,3
+PC-GITA,HC,test,usable,45
+PC-GITA,HC,train,usable,90
+PC-GITA,HC,validation,usable,15
+PC-GITA,PD,test,usable,45
+PC-GITA,PD,train,usable,90
+PC-GITA,PD,validation,usable,15

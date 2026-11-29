@@ -1,0 +1,7 @@
+{
+  "speakers":41,
+  "takes":52,
+  "model_sha256":"e2b24c6cc4c9d1a1ffe858368015b87a001810475224123c11af61f936494ff8",
+  "evaluation_sha256":"560e8217e361ca9e268c574a439b47ab503e29b74b9a9f107950b4afcdd24efb",
+  "reload_verified":true
+}

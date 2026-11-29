@@ -1,0 +1,5 @@
+source,group,rate,encoding,channels,size,min,max
+generated,HC,24000,PCM_16,1,5999,0.48,0.48
+generated,PD,24000,PCM_16,1,5999,0.48,0.48
+real,HC,8000,FLOAT,1,41,1.62525,5.763625
+real,PD,8000,FLOAT,1,40,1.516125,7.208

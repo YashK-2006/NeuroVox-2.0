@@ -1,0 +1,303 @@
+<div id="storyPage">
+  <section class="cover">
+    <picture
+      ><source
+        media="(max-width: 700px)"
+        srcset="app/static/neurovox/mobile.webp" />
+      <img
+        src="app/static/neurovox/hero.webp"
+        alt="Editorial illustration of a woman sustaining a vowel toward a phone microphone."
+    /></picture>
+    <video
+      id="heroFilm"
+      muted
+      loop
+      playsinline
+      preload="none"
+      aria-hidden="true"
+    ></video>
+    <div class="cover-body">
+      <h1 id="storyTitle" tabindex="-1">
+        <span>A closer look</span><span>at your voice.</span>
+      </h1>
+      <div class="cover-foot">
+        <div class="cues">
+          <p><i data-icon="mic"></i>Record a sustained vowel</p>
+          <p><i data-icon="sliders"></i>Explore acoustic measurements</p>
+          <button type="button" id="filmToggle" hidden>Pause film</button>
+        </div>
+        <div class="invitation">
+          <p>Explore how voice is measured in Parkinson’s research.</p>
+          <a class="pill" href="#voice"
+            >Open voice lab <b aria-hidden="true">↗</b></a
+          >
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="story-paper story-setup">
+    <h2 class="editorial-title">
+      One vowel, from the first breath to the final measurement.
+    </h2>
+    <div
+      class="photo-rail"
+      tabindex="0"
+      aria-label="Recording guide photographs"
+    >
+      <article>
+        <img
+          loading="lazy"
+          src="app/static/neurovox/quiet.webp"
+          alt="Sunlight falling across an empty room"
+        />
+        <h3>Find a quiet spot.</h3>
+        <p>
+          Choose somewhere you can hold a steady vowel without competing voices.
+        </p>
+      </article>
+      <article>
+        <img
+          loading="lazy"
+          src="app/static/neurovox/device.webp"
+          alt="A phone held with its microphone edge exposed"
+        />
+        <h3>Pick up your phone.</h3>
+        <p>Keep the microphone facing you and your hand steady.</p>
+      </article>
+      <article>
+        <img
+          loading="lazy"
+          src="app/static/neurovox/guide.webp"
+          alt="A speaker demonstrating a sustained vowel"
+        />
+        <h3>Hold one “ah”.</h3>
+        <p>
+          Use the vowel in “father” at a comfortable pitch and volume for 2–4
+          seconds.
+        </p>
+      </article>
+      <article>
+        <img
+          loading="lazy"
+          src="app/static/neurovox/listen.webp"
+          alt="A listener wearing headphones"
+        />
+        <h3>Listen back.</h3>
+        <p>
+          Compare your full recording with the part selected for measurement.
+        </p>
+      </article>
+    </div>
+    <div class="rail-tools">
+      <a href="#guide">Recording guide ↗</a>
+      <div>
+        <button
+          type="button"
+          id="railPrev"
+          aria-label="Previous recording guide card"
+        >
+          ←</button
+        ><button
+          type="button"
+          id="railNext"
+          aria-label="Next recording guide card"
+        >
+          →
+        </button>
+      </div>
+    </div>
+  </section>
+  <section class="orbit-track" aria-label="From voice to measurement">
+    <div class="orbit-stage">
+      <h2 class="editorial-title">Inside a single<br />“ah”.</h2>
+      <div class="orbit-face">
+        <div class="arc-line" aria-hidden="true"><i></i></div>
+        <div class="orbit-controls" aria-label="Recording stages">
+          <button type="button">Record</button
+          ><button type="button">Select</button
+          ><button type="button">Measure</button>
+        </div>
+        <div class="orbit-copy">
+          <article>
+            <h3>Record.</h3>
+            <p>
+              A microphone captures your voice as samples over time. A WAV
+              upload enters the same analysis path.
+            </p>
+          </article>
+          <article hidden>
+            <h3>Select.</h3>
+            <p>
+              NeuroVox checks the vowel and selects up to three seconds from the
+              longest continuous voiced stretch.
+            </p>
+          </article>
+          <article hidden>
+            <h3>Measure.</h3>
+            <p>
+              Praat measures cycle timing, loudness variation and harmonicity
+              inside those boundaries.
+            </p>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="story-split">
+    <img
+      loading="lazy"
+      src="app/static/neurovox/listen.webp"
+      alt="Listening back through headphones"
+    />
+    <div>
+      <h2 class="editorial-title">Hear the exact<br />segment.</h2>
+      <div>
+        <p>
+          Play the whole take. Then listen to the same interval used for jitter
+          and shimmer.
+        </p>
+        <a class="pill" href="#voice"
+          >Open voice lab <b aria-hidden="true">↗</b></a
+        >
+      </div>
+    </div>
+  </section>
+  <section class="lab-reveal story-paper">
+    <h2 class="editorial-title">Your voice,<br />under a closer lens.</h2>
+    <p>Record or upload a WAV to bring your own waveform into the lab.</p>
+    <a href="#voice" aria-label="Open the Voice Lab shown in the preview"
+      ><img
+        loading="lazy"
+        width="1440"
+        height="900"
+        src="app/static/neurovox/lab-preview.webp"
+        alt="Voice Lab before a recording, showing capture, playback and an empty waveform"
+    /></a>
+  </section>
+  <section class="measure-index story-paper">
+    <h2 class="editorial-title">What’s in<br />a measurement?</h2>
+    <div class="measure-categories">
+      <article>
+        <h3>Pitch</h3>
+        <p>
+          How often the vocal folds vibrate each second. Follow the trace in
+          hertz across your recording.
+        </p>
+      </article>
+      <article>
+        <h3>Jitter</h3>
+        <p>
+          Small changes in the time between one vibration and the next. The lab
+          reports relative and absolute measures.
+        </p>
+      </article>
+      <article>
+        <h3>Shimmer</h3>
+        <p>
+          Differences in amplitude from one vibration to the next. Read the unit
+          beside each result.
+        </p>
+      </article>
+      <article>
+        <h3>Harmonicity</h3>
+        <p>
+          The balance of periodic sound and noise. HNR is measured in decibels;
+          NHR is a ratio.
+        </p>
+      </article>
+    </div>
+  </section>
+  <section class="story-compare story-paper">
+    <div><h2 class="editorial-title">Two ways to explore.</h2></div>
+    <div class="compare-grid">
+      <article>
+        <h3>Your recording</h3>
+        <p>
+          Playback, segment boundaries and acoustic measurements for this take.
+          Choose AccuVox or MedialVox to inspect a research classification.
+        </p>
+        <a href="#voice">Voice lab ↗</a>
+      </article>
+      <article>
+        <h3>Study results</h3>
+        <p>
+          See how often a model could score held-out speakers, and how its
+          predictions compared with their recorded labels.
+        </p>
+        <a href="#study">Explore the studies ↗</a>
+      </article>
+    </div>
+  </section>
+  <section class="story-faq">
+    <img
+      loading="lazy"
+      src="app/static/neurovox/device.webp"
+      alt="Hand holding a phone microphone"
+    />
+    <div>
+      <h2 class="editorial-title">Quick answers.</h2>
+      <details>
+        <summary>What should I record?</summary>
+        <p>
+          Hold a single comfortable “ah” for 2–4 seconds. Start recording when
+          you are ready, or upload a WAV.
+        </p>
+      </details>
+      <details>
+        <summary>What does the shaded window show?</summary>
+        <p>
+          It marks the exact start and end of the selected segment on the full
+          recording’s timeline.
+        </p>
+      </details>
+      <details>
+        <summary>Why did my recording get rejected?</summary>
+        <p>
+          The lab displays the check that failed. Common reasons include low
+          signal level, clipping, or too little continuous voiced sound.
+        </p>
+      </details>
+      <details>
+        <summary>What does the model label mean?</summary>
+        <p>
+          It tells you which side of the selected research model’s cutoff your
+          take reached. A voice score cannot diagnose or rule out Parkinson’s.
+        </p>
+      </details>
+    </div>
+  </section>
+  <div class="closing-photo" aria-hidden="true"></div>
+  <footer class="story-end">
+    <a class="end-word" href="#story">NeuroVox</a>
+    <nav aria-label="Footer">
+      <a href="#guide">Recording guide</a><a href="#voice">Voice lab</a
+      ><a href="#study">Study results</a>
+    </nav>
+  </footer>
+</div>
+<section id="guidePage" class="guidepage" hidden>
+  <div>
+    <h1 tabindex="-1" id="guideTitle">Recording guide</h1>
+    <ol id="vowelSteps">
+      <li>
+        <strong>Find a quiet spot.</strong>Hold your device steady with the
+        microphone facing you.
+      </li>
+      <li>
+        <strong>Hold one “ah”.</strong>Use the vowel in “father” for 2–4 seconds
+        at a comfortable pitch and volume.
+      </li>
+      <li>
+        <strong>Listen back.</strong>Compare the full take with the selected
+        segment. If the quality check asks for another take, follow its
+        recording tip.
+      </li>
+    </ol>
+    <div id="speechSteps" hidden><!-- PASSAGE GUIDE --></div>
+    <a href="#voice" class="pill">Open voice lab <b aria-hidden="true">↗</b></a>
+  </div>
+  <img id="guidePhoto"
+    src="app/static/neurovox/guide.webp"
+    alt="Close view of the phone microphone directed toward the speaker’s mouth."
+  />
+</section>

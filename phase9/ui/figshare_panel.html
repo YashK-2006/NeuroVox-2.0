@@ -1,37 +1,14 @@
-<label for="modelChoice">Research model</label>
-<select id="modelChoice"><option value="screening">Figshare · real only</option><option value="bigvsan">Figshare + BigVSAN · final combined model</option></select>
-<h2 id="screenClass" tabindex="-1" aria-live="polite">Awaiting recording</h2>
-<p id="screenScore" class="guide"></p>
-<section id="plainResult" class="plain-result" hidden aria-labelledby="plainTitle">
-  <span class="plain-label">Plain-language explanation</span>
-  <h3 id="plainTitle"></h3>
-  <p id="plainMeaning"></p>
-  <p id="plainReason"></p>
-  <p class="plain-limit"><strong>What this means for you:</strong>
-    This result cannot diagnose or rule out Parkinson’s disease. A clinician must consider symptoms,
-    medical history and a neurological examination. If you are concerned about symptoms, discuss them
-    with a qualified healthcare professional.</p>
-</section>
-<div id="screenWhy" hidden>
-  <p id="screenSum" class="guide"></p>
-  <strong>What mattered most in this recording?</strong>
-  <ul id="screenDrivers"></ul>
-  <strong>Why this cutoff?</strong>
-  <p id="realCutoff" class="guide">Of five cutoffs tested on four validation recordings, −0.500 gave the highest
-    average of the PD and control detection rates, counting the two groups equally.
-    The score is measured in model points. It cannot tell you the probability that you have Parkinson’s.</p>
-  <p id="combinedCutoff" class="guide" hidden>The combined model uses a fixed cutoff of zero on the additive score shown here, equivalent to 0.5 on its logistic scale.</p>
-  <strong>How each measurement contributed</strong>
-    <p class="guide" id="screenWindow"></p>
-    <p class="guide">For each measurement, the model subtracts the training average, divides by the training
-      standard deviation (the typical spread), and multiplies by its learned weight.
-      Positive points move the score toward PD and negative points toward healthy control. Values below are rounded.</p>
+<section class="panel model-result" aria-labelledby="classificationTitle">
+  <h2 id="classificationTitle">Parkinson’s voice classification</h2>
+  <h3 id="screenClass" tabindex="-1" aria-live="polite"></h3>
+  <p id="screenScore"></p>
+  <details id="screenWhy" hidden>
+    <summary>How the model reached this result</summary>
+    <p id="screenWindow"></p>
     <div class="scroll"><table>
-      <thead><tr><th>Measurement</th><th>(Recording − average) ÷ spread × weight</th><th>Points</th></tr></thead>
+      <thead><tr><th>Measurement</th><th>Measured value</th><th>Contribution (model points)</th></tr></thead>
       <tbody id="screenTerms"></tbody>
     </table></div>
-</div>
-<p id="realEvidence" class="guide">The Figshare research classifier runs when you stop recording or upload a WAV.
-  The model scored 8 of 24 held-out telephone recordings and classified 3 of 5 scored controls as PD.
-  Clinical use and live microphone accuracy have not been validated.</p>
-<p id="combinedEvidence" class="guide" hidden>This research model was fitted on 81 real speakers and 11,998 generated clips. Its independent accuracy has yet to be measured. Both models require a sustained “ah” that passes the app’s recording check.</p>
+  </details>
+  <p class="guide">PD and control are research labels for the recording. A voice score cannot establish or rule out Parkinson’s disease.</p>
+</section>

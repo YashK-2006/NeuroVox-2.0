@@ -1,0 +1,13 @@
+corpus,source_version,access,raw,task_and_other_counts,label_basis,speaker_key,available_PD_HC_people,available_PD_HC_takes,duration_seconds,prior_use
+Figshare,10.6084/m9.figshare.23849127.v1,local verified,yes,81 telephone /a/ only,workbook PwPD or HC,unique sample ID per participant,40/41,40/41,1.52–7.21,Figshare screening pilot and augmentation test
+Italian,10.21227/aw6b-tg17 mirror 26008aa5918bf294bb3bd3fd4095ba69f01d4178,local verified,yes,99 /a/ and 396 other vowels (99 each /e i o u/) and 336 other task WAVs,release cohort and visit roster,linked code and visit with ambiguous identities excluded,25/22 with /a/ plus 15 young controls without /a/,55/44 of which 47/44 resolved,4.38–27.60 among eligible,short transfer and long-voice and vowel audit
+PC-GITA,Zenodo 17753641 real short release,local verified,yes,300 /a/ only,cohort archive and filename,cohort-prefixed speaker token,50/50,150/150,0.48,short_voice pilot
+BigVSAN,v1.0.0-synthetic-data,local,generated,5999 per labelled group,synthetic donor label,generated derivatives,inapplicable,0/0 real,0.48,augmentation
+mPower,syn5511444 plus syn5511429,canDownload false both,no approved audio,voice activity counts unknown,self-reported professional diagnosis with unanswered unknown,healthCode join unavailable,unknown,unknown,unknown,access checks and separate synthetic fixture
+NeuroVoz,Zenodo 13647600 v3,restricted HTTP 403 reserved,no approved audio,sustained vowels and speech counts unknown,release cohort,metadata ID unavailable locally,unknown,unknown,unknown,reserved external
+UCI 189,UCI Parkinsons Telemonitoring,local feature table,no,5875 feature records,severity study PD only,subject number,42/0,raw unavailable,unknown,frozen T1 and T2
+UCI 174,UCI Parkinsons,local feature table,no,195 numerical voice records,release status,speaker token,23/8,raw unavailable,unknown,separate feature-table experiment
+VocalSet,local straight-tone subset,local,yes,20 /a/ and 80 other sung vowels,PD/control label unavailable,singer token,unknown,unknown,varies,vowel gate
+Saarbruecken,Zenodo 16874898 local vowel subset,local,yes,57 /a/ plus 57 /i/ and 56 /u/ by unique file stem,subset assembled by vowel without verified diagnostic roster for this task,recording token,unknown,unknown,varies,vowel gate
+Hotdesk,Zenodo 7098345 local subset,local,yes,3 vowel fixtures,PD/control label unavailable,fixture participant code,unknown,unknown,varies,input verification
+WATCH-PD,local metadata only,pending,no approved audio,longitudinal study,clinical roster unavailable,unavailable,unknown,unknown,unknown,progression feasibility

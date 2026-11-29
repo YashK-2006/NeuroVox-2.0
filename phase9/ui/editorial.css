@@ -1,0 +1,441 @@
+:host {
+  color-scheme: light;
+}
+.nv {
+  --paper: #f1f1f1;
+  --ink: #010101;
+  --warm: #c5b197;
+  --gold: #ffb937;
+  --muted: #52504f;
+  --line: #d4d2cf;
+  --teal: var(--gold);
+  --cyan: var(--gold);
+  --gutter: clamp(20px, 3.8vw, 76px);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: Inter, Arial, sans-serif;
+}
+.nv a {
+  color: inherit;
+}
+.nv :focus-visible {
+  outline: 3px solid #c77700;
+  outline-offset: 3px;
+}
+.top {
+  display: flex;
+  justify-content: space-between;
+  padding: 16px var(--gutter);
+  min-height: 76px;
+  background: #1f1f1f;
+  color: white;
+}
+.top:before {
+  display: none;
+}
+.nv[data-page="story"] .top {
+  position: absolute;
+  inset: 0 0 auto;
+  background: linear-gradient(#17100bd6, transparent);
+  border: 0;
+}
+.logo {
+  background: none;
+  box-shadow: none;
+  border: 0;
+  color: var(--gold);
+}
+.version {
+  color: #e1dad1;
+}
+#mainNav {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+}
+#mainNav a,
+#menu {
+  font-size: 0.94rem;
+  font-weight: 550;
+  text-decoration: none;
+  padding: 12px 0;
+}
+#mainNav a:hover,
+#mainNav a[aria-current="page"] {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+#menu {
+  display: none;
+}
+.cover {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: white;
+  background: #2b211a;
+}
+.cover picture,
+.cover picture img,
+.cover:after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+}
+.cover:after {
+  content: "";
+  z-index: -1;
+  background:
+    linear-gradient(0deg, #130c08e8, transparent 40%),
+    linear-gradient(95deg, #190f0755, transparent 65%);
+}
+.cover-body {
+  min-height: 100svh;
+  padding: clamp(115px, 16vh, 170px) var(--gutter) clamp(32px, 6vh, 72px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 3rem;
+}
+.cover h1,
+.guidepage h1,
+.intro h1 {
+  font-weight: 490;
+  line-height: 0.99;
+  letter-spacing: -0.07em;
+  font-size: clamp(3.5rem, 6.7vw, 7rem);
+}
+.cover h1 span {
+  display: block;
+  animation: rise 0.65s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.cover h1 span + span {
+  animation-delay: 70ms;
+}
+.cover img {
+  animation: settle 1s ease-out both;
+}
+.cover-foot {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 2rem;
+}
+.cues p {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 12px;
+}
+.cues svg {
+  width: 23px;
+  height: 23px;
+}
+.invitation {
+  max-width: 460px;
+}
+.invitation p {
+  font-size: clamp(1.65rem, 3.05vw, 3rem);
+  font-weight: 490;
+  letter-spacing: -0.055em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+.nv .pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 22px;
+  min-height: 48px;
+  margin-top: 22px;
+  padding: 6px 7px 6px 20px;
+  border-radius: 40px;
+  background: white;
+  color: #171717;
+  font-weight: 580;
+  text-decoration: none;
+}
+.pill b {
+  border-radius: 50%;
+  background: #1f1f1f;
+  color: white;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  transition: transform 0.2s;
+}
+.pill:is(:hover, :focus-visible) b {
+  transform: translate(2px, -2px);
+}
+.guidepage {
+  display: grid;
+  grid-template-columns: 1fr 0.9fr;
+  align-items: center;
+  gap: 6vw;
+  padding: 6vw var(--gutter);
+}
+.guidepage h1,
+.intro h1 {
+  font-size: clamp(3rem, 5vw, 5.5rem);
+}
+.guidepage ol {
+  padding-left: 1.6rem;
+}
+.guidepage li {
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 1rem;
+}
+.guidepage strong {
+  display: block;
+  font-size: 1.25rem;
+}
+.guidepage img {
+  width: 100%;
+  border-radius: 12px;
+}
+.guidepage .pill,
+.analyze,
+.export {
+  background: #1f1f1f;
+  color: white;
+}
+.intro,
+#voicePage,
+#studyPage,
+.foot {
+  margin-inline: var(--gutter);
+}
+.intro {
+  min-height: 0;
+  padding: clamp(32px, 4vw, 64px) 0 28px;
+  background: none;
+}
+.intro p {
+  max-width: 65ch;
+}
+.workgrid {
+  grid-template-columns: minmax(300px, 0.75fr) minmax(0, 1.55fr);
+}
+.resultgrid {
+  grid-template-columns: 1fr;
+}
+.panel {
+  background: white;
+  border: 1px solid var(--line);
+  box-shadow: none;
+  border-radius: 16px;
+  color: var(--ink);
+}
+.panel
+  :is(
+    .sectionmark,
+    .guide,
+    .privacy-note,
+    .quiet,
+    .record-label small,
+    #measureNote,
+    summary,
+    dt,
+    dd,
+    td,
+    th,
+    .tile p,
+    .tile small,
+    .studyfinding
+  ) {
+  color: #45413c;
+}
+.wavepanel {
+  background: #1f1f1f;
+  color: white;
+}
+.plotwrap,
+#recordingTraces canvas {
+  background: #2b2b2b;
+}
+.wavepanel .glass,
+.wavepanel .zooms button,
+#plotempty {
+  background: #343331;
+  color: white;
+}
+.plotwrap {
+  height: clamp(180px, 19vw, 295px);
+}
+.tile,
+.cohort {
+  background: var(--paper);
+  border-color: var(--line);
+  color: var(--ink);
+}
+.tile-value strong,
+.tile-value span {
+  color: var(--ink);
+}
+.glass.upload,
+.glass.record {
+  background: #292724;
+  color: white;
+  box-shadow: none;
+}
+.glass:before {
+  display: none;
+}
+.status,
+.status[data-state="complete"],
+.status[data-state="ready"] {
+  color: #302a22;
+  background: #e4dbcd;
+}
+.status[data-state="retake"],
+.feedback[data-issue="true"] {
+  background: #ffdede;
+  color: #821c1c;
+}
+.feedback:empty {
+  display: none;
+}
+#studyPage > .panel {
+  margin-bottom: 16px;
+}
+#screenStudies h3 {
+  margin: 1.8rem 0 0.25rem;
+}
+#screenStudies p,
+.studyfoot,
+.foot {
+  color: #504c47;
+}
+.cohorts {
+  grid-template-columns: 1fr;
+}
+.scroll {
+  overflow-x: auto;
+}
+.foot {
+  border-top: 1px solid var(--line);
+  margin-top: 28px;
+}
+.nv[data-page="story"] .foot {
+  display: none;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes settle {
+  from {
+    transform: scale(1.025);
+  }
+  to {
+    transform: none;
+  }
+}
+@media (max-width: 780px) {
+  .workgrid,
+  .guidepage {
+    grid-template-columns: 1fr;
+  }
+  .top {
+    min-height: 66px;
+  }
+  .cover-body {
+    padding-top: 100px;
+  }
+  .invitation {
+    max-width: 24ch;
+  }
+  .cover-foot {
+    align-items: start;
+    flex-direction: column-reverse;
+    gap: 18px;
+  }
+  .cues {
+    font-size: 0.85rem;
+  }
+  .cover:after {
+    background: linear-gradient(
+      0deg,
+      #150e09f5 0%,
+      transparent 55%,
+      #150e09aa 100%
+    );
+  }
+  #menu {
+    display: block;
+    background: #201d1a;
+    color: white;
+    border: 1px solid #aaa099;
+    border-radius: 30px;
+    padding: 9px 18px;
+    min-height: 44px;
+  }
+  #mainNav {
+    display: none;
+    position: absolute;
+    inset: 62px var(--gutter) auto auto;
+    min-width: 190px;
+    background: #1f1f1f;
+    padding: 10px 18px;
+    border-radius: 12px;
+  }
+  #menu[aria-expanded="true"] + nav {
+    display: grid;
+    gap: 0;
+  }
+  .intro p {
+    max-width: 100%;
+  }
+  .guidepage img {
+    max-height: 400px;
+    object-fit: cover;
+  }
+}
+@media (max-width: 780px) and (max-height: 720px) {
+  .cover-body { min-height: calc(100svh + 110px); }
+  .cover-foot { gap: 40px; }
+  .cover picture { height: 100svh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nv * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+#recordingTraces h3 {
+  font-size: 1rem;
+  margin: 1rem 0 0.5rem;
+}
+@media (max-width: 700px) {
+  .cover picture img {
+    object-position: 34% center;
+  }
+}
+
+.guidepage:not([hidden]), #studyPage:not([hidden]), #recordingTraces:not([hidden]) {
+  animation: page-in 250ms ease-out both;
+}
+@keyframes page-in { from { opacity: .35; } to { opacity: 1; } }
+.cover.seen h1 span, .cover.seen img { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .guidepage, #studyPage, #recordingTraces { animation: none !important; }
+}
+
+.model-result label, .model-result select { display: block; }
+.model-result label { margin: 1rem 0 .35rem; }
+.model-result select { max-width: 100%; min-height: 44px; border: 1px solid #777; border-radius: 8px; padding: .5rem; background: white; color: #171717; }
+.model-result h3 { margin: 1rem 0 .4rem; }
+.task-selection { margin: 0 0 1rem; display:flex; flex-wrap:wrap; align-items:center; gap:.75rem; }
+.task-selection select { font:inherit; padding:.6rem; min-height:44px; max-width:100%; border:1px solid #827a70; border-radius:8px; background:white; color:#171717; }
+#passageInstructions ol { padding-left:1.25rem; }
+#passageInstructions li { margin:.45rem 0; }

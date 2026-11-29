@@ -1,0 +1,24 @@
+{
+  "verified_speakers": 24,
+  "correct": {
+    "A": 13,
+    "C": 13
+  },
+  "identical_decisions": 24,
+  "max_score_error": {
+    "A": 5.551115123125783e-17,
+    "C": 1.1102230246251565e-16
+  },
+  "models_sha256": {
+    "A": "f57bb79653d977f6f22ec3a201b516b7edb11f7d87daf0d098878a4e068e2a4d",
+    "C": "25c9f07fa843dac02469f37af757787e8e82db3095499df63272b6d49669b4e2"
+  },
+  "feature_order": [
+    "Pitch",
+    "Jitter",
+    "Shimmer",
+    "HNR"
+  ],
+  "threshold": 0.5,
+  "protocol_sha256": "31ec00c54f1f36c0a9c12925a2149603393061eb09ffc56b5d2e256cd999f77a"
+}

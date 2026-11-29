@@ -21,6 +21,21 @@ function element(tag, text) {
   if (text != null) e.textContent = text;
   return e;
 }
+const definitions = {
+  "Jitter": "Mean absolute difference between adjacent periods, relative to mean period.",
+  "Jitter (absolute)": "Mean absolute difference between consecutive period lengths.",
+  "Jitter (RAP)": "Period deviation from a three-period local mean, relative to mean period.",
+  "Jitter (PPQ5)": "Period deviation from a five-period local mean, relative to mean period.",
+  "Jitter (DDP)": "Three times the relative average perturbation (RAP).",
+  "Shimmer": "Mean absolute difference in adjacent cycle amplitudes, relative to mean amplitude.",
+  "Shimmer (dB)": "Mean absolute change in level between successive cycle amplitudes.",
+  "Shimmer (APQ3)": "Amplitude deviation from a three-cycle mean, relative to mean amplitude.",
+  "Shimmer (APQ5)": "Amplitude deviation from a five-cycle mean, relative to mean amplitude.",
+  "Shimmer (APQ11)": "Amplitude deviation from an eleven-cycle mean, relative to mean amplitude.",
+  "Shimmer (DDA)": "Three times the three-cycle amplitude perturbation quotient.",
+  "HNR": "Mean harmonic-to-noise level across valid harmonicity frames.",
+  "NHR": "Mean noise-to-harmonics power ratio calculated separately for each valid frame.",
+};
 function clock(s) {
   s = Math.max(0, Math.floor(s || 0));
   return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
@@ -43,53 +58,6 @@ function paintSize(canvas) {
   const c = canvas.getContext("2d");
   c.scale(dpr, dpr);
   return { c, w, h };
-}
-function ribbon(canvas) {
-  const s = paintSize(canvas);
-  if (!s) return;
-  const { c, w, h } = s;
-  // A decorative interference ribbon. The measured waveform has its own canvas and axes.
-  const glow = c.createRadialGradient(
-    0.59 * w,
-    0.56 * h,
-    0,
-    0.59 * w,
-    0.56 * h,
-    w * 0.42,
-  );
-  glow.addColorStop(0, "rgba(66,86,190,.15)");
-  glow.addColorStop(1, "rgba(43,93,160,0)");
-  c.fillStyle = glow;
-  c.fillRect(0, 0, w, h);
-  for (let j = 0; j < 66; j++) {
-    const v = j / 65;
-    const grad = c.createLinearGradient(0, 0, w, 0);
-    grad.addColorStop(0, "rgba(114,136,251,0)");
-    grad.addColorStop(0.23, "rgba(119,141,255,.58)");
-    grad.addColorStop(0.54, "rgba(158,164,255,.80)");
-    grad.addColorStop(0.76, "rgba(100,220,247,.78)");
-    grad.addColorStop(1, "rgba(98,213,253,0)");
-    c.strokeStyle = grad;
-    c.lineWidth = 0.78;
-    c.beginPath();
-    for (let i = 0; i <= 240; i++) {
-      const t = i / 240,
-        env = Math.pow(Math.sin(Math.PI * t), 0.85);
-      const wave =
-        Math.sin(2 * Math.PI * (1.42 * t + 0.38 * v) + 0.7) *
-        (0.54 + 0.22 * Math.sin(Math.PI * t));
-      const y =
-        h *
-        (0.49 +
-          env *
-            (wave * 0.44 +
-              (v - 0.5) * 0.26 +
-              Math.sin(t * 16 + v * 4) * 0.055));
-      if (i) c.lineTo(t * w, y);
-      else c.moveTo(0, y);
-    }
-    c.stroke();
-  }
 }
 // All three traces use seconds from the start of the full recording.
 function drawRecordingTraces($, sample, offset, span) {
@@ -150,7 +118,7 @@ function drawRecordingTraces($, sample, offset, span) {
     }
     plot.c.stroke();
   }
-  const windowLabel = trace.candidate ? "Candidate segment" : "Selected segment";
+  const windowLabel = trace.passage ? "Voiced excerpt" : trace.candidate ? "Candidate segment" : "Selected segment";
   const pulses = panel("pulseTrace", start, end, windowLabel + " · recording time (s)", "Pulse marks", [0, 1]);
   marks(pulses, trace.pulse_times, "#93d7e5");
   if (!trace.pulse_times.length) {
@@ -218,6 +186,10 @@ function makeWorkspace(root, emit) {
   root
     .querySelectorAll("[data-icon]")
     .forEach((e) => (e.innerHTML = svg(e.dataset.icon)));
+  const passageMode = () => $("modelChoice").value === "duevoci";
+  const passageSubtitle = "Read a connected passage aloud and explore pauses, pitch and intensity.";
+  let previousPassage = false;
+  let segmentActive = false;
   let token = "",
     state = "waiting",
     sample = null,
@@ -243,27 +215,23 @@ function makeWorkspace(root, emit) {
     ];
   function status(next, message = "") {
     state = next;
-    screeningResult();
+    showClassification(message);
+
     const names = {
       waiting: "Waiting",
-      loading: "Checking /a/…",
+      loading: passageMode() ? "Loading passage…" : "Checking /a/…",
       requesting: "Microphone access",
       recording: "Recording",
       ready: "Ready",
       analyzing: "Analyzing",
       complete: "Complete",
-      retake: "Retake",
+      retake: "Recording needs attention",
+      error: "Input error",
     };
     $("status").textContent = names[next];
     $("status").dataset.state = next;
-    if ($("screenClass") && next === "complete") {
-      $("feedback").textContent = result?.screening?.status === "scored"
-        ? $("screenClass").textContent + ". This voice model cannot diagnose or rule out Parkinson’s."
-        : "No screening result. " + ($("screenScore").textContent || "Record another sustained “ah”.");
-    } else {
-      $("feedback").textContent = ($("screenClass") && next === "retake" ? "No screening result. " : "") + message;
-    }
-    $("feedback").dataset.issue = String(next === "retake");
+    $("feedback").textContent = message;
+    $("feedback").dataset.issue = String(["retake","error"].includes(next));
     $("privacyNote").hidden = next !== "waiting";
     $("inputLevel").hidden = next !== "recording";
     $("analyze").hidden = !["ready", "analyzing"].includes(next);
@@ -298,21 +266,22 @@ function makeWorkspace(root, emit) {
     $("plotempty").hidden = !!sample;
     $("plotempty").innerHTML =
       svg("wave") +
-      (next === "recording" ? "Recording audio" : "Waiting for audio");
+      (next === "recording" ? "Recording audio" : "Record or upload a WAV to see its waveform");
   }
   function updatePlayhead() {
     const head = $("playhead");
+    const time = segmentActive && sample?.trace ? sample.trace.first / sample.rate + segmentAudio.currentTime : audio.currentTime;
     const fraction = sample
-      ? ((audio.currentTime - offset) * zoom) / sample.duration
+      ? ((time - offset) * zoom) / sample.duration
       : -1;
     head.hidden =
-      !sample || audio.currentTime <= 0 || fraction < 0 || fraction > 1;
+      !sample || time <= 0 || fraction < 0 || fraction > 1;
     if (!head.hidden)
       head.style.left = 45 + fraction * (plot.clientWidth - 55) + "px";
   }
   function playbackUI() {
     const t = audio.currentTime || 0;
-    $("playtime").textContent = clock(t);
+    $("playtime").textContent = sample ? clock(t) : "—";
     $("seek").value = t;
     $("seek").setAttribute("aria-valuetext", t.toFixed(1) + " seconds");
     updatePlayhead();
@@ -323,6 +292,7 @@ function makeWorkspace(root, emit) {
     );
   }
   function forgetSample() {
+    segmentActive = false;
     audio.pause();
     segmentAudio.pause();
     segmentAudio.removeAttribute("src");
@@ -344,9 +314,9 @@ function makeWorkspace(root, emit) {
     hoverX = null;
     $("hover").hidden = true;
     $("play").disabled = $("seek").disabled = true;
-    $("length").textContent = "0:00";
+    $("length").textContent = "—";
     $("timer").textContent = "Microphone";
-    $("wavnote").textContent = "Listen back before analyzing.";
+    $("wavnote").textContent = "";
     $("plotempty").hidden = false;
     $("full").open = false;
     playbackUI();
@@ -369,16 +339,17 @@ function makeWorkspace(root, emit) {
     disposeMic();
     const id = fresh();
     status("loading");
-    if (blob.size > 12 * 1024 * 1024) {
+    const maxMiB = passageMode() ? 40 : 12;
+    if (blob.size > maxMiB * 1024 * 1024) {
       emit({ op: "clear", token });
-      status("retake", "Choose a WAV file under 12 MiB.");
+      status("retake", "Choose a WAV file under " + maxMiB + " MiB.");
       return;
     }
     try {
       const wav = await asBase64(blob);
       if (id === token) {
         pending = true;
-        emit({ op: "load", token, wav, name });
+        emit({ op: "load", token, wav, name, task: passageMode() ? "passage" : "vowel" });
       }
     } catch {
       if (id === token) {
@@ -421,7 +392,7 @@ function makeWorkspace(root, emit) {
       fields.setUint32(off - 4, size, true);
       segmentUrl = URL.createObjectURL(new Blob([header, raw.subarray(off + 2 * first, off + 2 * last)], {type: "audio/wav"}));
       segmentAudio.src = segmentUrl;
-      const segmentLabel = v.trace.candidate ? "Candidate segment" : "Selected segment";
+      const segmentLabel = v.trace.passage ? "Voiced inspection excerpt" : v.trace.candidate ? "Candidate segment" : "Selected segment";
       $("segmentPlayer").querySelector("label").textContent = segmentLabel;
       segmentAudio.setAttribute("aria-label", "Play " + segmentLabel.toLowerCase());
       plot.closest(".wavepanel").classList.add("has-trace");
@@ -439,7 +410,7 @@ function makeWorkspace(root, emit) {
     pending = false;
     if (v.playback && !sample) setAudio(v);
     result = v.result || null;
-    status(v.status, v.error || "");
+    status(v.status === "retake" && !v.playback ? "error" : v.status, v.error || "");
     if (sample)
       $("wavnote").textContent =
         sample.name +
@@ -447,10 +418,11 @@ function makeWorkspace(root, emit) {
         sample.rate / 1000 +
         " kHz" +
         " · Full recording " + sample.duration.toFixed(3) + " s" +
-        (sample.trace ? (sample.trace.candidate ? " · Candidate segment (vowel check failed) " :
+        (sample.trace ? (sample.trace.passage ? " · Voiced inspection excerpt " : sample.trace.candidate ? " · Candidate segment (vowel check failed) " :
           result ? " · Analyzed segment " : " · Selected segment ") +
           (sample.trace.first / sample.rate).toFixed(3) + "–" +
-          (sample.trace.last / sample.rate).toFixed(3) + " s" : " · No segment selected");
+          (sample.trace.last / sample.rate).toFixed(3) + " s" : passageMode() ? " · " + (v.trace_note || "Connected passage") : " · No segment selected");
+    $("excerptNote").hidden = !sample?.trace?.passage;
     measurements();
     chart();
   }
@@ -462,7 +434,7 @@ function makeWorkspace(root, emit) {
   if ($("screenClass")) $("viewResults").querySelector("span").textContent = "View screening explanation";
   function chart() {
     const s = paintSize(plot);
-    if (!s) return;
+    if (!s || !sample) return;
     const { c, w, h } = s,
       L = 45,
       R = w - 10,
@@ -639,9 +611,12 @@ function makeWorkspace(root, emit) {
     audio.onpause =
     audio.onended =
       playbackUI;
-  audio.onplay = () => { segmentAudio.pause(); playbackUI(); };
-  segmentAudio.onplay = () => audio.pause();
+  audio.onplay = () => { segmentActive = false; segmentAudio.pause(); playbackUI(); };
+  segmentAudio.onplay = () => { segmentActive = true; audio.pause(); updatePlayhead(); };
+  segmentAudio.ontimeupdate = segmentAudio.onseeked = updatePlayhead;
   $("seek").oninput = () => {
+    segmentAudio.pause();
+    segmentActive = false;
     audio.currentTime = Number($("seek").value);
     playbackUI();
   };
@@ -649,7 +624,7 @@ function makeWorkspace(root, emit) {
   $("file").onchange = (e) => {
     const f = e.target.files[0];
     e.target.value = "";
-    if (f) load(f, f.name);
+    if (f) load(f, "Uploaded WAV · " + f.name);
   };
   $("clear").onclick = clear;
   $("analyze").onclick = () => {
@@ -755,6 +730,7 @@ function makeWorkspace(root, emit) {
       const node = new AudioWorkletNode(ctx, "nv-pcm"),
         mute = ctx.createGain();
       mute.gain.value = 0;
+      const captureLimit = passageMode() ? Math.min(300, Math.floor((40 * 2**20 - 44) / (2 * ctx.sampleRate))) : 30;
       const r = {
         stream,
         ctx,
@@ -770,7 +746,7 @@ function makeWorkspace(root, emit) {
       recording = r;
       node.port.onmessage = (e) => {
         if (recording !== r) return;
-        const left = r.rate * 30 - r.n;
+        const left = r.rate * captureLimit - r.n;
         const chunk = e.data.subarray(0, Math.min(left, e.data.length));
         r.chunks.push(chunk);
         r.n += chunk.length;
@@ -779,17 +755,17 @@ function makeWorkspace(root, emit) {
           r.power += x * x;
           if (Math.abs(x) >= 0.99) r.loud++;
         }
-        if (r.n >= r.rate * 30) start();
+        if (r.n >= r.rate * captureLimit) start();
       };
       source.connect(node);
       node.connect(mute);
       mute.connect(ctx.destination);
       status("recording");
-      $("timer").textContent = "0:00 / 0:30";
-      inputLevel(r);
+      $("timer").textContent = "0:00 / " + clock(captureLimit);
+      $("inputLevel").hidden = true;
       r.timer = setInterval(() => {
-        $("timer").textContent = clock(r.n / r.rate) + " / 0:30";
-        inputLevel(r);
+        $("timer").textContent = clock(r.n / r.rate) + " / " + clock(captureLimit);
+        if (r.n > 0) { $("inputLevel").hidden = false; inputLevel(r); }
       }, 200);
       stream.getAudioTracks()[0].onended = () => {
         if (recording === r) {
@@ -827,92 +803,54 @@ function makeWorkspace(root, emit) {
     values.forEach((v) => tr.append(element("td", v)));
     body.append(tr);
   }
-  if ($("modelChoice")) $("modelChoice").onchange = screeningResult;
-  function screeningResult() {
-    if ($("screenClass")) {
-      const choice = $("modelChoice").value;
-      const combined = choice === "bigvsan";
-      $("realEvidence").hidden = $("realCutoff").hidden = combined;
-      $("combinedEvidence").hidden = $("combinedCutoff").hidden = !combined;
-      const screening = result?.[choice];
-      const scored = screening?.status === "scored";
-      $("screenClass").textContent = scored
-        ? "Voice model prediction: " + (screening.label === "PD" ? "Parkinson’s disease (PD)" : "Healthy control (HC)")
-        : screening || state === "retake" ? "Insufficient recording quality" : "Awaiting recording";
-      const margin = scored ? screening.score - screening.threshold : 0;
-      $("screenScore").textContent = scored
-        ? "The model assigns PD at " + screening.threshold.toFixed(3) + " or higher, and healthy control below it. " +
-          "This recording scored " + screening.score.toFixed(3) + ", " +
-          (margin === 0 ? "exactly at the cutoff" : (Math.abs(margin) < 0.001 ? "less than 0.001" : Math.abs(margin).toFixed(3)) +
-            " points " + (margin > 0 ? "above" : "below") + " the cutoff") +
-          ", so the model assigned " + (screening.label === "PD" ? "PD." : "healthy control.")
-        : screening?.reason || "";
-      const terms = scored && screening.terms;
-      $("plainResult").hidden = !terms;
-      $("screenWhy").hidden = !terms;
-      $("screenDrivers").replaceChildren();
-      $("screenTerms").replaceChildren();
-      $("screenSum").textContent = "";
-      $("screenWindow").textContent = "";
-      if (!terms) return;
-      const ordered = [...terms].sort((a, b) => Math.abs(b.points) - Math.abs(a.points));
-      const signed = n => (n >= 0 ? "+" : "−") + Math.abs(n).toFixed(3);
-      const reading = (n, unit) => Number(n.toPrecision(4)) + " " + unit;
-      const describe = name => name === "Pitch" ? "voice pitch" : name.startsWith("Jitter") ? "cycle timing variation"
-        : name.startsWith("Shimmer") ? "cycle loudness variation"
-        : name === "HNR" ? "harmonics relative to noise" : "noise relative to harmonics";
-      const netShift = terms.reduce((sum, t) => sum + t.points, 0);
-      const pdDriver = ordered.find(t => t.points > 0);
-      const controlDriver = ordered.find(t => t.points < 0);
-      const plainFeature = t => t.name === "Pitch" ? "the pitch of your voice" : t.name.startsWith("Jitter")
-        ? "the timing variation between vocal cycles"
-        : t.name.startsWith("Shimmer")
-          ? "the loudness variation between vocal cycles"
-          : t.name === "HNR"
-            ? "the balance of the voice’s regular tone and background noise"
-            : "the amount of noise relative to the voice’s regular tone";
-      const gap = Math.abs(margin);
-      const closeness = "The score was " + gap.toFixed(3) + " model points from the cutoff" +
-        (gap < 0.1 ? ", so it was a close result and small measurement changes could move it across the cutoff" : "");
-      $("plainTitle").textContent = screening.label === "PD"
-        ? "This recording was flagged for a Parkinson’s-like voice pattern"
-        : "This recording was classified as more like the healthy-control examples";
-      $("plainMeaning").textContent = screening.label === "PD"
-        ? "In this research model, the combined voice measurements fell on the Parkinson’s side of the cutoff. This is a flag from the model, not a finding that you have Parkinson’s disease."
-        : "In this research model, the combined voice measurements fell on the healthy-control side of the cutoff. This does not prove that you are free of Parkinson’s disease.";
-      const capitalize = text => text.charAt(0).toUpperCase() + text.slice(1);
-      const drivers = [];
-      if (pdDriver) drivers.push(capitalize(plainFeature(pdDriver)) + " moved the score toward the Parkinson’s side");
-      if (controlDriver) drivers.push(plainFeature(controlDriver) + " moved it toward the healthy-control side");
-      $("plainReason").textContent = closeness + ". " +
-        drivers.join(", while ") + ". Taken together, all " + terms.length + " measurements moved the score " +
-        (netShift >= 0 ? "toward the Parkinson’s side" : "toward the healthy-control side") +
-        ". The model then combined that movement with its starting score to make the classification above.";
-      for (const direction of [1, -1]) {
-        const t = ordered.find(x => direction * x.points > 0);
-        if (t) $("screenDrivers").append(element("li",
-          t.name + " (" + describe(t.name) + ") contributed " + signed(t.points) +
-          " points, the largest shift toward " + (direction > 0 ? "PD" : "healthy control") +
-          ". Measured " + reading(t.value, t.unit) + " versus a training average of " + reading(t.mean, t.unit) + "."));
-      }
-      const fmt = n => Number(n.toPrecision(4)).toString();
-      ordered.forEach(t => row($("screenTerms"), [t.name + " (" + t.unit + ")",
-        "(" + fmt(t.value) + " − " + fmt(t.mean) + ") ÷ " + fmt(t.scale) + " × " + fmt(t.weight),
-        signed(t.points)]));
-      const shift = terms.reduce((s,t) => s + t.points, 0);
-      const base = screening.intercept;
-      $("screenSum").textContent = (combined ? "At the weighted training averages, the combined model starts at " : "At the average values of the 11 training recordings, the model starts at ") +
-        base.toFixed(3) + " (" + (base >= screening.threshold ? "PD" : "healthy-control") + " side of the cutoff). " +
-        "Together, your measurements " + (shift < 0 ? "lowered" : "raised") + " it by " +
-        Math.abs(shift).toFixed(3) + " points: " + base.toFixed(3) + (shift < 0 ? " − " : " + ") +
-        Math.abs(shift).toFixed(3) + " ≈ " + screening.score.toFixed(3) + ".";
-      $("screenWindow").textContent = "The app measured the sustained vowel from " + (screening.start ?? result.start).toFixed(2) +
-        " to " + (screening.end ?? result.end).toFixed(2) + (combined ? " seconds. It used pitch, jitter, shimmer and harmonicity." : " seconds. It used cycle timing (jitter), cycle loudness (shimmer), and harmonic and noise measures.");
+  $("modelChoice").onchange = () => {
+    const passage = passageMode();
+    if (passage !== previousPassage) {
+      previousPassage = passage;
+      clear();
+    }
+    $("captureTitle").textContent = passage ? "Read a passage aloud." : "Record a sustained “ah”.";
+    $("guideTitle").textContent = passage ? "DueVoci passage-reading guide" : "Recording guide";
+    $("vowelSteps").hidden = $("vowelInstructions").hidden = $("guidePhoto").hidden = passage;
+    $("speechSteps").hidden = $("passageInstructions").hidden = !passage;
+    $("settings").parentElement.hidden = passage;
+    $("subtitle").textContent = passage ? passageSubtitle : "Record a sustained “ah” (/a/) and explore its acoustic measurements.";
+    showClassification($("feedback").textContent);
+  };
+  function showClassification(message) {
+    const model = $("modelChoice");
+    const name = model.selectedOptions[0].textContent.split(" · ")[0];
+    const prediction = result?.[model.value];
+    const scored = prediction?.status === "scored";
+    $("screenTerms").replaceChildren();
+    $("screenWhy").hidden = !scored;
+    if (!scored) {
+      $("screenWhy").open = false;
+      const failed = prediction || state === "retake" || state === "error";
+      $("screenClass").textContent = failed ? "No classification available" :
+        state === "analyzing" ? "Analyzing recording…" : "Awaiting analysis";
+      $("screenScore").textContent = failed ? prediction?.reason || message :
+        (passageMode() ? "Record or upload a passage" : "Record or upload a sustained “ah”") + ", then choose Analyze sample.";
+      return;
+    }
+    const pd = prediction.label === "PD";
+    $("screenClass").textContent = name + " prediction: " + (pd ? "Parkinson’s class (PD)" : "Healthy-control class (HC)");
+    $("screenScore").textContent = "This recording scored " + prediction.score.toFixed(3) +
+      " model points. " + name + " assigns the PD class at " + prediction.threshold.toFixed(3) +
+      " or above. This score falls " + (pd ? "at or above" : "below") + " that cutoff.";
+    const first = prediction.start ?? result.start, last = prediction.end ?? result.end;
+    $("screenWindow").textContent = (passageMode() ? "DueVoci measured connected speech across the passage." : name + " used " + first.toFixed(3) + "–" + last.toFixed(3) + " seconds of this take.") +
+      " Each contribution is the measurement’s difference from its training mean, divided by its training spread and multiplied by its learned weight. Adding these points to the starting score of " +
+      prediction.intercept.toFixed(3) + " gives the model score.";
+    for (const term of [...prediction.terms].sort((a,b) => Math.abs(b.points) - Math.abs(a.points))) {
+      row($("screenTerms"), [term.name, Number(term.value.toPrecision(4)) + " " + term.unit,
+        (term.points >= 0 ? "+" : "") + term.points.toFixed(3)]);
     }
   }
   function measurements() {
     $("tiles").replaceChildren();
-    keyNames.forEach((name, i) => {
+    $("tiles").hidden = passageMode();
+    if (!passageMode()) keyNames.forEach((name, i) => {
       const tile = element("div");
       tile.className = "tile";
       const val = result?.rows.find((r) => r.name === name)?.value;
@@ -932,9 +870,10 @@ function makeWorkspace(root, emit) {
       $("full").querySelector("summary").textContent =
         "All " + result.rows.length + " measurements";
       result.rows.forEach((r) =>
-        row($("measureRows"), [r.name, format(r.value), r.unit]),
+        row($("measureRows"), [r.name, format(r.value), r.unit, r.definition || definitions[r.name]]),
       );
-      $("measureNote").textContent =
+      if (passageMode()) $("full").open = true;
+      $("measureNote").textContent = passageMode() ? "DueVoci v2 · 16 kHz analysis · " + (result.notch_hz ? result.notch_hz + " Hz hum filter applied." : "No hum filter needed by the detector.") :
         "Analyzed segment · " +
         result.start.toFixed(3) +
         "–" +
@@ -946,7 +885,10 @@ function makeWorkspace(root, emit) {
   }
   $("csv").onclick = () => {
     if (!result) return;
-    const lines = [
+    const lines = result.duevoci ? [
+      "measurement,value,unit,model,notch_hz,wav_sha256",
+      ...result.rows.map(r => [r.name,r.value,r.unit,"DueVoci-v2",result.notch_hz,result.wav_sha256].join(",")),
+    ] : [
       "measurement,value,unit,segment_start_s,segment_end_s,sample_rate_hz,start_sample,end_sample,wav_sha256,parselmouth_version,praat_version,extraction_spec,pitch_floor_hz,pitch_ceiling_hz",
       ...result.rows.map((r) =>
         [
@@ -978,23 +920,26 @@ function makeWorkspace(root, emit) {
   };
   function route() {
     const next = location.hash.slice(1);
-    return ["story", "study"].includes(next) ? next : "voice";
+    return ["guide", "study", "voice"].includes(next) ? next : "story";
   }
   function nav(next, initial = false) {
     const changed = view !== next;
+    if (changed && view === "story" && !initial) root.querySelector(".cover").classList.add("seen");
     view = next;
-    for (const page of ["story", "voice", "study"]) {
+    for (const page of ["story", "guide", "voice", "study"]) {
       $(page + "Page").hidden = page !== next;
-      const button = $(page + "Nav");
+      const button = page === "story" ? $("brand") : $(page + "Nav");
       if (page === next) button.setAttribute("aria-current", "page");
       else button.removeAttribute("aria-current");
     }
-    root.querySelector(".intro").hidden = next === "story";
+    root.dataset.page = next;
+    $("menu").setAttribute("aria-expanded", "false");
+    root.querySelector(".intro").hidden = next === "story" || next === "guide";
     const voice = next === "voice";
-    $("title").textContent = voice ? "Voice analysis" : "Study results";
+    $("title").textContent = voice ? "Voice lab" : "Study results";
     $("subtitle").textContent = voice
-      ? "Record a sustained “ah” (/a/) and explore its acoustic measurements."
-      : "Historical motor-score estimates from the frozen telemonitoring study.";
+      ? (passageMode() ? passageSubtitle : "Record a sustained “ah” (/a/) and explore its acoustic measurements.")
+      : "Held-out research results for voice screening and motor-score estimation.";
     if (!voice) {
       audio.pause();
       segmentAudio.pause();
@@ -1002,66 +947,34 @@ function makeWorkspace(root, emit) {
     } else chart();
     if (!initial) {
       if (changed)
-        $(next === "story" ? "storyTitle" : "title").focus({
+        $(next === "story" ? "storyTitle" : next === "guide" ? "guideTitle" : "title").focus({
           preventScroll: true,
         });
       root.querySelector(".top").scrollIntoView({ block: "start" });
     }
   }
   const syncRoute = () => nav(route());
-  function go(page) {
-    if (location.hash === "#" + page) nav(page);
-    else location.hash = page;
-  }
   window.addEventListener("hashchange", syncRoute);
-  for (const page of ["story", "voice", "study"])
-    $(page + "Nav").onclick = () => go(page);
-  $("studyLink").onclick = () => go("study");
-  $("journeyLink").onclick = () => {
-    $("journeyTitle").focus({ preventScroll: true });
-    $("journeyTitle").scrollIntoView({ block: "start" });
-  };
-  function signal(frequency) {
-    $("signalFrequency").hidden = !frequency;
-    $("signalAmplitude").hidden = frequency;
-    $("frequencyButton").setAttribute("aria-pressed", String(frequency));
-    $("amplitudeButton").setAttribute("aria-pressed", String(!frequency));
-    $("signalCaption").textContent = frequency
-      ? "Brighter bands show frequencies with more energy as the vowel is held."
-      : "The height of the trace shows how strongly the microphone signal varies from moment to moment.";
-  }
-  $("frequencyButton").onclick = () => signal(true);
-  $("amplitudeButton").onclick = () => signal(false);
-  function story(data) {
-    $("storyRecordings").textContent = data.recordings.toLocaleString("en-US");
-    $("storyPatients").textContent = Object.values(data.patients).reduce(
-      (sum, n) => sum + n,
-      0,
-    );
-    $("storyMeasures").textContent = data.features;
-    $("storyHorizon").textContent = "≈" + data.horizon + " days";
-    for (const [key, title] of [
-      ["train", "Train"],
-      ["test", "Test"],
-      ["validation", "Validation"],
-    ]) {
-      const count = data.patients[key];
-      for (let i = 0; i < count; i++) {
-        const dot = element("i");
-        dot.dataset.cohort = key;
-        $("peopleGrid").append(dot);
-      }
-      const group = element("div"),
-        term = element("dt"),
-        dot = element("i");
-      group.dataset.cohort = key;
-      term.append(dot, title);
-      group.append(term, element("dd", String(count)));
-      $("peopleLegend").append(group);
+  $("menu").onclick = () => $("menu").setAttribute("aria-expanded", String($("menu").getAttribute("aria-expanded") !== "true"));
+  $("mainNav").onclick = () => $("menu").setAttribute("aria-expanded","false");
+  root.addEventListener("keydown", e => {
+    if(e.key === "Escape" && $("menu").getAttribute("aria-expanded") === "true") {
+      $("menu").setAttribute("aria-expanded","false"); $("menu").focus();
     }
-  }
+  });
   function study(data) {
-    story(data.story);
+    for (const group of data.screening) {
+      const panel = $("screenStudies");
+      panel.append(element("h3",group.title),element("p",group.context));
+      if (!group.rows.length) { panel.append(element("p","Study artifact unavailable.")); continue; }
+      const wrap = element("div"); wrap.className = "scroll";
+      const table = element("table");
+      const header = table.createTHead().insertRow();
+      for (const label of ["Cohort","Scored / enrolled","Sensitivity","Specificity","Balanced accuracy"]) header.append(element("th",label));
+      const body = table.createTBody();
+      for (const record of group.rows) row(body,record);
+      wrap.append(table); panel.append(wrap);
+    }
     $("settings").replaceChildren();
     for (const [k, v] of data.settings)
       $("settings").append(element("dt", k), element("dd", v));
@@ -1071,14 +984,15 @@ function makeWorkspace(root, emit) {
     for (const partition of ["test", "validation"]) {
       const entries = data.study.filter((s) => s.partition === partition),
         label = partition === "test" ? "Test" : "Validation";
+      if (!entries.length) { $("cohorts").append(element("p",label + " artifact unavailable.")); continue; }
       const div = element("div");
-      div.className = "cohort";
+      div.className = "cohort scroll";
       div.append(
         element("h3", label + " cohort · " + entries[0].patients + " patients"),
       );
       const table = element("table");
       table.innerHTML =
-        "<thead><tr><th>Task</th><th>Days</th><th>Frozen MAE</th><th>Baseline MAE</th></tr></thead>";
+        "<thead><tr><th>Task</th><th>Days</th><th>Frozen MAE</th><th>Baseline MAE</th><th>Paired difference [95% CI]</th></tr></thead>";
       const body = element("tbody");
       for (const r of entries) {
         row(body, [
@@ -1088,6 +1002,7 @@ function makeWorkspace(root, emit) {
           Number(r.baseline_mae).toFixed(3) +
             " · " +
             (r.task === "T1" ? "mean" : "time only"),
+          format(+r.mae_difference) + " [" + format(+r.ci_low) + ", " + format(+r.ci_high) + "]",
         ]);
         row($("intervals"), [
           label,
@@ -1102,22 +1017,24 @@ function makeWorkspace(root, emit) {
     }
   }
   const observer = new ResizeObserver(() => {
-    ribbon($("ribbon"));
+
     chart();
   });
-  observer.observe($("ribbon"));
+
   observer.observe(plot);
   window.addEventListener("pagehide", disposeMic, { once: true });
+  const disposeJourney = mountJourney(root);
   nav(route(), true);
   measurements();
   status("waiting");
   chart();
-  ribbon($("ribbon"));
+
   return {
     receive,
     study,
     dispose() {
       alive = false;
+      disposeJourney();
       disposeMic();
       observer.disconnect();
       audio.pause();

@@ -5,12 +5,8 @@
         ><i></i><i></i><i></i><i></i><i></i></span
       >NeuroVox <span class="version">2.0</span></a
     >
-    <nav class="glass switch" aria-label="Workspace">
-      <button id="storyNav" aria-current="page">Our Story</button>
-      <button id="voiceNav"><i data-icon="wave"></i>Voice Analysis</button
-      ><button id="studyNav"><i data-icon="book"></i>Study Results</button>
-    </nav>
-    <span class="local"><i></i>Session only</span>
+    <button id="menu" aria-expanded="false" aria-controls="mainNav">Menu</button>
+    <nav id="mainNav" aria-label="Workspace"><a href="#guide" id="guideNav">Recording guide</a><a href="#voice" id="voiceNav">Voice lab</a><a href="#study" id="studyNav">Study results</a></nav>
   </header>
   <!-- PROJECT STORY -->
   <section class="intro" hidden>
@@ -20,20 +16,28 @@
         Record one sustained “ah” (/a/) and explore its acoustic measurements.
       </p>
     </div>
-    <canvas id="ribbon" aria-hidden="true"></canvas>
+
   </section>
   <div id="voicePage" hidden>
+    <div class="task-selection">  <label for="modelChoice">Research model</label>
+  <select id="modelChoice">
+    <option value="screening">MedialVox · real Figshare recordings</option>
+    <option value="bigvsan">AccuVox · Figshare + BigVSAN</option>
+    <option value="duevoci">DueVoci · Italian connected speech</option>
+  </select>
+</div>
     <div class="workgrid">
       <section class="panel capture">
         <div class="paneltop">
           <span class="sectionmark"><i data-icon="mic"></i>Voice capture</span
           ><span class="status" id="status" role="status">Waiting</span>
         </div>
-        <h2>Give me the voice sample.</h2>
-        <p class="guide">
+        <h2 id="captureTitle">Record a sustained “ah”.</h2>
+        <p class="guide" id="vowelInstructions">
           Hold one steady “ah” (/a/, as in “father”) for 2–4 seconds at a
           comfortable speaking pitch and volume. Use the same vowel for WAV uploads.
         </p>
+        <div id="passageInstructions" hidden><!-- PASSAGE GUIDE --></div>
         <div class="recrow">
           <button class="record glass" id="record" aria-label="Start recording">
             <span></span>
@@ -99,7 +103,7 @@
             <div class="glass player">
               <button id="play" aria-label="Play sample" disabled>
                 <i data-icon="play"></i></button
-              ><span id="playtime">0:00</span
+              ><span id="playtime">—</span
               ><input
                 aria-label="Playback position"
                 id="seek"
@@ -109,7 +113,7 @@
                 step=".001"
                 value="0"
                 disabled
-              /><span id="length">0:00</span>
+              /><span id="length">—</span>
             </div>
             <audio id="audio" preload="metadata"></audio>
           </div>
@@ -118,7 +122,7 @@
             <audio id="segmentAudio" controls preload="metadata" aria-label="Play selected segment"></audio>
           </div>
         </div>
-        <div class="wavnote" id="wavnote">Listen back before analyzing.</div>
+        <div class="wavnote" id="wavnote"></div>
         <div class="plotwrap">
           <canvas
             id="plot"
@@ -127,17 +131,22 @@
             aria-label="Amplitude versus time waveform. Use plus and minus to zoom and arrow keys to pan."
           ></canvas>
           <div id="playhead" aria-hidden="true" hidden></div>
-          <div id="plotempty"><i data-icon="wave"></i>Waiting for audio</div>
+          <div id="plotempty"><i data-icon="wave"></i>Record or upload a WAV to see its waveform</div>
           <output id="hover" hidden></output>
         </div>
         <div id="recordingTraces" hidden>
+          <p id="excerptNote" hidden>Amber marks an excerpt from the longest continuously voiced stretch in the original recording. The pulses and close-up describe this excerpt. DueVoci scores speech features across the passage.</p>
+          <h3>Pitch across the recording</h3>
           <canvas id="pitchTrace" role="img" aria-label="Pitch in hertz across the recording. Amber shading marks the displayed segment."></canvas>
+          <h3>Vocal pulse marks</h3>
           <canvas id="pulseTrace" role="img" aria-label="Detected pulse times across the displayed segment"></canvas>
+          <h3>Waveform close-up · 70 ms</h3>
           <canvas id="detailTrace" role="img" aria-label="Central 70 milliseconds of the displayed segment, with pulse times in orange"></canvas>
         </div>
       </section>
     </div>
     <div class="resultgrid">
+      <!-- MODEL PANEL -->
       <section class="panel">
         <div class="paneltop">
           <h2 id="measureTitle" tabindex="-1">Acoustic measurements</h2>
@@ -155,7 +164,7 @@
                 <tr>
                   <th>Measurement</th>
                   <th>Value</th>
-                  <th>Unit</th>
+                  <th>Unit</th><th>Definition</th>
                 </tr>
               </thead>
               <tbody id="measureRows"></tbody>
@@ -167,20 +176,11 @@
           <dl id="settings"></dl>
         </details>
       </section>
-      <section class="panel screening">
-        <div class="paneltop">
-          <span class="sectionmark"
-            ><i data-icon="shield"></i>Parkinson’s screening</span
-          >
-        </div>
-        <!-- FIGSHARE RESEARCH -->
-        <button id="studyLink" class="link">
-          View study results <span aria-hidden="true">↗</span>
-        </button>
-      </section>
+
     </div>
   </div>
   <section id="studyPage" hidden>
+    <section class="panel"><h2>Parkinson’s voice screening</h2><div id="screenStudies"></div></section>
     <div class="panel historical">
       <div class="paneltop">
         <h2>Frozen model performance</h2>
@@ -192,8 +192,7 @@
         Lower values indicate smaller errors.
       </p>
       <p class="studyfinding">
-        On the test cohort, the frozen models missed the registered improvement
-        threshold for both tasks.
+        Paired intervals compare model and baseline errors on the same patients.
       </p>
       <div id="cohorts"></div>
     </div>
@@ -218,7 +217,7 @@
       </div>
     </div>
     <p class="studyfoot">
-      T2 produced a constant prediction. The released motor scores are
+      The UCI telemonitoring motor UPDRS labels are
       interpolated between clinical assessments.
     </p>
   </section>

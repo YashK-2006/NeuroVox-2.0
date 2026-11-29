@@ -75,9 +75,9 @@ class Sample:
         return buf.getvalue()
 
 
-def decode(blob: bytes) -> Sample:
-    if not blob or len(blob) > MAX_BYTES:
-        raise Retake("Choose a nonempty WAV file under 12 MiB.")
+def decode(blob: bytes, *, max_seconds=MAX_SECONDS, max_bytes=MAX_BYTES) -> Sample:
+    if not blob or len(blob) > max_bytes:
+        raise Retake(f"Choose a nonempty WAV file under {max_bytes // 2**20} MiB.")
     if blob[:4] not in (b"RIFF", b"RIFX", b"RF64") or blob[8:12] != b"WAVE":
         raise Retake(
             "This file is not a WAV recording. Export your audio as PCM WAV and upload it again."
@@ -89,8 +89,8 @@ def decode(blob: bytes) -> Sample:
                 raise Retake(
                     "Use mono or stereo WAV at a sample rate between 8 and 96 kHz."
                 )
-            if src.frames < 1 or src.frames > rate * MAX_SECONDS:
-                raise Retake("Choose a nonempty clip no longer than 30 seconds.")
+            if src.frames < 1 or src.frames > rate * max_seconds:
+                raise Retake(f"Choose a nonempty clip no longer than {max_seconds} seconds.")
             audio = src.read(dtype="float64", always_2d=True)
     except (sf.LibsndfileError, RuntimeError) as exc:
         raise Retake(

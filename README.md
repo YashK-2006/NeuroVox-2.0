@@ -11,9 +11,7 @@
 
 Record a sustained “ah” or upload a WAV. NeuroVox lets you hear the exact segment that Praat measured, inspect individual vocal pulses, and export measurements of timing variation (jitter), loudness variation (shimmer), and harmonicity.
 
-![NeuroVox waveform view with full and segment playback, an amber measurement window, a pitch trace, detected pulses and a 70 ms close-up](docs/images/neurovox-waveform.png)
-
-*The app analyzing a synthesized vowel. Amber shading shows the three seconds selected for measurement. Orange lines mark detected pulses in the close-up.*
+![NeuroVox voice workspace](docs/voice-ui/home-1440-900.jpg)
 
 ## Run locally
 
@@ -26,21 +24,7 @@ env -u PHASE8_UNLOCK -u NEUROVOX_FIGSHARE_RESEARCH .venv-phase9/bin/streamlit ru
   --server.address=127.0.0.1 --server.port=8509
 ```
 
-Open **Voice Analysis**, record a steady “ah” for 2–4 seconds, then choose **Analyze sample**. WAV upload also works without microphone permission. The server processes audio in session memory. [Open the local workspace](http://127.0.0.1:8509/#voice)
-
-<details>
-<summary><strong>Open the Figshare research classifier</strong></summary>
-
-To inspect how individual measurements contribute to a research score, launch the opt-in workspace in a second terminal using the same environment.
-
-```sh
-env -u PHASE8_UNLOCK NEUROVOX_FIGSHARE_RESEARCH=1 .venv-phase9/bin/streamlit run streamlit_app.py \
-  --server.address=127.0.0.1 --server.port=8516
-```
-
-After a recording passes the quality checks, the panel shows the score, cutoff and contribution of each acoustic feature. Clinical use and accuracy on laptop microphones remain unvalidated. [Open the local research workspace](http://127.0.0.1:8516/#voice) · [Figshare evaluation](reports/figshare_augmentation/report.md)
-
-</details>
+Choose **Open voice lab**, record one steady “ah” for 2–4 seconds or upload a WAV, then select **Analyze sample**. Listen to the selected segment and export its measurements. Study Results presents historical cohort evaluations. Voice Lab includes research classification by default. Choose MedialVox or AccuVox for a sustained vowel. For connected speech, select **DueVoci · Italian connected speech** before recording. Voice Lab and Recording guide then show the passage instructions, an optional Italian practice passage and the WAV limits. DueVoci v2 reports six passage measurements and its research score; English performance is unknown. [Open the local workspace](http://127.0.0.1:8509/) · [Design and verification](docs/voice-ui/README.md)
 
 ### Deploy the voice workspace
 
