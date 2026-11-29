@@ -1,5 +1,9 @@
-streamlit==1.67.0
+streamlit[auth]==1.67.0
 praat-parselmouth==0.4.7
 soundfile==0.14.0
 numpy==2.5.5
 scipy==1.18.1
+Authlib==1.9.10
+httpx==0.29.0
+psycopg[binary]==3.3.2
+boto3==1.42.25

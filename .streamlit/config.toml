@@ -7,3 +7,11 @@ textColor = "#010101"
 
 [server]
 enableStaticServing = true
+maxMessageSize = 64
+maxUploadSize = 40
+
+[browser]
+gatherUsageStats = false
+
+[client]
+showErrorDetails = "none"

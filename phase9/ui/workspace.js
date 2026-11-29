@@ -21,21 +21,6 @@ function element(tag, text) {
   if (text != null) e.textContent = text;
   return e;
 }
-const definitions = {
-  "Jitter": "Mean absolute difference between adjacent periods, relative to mean period.",
-  "Jitter (absolute)": "Mean absolute difference between consecutive period lengths.",
-  "Jitter (RAP)": "Period deviation from a three-period local mean, relative to mean period.",
-  "Jitter (PPQ5)": "Period deviation from a five-period local mean, relative to mean period.",
-  "Jitter (DDP)": "Three times the relative average perturbation (RAP).",
-  "Shimmer": "Mean absolute difference in adjacent cycle amplitudes, relative to mean amplitude.",
-  "Shimmer (dB)": "Mean absolute change in level between successive cycle amplitudes.",
-  "Shimmer (APQ3)": "Amplitude deviation from a three-cycle mean, relative to mean amplitude.",
-  "Shimmer (APQ5)": "Amplitude deviation from a five-cycle mean, relative to mean amplitude.",
-  "Shimmer (APQ11)": "Amplitude deviation from an eleven-cycle mean, relative to mean amplitude.",
-  "Shimmer (DDA)": "Three times the three-cycle amplitude perturbation quotient.",
-  "HNR": "Mean harmonic-to-noise level across valid harmonicity frames.",
-  "NHR": "Mean noise-to-harmonics power ratio calculated separately for each valid frame.",
-};
 function clock(s) {
   s = Math.max(0, Math.floor(s || 0));
   return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
@@ -178,7 +163,7 @@ function asBase64(blob) {
     r.readAsDataURL(blob);
   });
 }
-function makeWorkspace(root, emit) {
+function makeWorkspace(root, emit, options) {
   const $ = (id) => root.querySelector("#" + id),
     audio = $("audio"),
     segmentAudio = $("segmentAudio"),
@@ -226,7 +211,7 @@ function makeWorkspace(root, emit) {
       analyzing: "Analyzing",
       complete: "Complete",
       retake: "Recording needs attention",
-      error: "Input error",
+      error: "Processing error",
     };
     $("status").textContent = names[next];
     $("status").dataset.state = next;
@@ -236,6 +221,7 @@ function makeWorkspace(root, emit) {
     $("inputLevel").hidden = next !== "recording";
     $("analyze").hidden = !["ready", "analyzing"].includes(next);
     $("viewResults").hidden = next !== "complete";
+    $("saveRecording").hidden = !(sample && ["complete","retake","error"].includes(next));
     $("clear").hidden = next === "waiting";
     $("clear").textContent =
       next === "recording"
@@ -335,7 +321,7 @@ function makeWorkspace(root, emit) {
     status("waiting");
     emit({ op: "clear", token });
   }
-  async function load(blob, name) {
+  async function load(blob, name, source = "upload") {
     disposeMic();
     const id = fresh();
     status("loading");
@@ -349,7 +335,7 @@ function makeWorkspace(root, emit) {
       const wav = await asBase64(blob);
       if (id === token) {
         pending = true;
-        emit({ op: "load", token, wav, name, task: passageMode() ? "passage" : "vowel" });
+        emit({ op: "load", token, wav, name, source, task: passageMode() ? "passage" : "vowel" });
       }
     } catch {
       if (id === token) {
@@ -405,6 +391,14 @@ function makeWorkspace(root, emit) {
     $("plotempty").hidden = true;
   }
   function receive(v) {
+    if (!token && v?.playback) {
+      token = v.token;
+      if (v.task === "passage") {
+        previousPassage = true;
+        $("modelChoice").value = "duevoci";
+        $("modelChoice").onchange();
+      }
+    }
     if (!v || v.token !== token) return;
     if (!pending && state !== "waiting") return;
     pending = false;
@@ -426,6 +420,7 @@ function makeWorkspace(root, emit) {
     measurements();
     chart();
   }
+  $("saveRecording").onclick = () => emit({op:"open", page:"save"});
   $("viewResults").onclick = () => {
     const target = $("screenClass") || $("measureTitle");
     target.focus({ preventScroll: true });
@@ -673,7 +668,7 @@ function makeWorkspace(root, emit) {
       const r = recording;
       disposeMic();
       if (r.chunks.length)
-        load(wavBlob(r.chunks, r.rate), "Microphone recording");
+        load(wavBlob(r.chunks, r.rate), "Microphone recording", "microphone");
       else {
         status(
           "retake",
@@ -870,7 +865,7 @@ function makeWorkspace(root, emit) {
       $("full").querySelector("summary").textContent =
         "All " + result.rows.length + " measurements";
       result.rows.forEach((r) =>
-        row($("measureRows"), [r.name, format(r.value), r.unit, r.definition || definitions[r.name]]),
+        row($("measureRows"), [r.name, format(r.value), r.unit, r.definition]),
       );
       if (passageMode()) $("full").open = true;
       $("measureNote").textContent = passageMode() ? "DueVoci v2 · 16 kHz analysis · " + (result.notch_hz ? result.notch_hz + " Hz hum filter applied." : "No hum filter needed by the detector.") :
@@ -885,32 +880,8 @@ function makeWorkspace(root, emit) {
   }
   $("csv").onclick = () => {
     if (!result) return;
-    const lines = result.duevoci ? [
-      "measurement,value,unit,model,notch_hz,wav_sha256",
-      ...result.rows.map(r => [r.name,r.value,r.unit,"DueVoci-v2",result.notch_hz,result.wav_sha256].join(",")),
-    ] : [
-      "measurement,value,unit,segment_start_s,segment_end_s,sample_rate_hz,start_sample,end_sample,wav_sha256,parselmouth_version,praat_version,extraction_spec,pitch_floor_hz,pitch_ceiling_hz",
-      ...result.rows.map((r) =>
-        [
-          r.name,
-          r.value ?? "Unavailable",
-          r.unit,
-          result.start,
-          result.end,
-          result.sample_rate,
-          result.start_sample,
-          result.end_sample,
-          result.wav_sha256,
-          result.parselmouth_version,
-          result.praat_version,
-          result.extraction_spec,
-          result.pitch_floor,
-          result.pitch_ceiling,
-        ].join(","),
-      ),
-    ];
     const u = URL.createObjectURL(
-        new Blob([lines.join("\r\n") + "\r\n"], { type: "text/csv" }),
+        new Blob([result.csv], { type: "text/csv" }),
       ),
       a = element("a");
     a.href = u;
@@ -923,6 +894,10 @@ function makeWorkspace(root, emit) {
     return ["guide", "study", "voice"].includes(next) ? next : "story";
   }
   function nav(next, initial = false) {
+    if (next === "voice" && !options.access) {
+      emit({op:"open", page:"signin"});
+      next = "story";
+    }
     const changed = view !== next;
     if (changed && view === "story" && !initial) root.querySelector(".cover").classList.add("seen");
     view = next;
@@ -1024,6 +999,8 @@ function makeWorkspace(root, emit) {
   observer.observe(plot);
   window.addEventListener("pagehide", disposeMic, { once: true });
   const disposeJourney = mountJourney(root);
+  if (options.initialPage === "voice") history.replaceState(history.state, "", "#voice");
+  if (options.initialPage === "home" && new URLSearchParams(location.search).get("page") === "home") history.replaceState(history.state, "", "#story");
   nav(route(), true);
   measurements();
   status("waiting");
@@ -1031,6 +1008,17 @@ function makeWorkspace(root, emit) {
 
   return {
     receive,
+    setAccess(access) {
+      if (options.access === access) return;
+      options.access = access;
+      if (!access) {
+        disposeMic();
+        forgetSample();
+        token = "";
+        status("waiting");
+        nav("story", true);
+      }
+    },
     study,
     dispose() {
       alive = false;
@@ -1050,7 +1038,7 @@ export default function (component) {
   const root = component.parentElement.querySelector(".nv");
   if (!root.workspace) {
     root.workspace = makeWorkspace(root, (action) =>
-      component.setTriggerValue("action", action),
+      component.setTriggerValue("action", action), {access: component.data.access, initialPage: component.data.initialPage},
     );
     root.workspace.study(component.data);
     const mo = new MutationObserver(() => {
@@ -1061,5 +1049,6 @@ export default function (component) {
     });
     mo.observe(document.body, { childList: true, subtree: true });
   }
+  root.workspace.setAccess(component.data.access);
   root.workspace.receive(component.data.view);
 }

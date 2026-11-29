@@ -1,0 +1,15 @@
+{
+  "Jitter": "Mean absolute difference between adjacent periods, relative to mean period.",
+  "Jitter (absolute)": "Mean absolute difference between consecutive period lengths.",
+  "Jitter (RAP)": "Period deviation from a three-period local mean, relative to mean period.",
+  "Jitter (PPQ5)": "Period deviation from a five-period local mean, relative to mean period.",
+  "Jitter (DDP)": "Three times the relative average perturbation (RAP).",
+  "Shimmer": "Mean absolute difference in adjacent cycle amplitudes, relative to mean amplitude.",
+  "Shimmer (dB)": "Mean absolute change in level between successive cycle amplitudes.",
+  "Shimmer (APQ3)": "Amplitude deviation from a three-cycle mean, relative to mean amplitude.",
+  "Shimmer (APQ5)": "Amplitude deviation from a five-cycle mean, relative to mean amplitude.",
+  "Shimmer (APQ11)": "Amplitude deviation from an eleven-cycle mean, relative to mean amplitude.",
+  "Shimmer (DDA)": "Three times the three-cycle amplitude perturbation quotient.",
+  "HNR": "Mean harmonic-to-noise level across valid harmonicity frames.",
+  "NHR": "Mean noise-to-harmonics power ratio calculated separately for each valid frame."
+}

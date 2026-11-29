@@ -5,3 +5,7 @@ __pycache__/
 reports/phase_03/run_provenance.json
 .streamlit/secrets.toml
 client_secret*.json
+.env
+.env.*
+!*.example
+.streamlit/*.pem

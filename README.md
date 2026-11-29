@@ -1,6 +1,6 @@
 <h1 align="center">NeuroVox 2.0</h1>
 
-<p align="center"><strong>A local voice-analysis workspace for Parkinson’s research</strong></p>
+<p align="center"><strong>A voice-analysis workspace for Parkinson’s research</strong></p>
 
 <p align="center">
   <a href="#run-locally">Run locally</a> &nbsp;·&nbsp;
@@ -19,12 +19,12 @@ From the repository root on macOS or Linux, use Python 3.12 and a separate envir
 
 ```sh
 python3.12 -m venv .venv-phase9
-.venv-phase9/bin/python -m pip install -r requirements-phase9.txt
+.venv-phase9/bin/python -m pip install -r requirements.txt
 env -u PHASE8_UNLOCK -u NEUROVOX_FIGSHARE_RESEARCH .venv-phase9/bin/streamlit run streamlit_app.py \
-  --server.address=127.0.0.1 --server.port=8509
+  --server.address=127.0.0.1 --server.port=8541
 ```
 
-Choose **Open voice lab**, record one steady “ah” for 2–4 seconds or upload a WAV, then select **Analyze sample**. Listen to the selected segment and export its measurements. Study Results presents historical cohort evaluations. Voice Lab includes research classification by default. Choose MedialVox or AccuVox for a sustained vowel. For connected speech, select **DueVoci · Italian connected speech** before recording. Voice Lab and Recording guide then show the passage instructions, an optional Italian practice passage and the WAV limits. DueVoci v2 reports six passage measurements and its research score; English performance is unknown. [Open the local workspace](http://127.0.0.1:8509/) · [Design and verification](docs/voice-ui/README.md)
+Configure Google, PostgreSQL and private audio storage using the [account deployment guide](docs/accounts/deployment.md). Choose **Open voice lab**, sign in and accept the recording-access terms. Then record one steady “ah” for 2–4 seconds or upload a WAV, then select **Analyze sample**. Listen to the selected segment and export its measurements. Study Results presents historical cohort evaluations. Voice Lab includes research classification by default. Choose MedialVox or AccuVox for a sustained vowel. For connected speech, select **DueVoci · Italian connected speech** before recording. Voice Lab and Recording guide then show the passage instructions, an optional Italian practice passage and the WAV limits. DueVoci v2 reports six passage measurements and its research score; English performance is unknown. [Open the local workspace](http://localhost:8541/) · [Design and verification](docs/voice-ui/README.md)
 
 ### Deploy the voice workspace
 
@@ -34,7 +34,7 @@ Use Python 3.12, install the root `requirements.txt`, and select `streamlit_app.
 streamlit run streamlit_app.py --server.address=0.0.0.0 --server.port="${PORT:-8501}" --server.headless=true
 ```
 
-Serve the app over HTTPS for microphone access. Visitors can record or upload a WAV immediately. The public entry point has no patient database, registration form, or admin route. Measurements and playback belong to the current session; users can download their own measurement CSV.
+Serve the app over HTTPS for microphone access. Visitors can read the guide, study results, Terms and Privacy. Signed-in members can explicitly save an analyzed take and reopen, compare, rename or delete it in My Recordings. Authorized administrators can inspect and play every explicitly saved take. The [deployment guide](docs/accounts/deployment.md) covers the release bundle, secrets, migrations, administrator provisioning, recovery and live verification.
 
 ## Read the waveform
 

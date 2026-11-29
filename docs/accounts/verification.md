@@ -1,0 +1,16 @@
+# Account release verification
+
+| Feature | Environment | Actual result | Evidence or remaining action |
+|---|---|---|---|
+| Dependencies | Clean local Python 3.12.16 | Root requirements installed. 55 installed packages passed dependency checks. | Community Cloud installation and restart remain pending. |
+| Release packaging | Local clean directory | The allowlist copied 57 files. The frozen models and study tables loaded. | Entry point is `streamlit_app.py`. Publish the release branch after configuring providers. |
+| Migrations and access controls | Real PostgreSQL 17 on a private local socket | Three migrations applied. Nine application tables, 14 row-level policies, zero accounts, acceptances or recordings. The runtime role saw no principal or admin privileges. | Runtime was denied admin/policy writes, audit-log reads and recording-owner changes by grants. Eight application SQL query shapes passed PostgreSQL planning without data changes. Populated isolation remains pending. |
+| Public routes | Local Chrome | Terms and Privacy opened anonymously. Admin, history and signup links showed the sign-in gate. Missing settings were named without values. | [Public Terms](public-terms.png) · [Unauthenticated admin gate](admin-visitor.png) |
+| Keyboard and layout | Chrome, 1440×900 and 390×844, reduced motion | Enter on the Home CTA reached sign-in in both sizes. No horizontal overflow or page exceptions observed. | [Desktop sign-in](signin-desktop.png) · [Mobile sign-in](signin-mobile.png) |
+| Built-in media URL | Two isolated browser contexts, Streamlit 1.67.0 | Both could fetch identical public editorial image and native video player bytes from a copied URL. Video returned HTTP 200 and 1,251,111 bytes in each context. | Private media implementation uses session-delivered bytes. Real private playback checks remain pending. |
+| Google signup, decline and revised terms | Live providers | Implemented; live verification pending. | Supply the Google web client, complete policy facts, activate policy, sign in with an approved real account and exercise decline and repeat acceptance. |
+| Recording ownership and persistence | Live PostgreSQL and S3 | Implemented; live verification pending. | Save real volunteer mic/upload takes, reboot, reopen and compare actual audio, measurements and CSV. Test a second user’s access to the first user’s record. |
+| Admin playback and revocation | Live providers | Implemented; live verification pending. | Explicitly grant the intended verified subject, browse both accounts, request playback, inspect the audit event, revoke and retry from the open tab. |
+| Retry, deletion, recovery and backup retention | Live providers | Implemented; live verification pending. | Interrupt a real staging save and delete, retry, run reconciliation and verify post-deletion access. Check the actual backup and restore settings. |
+
+Authenticated signup, empty personal history and authenticated administrator screenshots require real authorized accounts. The screenshots above show the public and visitor states. No volunteer audio or personal identifiers were used. The owner deployment and acceptance commands are in the [deployment guide](deployment.md).

@@ -1,0 +1,84 @@
+"""Build an allowlisted Community Cloud checkout from the current app sources."""
+
+import argparse
+import shutil
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+FILES = {
+    ".": ["streamlit_app.py", "requirements.txt", ".gitignore"],
+    ".streamlit": ["config.toml", "secrets.example.toml"],
+    "accounts": [
+        "__init__.py",
+        "audio.py",
+        "manage.py",
+        "portal.py",
+        "policy.py",
+        "store.py",
+        "private_media.js",
+    ],
+    "accounts/policies": ["terms.md", "privacy.md"],
+    "accounts/migrations": [
+        "001_accounts.sql",
+        "002_record_access.sql",
+        "003_storage_binding.sql",
+    ],
+    "docs/accounts": ["deployment.md", "runtime-iam.json"],
+    "phase9": [
+        "acoustics.py",
+        "measure_definitions.json",
+        "vowel.py",
+        "vowel_model.json",
+        "recording_trace.py",
+        "study.py",
+    ],
+    "phase9/ui": [
+        "workspace.html",
+        "workspace.css",
+        "workspace.js",
+        "home.html",
+        "editorial.css",
+        "journey.css",
+        "journey.js",
+        "passage_guide.html",
+        "figshare_panel.html",
+    ],
+    "static/neurovox": [
+        "device.webp",
+        "guide.webp",
+        "hero.webp",
+        "lab-preview.webp",
+        "listen.webp",
+        "mobile.webp",
+        "quiet.webp",
+        "voice-film.mp4",
+        "inter.woff2",
+        "Inter-LICENSE.txt",
+    ],
+    "shortvoice": ["__init__.py", "acoustics.py"],
+    "screening": [
+        "duevoci.py",
+        "figshare_inference.py",
+        "features.py",
+        "schema_v1.json",
+        "figshare_model.json",
+        "bigvsan_model.json",
+    ],
+    "reports/duevoci_three_cohort": ["DueVoci-v2.json"],
+    "reports/phase_08": ["intervals.csv", "paired_comparisons.csv"],
+    "reports/italian_long_voice": ["performance.csv"],
+    "reports/short_voice": ["performance.csv"],
+}
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("destination", type=Path)
+    dest = parser.parse_args().destination.resolve()
+    dest.mkdir(parents=True, exist_ok=True)
+    if any(dest.iterdir()):
+        parser.error("Choose an empty directory.")
+    for folder, names in FILES.items():
+        (dest / folder).mkdir(exist_ok=True, parents=True)
+        for name in names:
+            shutil.copyfile(ROOT / folder / name, dest / folder / name)
+    print(f"Packaged {sum(map(len, FILES.values()))} runtime and operator files.")
