@@ -171,7 +171,7 @@ function makeWorkspace(root, emit, options) {
   root
     .querySelectorAll("[data-icon]")
     .forEach((e) => (e.innerHTML = svg(e.dataset.icon)));
-  $("profileNav").onclick=e=>{e.preventDefault();emit({op:"open",page:"profile"});};
+  $("logoutNav").onclick = () => emit({op:"signout"});
   const passageMode = () => $("modelChoice").value === "duevoci";
   const passageSubtitle = "Read a connected passage aloud and explore pauses, pitch and intensity.";
   let previousPassage = false;
@@ -224,8 +224,6 @@ function makeWorkspace(root, emit, options) {
     $("inputLevel").hidden = next !== "recording";
     $("analyze").hidden = !["ready", "analyzing"].includes(next);
     $("viewResults").hidden = next !== "complete";
-    $("saveNotice").textContent="";
-    $("saveRecording").hidden = options.temporary || !(sample && ["complete","retake","error"].includes(next));
     $("clear").hidden = next === "waiting";
     $("clear").textContent =
       next === "recording"
@@ -409,10 +407,6 @@ function makeWorkspace(root, emit, options) {
     if (v.playback && !sample) setAudio(v);
     result = v.result || null;
     status(v.status === "retake" && !v.playback ? "error" : v.status, v.error || "");
-    $("saveRecording").textContent=v.persisted?"Open saved test":v.save_error?"Retry saving":"Save to My Recordings";
-    $("saveRecording").onclick=()=>emit({op:"open",page:v.persisted?"saved":"save"});
-    if(v.save_error) $("saveNotice").textContent="Your test could not be saved. Your take is available to retry in this session.";
-    else $("saveNotice").textContent=v.persisted?"Saved to My Recordings.":"";
     if (sample)
       $("wavnote").textContent =
         sample.name +
@@ -428,7 +422,6 @@ function makeWorkspace(root, emit, options) {
     measurements();
     chart();
   }
-  $("saveRecording").onclick = () => emit({op:"open", page:"save"});
   $("viewResults").onclick = () => {
     const target = $("screenClass") || $("measureTitle");
     target.focus({ preventScroll: true });
@@ -1054,7 +1047,7 @@ export default function (component) {
   const root = component.parentElement.querySelector(".nv");
   if (!root.workspace) {
     root.workspace = makeWorkspace(root, (action) =>
-      component.setTriggerValue("action", action), {access: component.data.access, temporary: component.data.temporary, initialPage: component.data.initialPage},
+      component.setTriggerValue("action", action), {access: component.data.access, initialPage: component.data.initialPage},
     );
     root.workspace.study(component.data);
     const mo = new MutationObserver(() => {

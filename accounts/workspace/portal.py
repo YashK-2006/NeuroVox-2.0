@@ -633,7 +633,7 @@ def route(store, policy, missing, page, account, auth_ready):
     if not store.identity or missing:
         from .signin import signin_panel
 
-        signin_panel(store, auth_ready, bool(missing))
+        signin_panel(auth_ready)
         return
     if (
         account

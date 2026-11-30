@@ -5,13 +5,11 @@ import binascii
 import json
 import os
 import uuid
-from datetime import UTC, datetime
-from hashlib import sha256
 from pathlib import Path
 
 import streamlit as st
 
-from accounts.workspace import portal, presentation, session_lab, signin
+from accounts.workspace import portal, presentation, signin
 
 if "PHASE8_UNLOCK" in os.environ:
     raise RuntimeError("Launch the app with PHASE8_UNLOCK unset.")
@@ -28,38 +26,40 @@ st.html(
 )
 
 
+def check_lab_access(store):
+    if not store.identity:
+        raise portal.Denied("Sign in with Google to open Voice Lab.")
+    store.input_mode = "Both"
+    if store.cfg.get("dsn"):
+        # The transaction checks account suspension and session revocation.
+        with store.tx() as db:
+            portal.apply_lab_settings(store, db)
+
+
 def handle_audio():
     action = st.session_state["workspace"].action
     if not isinstance(action, dict):
         return
     op, token = action.get("op"), str(action.get("token", ""))[:100]
-    if op == "open" and action.get("page") == "saved":
-        portal.go("detail", st.session_state.get("view", {}).get("persisted"))
+    if op == "signout":
+        portal.signout()
         return
-    if op == "open" and action.get("page") in ("save", "signin", "profile"):
-        portal.go(action["page"])
+    if op not in ("load", "analyze", "clear"):
         return
     try:
-        store, _, missing, _ = portal.context()
-        if portal.page_name() != "voice" or not store.identity:
-            raise portal.Denied("Open Voice Lab first.")
-        temporary = session_lab.available(store, missing)
-        if temporary:
-            if not session_lab.ready():
-                raise portal.Denied("Complete your session profile first.")
-        else:
-            if missing:
-                raise portal.Setup("Account setup is incomplete.")
-            portal.current_account(store)
-            if not st.session_state.get("save_session_consent"):
-                raise portal.Denied("Confirm recording access first.")
+        principal = st.session_state.get("principal")
+        store, _, _, _ = portal.context()
+        if not principal or principal != st.session_state.get("principal"):
+            return
+        check_lab_access(store)
     except portal.ERRORS:
-        portal.go("signin")
+        st.session_state.pop("view", None)
+        st.session_state.pop("audio_sample", None)
         return
     import parselmouth
 
     from accounts.workspace.audio import limits, validated
-    from phase9.acoustics import SETTINGS, Retake, measure, prepare
+    from phase9.acoustics import Retake, measure, prepare
     from phase9.recording_trace import recording_trace
     from screening.duevoci import analyze_passage
     from screening.figshare_inference import classify, classify_bigvsan
@@ -70,7 +70,6 @@ def handle_audio():
         return
     if op in ("load", "clear"):
         st.session_state.pop("audio_sample", None)
-        st.session_state.pop("save_take", None)
         st.session_state.view = {"token": token, "status": "waiting"}
     view = st.session_state.get("view", {})
     if view.get("token") != token:
@@ -92,14 +91,6 @@ def handle_audio():
                 raise Retake(f"Choose a WAV file under {limit // 2**20} MiB.")
             blob = base64.b64decode(payload, validate=True)
             sample = validated(blob, passage, limit, max_samples)
-            source = "microphone" if action.get("source") == "microphone" else "upload"
-            if not temporary:
-                st.session_state.save_take = {
-                    "token": token,
-                    "operation": uuid.UUID(token),
-                    "blob": blob,
-                    "source": source,
-                }
             view.update(
                 task="passage" if passage else "vowel",
                 name=str(action.get("name", "Voice sample"))[:110],
@@ -107,16 +98,6 @@ def handle_audio():
                 duration=sample.duration,
                 playback=base64.b64encode(sample.playback()).decode("ascii"),
             )
-            if not temporary:
-                with store.tx() as db:
-                    db.execute(
-                        "INSERT INTO nv.test_session(operation,owner,task,policy) VALUES(%s,nv.me(),%s,%s)",
-                        (
-                            st.session_state.save_take["operation"],
-                            view["task"],
-                            store.digest,
-                        ),
-                    )
             bounds = None if passage else prepare(sample)
             if passage:
                 try:
@@ -160,11 +141,6 @@ def handle_audio():
             else "The sample could not be measured. Try recording again or upload a fresh PCM WAV.",
         )
 
-    except portal.ERRORS:
-        view.update(
-            status="error",
-            error="The test could not be registered. Your recording can be retried.",
-        )
     except (OSError, ValueError):
         view.pop("result", None)
         view.update(
@@ -173,182 +149,41 @@ def handle_audio():
         )
 
     finally:
-        if temporary and view.get("result"):
+        if view.get("result"):
             view["result"]["csv"] = portal.exported(view).decode()
-        take = None if temporary else st.session_state.get("save_take")
-        if (
-            take
-            and take["token"] == token
-            and view["status"] in ("complete", "retake", "error")
-        ):
-            take["analyzed"] = datetime.now(UTC)
-            trace = view.get("trace") or {}
-            result = view.get("result", {})
-            passage = view["task"] == "passage"
-            files = (
-                ["screening/duevoci.py", "reports/duevoci_three_cohort/DueVoci-v2.json"]
-                if passage
-                else [
-                    "phase9/acoustics.py",
-                    "phase9/vowel.py",
-                    "shortvoice/acoustics.py",
-                    "phase9/measure_definitions.json",
-                    "phase9/vowel_model.json",
-                    "screening/schema_v1.json",
-                    "screening/figshare_model.json",
-                    "screening/bigvsan_model.json",
-                ]
-            )
-            settings = {
-                "engine": parselmouth.__version__,
-                "praat": parselmouth.PRAAT_VERSION,
-                "implementation": {
-                    f: sha256((UI.parents[1] / f).read_bytes()).hexdigest()
-                    if (UI.parents[1] / f).is_file()
-                    else None
-                    for f in files
-                },
-            }
-            if passage:
-                settings.update(rate_hz=16000, notch_hz=result.get("notch_hz"))
-            else:
-                settings["extractor"] = SETTINGS
-            take["snapshot"] = {
-                "duration": view["duration"],
-                "rate": view["rate"],
-                "task": view["task"],
-                "quality": "processing_error"
-                if view["status"] == "error"
-                else view["status"],
-                "warning": view.get("error"),
-                "result": result,
-                "spec": "DueVoci-v2" if passage else "phase-09+sustained-a-1",
-                "window_label": "Voiced inspection excerpt"
-                if passage
-                else "Selected segment",
-                "bounds": [trace["first"], trace["last"]] if trace else None,
-                "settings": settings,
-            }
-            if result:
-                result["csv"] = portal.exported(take["snapshot"]).decode()
-            try:
-                saved_id = store.save(
-                    take["operation"],
-                    take["analyzed"].strftime("Voice test · %Y-%m-%d %H:%M UTC"),
-                    take["blob"],
-                    take["snapshot"],
-                    take["source"],
-                    take["analyzed"],
-                    True,
-                )
-                view["persisted"] = str(saved_id)
-            except portal.ERRORS:
-                view["save_error"] = True
 
 
 try:
     store, policy, missing, auth_ready = portal.context()
+    page = portal.page_name()
+    if page in ("terms", "privacy"):
+        with st.container(key="account_surface"):
+            st.title("Privacy & recordings" if page == "privacy" else "Terms of use")
+            if page == "privacy":
+                st.write("Google verifies your identity. Audio and acoustic measurements are processed "
+                         "on the NeuroVox server during your session. Voice Lab does not add your "
+                         "recordings or results to a patient history. Downloaded files stay on your device.")
+            else:
+                st.write("Use your own recordings for research exploration. Model results cannot "
+                         "diagnose or rule out Parkinson’s disease.")
+            st.markdown("[Return to NeuroVox](?page=voice)")
+        st.stop()
+    if page in ("admin", "admin-login", "inspect"):
+        with st.container(key="account_surface"):
+            presentation.style()
+            portal.route(store, policy, missing, page, None, auth_ready)
+        st.stop()
+    if not store.identity:
+        signin.signin_panel(auth_ready)
+        st.stop()
+    check_lab_access(store)
 except portal.ERRORS as error:
     portal.failure(error)
+    st.button("Sign out", on_click=portal.signout)
     st.stop()
-page = portal.page_name()
-account = None
-account_error = None
-if store.identity and not missing and page not in ("admin", "admin-login", "inspect"):
-    try:
-        account = portal.account_state(store)
-    except portal.ERRORS as exc:
-        account_error = exc
-if (
-    store.identity
-    and page == "home"
-    and "page" not in st.query_params
-    and not st.session_state.get("welcomed")
-):
-    st.session_state.welcomed = True
-    page = "dashboard" if account and account["accepted"] else "signup"
-    portal.go(page)
 
-temporary = False
-if page in ("signup", "signin", "profile", "voice"):
-    try:
-        temporary = session_lab.available(store, missing)
-    except portal.ERRORS as exc:
-        portal.failure(exc)
-        st.button("Sign out", on_click=portal.signout)
-        st.stop()
-access = bool(
-    account
-    and account["accepted"]
-    and account["profiled"]
-    and account["screened"]
-    and not missing
-    and st.session_state.get("save_session_consent")
-)
-access = access or (temporary and session_lab.ready())
-if page != "home":
-    with st.container(key="account_surface"):
-        presentation.style()
-        try:
-            if account_error and page not in ("terms", "privacy"):
-                raise account_error
-            if (
-                page == "voice"
-                and store.identity
-                and account
-                and not account["accepted"]
-            ):
-                page = "signup"
-            if account and page in ("profile", "voice"):
-                with store.tx() as db:
-                    notice = db.execute(
-                        "SELECT value FROM nv.setting WHERE name='announcement'"
-                    ).fetchone()
-                if notice and notice["value"]:
-                    st.info(notice["value"])
-            if temporary:
-                if page != "voice" or not access:
-                    session_lab.onboarding(store)
-                    st.stop()
-                st.caption("Session-only Voice Lab · Your recordings and results stay out of saved history.")
-                portal.link("My session profile", "profile")
-                st.button("Sign out", on_click=portal.signout)
-            elif page == "signin" and (not store.identity or missing):
-                signin.signin_panel(store, auth_ready, bool(missing))
-            else:
-                portal.route(store, policy, missing, page, account, auth_ready)
-            if (
-                page == "voice"
-                and account
-                and account["profiled"]
-                and account["screened"]
-                and account["accepted"]
-                and not access
-            ):
-                st.title("Start a saved voice test", anchor=False)
-                st.write(
-                    "Each completed test in this session saves your audio, research results and measurements. Authorized NeuroVox administrators can review, listen to and, with additional permissions, download individual saved recordings."
-                )
-                if getattr(store, "retention", None):
-                    st.write(
-                        "New recordings expire after " + store.retention + " days."
-                    )
-                if st.button("I agree · Open Voice Lab"):
-                    st.session_state.save_session_consent = True
-                    st.rerun()
-            if page not in ("admin", "admin-login", "inspect") and (
-                page != "voice" or not access
-            ):
-                st.markdown(
-                    "[← NeuroVox home](?page=home) · [My profile](?page=profile)"
-                )
-        except portal.ERRORS as exc:
-            portal.failure(exc)
-            if store.identity:
-                st.button("Sign out", on_click=portal.signout)
-            st.stop()
-    if page != "voice" or not access:
-        st.stop()
+# Old onboarding bookmarks and the OIDC callback both open the lab.
+page = "home" if st.query_params.get("page") == "home" else "voice"
 
 from phase9.acoustics import SETTINGS
 from phase9.study import screening_tables, study_rows
@@ -375,9 +210,8 @@ except (OSError, ValueError, KeyError, IndexError):
 workspace(
     key="workspace",
     data={
-        "view": st.session_state.get("view") if access else None,
-        "access": access,
-        "temporary": temporary,
+        "view": st.session_state.get("view"),
+        "access": True,
         "initialPage": page,
         "settings": SETTINGS,
         "study": motor_study,

@@ -439,3 +439,4 @@
 .task-selection select { font:inherit; padding:.6rem; min-height:44px; max-width:100%; border:1px solid #827a70; border-radius:8px; background:white; color:#171717; }
 #passageInstructions ol { padding-left:1.25rem; }
 #passageInstructions li { margin:.45rem 0; }
+#mainNav #logoutNav {font: inherit; color: inherit; background: transparent; border: 0; padding: 12px 0; cursor: pointer}

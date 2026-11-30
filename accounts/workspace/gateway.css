@@ -1,0 +1,25 @@
+.st-key-voice_gateway {
+  box-sizing: border-box;
+  min-height: 100svh;
+  padding: clamp(24px, 4vw, 76px);
+  color: white;
+  font-family: Inter, Arial, sans-serif;
+  background: linear-gradient(90deg, #191009bb, transparent 80%),
+    linear-gradient(0deg, #130c08e8, transparent 50%),
+    url("/app/static/neurovox/hero.webp") center / cover no-repeat, #2b211a;
+}
+.gateway-brand {font-size: 1.5rem; letter-spacing: -.055em}
+.st-key-voice_gateway .gateway-title {
+  color: white; font: 490 clamp(3.5rem, 6.7vw, 7rem)/.99 Inter, Arial, sans-serif;
+  letter-spacing: -.07em; margin: clamp(48px, 11vh, 120px) 0 0; padding: 0;
+}
+.st-key-gateway_action {margin-top: auto; max-width: 32rem}
+.st-key-gateway_action p {color: white; font: 490 clamp(1.25rem, 2.3vw, 2.3rem)/1.16 Inter, Arial, sans-serif; letter-spacing: -.04em}
+.st-key-google_login button {min-height: 50px; border-radius: 99px; border: 0; background: white; color: #171717; padding: .55rem 1.35rem; gap: .7rem}
+.st-key-google_login button:before {content: ""; width: 22px; height: 22px; background: url("/app/static/neurovox/google-signin.svg") center / contain no-repeat}
+.st-key-google_login button p {font: 600 1rem Inter, Arial, sans-serif; color: #171717; letter-spacing: normal}
+.st-key-google_login button:focus-visible {outline: 3px solid #ffb937; outline-offset: 4px}
+.st-key-gateway_action [data-testid="stCaptionContainer"] p {font-size: .95rem; letter-spacing: normal}
+@media(max-width: 700px) {
+  .st-key-voice_gateway {background-image: linear-gradient(0deg,#130c08eb,transparent 56%,#150e0999),url("/app/static/neurovox/mobile.webp"); background-size: cover; background-position: center}
+}
