@@ -8,9 +8,7 @@ Community Cloud runs `streamlit_app.py` with Python 3.12. Google authenticates t
 2. In a private operator shell, set `NV_OPERATOR_DSN` to the database-owner connection string including certificate verification. A password manager or libpq service/password file avoids shell history. Apply each numbered migration **once**, in order. The owner needs permission to create the dedicated login and schema. Configure its password interactively.
 
    ```sh
-   psql "$NV_OPERATOR_DSN" -X -v ON_ERROR_STOP=1 -f accounts/migrations/001_accounts.sql
-   psql "$NV_OPERATOR_DSN" -X -v ON_ERROR_STOP=1 -f accounts/migrations/002_record_access.sql
-   psql "$NV_OPERATOR_DSN" -X -v ON_ERROR_STOP=1 -f accounts/migrations/003_storage_binding.sql
+   python -m accounts.manage migrate
    psql "$NV_OPERATOR_DSN" -X -c '\password nv_runtime'
    ```
 
@@ -112,3 +110,22 @@ Use two real, consenting account owners and an explicitly authorized administrat
 | Accessibility | Complete keyboard and mobile signup, explicit save, empty history, playback and admin browsing with real authorized accounts. Capture screenshots only with permission. |
 
 Local evidence includes anonymous route checks, responsive keyboard navigation, the media isolation finding, and migrations against an empty PostgreSQL database. Authenticated acceptance, provider operations, role revocation and end-to-end persistence require the live run above.
+
+## Mobile authentication and staff console
+
+The app retains Streamlit Google OIDC, PostgreSQL and private S3. Mobile authentication uses Twilio Verify. Supabase phone auth introduces a second account/session database and SMS configuration. Firebase phone auth introduces client-side Firebase identity and reCAPTCHA. Verify checks the challenge on the trusted server and lets both sign-in methods share the existing NeuroVox account, consent and recording permissions. [Verify API](https://www.twilio.com/docs/verify/api/verification-check) · [Supabase phone authentication](https://supabase.com/docs/guides/auth/phone-login) · [Firebase web phone authentication](https://firebase.google.com/docs/auth/web/phone-auth)
+
+Configure two separate six-digit SMS Verify services, one for sign-in/linking and one for staff MFA. Enable Verify Fraud Guard, restrict destination countries to approved regions, configure Indian messaging registration where applicable and set billing alerts. The backend uses the restricted credential in the example secrets. Session challenges allow five checks in five minutes, at most one send per number per minute and five sends per number or client address per hour. The deployment-wide ceiling is 200 sends per hour. The API key and SMS code never enter an application URL. Google and mobile identities are linked only after a signed-in Google account verifies the new number. A conflicting independent profile requires an operator review.
+
+Apply all migrations in numeric order on a new database. For an existing installation start at the first unapplied migration. Activate a **new** policy version before collecting medical information. A user consents to saving tests at Voice Lab entry. Validated audio is saved after processing; the same operation ID is used on retry. Reconcile abandoned objects and pending metadata using the existing operator job. No research audio enters personal accounts.
+
+Use the offline command `python -m accounts.manage grant-super --subject VERIFIED_GOOGLE_SUBJECT` for an explicitly approved, already enrolled Google account. Enter its independently approved second-factor number privately at the hidden prompt. A real staff member signs in at `/?page=admin-login`. Apply granular permissions through Administrator Management. Role changes and revocations invalidate previous step-up proofs. A staff proof lasts 20 minutes; sensitive actions require verification in the preceding five minutes. A Google session alone has no administrative privileges. OTP provider sign-in failures that happen before the callback are visible to the identity provider, not the application.
+
+Mobile sessions last eight hours. The server stores only a token digest; the opaque bearer is held in same-origin tab session storage. Reloading the tab restores the session. Closing the tab clears browser storage. Signing out revokes the server session when PostgreSQL is reachable. A disconnected server cannot revoke an already copied bearer during an outage. Authorized individual WAV downloads are temporary S3 bearer links valid for 60 seconds. Files already delivered cannot be recalled. WAV playback and CSV/PDF report delivery use the authorized Streamlit connection.
+
+The operator must approve disclosures, contact and grievance handling, retention, deletion, backup recovery, access scope, consent language and any use involving minors before enrolling people. Review the applicable commencement dates and obligations with the operator. The product does not assert legal compliance. [MeitY notifications and rules](https://www.meity.gov.in/documents/act-and-policies/digital-personal-data-protection-rules-2025-gDOxUjMtQWa?pageTitle=Digital-Personal-Data-Protection-Rules-2025)
+
+
+Optional `policy.retention_options_days` lists the actual day counts approved by the operator. Activation chooses the shortest approved period by default. Super administrators may select another published period for future takes. Each new recording stores its expiry. PostgreSQL prevents new user and staff playback after expiry. Run the operator reconcile command on a scheduled worker to complete private-object deletion. Database and bucket backup windows follow the configured providers. Existing recordings keep the consent and expiry that applied when saved.
+
+To invite a verified Google account without immediately assigning privileges, choose **Invite administrator** under Administrator Management. The invitation is delivered in-app at `/?page=admin-login`, bound to the account ID and valid for 48 hours. No email is sent.

@@ -1,5 +1,6 @@
 """Trusted server repository. Every end-user operation resolves the verified identity again."""
 
+import time
 from contextlib import contextmanager
 from hashlib import sha256
 from uuid import UUID
@@ -31,6 +32,8 @@ class Store:
         self.cfg = settings
         self.identity = identity
         self.digest = digest
+        self.mobile_hash = ""
+        self.mfa_hash = ""
 
     @contextmanager
     def tx(self):
@@ -56,7 +59,31 @@ class Store:
                 "SELECT set_config('nv.issuer',%s,true),set_config('nv.subject',%s,true)",
                 (identity.get("iss", ""), identity.get("sub", "")),
             )
+            db.execute(
+                "SELECT set_config('nv.mobile',%s,true),set_config('nv.mfa',%s,true)",
+                (self.mobile_hash, self.mfa_hash),
+            )
             db.execute("SET LOCAL TIME ZONE 'UTC'")
+            db.execute(
+                "SELECT set_config('nv.issued',%s,true)",
+                (str(identity.get("issued", 0)),),
+            )
+            if identity:
+                if (
+                    identity.get("expires", float("inf")) <= time.time()
+                    or not db.execute("SELECT nv.session_valid() AS ok").fetchone()[
+                        "ok"
+                    ]
+                ):
+                    raise Denied("This session has ended. Sign out and sign in again.")
+                if (
+                    identity["iss"] == "urn:neurovox:mobile"
+                    and not db.execute(
+                        "SELECT FROM nv.mobile_principal(%s) WHERE subject::text=%s",
+                        (self.mobile_hash, identity["sub"]),
+                    ).fetchone()
+                ):
+                    raise Denied("Your mobile session has ended.")
             yield db
 
     def _current(self, db):
@@ -69,13 +96,15 @@ class Store:
 
     def account(self, db, required=True):
         if not self.identity:
-            raise Denied("Continue with Google first.")
+            raise Denied("Sign in first.")
         a = db.execute(
-            """SELECT a.*, EXISTS(SELECT FROM nv.admin WHERE account_id=a.id) AS admin,
+            """SELECT a.*, nv.is_admin() AS admin, nv.can('console') AS console,
+            EXISTS(SELECT FROM nv.patient WHERE account_id=a.id) AS profiled,
+            EXISTS(SELECT FROM nv.questionnaire WHERE owner=a.id) AS screened,
             EXISTS(SELECT FROM nv.acceptance WHERE account_id=a.id AND policy=%s) AS accepted,
             (SELECT p.version FROM nv.acceptance c JOIN nv.policy p ON p.digest=c.policy
              WHERE c.account_id=a.id ORDER BY c.accepted DESC LIMIT 1) AS accepted_version
-            FROM nv.account a WHERE issuer=%s AND subject=%s""",
+            FROM nv.account a WHERE a.id=nv.me() OR (issuer=%s AND subject=%s)""",
             (self.digest, self.identity["iss"], self.identity["sub"]),
         ).fetchone()
         if a and not a["active"]:
@@ -89,12 +118,19 @@ class Store:
             raise Denied("Review and accept the current documents.")
         with self.tx() as db:
             self._current(db)
+            db.execute("SELECT nv.lock_phone_identity()")
             i = self.identity
-            db.execute(
-                """INSERT INTO nv.account(issuer,subject,email,display_name) VALUES(%s,%s,%s,%s)
+            if self.account(db, required=False) is None:
+                db.execute(
+                    """INSERT INTO nv.account(issuer,subject,email,display_name) VALUES(%s,%s,%s,%s)
                         ON CONFLICT(issuer,subject) DO NOTHING""",
-                (i["iss"], i["sub"], i["email"], (i["name"] or i["email"])[:120]),
-            )
+                    (
+                        i["iss"],
+                        i["sub"],
+                        i["email"],
+                        (i["name"] or i["email"] or "NeuroVox member")[:120],
+                    ),
+                )
             a = self.account(db)
             db.execute(
                 "INSERT INTO nv.acceptance(account_id,policy) VALUES(%s,%s) ON CONFLICT DO NOTHING",
@@ -186,8 +222,10 @@ class Store:
         with self.tx() as db:
             self._current(db)
             a = self.account(db)
-            if not a["accepted"]:
-                raise Denied("Accept the current terms before saving.")
+            if not (a["accepted"] and a["profiled"] and a["screened"]):
+                raise Denied(
+                    "Complete consent, your profile and the questionnaire before saving."
+                )
             db.execute(
                 "SELECT pg_advisory_xact_lock(hashtextextended(%s::text,1))", (a["id"],)
             )
@@ -240,7 +278,15 @@ class Store:
             return r["id"]
 
     def listing(
-        self, administrative, search, start, end, quality, page, recovery=False
+        self,
+        administrative,
+        search,
+        start,
+        end,
+        quality,
+        page,
+        recovery=False,
+        task="All",
     ):
         with self.tx() as db:
             a = self.account(db)
@@ -256,17 +302,22 @@ class Store:
             args = [] if administrative else [a["id"]]
             if search:
                 filters.append(
-                    "(r.title ILIKE %s OR a.email ILIKE %s)"
+                    "(r.title ILIKE %s OR a.email ILIKE %s OR a.display_name ILIKE %s OR a.id::text ILIKE %s OR EXISTS(SELECT FROM nv.patient p WHERE p.account_id=a.id AND p.full_name ILIKE %s))"
                     if administrative
                     else "r.title ILIKE %s"
                 )
-                args += ["%" + search[:160] + "%"] * (2 if administrative else 1)
+                args += ["%" + search[:160] + "%"] * (5 if administrative else 1)
             if start:
                 filters.append("(r.saved AT TIME ZONE 'UTC')::date >= %s")
                 args.append(start)
             if end:
                 filters.append("(r.saved AT TIME ZONE 'UTC')::date <= %s")
                 args.append(end)
+            if task in ("passage", "vowel"):
+                filters.append(
+                    "EXISTS(SELECT FROM nv.analysis aa WHERE aa.recording=r.id AND aa.snapshot->>'task'=%s)"
+                )
+                args.append(task)
             if quality:
                 filters.append("r.quality=%s")
                 args.append(quality)
@@ -325,6 +376,45 @@ class Store:
                     raise Setup("Audio integrity verification failed.")
                 return row, blob
         return row
+
+    def staff_download(self, rid):
+        client = self.s3()
+        with self.tx() as db:
+            if not db.execute("SELECT nv.can_release(%s) AS ok", (rid,)).fetchone()[
+                "ok"
+            ]:
+                raise Denied(
+                    "Current permission and recording consent are required for download."
+                )
+            row = db.execute(
+                "SELECT object_key FROM nv.recording WHERE id=%s AND state='ready'",
+                (rid,),
+            ).fetchone()
+            if not row:
+                raise Denied("Recording unavailable.")
+            url = client.generate_presigned_url(
+                "get_object",
+                Params={
+                    "Bucket": self.cfg["bucket"],
+                    "Key": "takes/" + str(row["object_key"]) + ".wav",
+                    "ResponseContentDisposition": "attachment; filename=recording.wav",
+                },
+                ExpiresIn=60,
+            )
+            db.execute(
+                "SELECT nv.event('individual_audio_download',%s,'authorized')", (rid,)
+            )
+            return url
+
+    def staff_delete(self, rid):
+        with self.tx() as db:
+            row = db.execute(
+                "SELECT * FROM nv.admin_drop_take(%s,false)", (rid,)
+            ).fetchone()
+        client = self.s3()
+        client.delete_object(**self.object(row))
+        with self.tx() as db:
+            db.execute("SELECT * FROM nv.admin_drop_take(%s,true)", (rid,))
 
     def rename(self, rid, name):
         with self.tx() as db:

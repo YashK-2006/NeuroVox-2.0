@@ -22,16 +22,31 @@ def documents(settings):
             date.fromisoformat(fields["effective"])
         except ValueError:
             missing.append("policy.effective (use YYYY-MM-DD)")
+    options = settings.get("retention_options_days", [])
+    if not isinstance(options, list) or not all(
+        type(v) is int and 1 <= v <= 99999 for v in options
+    ):
+        missing.append("policy.retention_options_days")
+        options = []
+    fields["retention_statement"] = (
+        "The approved automatic retention periods for new recordings are "
+        + ", ".join(map(str, sorted(set(options))))
+        + " days. The active period is shown before recording."
+        if options
+        else "No automatic recording expiry period has been approved."
+    )
     text = {
         k: (Path(__file__).parent / "policies" / f"{k}.md")
         .read_text()
         .format_map(
             {
-                key: value or f"[operator configuration required: {key}]"
+                key: value or "[pending operator approval]"
                 for key, value in fields.items()
             }
         )
         for k in ("terms", "privacy")
     }
     digest = hashlib.sha256(json.dumps(text, sort_keys=True).encode()).hexdigest()
-    return dict(**fields, **text, digest=digest), missing
+    return dict(
+        **fields, **text, digest=digest, retention_options=sorted(set(options))
+    ), missing

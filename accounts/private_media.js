@@ -2,6 +2,13 @@ export default function(component) {
   const root=component.parentElement.querySelector(".saved-media");
   const data=component.data;
   root.replaceChildren();
+  if (data.file) {
+    const a=document.createElement("a"); a.textContent="Download "+data.format;
+    const bytes=Uint8Array.from(atob(data.file),x=>x.charCodeAt(0));
+    const url=URL.createObjectURL(new Blob([bytes],{type:data.format==="PDF"?"application/pdf":"text/csv"}));
+    a.href=url; a.download="NeuroVox-report."+data.format.toLowerCase();root.append(a);
+    return ()=>URL.revokeObjectURL(url);
+  }
   if (data.csv !== undefined) {
     const button=document.createElement("button");
     button.textContent="Download measurement CSV";
@@ -25,5 +32,8 @@ export default function(component) {
     const caption=document.createElement("p");caption.textContent=label;
     const player=document.createElement("audio");player.controls=true;player.preload="metadata";
     player.setAttribute("aria-label",label);player.src="data:audio/wav;base64,"+data[key];root.append(caption,player);
+    const speed=document.createElement("select");speed.setAttribute("aria-label",label+" playback speed");
+    [0.75,1,1.25,1.5,2].forEach(n=>speed.add(new Option(n+"×",n,false,n===1)));
+    speed.onchange=()=>player.playbackRate=Number(speed.value);root.append(speed);
   }
 }

@@ -25,7 +25,7 @@ if "PHASE8_UNLOCK" in os.environ:
 st.set_page_config(
     page_title="NeuroVox 2.0",
     layout="wide",
-    initial_sidebar_state="collapsed",
+    initial_sidebar_state="auto",
 )
 UI = Path(__file__).parent / "phase9/ui"
 st.html("""<style>
@@ -34,7 +34,9 @@ st.html("""<style>
 [data-testid="stAppViewContainer"],.stApp{background:#f1f1f1;color-scheme:light}
 [data-testid="stMainBlockContainer"]{width:100%;max-width:none;padding:0;}
 .st-key-account_surface{max-width:62rem;margin:auto;padding:clamp(1rem,4vw,3.5rem);}
-.st-key-account_bar{padding:.4rem clamp(1rem,3vw,3rem);background:#fff;border-bottom:1px solid #ddd}
+
+body:has([data-testid="stSidebar"]) [data-testid="stHeader"]{display:block!important;background:transparent;pointer-events:none}
+body:has([data-testid="stSidebar"]) [data-testid="stHeader"] button{pointer-events:auto}
 .st-key-account_surface button:focus-visible{outline:3px solid #956111;outline-offset:3px}
 /* The recording photograph is editorial. The form and its native OAuth button
    remain first in reading order at every viewport width. */
@@ -78,14 +80,19 @@ def handle_audio():
     if not isinstance(action, dict):
         return
     op, token = action.get("op"), str(action.get("token", ""))[:100]
-    if op == "open" and action.get("page") in ("save", "signin"):
+    if op == "open" and action.get("page") == "saved":
+        portal.go("detail", st.session_state.get("view", {}).get("persisted"))
+        return
+    if op == "open" and action.get("page") in ("save", "signin", "profile"):
         portal.go(action["page"])
         return
     try:
-        store, _, missing, auth_ready = portal.context()
-        if missing or not auth_ready:
+        store, _, missing, _ = portal.context()
+        if missing or not store.identity:
             raise portal.Setup("Account setup is incomplete.")
         portal.current_account(store)
+        if not st.session_state.get("save_session_consent"):
+            raise portal.Denied("Confirm recording access first.")
     except portal.ERRORS:
         portal.go("signin")
         return
@@ -104,6 +111,14 @@ def handle_audio():
         if op == "load":
             passage = action.get("task") == "passage"
             limit, max_samples = limits(store.cfg, passage)
+            if (
+                store.input_mode == "Microphone only"
+                and action.get("source") != "microphone"
+            ) or (
+                store.input_mode == "WAV upload only"
+                and action.get("source") == "microphone"
+            ):
+                raise Retake("This recording method is currently disabled.")
             payload = action.get("wav", "")
             if not isinstance(payload, str) or len(payload) > 4 * ((limit + 2) // 3):
                 raise Retake(f"Choose a WAV file under {limit // 2**20} MiB.")
@@ -112,7 +127,7 @@ def handle_audio():
             source = "microphone" if action.get("source") == "microphone" else "upload"
             st.session_state.save_take = {
                 "token": token,
-                "operation": uuid.uuid4(),
+                "operation": uuid.UUID(token),
                 "blob": blob,
                 "source": source,
             }
@@ -123,6 +138,15 @@ def handle_audio():
                 duration=sample.duration,
                 playback=base64.b64encode(sample.playback()).decode("ascii"),
             )
+            with store.tx() as db:
+                db.execute(
+                    "INSERT INTO nv.test_session(operation,owner,task,policy) VALUES(%s,nv.me(),%s,%s)",
+                    (
+                        st.session_state.save_take["operation"],
+                        view["task"],
+                        store.digest,
+                    ),
+                )
             bounds = None if passage else prepare(sample)
             if passage:
                 try:
@@ -166,6 +190,11 @@ def handle_audio():
             else "The sample could not be measured. Try recording again or upload a fresh PCM WAV.",
         )
 
+    except portal.ERRORS:
+        view.update(
+            status="error",
+            error="The test could not be registered. Your recording can be retried.",
+        )
     except (OSError, ValueError):
         view.pop("result", None)
         view.update(
@@ -230,9 +259,26 @@ def handle_audio():
             }
             if result:
                 result["csv"] = portal.exported(take["snapshot"]).decode()
+            try:
+                saved_id = store.save(
+                    take["operation"],
+                    take["analyzed"].strftime("Voice test · %Y-%m-%d %H:%M UTC"),
+                    take["blob"],
+                    take["snapshot"],
+                    take["source"],
+                    take["analyzed"],
+                    True,
+                )
+                view["persisted"] = str(saved_id)
+            except portal.ERRORS:
+                view["save_error"] = True
 
 
-store, policy, missing, auth_ready = portal.context()
+try:
+    store, policy, missing, auth_ready = portal.context()
+except portal.ERRORS as error:
+    portal.failure(error)
+    st.stop()
 page = portal.page_name()
 account = None
 account_error = None
@@ -250,10 +296,15 @@ if (
     st.session_state.welcomed = True
     page = "voice" if account and account["accepted"] else "signup"
     portal.go(page)
-with st.container(key="account_bar", horizontal=True):
-    portal.link("NeuroVox home", "home", key="nv_home")
-    portal.menu(account)
-access = bool(account and account["accepted"] and not missing)
+portal.phone.bridge()
+access = bool(
+    account
+    and account["accepted"]
+    and account["profiled"]
+    and account["screened"]
+    and not missing
+    and st.session_state.get("save_session_consent")
+)
 if page != "home":
     with st.container(key="account_surface"):
         try:
@@ -266,9 +317,41 @@ if page != "home":
                 and not account["accepted"]
             ):
                 page = "signup"
+            if account and page in ("profile", "voice"):
+                with store.tx() as db:
+                    notice = db.execute(
+                        "SELECT value FROM nv.setting WHERE name='announcement'"
+                    ).fetchone()
+                if notice and notice["value"]:
+                    st.info(notice["value"])
             portal.route(store, policy, missing, page, account, auth_ready)
+            if (
+                page == "voice"
+                and account
+                and account["profiled"]
+                and account["screened"]
+                and account["accepted"]
+                and not access
+            ):
+                st.title("Start a saved voice test", anchor=False)
+                st.write(
+                    "Each completed test in this session saves your audio, research results and measurements. Authorized NeuroVox administrators can review, listen to and, with additional permissions, download individual saved recordings."
+                )
+                if getattr(store, "retention", None):
+                    st.write(
+                        "New recordings expire after " + store.retention + " days."
+                    )
+                if st.button("I agree · Open Voice Lab"):
+                    st.session_state.save_session_consent = True
+                    st.rerun()
+            if page != "voice" or not access:
+                st.markdown(
+                    "[← NeuroVox home](?page=home) · [My profile](?page=profile) · [Administrator sign-in](?page=admin-login)"
+                )
         except portal.ERRORS as exc:
             portal.failure(exc)
+            if store.identity:
+                st.button("Sign out", on_click=portal.signout)
             st.stop()
     if page != "voice" or not access:
         st.stop()

@@ -13,6 +13,7 @@ import streamlit as st
 from botocore.exceptions import BotoCoreError, ClientError
 from psycopg import Error as DatabaseError
 
+from . import patient, phone
 from .policy import DISCLOSURE, documents
 from .store import Denied, Setup, Store
 
@@ -38,6 +39,9 @@ REQUIRED = {
 }
 ERRORS = (Setup, Denied, DatabaseError, BotoCoreError, ClientError)
 PAGES = {
+    "admin-login",
+    "medical",
+    "questionnaire",
     "home",
     "voice",
     "signin",
@@ -57,8 +61,8 @@ PAGES = {
 def failure(exc):
     st.error(
         str(exc)
-        if isinstance(exc, (Setup, Denied))
-        else "The account database or private audio store could not complete this request. Please retry. The operator can check connectivity, permissions and migrations."
+        if isinstance(exc, Denied)
+        else "Your request could not be completed. Please try again."
     )
 
 
@@ -101,11 +105,43 @@ def context():
             "email": claims["email"],
             "name": claims.get("name", ""),
         }
-    key = ident["sub"] if ident else ""
+    store = Store(records, ident, policy["digest"])
+    store.sms = cfg.get("sms", {})
+    store.mobile_hash = phone.digest(st.session_state.get("mobile_token", ""))
+    store.mfa_hash = phone.digest(st.session_state.get("mfa_token", ""))
+    if not ident and store.mobile_hash and records.get("dsn"):
+        with store.tx() as db:
+            row = db.execute(
+                "SELECT * FROM nv.mobile_principal(%s)", (store.mobile_hash,)
+            ).fetchone()
+        if row:
+            ident = {
+                "iss": phone.MOBILE,
+                "sub": str(row["subject"]),
+                "email": None,
+                "name": "",
+            }
+        else:
+            st.session_state.pop("mobile_token", None)
+            st.session_state.clear_mobile = True
+    if ident and ident["iss"] == GOOGLE:
+        ident["expires"] = float(claims["exp"])
+        ident["issued"] = int(claims.get("iat", 0))
+    key = (ident["iss"], ident["sub"]) if ident else None
     if st.session_state.get("principal", key) != key:
+        mobile_token = (
+            st.session_state.get("mobile_token")
+            if ident and ident["iss"] == phone.MOBILE
+            else None
+        )
         st.session_state.clear()
+        if mobile_token:
+            st.session_state.mobile_token = mobile_token
+        else:
+            st.session_state.clear_mobile = True
+        store.mfa_hash = ""
     st.session_state.principal = key
-    store = Store(cfg.get("records", {}), ident, policy["digest"])
+    store.identity = ident
     return store, policy, missing, auth_ready
 
 
@@ -126,14 +162,35 @@ def link(label, page, rid=None, key=None):
 
 
 def signout():
+    # Invalidate opaque sessions even for a suspended user; clear the browser on an outage.
+    try:
+        cfg = st.secrets.to_dict()
+        store = Store(cfg.get("records", {}), None, "")
+        store.mobile_hash = phone.digest(st.session_state.get("mobile_token", ""))
+        store.mfa_hash = phone.digest(st.session_state.get("mfa_token", ""))
+        if store.cfg.get("dsn") and (store.mobile_hash or store.mfa_hash):
+            with store.tx() as db:
+                db.execute("SELECT nv.logout_sessions()")
+    except (FileNotFoundError, *ERRORS):
+        pass
     st.session_state.clear()
+    st.session_state.clear_mobile = True
     st.query_params.clear()
-    st.logout()
+    if getattr(st.user, "is_logged_in", False):
+        st.logout()
 
 
 def account_state(store):
     with store.tx() as db:
-        return store.account(db, required=False)
+        a = store.account(db, required=False)
+        if a and not st.session_state.get("login_observed"):
+            db.execute("SELECT nv.event('session_opened',nv.me(),'verified')")
+            st.session_state.login_observed = True
+        if a:
+            db.execute(
+                "UPDATE nv.account SET last_active=now() WHERE id=nv.me() AND (last_active IS NULL OR last_active<now()-interval '5 minutes')"
+            )
+        return a
 
 
 def current_account(store):
@@ -142,6 +199,23 @@ def current_account(store):
         a = store.account(db)
         if not a["accepted"]:
             raise Denied("Review and accept the updated terms first.")
+        if not a["profiled"] or not a["screened"]:
+            raise Denied("Complete your profile and questionnaire to open Voice Lab.")
+        settings = {
+            r["name"]: r["value"]
+            for r in db.execute("SELECT name,value FROM nv.setting")
+        }
+        if settings.get("maintenance") == "on":
+            raise Denied("Voice Lab is temporarily closed for maintenance.")
+        store.input_mode = settings.get("input_mode", "Both")
+        store.retention = settings.get("retention_days")
+        if settings.get("limit_mib"):
+            store.cfg = dict(
+                store.cfg,
+                max_audio_mib=min(
+                    int(settings["limit_mib"]), int(store.cfg.get("max_audio_mib", 40))
+                ),
+            )
         return a
 
 
@@ -150,31 +224,17 @@ def page_name():
     return page if page in PAGES else "home"
 
 
-def menu(account):
-    with st.popover("Account"):
-        if account:
-            link("Voice Lab", "voice", key="menu_lab")
-            link("My recordings", "history", key="menu_history")
-            link("Compare two takes", "compare", key="menu_compare")
-            link("Profile", "profile", key="menu_profile")
-            if account["admin"]:
-                link("Admin library", "admin", key="menu_admin")
-        if getattr(st.user, "is_logged_in", False):
-            st.button("Sign out", on_click=signout, key="menu_out")
-        else:
-            link("Continue with Google", "signin", key="menu_in")
-        link("Terms & Conditions", "terms", key="menu_terms")
-        link("Privacy & Recordings", "privacy", key="menu_privacy")
-
-
 def consent(store, policy):
     st.title("Review your recording access")
     st.write(
-        "Your Google identity is verified. Review the terms before creating or updating your NeuroVox profile."
+        "Your sign-in is verified. Review the terms before creating or updating your NeuroVox profile."
     )
     policy_docs(policy)
     with st.form("consent_" + policy["digest"]):
         st.write(DISCLOSURE)
+        st.write(
+            "I agree that NeuroVox can store my medical profile and symptom answers for screening and authorized review. Sensitive medical answers are optional. I will be asked before any voice test is saved."
+        )
         accepted = st.checkbox(
             "I accept the Terms & Conditions and Privacy & Recordings, version "
             + policy["version"]
@@ -182,7 +242,7 @@ def consent(store, policy):
         submit = st.form_submit_button("Accept and create profile")
     if submit:
         store.accept(policy["digest"], accepted)
-        go("voice")
+        go("medical")
         st.rerun()
     st.button("Decline and sign out", on_click=signout)
 
@@ -257,7 +317,9 @@ def library(store, admin=False, compare=False):
         recovery = st.toggle("Manage incomplete saves and deletions")
     with st.form("filters_" + str(admin) + str(compare)):
         query = st.text_input(
-            "Find by title or account email" if admin else "Find by title"
+            "Find by title, patient ID, name or account email"
+            if admin
+            else "Find by title"
         )
         cols = st.columns(2)
         start = cols[0].date_input("Saved from (UTC)", None)
@@ -265,13 +327,25 @@ def library(store, admin=False, compare=False):
         status = st.selectbox(
             "Analysis status", ["All", "complete", "retake", "processing_error"]
         )
+        task = (
+            st.selectbox("Recording task", ["All", "vowel", "passage"])
+            if admin
+            else "All"
+        )
         applied = st.form_submit_button("Apply filters")
     key = "offset_" + str(admin) + str(compare) + str(recovery)
     if applied:
         st.session_state[key] = 0
     page = st.session_state.get(key, 0)
     rows = store.listing(
-        admin, query, start, end, None if status == "All" else status, page, recovery
+        admin,
+        query,
+        start,
+        end,
+        None if status == "All" else status,
+        page,
+        recovery,
+        task,
     )
     if not rows:
         st.info(
@@ -447,6 +521,30 @@ def detail(store, admin):
     if st.button("Load private playback", key="play" + str(rid)):
         row, blob = store.detail(rid, admin, playback=True)
         render_media(blob, snap)
+    if admin:
+        with store.tx() as db:
+            actions = db.execute(
+                "SELECT nv.can_release(%s) AS download,nv.can('delete',true) AS remove",
+                (rid,),
+            ).fetchone()
+        if actions["download"] and st.button("Authorize individual WAV download"):
+            st.link_button(
+                "Download WAV · valid for 60 seconds", store.staff_download(rid)
+            )
+        if actions["remove"]:
+            confirm = st.checkbox("Confirm permanent deletion of this recording")
+            if st.button("Delete this recording", disabled=not confirm) and confirm:
+                store.staff_delete(rid)
+                go("admin")
+                st.rerun()
+        with st.form("staff_review"):
+            decision = st.radio("Review status", ["Reviewed", "Needs follow-up"])
+            if st.form_submit_button("Save review"):
+                with store.tx() as db:
+                    db.execute(
+                        "SELECT nv.storage_review(%s,%s)", (rid, decision == "Reviewed")
+                    )
+                st.success("Review recorded.")
     if not admin:
         if snap["result"].get("csv") and st.button("Prepare measurement CSV"):
             current = store.detail(rid)
@@ -497,7 +595,8 @@ def render_media(blob, snap):
     private_component("audio", data)
 
 
-def signin_panel(signed_in, auth_ready, setup_pending):
+def signin_panel(store, auth_ready, setup_pending, administrative=False):
+    signed_in = bool(store.identity)
     with st.container(key="signin_panel"), st.container(key="signin_content"):
         if signed_in:
             st.title("You’re signed in", anchor=False)
@@ -508,7 +607,10 @@ def signin_panel(signed_in, auth_ready, setup_pending):
             st.button("Sign out of NeuroVox", on_click=signout)
             return
 
-        st.title("Sign in to NeuroVox", anchor=False)
+        st.title(
+            "Administrator sign-in" if administrative else "Sign in to NeuroVox",
+            anchor=False,
+        )
         if auth_ready:
             if setup_pending:
                 st.write(
@@ -527,6 +629,13 @@ def signin_panel(signed_in, auth_ready, setup_pending):
             st.write(
                 "Google sign-in is temporarily unavailable. You can explore the recording guide and study results from Home."
             )
+        if not administrative:
+            with st.expander("Continue with Mobile Number"):
+                phone.form(store, "mobile")
+        else:
+            st.caption(
+                "Sign in with the Google account assigned to your administrator role. A second verification step is required."
+            )
         st.divider()
         st.markdown("**Who can listen to my recordings?**")
         st.write(DISCLOSURE)
@@ -543,13 +652,68 @@ def route(store, policy, missing, page, account, auth_ready):
         return
     if page == "home":
         return
-    if not store.identity or missing:
-        signin_panel(bool(store.identity), auth_ready, bool(missing))
+    if page in ("admin-login", "admin", "inspect") and (not store.identity or missing):
+        signin_panel(store, auth_ready, bool(missing), True)
         return
+    if not store.identity or missing:
+        signin_panel(store, auth_ready, bool(missing))
+        return
+    if page in ("admin", "admin-login", "inspect"):
+        if not account or store.identity["iss"] != GOOGLE:
+            raise Denied("Administrator access requires an authorized Google account.")
+        with store.tx() as db:
+            offered = db.execute("SELECT nv.offered() AS id").fetchone()["id"]
+            assigned = db.execute(
+                "SELECT FROM nv.admin WHERE account_id=nv.me()"
+            ).fetchone()
+            if not offered and not assigned:
+                db.execute("SELECT nv.event('admin_login',NULL,'denied')")
+        if offered:
+            st.title("Staff invitation", anchor=False)
+            st.write(
+                "An authorized super administrator has invited this account to the review console. Administrator activity is audited."
+            )
+            accept = st.button("Accept staff invitation")
+            decline = st.button("Decline invitation")
+            if accept or decline:
+                with store.tx() as db:
+                    db.execute("SELECT nv.accept_offer(%s,%s)", (offered, accept))
+                st.rerun()
+            return
+        if not assigned:
+            raise Denied("This account does not have administrator access.")
+        if not account["console"] or page == "admin-login":
+            st.title("Administrator verification", anchor=False)
+            st.write("Verify the second factor assigned by your administrator.")
+            phone.form(store, "admin")
+        elif page == "inspect":
+            detail(store, True)
+        else:
+            from .console import dashboard
+
+            dashboard(store)
+        return
+    if (
+        account
+        and account["accepted"]
+        and page in ("signin", "signup", "voice", "save", "medical", "questionnaire")
+    ):
+        if not account["profiled"] or page == "medical":
+            patient.profile(store, account)
+            return
+        if not account["screened"] or page == "questionnaire":
+            patient.questionnaire(store)
+            return
+        if page in ("signin", "signup"):
+            go("voice")
+            st.rerun()
     if (
         page in ("signup", "signin")
         or not account
-        or (page == "save" and not account["accepted"])
+        or (
+            page in ("save", "voice", "medical", "questionnaire")
+            and not account["accepted"]
+        )
     ):
         if account and account["accepted"] and page == "signin":
             go("voice")
@@ -557,8 +721,17 @@ def route(store, policy, missing, page, account, auth_ready):
         consent(store, policy)
     elif page == "profile":
         st.title("Profile")
-        st.text(store.identity["email"])
-        st.text("Verified Google subject: " + store.identity["sub"])
+        st.caption("Patient ID · " + str(account["id"]))
+        if account["email"]:
+            st.text(account["email"])
+        link("My recordings", "history")
+        link("Compare two takes", "compare")
+        link("Medical profile", "medical")
+        link("Update symptom questionnaire", "questionnaire")
+        if store.identity["iss"] == GOOGLE:
+            with st.expander("Link a verified mobile number"):
+                phone.form(store, "link")
+        patient.request_form(store)
         st.caption("Last accepted policy version: " + str(account["accepted_version"]))
         with st.form("profile"):
             name = st.text_input(
