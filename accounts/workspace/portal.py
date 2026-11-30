@@ -598,16 +598,30 @@ def checkout_revision():
     )
 
 
+@st.cache_data(ttl=60, show_spinner=False)
+def account_database_ready():
+    """Check the deployed runtime role without loading any patient records."""
+    try:
+        records = st.secrets.get("records", {})
+        if records.get("dsn"):
+            with Store(records, None, "").tx():
+                return True
+    except (FileNotFoundError, *ERRORS):
+        pass
+    return False
+
+
 def signin_panel(store, auth_ready, setup_pending):
+    waiting = "Patient enrollment is temporarily unavailable."
+    if setup_pending and store.cfg.get("dsn") and account_database_ready():
+        waiting = "Patient enrollment will open after the consent policy is approved."
     left, right = st.columns([1.07, 1], vertical_alignment="center")
     with left:
         presentation.hero()
     with right, st.container(key="signin_card"):
         if store.identity:
             st.title("Profile setup is pending", anchor=False)
-            st.write(
-                "Google has verified your identity. Patient enrollment will open when the account database and consent policy are ready."
-            )
+            st.write("Google has verified your identity. " + waiting)
             st.button("Sign out", on_click=signout)
         else:
             st.title("Sign in to NeuroVox", anchor=False)
@@ -623,9 +637,7 @@ def signin_panel(store, auth_ready, setup_pending):
             if not auth_ready:
                 st.info("Google sign-in is temporarily unavailable.")
             elif setup_pending:
-                st.info(
-                    "Google sign-in is available. Patient enrollment is awaiting the account database and policy approval."
-                )
+                st.info(waiting)
         st.write(
             "Google handles your password. You decide whether to share your medical history and voice recordings."
         )
