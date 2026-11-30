@@ -93,7 +93,7 @@ def signin_panel(store, auth_ready, setup_pending):
             if not auth_ready:
                 st.info("Google sign-in is temporarily unavailable.")
             elif setup_pending:
-                st.info(waiting)
+                st.caption("After signing in, review the terms to see the workspace available to you.")
         st.write(
             "Google handles your password. You decide whether to share your medical history and voice recordings."
         )

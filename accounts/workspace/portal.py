@@ -172,6 +172,24 @@ def account_state(store):
         return a
 
 
+def apply_lab_settings(store, db):
+    settings = {
+        r["name"]: r["value"]
+        for r in db.execute("SELECT name,value FROM nv.setting")
+    }
+    if settings.get("maintenance") == "on":
+        raise Denied("Voice Lab is temporarily closed for maintenance.")
+    store.input_mode = settings.get("input_mode", "Both")
+    store.retention = settings.get("retention_days")
+    if settings.get("limit_mib"):
+        store.cfg = dict(
+            store.cfg,
+            max_audio_mib=min(
+                int(settings["limit_mib"]), int(store.cfg.get("max_audio_mib", 40))
+            ),
+        )
+
+
 def current_account(store):
     if not store.storage_ready:
         raise Denied("Voice Lab will open when private recording storage is ready.")
@@ -182,21 +200,7 @@ def current_account(store):
             raise Denied("Review and accept the updated terms first.")
         if not a["profiled"] or not a["screened"]:
             raise Denied("Complete your profile and questionnaire to open Voice Lab.")
-        settings = {
-            r["name"]: r["value"]
-            for r in db.execute("SELECT name,value FROM nv.setting")
-        }
-        if settings.get("maintenance") == "on":
-            raise Denied("Voice Lab is temporarily closed for maintenance.")
-        store.input_mode = settings.get("input_mode", "Both")
-        store.retention = settings.get("retention_days")
-        if settings.get("limit_mib"):
-            store.cfg = dict(
-                store.cfg,
-                max_audio_mib=min(
-                    int(settings["limit_mib"]), int(store.cfg.get("max_audio_mib", 40))
-                ),
-            )
+        apply_lab_settings(store, db)
         return a
 
 

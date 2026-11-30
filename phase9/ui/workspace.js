@@ -225,7 +225,7 @@ function makeWorkspace(root, emit, options) {
     $("analyze").hidden = !["ready", "analyzing"].includes(next);
     $("viewResults").hidden = next !== "complete";
     $("saveNotice").textContent="";
-    $("saveRecording").hidden = !(sample && ["complete","retake","error"].includes(next));
+    $("saveRecording").hidden = options.temporary || !(sample && ["complete","retake","error"].includes(next));
     $("clear").hidden = next === "waiting";
     $("clear").textContent =
       next === "recording"
@@ -1054,7 +1054,7 @@ export default function (component) {
   const root = component.parentElement.querySelector(".nv");
   if (!root.workspace) {
     root.workspace = makeWorkspace(root, (action) =>
-      component.setTriggerValue("action", action), {access: component.data.access, initialPage: component.data.initialPage},
+      component.setTriggerValue("action", action), {access: component.data.access, temporary: component.data.temporary, initialPage: component.data.initialPage},
     );
     root.workspace.study(component.data);
     const mo = new MutationObserver(() => {

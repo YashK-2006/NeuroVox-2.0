@@ -11,7 +11,7 @@ from pathlib import Path
 
 import streamlit as st
 
-from accounts.workspace import portal, presentation, signin
+from accounts.workspace import portal, presentation, session_lab, signin
 
 if "PHASE8_UNLOCK" in os.environ:
     raise RuntimeError("Launch the app with PHASE8_UNLOCK unset.")
@@ -41,11 +41,18 @@ def handle_audio():
         return
     try:
         store, _, missing, _ = portal.context()
-        if missing or not store.identity:
-            raise portal.Setup("Account setup is incomplete.")
-        portal.current_account(store)
-        if not st.session_state.get("save_session_consent"):
-            raise portal.Denied("Confirm recording access first.")
+        if portal.page_name() != "voice" or not store.identity:
+            raise portal.Denied("Open Voice Lab first.")
+        temporary = session_lab.available(store, missing)
+        if temporary:
+            if not session_lab.ready():
+                raise portal.Denied("Complete your session profile first.")
+        else:
+            if missing:
+                raise portal.Setup("Account setup is incomplete.")
+            portal.current_account(store)
+            if not st.session_state.get("save_session_consent"):
+                raise portal.Denied("Confirm recording access first.")
     except portal.ERRORS:
         portal.go("signin")
         return
@@ -86,12 +93,13 @@ def handle_audio():
             blob = base64.b64decode(payload, validate=True)
             sample = validated(blob, passage, limit, max_samples)
             source = "microphone" if action.get("source") == "microphone" else "upload"
-            st.session_state.save_take = {
-                "token": token,
-                "operation": uuid.UUID(token),
-                "blob": blob,
-                "source": source,
-            }
+            if not temporary:
+                st.session_state.save_take = {
+                    "token": token,
+                    "operation": uuid.UUID(token),
+                    "blob": blob,
+                    "source": source,
+                }
             view.update(
                 task="passage" if passage else "vowel",
                 name=str(action.get("name", "Voice sample"))[:110],
@@ -99,15 +107,16 @@ def handle_audio():
                 duration=sample.duration,
                 playback=base64.b64encode(sample.playback()).decode("ascii"),
             )
-            with store.tx() as db:
-                db.execute(
-                    "INSERT INTO nv.test_session(operation,owner,task,policy) VALUES(%s,nv.me(),%s,%s)",
-                    (
-                        st.session_state.save_take["operation"],
-                        view["task"],
-                        store.digest,
-                    ),
-                )
+            if not temporary:
+                with store.tx() as db:
+                    db.execute(
+                        "INSERT INTO nv.test_session(operation,owner,task,policy) VALUES(%s,nv.me(),%s,%s)",
+                        (
+                            st.session_state.save_take["operation"],
+                            view["task"],
+                            store.digest,
+                        ),
+                    )
             bounds = None if passage else prepare(sample)
             if passage:
                 try:
@@ -164,7 +173,9 @@ def handle_audio():
         )
 
     finally:
-        take = st.session_state.get("save_take")
+        if temporary and view.get("result"):
+            view["result"]["csv"] = portal.exported(view).decode()
+        take = None if temporary else st.session_state.get("save_take")
         if (
             take
             and take["token"] == token
@@ -258,6 +269,14 @@ if (
     page = "dashboard" if account and account["accepted"] else "signup"
     portal.go(page)
 
+temporary = False
+if page in ("signup", "signin", "profile", "voice"):
+    try:
+        temporary = session_lab.available(store, missing)
+    except portal.ERRORS as exc:
+        portal.failure(exc)
+        st.button("Sign out", on_click=portal.signout)
+        st.stop()
 access = bool(
     account
     and account["accepted"]
@@ -266,6 +285,7 @@ access = bool(
     and not missing
     and st.session_state.get("save_session_consent")
 )
+access = access or (temporary and session_lab.ready())
 if page != "home":
     with st.container(key="account_surface"):
         presentation.style()
@@ -286,7 +306,14 @@ if page != "home":
                     ).fetchone()
                 if notice and notice["value"]:
                     st.info(notice["value"])
-            if page == "signin" and (not store.identity or missing):
+            if temporary:
+                if page != "voice" or not access:
+                    session_lab.onboarding(store)
+                    st.stop()
+                st.caption("Session-only Voice Lab · Your recordings and results stay out of saved history.")
+                portal.link("My session profile", "profile")
+                st.button("Sign out", on_click=portal.signout)
+            elif page == "signin" and (not store.identity or missing):
                 signin.signin_panel(store, auth_ready, bool(missing))
             else:
                 portal.route(store, policy, missing, page, account, auth_ready)
@@ -350,6 +377,7 @@ workspace(
     data={
         "view": st.session_state.get("view") if access else None,
         "access": access,
+        "temporary": temporary,
         "initialPage": page,
         "settings": SETTINGS,
         "study": motor_study,
