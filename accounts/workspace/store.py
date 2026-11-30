@@ -1,13 +1,16 @@
 """Trusted server repository. Every end-user operation resolves the verified identity again."""
 
+import ssl
 import time
 from contextlib import contextmanager
 from hashlib import sha256
 from uuid import UUID
 
 import boto3
+import certifi
 import psycopg
 from botocore.config import Config
+from psycopg.conninfo import conninfo_to_dict
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
@@ -36,11 +39,15 @@ class Store:
 
     @contextmanager
     def tx(self):
+        params = conninfo_to_dict(self.cfg["dsn"])
+        if params.get("sslrootcert") == "system":
+            # Binary libpq can have different OpenSSL defaults from the host Python.
+            params["sslrootcert"] = (
+                ssl.get_default_verify_paths().cafile or certifi.where()
+            )
+        params.update(sslmode="verify-full", connect_timeout=6, client_encoding="UTF8")
         with psycopg.connect(
-            self.cfg["dsn"],
-            sslmode="verify-full",
-            connect_timeout=6,
-            client_encoding="UTF8",
+            **params,
             row_factory=dict_row,
             prepare_threshold=None,
         ) as db:
