@@ -8,6 +8,8 @@ from psycopg import OperationalError
 from . import portal, presentation
 from .store import Store
 
+logger = logging.getLogger(__name__)
+
 
 @st.cache_data(ttl=60, show_spinner=False)
 def account_database_ready():
@@ -15,7 +17,7 @@ def account_database_ready():
     try:
         records = st.secrets.get("records", {})
         if not records.get("dsn"):
-            logging.warning("NeuroVox database check: records.dsn missing")
+            logger.warning("NeuroVox database check: records.dsn missing")
             return False
         with Store(records, None, "").tx():
             return True
@@ -36,15 +38,15 @@ def account_database_ready():
             ),
             "connection failed",
         )
-        logging.warning("NeuroVox database check: %s", reason)
+        logger.warning("NeuroVox database check: %s", reason)
     except (FileNotFoundError, *portal.ERRORS) as exc:
-        logging.warning("NeuroVox database check: %s", type(exc).__name__)
+        logger.warning("NeuroVox database check: %s", type(exc).__name__)
     return False
 
 
 def signin_panel(store, auth_ready, setup_pending):
     waiting = "Patient enrollment is temporarily unavailable."
-    if setup_pending and store.cfg.get("dsn") and account_database_ready():
+    if setup_pending and account_database_ready():
         waiting = "Patient enrollment will open after the consent policy is approved."
     left, right = st.columns([1.07, 1], vertical_alignment="center")
     with left:
