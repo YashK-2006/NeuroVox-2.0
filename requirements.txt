@@ -12,3 +12,4 @@ psycopg[binary]==3.3.2
 boto3==1.42.25
 argon2-cffi==25.1.0
 pyotp==2.9.0
+argon2-cffi-bindings==26.2.0

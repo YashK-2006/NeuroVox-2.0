@@ -11,7 +11,7 @@ from pathlib import Path
 
 import streamlit as st
 
-from accounts import portal
+from accounts import portal, presentation
 
 if "PHASE8_UNLOCK" in os.environ:
     raise RuntimeError("Launch the app with PHASE8_UNLOCK unset.")
@@ -268,7 +268,7 @@ access = bool(
 )
 if page != "home":
     with st.container(key="account_surface"):
-        portal.presentation.style()
+        presentation.style()
         try:
             if account_error and page not in ("terms", "privacy"):
                 raise account_error
