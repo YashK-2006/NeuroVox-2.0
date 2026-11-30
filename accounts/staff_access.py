@@ -32,27 +32,42 @@ def verify(store):
         )
 
 
-def return_to_staff():
+def restore_destination():
+    # The browser may request navigation only to these two named routes.
+    # Both routes perform their own server-side authorization.
+    destinations = {"admin-login", "history"}
+    page = st.query_params.get("page", "")
+    destination = "admin-login" if page in {"admin", "admin-login", "inspect"} else page
     widget = st.components.v2.component(
-        "nv_staff_return",
+        "nv_login_destination",
         html="<span></span>",
         js="""
-    export default function(c){
-      try {
-        sessionStorage.removeItem("nv.mobile.v1");
-        if(c.data.staff && !c.data.signed) sessionStorage.setItem("nv.staff.return","1");
-        if(c.data.signed && sessionStorage.getItem("nv.staff.return")){
-          sessionStorage.removeItem("nv.staff.return");
-          c.setTriggerValue("staffReturn",true);
-        }
-      } catch(e) {}
-    }""",
+        export default function(c){
+          try {
+            sessionStorage.removeItem("nv.mobile.v1");
+            const key="nv.google.destination";
+            if(!c.data.signed){
+              if(c.data.destination) sessionStorage.setItem(key,c.data.destination);
+              else sessionStorage.removeItem(key);
+            }else{
+              const target=sessionStorage.getItem(key);
+              sessionStorage.removeItem(key);
+              if(target) c.setTriggerValue("destination",target);
+            }
+          } catch(e) {}
+        }""",
     )
+
+    def restore():
+        target = st.session_state["nv_destination"].destination
+        if isinstance(target, str) and target in destinations:
+            st.query_params["page"] = target
+
     widget(
-        key="nv_staff_return",
+        key="nv_destination",
         data={
-            "staff": st.query_params.get("page") in ("admin", "admin-login", "inspect"),
+            "destination": destination if destination in destinations else "",
             "signed": getattr(st.user, "is_logged_in", False),
         },
-        on_staffReturn_change=lambda: st.query_params.update({"page": "admin-login"}),
+        on_destination_change=restore,
     )

@@ -109,7 +109,6 @@ def change_admin(db, subject, action):
                 (target, sha256(code.encode()).hexdigest()),
             )
     db.execute("DELETE FROM nv.admin_session WHERE actor=%s", (target,))
-    db.execute("UPDATE nv.sms_attempt SET consumed=true WHERE actor=%s", (target,))
     db.execute(
         "INSERT INTO nv.security_event(resource,action,outcome) VALUES(%s,%s,'completed')",
         (target, "operator_" + action),

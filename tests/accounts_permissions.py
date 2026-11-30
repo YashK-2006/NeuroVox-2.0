@@ -49,7 +49,7 @@ def suite(db):
             (pid, google, str(pid)),
         )
     db.execute(
-        "INSERT INTO nv.admin(account_id,factor_phone,super) VALUES(%s,'+12025550199',true)",
+        "INSERT INTO nv.admin(account_id,super) VALUES(%s,true)",
         (admin,),
     )
     user(a)
@@ -98,6 +98,8 @@ def suite(db):
     user(admin)
     assert scalar("SELECT nv.verify_staff(%s,%s)", (code, operator))
     assert not scalar("SELECT nv.verify_staff(%s,%s)", (code, key()))
+    user(b, operator)
+    assert not scalar("SELECT nv.can('console')")
     user(admin, operator)
     assert scalar("SELECT nv.can('console')") and scalar("SELECT nv.can('super',true)")
     assert scalar("SELECT count(*) FROM nv.patient") == 1

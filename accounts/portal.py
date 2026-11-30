@@ -2,6 +2,7 @@
 
 import base64
 import csv
+import subprocess
 import time
 from io import BytesIO, StringIO
 from pathlib import Path
@@ -567,6 +568,27 @@ def render_media(blob, snap):
     private_component("audio", data)
 
 
+@st.cache_data(ttl=60, show_spinner=False)
+def checkout_revision():
+    """Identify the checkout serving this page, including on Community Cloud."""
+    try:
+        revision = subprocess.run(
+            ["git", "rev-parse", "--verify", "HEAD"],
+            cwd=Path(__file__).resolve().parent,
+            capture_output=True,
+            text=True,
+            timeout=2,
+            check=True,
+        ).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return (
+        revision
+        if len(revision) == 40 and all(c in "0123456789abcdef" for c in revision)
+        else None
+    )
+
+
 def signin_panel(store, auth_ready, setup_pending, administrative=False):
     signed_in = bool(store.identity)
     with st.container(key="signin_panel"), st.container(key="signin_content"):
@@ -611,6 +633,8 @@ def signin_panel(store, auth_ready, setup_pending, administrative=False):
         st.markdown(
             "[Terms & Conditions](?page=terms) · [Privacy & Recordings](?page=privacy)"
         )
+        if revision := checkout_revision():
+            st.caption("Release · " + revision)
 
 
 def route(store, policy, missing, page, account, auth_ready):
