@@ -1,6 +1,7 @@
 """Patient sign-in and live enrollment readiness."""
 
 import logging
+from pathlib import Path
 
 import streamlit as st
 from psycopg import OperationalError
@@ -44,6 +45,28 @@ def account_database_ready():
     return False
 
 
+def local_preview():
+    st.title("Try your microphone", anchor=False)
+    st.write("Record a sustained “ah” or choose a WAV to see its waveform and hear it back. "
+             "Audio stays in this browser tab. Closing the page clears the preview.")
+    preview = st.components.v2.component(
+        "nv_local_preview",
+        html="""<section class="local-preview" aria-label="Voice preview">
+          <button class="mic">Record my voice</button><button class="stop" hidden>Stop recording</button>
+          <label>Choose a WAV <input type="file" accept=".wav,audio/wav"></label>
+          <output aria-live="polite"></output>
+          <canvas hidden width="960" height="170" aria-label="Full audio waveform"></canvas>
+          <audio hidden controls aria-label="Recording playback"></audio>
+          <button class="clear" hidden>Clear preview</button></section>""",
+        css="""button,label{display:inline-block;margin:4px;padding:.65rem;font:inherit}
+          button{min-height:44px;cursor:pointer}input{max-width:100%}
+          output,canvas,audio{display:block;width:100%;margin:.6rem 0}
+          canvas{border-radius:8px} [hidden]{display:none}""",
+        js=Path(__file__).with_name("local_preview.js").read_text(),
+    )
+    preview(key="local_voice_preview")
+
+
 def signin_panel(store, auth_ready, setup_pending):
     waiting = "Patient enrollment is temporarily unavailable."
     if setup_pending and account_database_ready():
@@ -53,8 +76,8 @@ def signin_panel(store, auth_ready, setup_pending):
         presentation.hero()
     with right, st.container(key="signin_card"):
         if store.identity:
-            st.title("Profile setup is pending", anchor=False)
-            st.write("Google has verified your identity. " + waiting)
+            local_preview()
+            st.caption(waiting + " Saved tests and screening require enrollment.")
             st.button("Sign out", on_click=portal.signout)
         else:
             st.title("Sign in to NeuroVox", anchor=False)
