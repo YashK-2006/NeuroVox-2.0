@@ -11,7 +11,7 @@ from pathlib import Path
 
 import streamlit as st
 
-from accounts.workspace import portal, presentation
+from accounts.workspace import portal, presentation, signin
 
 if "PHASE8_UNLOCK" in os.environ:
     raise RuntimeError("Launch the app with PHASE8_UNLOCK unset.")
@@ -286,7 +286,10 @@ if page != "home":
                     ).fetchone()
                 if notice and notice["value"]:
                     st.info(notice["value"])
-            portal.route(store, policy, missing, page, account, auth_ready)
+            if page == "signin" and (not store.identity or missing):
+                signin.signin_panel(store, auth_ready, bool(missing))
+            else:
+                portal.route(store, policy, missing, page, account, auth_ready)
             if (
                 page == "voice"
                 and account

@@ -13,6 +13,7 @@ FILES = {
         "__init__.py",
         "audio.py",
         "portal.py",
+        "signin.py",
         "store.py",
         "private_media.js",
         "patient.py",

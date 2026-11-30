@@ -598,59 +598,6 @@ def checkout_revision():
     )
 
 
-@st.cache_data(ttl=60, show_spinner=False)
-def account_database_ready():
-    """Check the deployed runtime role without loading any patient records."""
-    try:
-        records = st.secrets.get("records", {})
-        if records.get("dsn"):
-            with Store(records, None, "").tx():
-                return True
-    except (FileNotFoundError, *ERRORS):
-        pass
-    return False
-
-
-def signin_panel(store, auth_ready, setup_pending):
-    waiting = "Patient enrollment is temporarily unavailable."
-    if setup_pending and store.cfg.get("dsn") and account_database_ready():
-        waiting = "Patient enrollment will open after the consent policy is approved."
-    left, right = st.columns([1.07, 1], vertical_alignment="center")
-    with left:
-        presentation.hero()
-    with right, st.container(key="signin_card"):
-        if store.identity:
-            st.title("Profile setup is pending", anchor=False)
-            st.write("Google has verified your identity. " + waiting)
-            st.button("Sign out", on_click=signout)
-        else:
-            st.title("Sign in to NeuroVox", anchor=False)
-            st.write("Use your Google account to open your private workspace.")
-            if st.button(
-                "Continue with Google",
-                key="google_login",
-                width="stretch",
-                disabled=not auth_ready,
-            ):
-                with st.spinner("Opening Google…"):
-                    st.login()
-            if not auth_ready:
-                st.info("Google sign-in is temporarily unavailable.")
-            elif setup_pending:
-                st.info(waiting)
-        st.write(
-            "Google handles your password. You decide whether to share your medical history and voice recordings."
-        )
-        st.markdown(
-            "[Privacy & recordings](?page=privacy) · [Terms of use](?page=terms)"
-        )
-        st.write(
-            "Research screening support. A voice test cannot diagnose Parkinson’s."
-        )
-        if revision := checkout_revision():
-            st.write("Release · " + revision)
-
-
 def route(store, policy, missing, page, account, auth_ready):
     if page in ("terms", "privacy"):
         st.markdown(policy[page])
@@ -680,6 +627,8 @@ def route(store, policy, missing, page, account, auth_ready):
             dashboard(store)
         return
     if not store.identity or missing:
+        from .signin import signin_panel
+
         signin_panel(store, auth_ready, bool(missing))
         return
     if (
