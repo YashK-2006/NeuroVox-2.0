@@ -631,9 +631,9 @@ def route(store, policy, missing, page, account, auth_ready):
             dashboard(store)
         return
     if not store.identity or missing:
-        from .signin import signin_panel
+        from .google_gateway import render
 
-        signin_panel(auth_ready)
+        render(auth_ready)
         return
     if (
         account

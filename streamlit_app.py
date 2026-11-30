@@ -9,7 +9,7 @@ from pathlib import Path
 
 import streamlit as st
 
-from accounts.workspace import portal, presentation, signin
+from accounts.workspace import google_gateway, portal, presentation
 
 if "PHASE8_UNLOCK" in os.environ:
     raise RuntimeError("Launch the app with PHASE8_UNLOCK unset.")
@@ -174,7 +174,7 @@ try:
             portal.route(store, policy, missing, page, None, auth_ready)
         st.stop()
     if not store.identity:
-        signin.signin_panel(auth_ready)
+        google_gateway.render(auth_ready)
         st.stop()
     check_lab_access(store)
 except portal.ERRORS as error:
