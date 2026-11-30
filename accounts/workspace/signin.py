@@ -1,6 +1,9 @@
 """Patient sign-in and live enrollment readiness."""
 
+import logging
+
 import streamlit as st
+from psycopg import OperationalError
 
 from . import portal, presentation
 from .store import Store
@@ -11,11 +14,31 @@ def account_database_ready():
     """Check the deployed runtime role without loading any patient records."""
     try:
         records = st.secrets.get("records", {})
-        if records.get("dsn"):
-            with Store(records, None, "").tx():
-                return True
-    except (FileNotFoundError, *portal.ERRORS):
-        pass
+        if not records.get("dsn"):
+            logging.warning("NeuroVox database check: records.dsn missing")
+            return False
+        with Store(records, None, "").tx():
+            return True
+    except OperationalError as exc:
+        message = str(exc).lower()
+        reason = next(
+            (
+                label
+                for fragment, label in (
+                    ("password authentication failed", "credential rejected"),
+                    ("certificate", "TLS certificate verification"),
+                    ("timeout", "connection timeout"),
+                    ("translate host", "hostname resolution"),
+                    ("network is unreachable", "network unreachable"),
+                    ("connection refused", "connection refused"),
+                )
+                if fragment in message
+            ),
+            "connection failed",
+        )
+        logging.warning("NeuroVox database check: %s", reason)
+    except (FileNotFoundError, *portal.ERRORS) as exc:
+        logging.warning("NeuroVox database check: %s", type(exc).__name__)
     return False
 
 
