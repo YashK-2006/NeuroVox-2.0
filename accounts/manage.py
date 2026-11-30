@@ -14,7 +14,7 @@ from botocore.exceptions import BotoCoreError, ClientError
 from psycopg.rows import dict_row
 
 from .policy import documents
-from .store import Setup, Store
+from .workspace.store import Setup, Store
 
 
 def publish(db, settings):
@@ -57,7 +57,7 @@ def publish(db, settings):
 def provision_staff(db, cfg):
     from argon2 import Type, extract_parameters
 
-    from .staff_access import EMAIL, ISSUER, seed
+    from .workspace.staff_access import EMAIL, ISSUER, seed
 
     verifier = cfg.get("initial_password_hash", "")
     try:

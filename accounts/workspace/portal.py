@@ -14,8 +14,8 @@ import streamlit as st
 from botocore.exceptions import BotoCoreError, ClientError
 from psycopg import Error as DatabaseError
 
+from ..policy import DISCLOSURE, documents
 from . import patient, presentation, staff_access
-from .policy import DISCLOSURE, documents
 from .store import Denied, Setup, Store
 
 GOOGLE = "https://accounts.google.com"

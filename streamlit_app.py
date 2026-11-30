@@ -11,7 +11,7 @@ from pathlib import Path
 
 import streamlit as st
 
-from accounts import portal, presentation
+from accounts.workspace import portal, presentation
 
 if "PHASE8_UNLOCK" in os.environ:
     raise RuntimeError("Launch the app with PHASE8_UNLOCK unset.")
@@ -23,7 +23,7 @@ st.set_page_config(
 UI = Path(__file__).parent / "phase9/ui"
 st.html(
     "<style>"
-    + (Path(__file__).parent / "accounts/surfaces.css").read_text()
+    + (Path(__file__).parent / "accounts/workspace/surfaces.css").read_text()
     + "</style>"
 )
 
@@ -51,7 +51,7 @@ def handle_audio():
         return
     import parselmouth
 
-    from accounts.audio import limits, validated
+    from accounts.workspace.audio import limits, validated
     from phase9.acoustics import SETTINGS, Retake, measure, prepare
     from phase9.recording_trace import recording_trace
     from screening.duevoci import analyze_passage

@@ -8,12 +8,11 @@ ROOT = Path(__file__).resolve().parents[1]
 FILES = {
     ".": ["streamlit_app.py", "requirements.txt", ".gitignore"],
     ".streamlit": ["config.toml", "secrets.example.toml"],
-    "accounts": [
+    "accounts": ["__init__.py", "manage.py", "policy.py"],
+    "accounts/workspace": [
         "__init__.py",
         "audio.py",
-        "manage.py",
         "portal.py",
-        "policy.py",
         "store.py",
         "private_media.js",
         "patient.py",
