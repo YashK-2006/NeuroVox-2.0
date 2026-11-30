@@ -14,7 +14,7 @@ import streamlit as st
 from botocore.exceptions import BotoCoreError, ClientError
 from psycopg import Error as DatabaseError
 
-from . import patient, staff_access
+from . import patient, presentation, staff_access
 from .policy import DISCLOSURE, documents
 from .store import Denied, Setup, Store
 
@@ -44,6 +44,7 @@ PAGES = {
     "medical",
     "questionnaire",
     "home",
+    "dashboard",
     "voice",
     "signin",
     "signup",
@@ -75,7 +76,11 @@ def context():
     policy, missing = documents(cfg.get("policy", {}))
     auth = cfg.get("auth", {})
     records = cfg.get("records", {})
-    missing.extend(f"records.{k}" for k in REQUIRED["records"] if not records.get(k))
+    if not records.get("dsn"):
+        missing.append("records.dsn")
+    storage_missing = [
+        k for k in REQUIRED["records"] if k != "dsn" and not records.get(k)
+    ]
     auth_ready = all(auth.get(k) for k in REQUIRED["auth"]) and (
         auth.get("server_metadata_url") == DISCOVERY
         and not auth.get("expose_tokens")
@@ -85,7 +90,7 @@ def context():
         if key in cfg.get("records", {}):
             value = cfg["records"][key]
             if type(value) is not int or value < 1:
-                missing.append("records." + key + " (use a positive integer)")
+                storage_missing.append(key)
     ident = None
     if getattr(st.user, "is_logged_in", False) and auth_ready:
         claims = st.user.to_dict()
@@ -107,7 +112,8 @@ def context():
             "name": claims.get("name", ""),
         }
     store = Store(records, ident, policy["digest"])
-    store.mfa_hash = staff_access.digest(st.session_state.get("mfa_token", ""))
+    store.staff_cfg = cfg.get("staff", {})
+    store.storage_ready = not storage_missing
     if ident and ident["iss"] == GOOGLE:
         ident["expires"] = float(claims["exp"])
         ident["issued"] = int(claims.get("iat", 0))
@@ -141,7 +147,7 @@ def signout():
     try:
         cfg = st.secrets.to_dict()
         store = Store(cfg.get("records", {}), None, "")
-        store.mfa_hash = staff_access.digest(st.session_state.get("mfa_token", ""))
+        store.mfa_hash = staff_access.digest(st.session_state.get("staff_session", ""))
         if store.cfg.get("dsn") and store.mfa_hash:
             with store.tx() as db:
                 db.execute("SELECT nv.logout_sessions()")
@@ -167,6 +173,8 @@ def account_state(store):
 
 
 def current_account(store):
+    if not store.storage_ready:
+        raise Denied("Voice Lab will open when private recording storage is ready.")
     with store.tx() as db:
         store._current(db)
         a = store.account(db)
@@ -198,6 +206,7 @@ def page_name():
 
 
 def consent(store, policy):
+    presentation.step("Consent", 2)
     st.title("Review your recording access")
     st.write(
         "Your sign-in is verified. Review the terms before creating or updating your NeuroVox profile."
@@ -589,52 +598,45 @@ def checkout_revision():
     )
 
 
-def signin_panel(store, auth_ready, setup_pending, administrative=False):
-    signed_in = bool(store.identity)
-    with st.container(key="signin_panel"), st.container(key="signin_content"):
-        if signed_in:
-            st.title("You’re signed in", anchor=False)
+def signin_panel(store, auth_ready, setup_pending):
+    left, right = st.columns([1.07, 1], vertical_alignment="center")
+    with left:
+        presentation.hero()
+    with right, st.container(key="signin_card"):
+        if store.identity:
+            st.title("Profile setup is pending", anchor=False)
             st.write(
-                "Profiles and Voice Lab will open once recording storage and the privacy policy are ready."
+                "Google has verified your identity. Patient enrollment will open when the account database and consent policy are ready."
             )
-            link("Explore NeuroVox", "home")
-            st.button("Sign out of NeuroVox", on_click=signout)
-            return
-
-        st.title(
-            "Administrator sign-in" if administrative else "Sign in to NeuroVox",
-            anchor=False,
-        )
-        if auth_ready:
-            if setup_pending:
-                st.write(
-                    "Google sign-in is available. Profiles and Voice Lab are still being set up."
-                )
-            else:
-                st.write("Use your Google account to continue to Voice Lab.")
+            st.button("Sign out", on_click=signout)
+        else:
+            st.title("Sign in to NeuroVox", anchor=False)
+            st.write("Use your Google account to open your private workspace.")
             if st.button(
                 "Continue with Google",
-                type="primary",
                 key="google_login",
                 width="stretch",
+                disabled=not auth_ready,
             ):
-                st.login()
-        else:
-            st.write(
-                "Google sign-in is temporarily unavailable. You can explore the recording guide and study results from Home."
-            )
-        if administrative:
-            st.caption(
-                "Sign in with the Google account assigned to your administrator role. A second verification step is required."
-            )
-        st.divider()
-        st.markdown("**Who can listen to my recordings?**")
-        st.write(DISCLOSURE)
+                with st.spinner("Opening Google…"):
+                    st.login()
+            if not auth_ready:
+                st.info("Google sign-in is temporarily unavailable.")
+            elif setup_pending:
+                st.info(
+                    "Google sign-in is available. Patient enrollment is awaiting the account database and policy approval."
+                )
+        st.write(
+            "Google handles your password. You decide whether to share your medical history and voice recordings."
+        )
         st.markdown(
-            "[Terms & Conditions](?page=terms) · [Privacy & Recordings](?page=privacy)"
+            "[Privacy & recordings](?page=privacy) · [Terms of use](?page=terms)"
+        )
+        st.write(
+            "Research screening support. A voice test cannot diagnose Parkinson’s."
         )
         if revision := checkout_revision():
-            st.caption("Release · " + revision)
+            st.write("Release · " + revision)
 
 
 def route(store, policy, missing, page, account, auth_ready):
@@ -645,40 +647,19 @@ def route(store, policy, missing, page, account, auth_ready):
         return
     if page == "home":
         return
-    if page in ("admin-login", "admin", "inspect") and (not store.identity or missing):
-        signin_panel(store, auth_ready, bool(missing), True)
-        return
-    if not store.identity or missing:
-        signin_panel(store, auth_ready, bool(missing))
-        return
     if page in ("admin", "admin-login", "inspect"):
-        if not account or store.identity["iss"] != GOOGLE:
-            raise Denied("Administrator access requires an authorized Google account.")
-        with store.tx() as db:
-            offered = db.execute("SELECT nv.offered() AS id").fetchone()["id"]
-            assigned = db.execute(
-                "SELECT FROM nv.admin WHERE account_id=nv.me()"
-            ).fetchone()
-            if not offered and not assigned:
-                db.execute("SELECT nv.event('admin_login',NULL,'denied')")
-        if offered:
-            st.title("Staff invitation", anchor=False)
-            st.write(
-                "An authorized super administrator has invited this account to the review console. Administrator activity is audited."
-            )
-            accept = st.button("Accept staff invitation")
-            decline = st.button("Decline invitation")
-            if accept or decline:
-                with store.tx() as db:
-                    db.execute("SELECT nv.accept_offer(%s,%s)", (offered, accept))
-                st.rerun()
-            return
-        if not assigned:
-            raise Denied("This account does not have administrator access.")
-        if not account["console"] or page == "admin-login":
-            st.title("Administrator verification", anchor=False)
-            st.write("Verify the second factor assigned by your administrator.")
-            staff_access.verify(store)
+        store.identity = None
+        store.mfa_hash = staff_access.digest(st.session_state.get("staff_session", ""))
+        authorized = False
+        if store.mfa_hash and store.cfg.get("dsn"):
+            store.identity = {"iss": staff_access.ISSUER, "sub": staff_access.EMAIL}
+            with store.tx() as db:
+                authorized = db.execute("SELECT nv.can('console') AS ok").fetchone()[
+                    "ok"
+                ]
+        if not authorized or page == "admin-login":
+            store.identity = None
+            staff_access.login(store, bool(store.cfg.get("dsn")))
         elif page == "inspect":
             detail(store, True)
         else:
@@ -686,10 +667,22 @@ def route(store, policy, missing, page, account, auth_ready):
 
             dashboard(store)
         return
+    if not store.identity or missing:
+        signin_panel(store, auth_ready, bool(missing))
+        return
     if (
         account
         and account["accepted"]
-        and page in ("signin", "signup", "voice", "save", "medical", "questionnaire")
+        and page
+        in (
+            "signin",
+            "signup",
+            "voice",
+            "dashboard",
+            "save",
+            "medical",
+            "questionnaire",
+        )
     ):
         if not account["profiled"] or page == "medical":
             patient.profile(store, account)
@@ -698,20 +691,40 @@ def route(store, policy, missing, page, account, auth_ready):
             patient.questionnaire(store)
             return
         if page in ("signin", "signup"):
-            go("voice")
+            go("dashboard")
             st.rerun()
     if (
         page in ("signup", "signin")
         or not account
         or (
-            page in ("save", "voice", "medical", "questionnaire")
+            page in ("save", "voice", "dashboard", "medical", "questionnaire")
             and not account["accepted"]
         )
     ):
         if account and account["accepted"] and page == "signin":
-            go("voice")
+            go("dashboard")
             st.rerun()
         consent(store, policy)
+    elif page == "dashboard":
+        st.title("Your dashboard", anchor=False)
+        st.write("Welcome back, " + account["display_name"] + ".")
+        with store.tx() as db:
+            summary = db.execute(
+                "SELECT count(*) AS recordings,max(saved) AS latest FROM nv.recording WHERE owner=nv.me() AND state='ready'"
+            ).fetchone()
+        st.metric("Saved recordings", summary["recordings"])
+        if summary["latest"]:
+            st.caption("Latest recording · " + str(summary["latest"]))
+        else:
+            st.info("No saved recordings yet. Open Voice Lab to start your first test.")
+        for label, dest in (
+            ("Open Voice Lab", "voice"),
+            ("My recordings", "history"),
+            ("Compare two takes", "compare"),
+            ("Review my profile", "profile"),
+        ):
+            link(label, dest)
+        st.button("Sign out", on_click=signout)
     elif page == "profile":
         st.title("Profile")
         st.caption("Patient ID · " + str(account["id"]))
@@ -722,6 +735,16 @@ def route(store, policy, missing, page, account, auth_ready):
         link("Medical profile", "medical")
         link("Update symptom questionnaire", "questionnaire")
         patient.request_form(store)
+        with st.expander("Withdraw consent"):
+            st.write(
+                "Withdrawal closes your account access and opens a deletion review. Saved recordings are removed from active playback. Provider backup retention still applies."
+            )
+            check = st.checkbox("I want to withdraw my consent and close access")
+            if st.button("Withdraw consent", disabled=not check) and check:
+                with store.tx() as db:
+                    db.execute("SELECT nv.withdraw_consent()")
+                signout()
+                st.rerun()
         st.caption("Last accepted policy version: " + str(account["accepted_version"]))
         with st.form("profile"):
             name = st.text_input(

@@ -52,6 +52,22 @@ def suite(db):
         "INSERT INTO nv.admin(account_id,super) VALUES(%s,true)",
         (admin,),
     )
+    db.execute(
+        "UPDATE nv.account SET issuer='urn:neurovox:staff',subject='major.parkinsons@gmail.com',email='major.parkinsons@gmail.com' WHERE id=%s",
+        (admin,),
+    )
+    db.execute(
+        "INSERT INTO nv.console_owner(actor,password_hash) VALUES(%s,%s)",
+        (admin, "$argon2id$fixture"),
+    )
+
+    def staff(proof=""):
+        db.execute("SET LOCAL ROLE nv_runtime")
+        db.execute(
+            "SELECT set_config('nv.issuer','urn:neurovox:staff',true),set_config('nv.subject','major.parkinsons@gmail.com',true),set_config('nv.mfa',%s,true)",
+            (proof,),
+        )
+
     user(a)
     assert scalar("SELECT nv.me()") == a and not scalar("SELECT nv.is_admin()")
     assert not scalar("SELECT nv.can('super',true)")
@@ -91,16 +107,21 @@ def suite(db):
     assert not scalar("SELECT nv.can('console')")
     assert not db.execute("SELECT FROM nv.patient WHERE account_id=%s", (a,)).fetchall()
     assert scalar("SELECT to_regprocedure('nv.begin_sms(uuid,text,text,text)') IS NULL")
-    assert not scalar("SELECT nv.verify_staff(%s,%s)", (key(), operator))
-    code = key()
-    db.execute("RESET ROLE")
-    db.execute("INSERT INTO nv.staff_code(actor,digest) VALUES(%s,%s)", (admin, code))
-    user(admin)
-    assert scalar("SELECT nv.verify_staff(%s,%s)", (code, operator))
-    assert not scalar("SELECT nv.verify_staff(%s,%s)", (code, key()))
+    assert scalar("SELECT to_regprocedure('nv.invite(uuid,text,text[])') IS NULL")
+    assert not scalar(
+        "SELECT has_function_privilege(current_user,'nv.admin_change(uuid,text,boolean,text,text[])','EXECUTE')"
+    )
+    staff()
+    tick = scalar("SELECT floor(extract(epoch FROM now())/30)::bigint")
+    assert not scalar("SELECT nv.console_result(false,NULL,NULL,NULL)")
+    assert not scalar("SELECT nv.console_result(true,%s,%s,NULL)", (tick, operator))
+    assert scalar(
+        "SELECT nv.console_result(true,%s,%s,%s)", (tick, operator, "$argon2id$rotated")
+    )
+    assert not scalar("SELECT nv.console_result(true,%s,%s,NULL)", (tick, key()))
     user(b, operator)
     assert not scalar("SELECT nv.can('console')")
-    user(admin, operator)
+    staff(operator)
     assert scalar("SELECT nv.can('console')") and scalar("SELECT nv.can('super',true)")
     assert scalar("SELECT count(*) FROM nv.patient") == 1
     assert (
@@ -122,13 +143,13 @@ def suite(db):
         "UPDATE nv.admin_session SET issued=now()-interval '6 minutes' WHERE actor=%s",
         (admin,),
     )
-    user(admin, operator)
+    staff(operator)
     assert scalar("SELECT nv.can('console')") and not scalar(
         "SELECT nv.can('super',true)"
     )
     db.execute("RESET ROLE")
-    db.execute("DELETE FROM nv.admin WHERE account_id=%s", (admin,))
-    user(admin, operator)
+    db.execute("DELETE FROM nv.admin_session WHERE actor=%s", (admin,))
+    staff(operator)
     assert (
         not scalar("SELECT nv.can('console')")
         and not db.execute(

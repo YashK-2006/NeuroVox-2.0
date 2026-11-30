@@ -37,7 +37,7 @@ python3.12 -m venv .venv-phase9
 env -u PHASE8_UNLOCK .venv-phase9/bin/streamlit run streamlit_app.py --server.address=127.0.0.1 --server.port=8541
 ```
 
-Open `http://localhost:8541`. Without secrets Home, Recording Guide, Study Results and both operator-incomplete policy drafts remain readable. Google sign-in requires the Google authentication settings. Profile creation and Voice Lab also require the recording store and published policy. Use the root requirements on Cloud. The audio and PostgreSQL packages use binary wheels on supported Python 3.12 Linux platforms. No database server or system audio-capture daemon runs on the app host.
+Open `http://localhost:8541`. Without secrets Home, Recording Guide, Study Results and both operator-incomplete policy drafts remain readable. Google sign-in requires the Google authentication settings. Profile creation requires the database and published policy. Opening Voice Lab additionally requires private storage configuration. Use the root requirements on Cloud. The audio and PostgreSQL packages use binary wheels on supported Python 3.12 Linux platforms. No database server or system audio-capture daemon runs on the app host.
 
 To change either policy or its deployment-specific facts, assign a new version and effective date, review the documents, run `activate-policy` and update the app’s configuration. Writes stop during a policy mismatch. Existing accepted versions remain in the database. Owners can still manage their existing takes. Never silently edit a previously activated version.
 
@@ -49,31 +49,11 @@ The research checkout also contains historical experiment files. Create an allow
 python3.12 scripts/package_cloud.py ../neurovox-cloud-release
 ```
 
-For the first release from the repository root, publish the clean tree to a dedicated branch in the same GitHub repository. Use an empty destination for each build. For a subsequent release, fast-forward the existing release branch from its latest commit and copy in the newly packaged tree, reviewing removed or changed files.
+The existing Community Cloud deployment tracks **YashK-2006/NeuroVox-2.0**, branch **main**, entry **streamlit_app.py**, Python **3.12**. Changes pushed to that branch trigger redeployment. Save production settings in App settings → Secrets using the hosted redirect. Verify the revision printed on the public sign-in page. PostgreSQL migrations run separately under the private operator identity.
 
-```sh
-repo_remote=$(git remote get-url origin)
-git -C ../neurovox-cloud-release init -b streamlit-cloud
-git -C ../neurovox-cloud-release add .
-git -C ../neurovox-cloud-release commit -m "Deploy NeuroVox recording workspace"
-git -C ../neurovox-cloud-release remote add origin "$repo_remote"
-git -C ../neurovox-cloud-release push -u origin streamlit-cloud
-```
+## Exclusive console provisioning
 
-In Streamlit Community Cloud select repository **YashK-2006/NeuroVox-2.0**, branch **streamlit-cloud**, entry **streamlit_app.py**, Python **3.12**. For the existing hostname, confirm the app actually targets this branch before rolling it out. If the deployment must be recreated to change its source, coordinate the cutover with the owner. Paste the populated TOML in **App settings → Secrets** with the **hosted** redirect URI. Reboot and test at the actual HTTPS hostname. A changed hostname requires updating Google and Streamlit. The shared secret and both external stores must survive redeploys. Keep private raw audio out of Git, public static assets, telemetry and screenshots.
-
-## 4. First administrator and revocation
-
-The intended administrator must Google-sign in, accept the policy and create a profile. In Profile they can see their verified Google subject. In the trusted operator console confirm the intended person and the database row’s verified Google identity and subject before granting anything. Use the subject from the approved identity. An email, display name or signup order alone is insufficient.
-
-```sh
-read -r NV_ADMIN_SUBJECT
-.venv-phase9/bin/python -m accounts.manage grant-admin --subject "$NV_ADMIN_SUBJECT"
-# To revoke
-.venv-phase9/bin/python -m accounts.manage revoke-admin --subject "$NV_ADMIN_SUBJECT"
-```
-
-Refresh the account menu. Opening an admin list fetches at most 21 metadata rows for a 20-item page. A detail request and a playback request reauthorize against PostgreSQL. Audit entries record the actor, recording, UTC timestamp, request type and authorization outcome. To inspect aggregate events privately, run `SELECT kind,outcome,count(*) FROM nv.access_event GROUP BY kind,outcome;` as the operator. Playback authorization alone cannot establish how long anyone listened.
+Use the approved application-specific temporary password and an independently enrolled authenticator app. Store the TOTP seed privately in `staff.totp_secret` (at least 160 bits, base32). Generate the temporary hash offline with `python -c 'from getpass import getpass; from argon2 import PasswordHasher; print(PasswordHasher().hash(getpass()))'` and store the resulting verifier as `staff.initial_password_hash` only in private operator configuration. Apply migrations, then run `python -m accounts.manage provision-staff` with the operator connection. This idempotent command binds exactly major.parkinsons@gmail.com to the dedicated console identity. Google patient accounts cannot open a staff session. Initial login requires password rotation and a current six-digit authenticator code. Keep the authenticator seed out of Git. Revoke active staff access offline by deleting its rows from `nv.admin_session`. Changing a compromised authenticator requires replacing the seed and revoking sessions. Never supply a patient password to staff.
 
 ## 5. Recovery, limits and deletion
 
@@ -115,7 +95,6 @@ Local evidence includes anonymous route checks, responsive keyboard navigation, 
 
 Apply all migrations in numeric order on a new database. For an existing installation start at the first unapplied migration. Activate a **new** policy version before collecting medical information. A user consents to saving tests at Voice Lab entry. Validated audio is saved after processing; the same operation ID is used on retry. Reconcile abandoned objects and pending metadata using the existing operator job. No research audio enters personal accounts.
 
-Use the offline command `python -m accounts.manage grant-super --subject VERIFIED_GOOGLE_SUBJECT` for an explicitly approved, already enrolled Google account. Provision eight independently generated 128-bit lowercase hex codes from a private password manager, delivered separately to the verified staff member. The hidden operator prompt accepts them space-separated. The database stores only hashes. For existing or newly invited administrators use `issue-codes --subject VERIFIED_GOOGLE_SUBJECT`. Reissuing invalidates earlier codes and proofs. A real staff member signs in at `/?page=admin-login`. Apply granular permissions through Administrator Management. Role changes and revocations invalidate previous step-up proofs. A staff proof lasts 20 minutes; sensitive actions require verification in the preceding five minutes. A Google session alone has no administrative privileges. OTP provider sign-in failures that happen before the callback are visible to the identity provider, not the application.
 
 Authorized individual WAV downloads are temporary S3 bearer links valid for 60 seconds. Files already delivered cannot be recalled. WAV playback and CSV/PDF report delivery use the authorized Streamlit connection.
 
@@ -124,6 +103,5 @@ The operator must approve disclosures, contact and grievance handling, retention
 
 Optional `policy.retention_options_days` lists the actual day counts approved by the operator. Activation chooses the shortest approved period by default. Super administrators may select another published period for future takes. Each new recording stores its expiry. PostgreSQL prevents new user and staff playback after expiry. Run the operator reconcile command on a scheduled worker to complete private-object deletion. Database and bucket backup windows follow the configured providers. Existing recordings keep the consent and expiry that applied when saved.
 
-To invite a verified Google account without immediately assigning privileges, choose **Invite administrator** under Administrator Management. The invitation is delivered in-app at `/?page=admin-login`, bound to the account ID and valid for 48 hours. No email is sent.
 
-Patients and administrators both start with Google. The login page displays the Git revision of the running checkout when available. Deployments need no SMS service credentials. The operator must approve the non-SMS staff factor before issuing codes. With no enrolled codes, staff verification remains closed and patient signup remains independent of staff provisioning. Migration 010 invalidates legacy authentication sessions and keeps account, recording, consent and audit rows; historical phone-only accounts require a verified operator-assisted identity recovery before they can sign in with Google. Never merge them by matching contact details alone.
+The Google sign-in button uses Google's unmodified [FirebaseUI sign-in mark](https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg). The patient login ribbon is a decorative illustration. Registration requires the account database and an active policy. Voice Lab additionally requires private audio storage.

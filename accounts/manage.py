@@ -5,7 +5,6 @@ import os
 import sys
 import tomllib
 from datetime import UTC, datetime, timedelta
-from getpass import getpass
 from hashlib import sha256
 from pathlib import Path
 from uuid import UUID
@@ -55,65 +54,44 @@ def publish(db, settings):
     print("Active policy digest", policy["digest"])
 
 
-def change_admin(db, subject, action):
+def provision_staff(db, cfg):
+    from argon2 import Type, extract_parameters
+
+    from .staff_access import EMAIL, ISSUER, seed
+
+    verifier = cfg.get("initial_password_hash", "")
+    try:
+        params = extract_parameters(verifier)
+    except ValueError:
+        raise Setup(
+            "Supply a private Argon2id hash of the approved temporary application password."
+        ) from None
+    if (
+        not seed(cfg)
+        or params.type != Type.ID
+        or params.memory_cost < 19456
+        or params.time_cost < 2
+    ):
+        raise Setup(
+            "A strong Argon2id verifier and a privately enrolled authenticator seed are required."
+        )
     db.execute("SELECT pg_advisory_xact_lock(1062734)")
     row = db.execute(
-        """SELECT id FROM nv.account WHERE issuer='https://accounts.google.com'
-                       AND subject=%s AND active FOR UPDATE""",
-        (subject,),
+        """INSERT INTO nv.account(issuer,subject,email,display_name) VALUES(%s,%s,%s,'NeuroVox operator')
+                     ON CONFLICT(issuer,subject) DO UPDATE SET email=excluded.email RETURNING id""",
+        (ISSUER, EMAIL, EMAIL),
     ).fetchone()
-    if not row:
-        raise Setup("No active account matches this verified Google subject.")
-    target = row["id"]
-    if action == "revoke-admin":
-        if (
-            db.execute(
-                "SELECT FROM nv.admin WHERE account_id=%s AND super", (target,)
-            ).fetchone()
-            and not db.execute(
-                "SELECT FROM nv.admin a JOIN nv.account u ON u.id=a.account_id WHERE a.super AND u.active AND a.account_id<>%s",
-                (target,),
-            ).fetchone()
-        ):
-            raise Setup(
-                "Provision another active super administrator before removing this role."
-            )
-        db.execute("DELETE FROM nv.admin WHERE account_id=%s", (target,))
-    else:
-        if action != "issue-codes":
-            db.execute(
-                """INSERT INTO nv.admin(account_id,super) VALUES(%s,%s)
-                        ON CONFLICT(account_id) DO UPDATE SET super=nv.admin.super OR excluded.super""",
-                (target, action == "grant-super"),
-            )
-        if not db.execute(
-            "SELECT FROM nv.admin WHERE account_id=%s", (target,)
-        ).fetchone():
-            raise Setup("Staff access must already be assigned.")
-        # Obtain a separately delivered high-entropy batch, never print or store plaintext.
-        codes = getpass(
-            "Paste eight distinct 32-character hex codes from the staff member’s private password manager (space-separated, hidden): "
-        ).split()
-        if (
-            len(set(codes)) != 8
-            or len(codes) != 8
-            or not all(
-                len(c) == 32 and all(x in "0123456789abcdef" for x in c) for c in codes
-            )
-        ):
-            raise Setup("Use eight independently generated 128-bit codes.")
-        db.execute("DELETE FROM nv.staff_code WHERE actor=%s", (target,))
-        for code in codes:
-            db.execute(
-                "INSERT INTO nv.staff_code(actor,digest) VALUES(%s,%s)",
-                (target, sha256(code.encode()).hexdigest()),
-            )
-    db.execute("DELETE FROM nv.admin_session WHERE actor=%s", (target,))
     db.execute(
-        "INSERT INTO nv.security_event(resource,action,outcome) VALUES(%s,%s,'completed')",
-        (target, "operator_" + action),
+        "INSERT INTO nv.admin(account_id,super) VALUES(%s,true) ON CONFLICT DO NOTHING",
+        (row["id"],),
     )
-    print("Role updated. Existing administrator proofs invalidated.")
+    db.execute(
+        "INSERT INTO nv.console_owner(actor,password_hash) VALUES(%s,%s) ON CONFLICT DO NOTHING",
+        (row["id"], verifier),
+    )
+    print(
+        "Exclusive console identity provisioned. Existing password rotation is preserved."
+    )
 
 
 def present_and_valid(client, obj, row):
@@ -258,8 +236,7 @@ def main():
     commands.add_parser("migrate")
     commands.add_parser("check-runtime")
     commands.add_parser("activate-policy")
-    for name in ("grant-admin", "grant-super", "revoke-admin", "issue-codes"):
-        commands.add_parser(name).add_argument("--subject", required=True)
+    commands.add_parser("provision-staff")
     commands.add_parser("reconcile").add_argument("--apply", action="store_true")
     args = parser.parse_args()
     try:
@@ -274,6 +251,16 @@ def main():
             return
         with args.secrets.open("rb") as f:
             cfg = tomllib.load(f)
+        if args.command == "provision-staff":
+            if not os.environ.get("NV_OPERATOR_DSN"):
+                raise Setup("Set NV_OPERATOR_DSN in the operator shell.")
+            with psycopg.connect(
+                os.environ["NV_OPERATOR_DSN"],
+                sslmode="verify-full",
+                row_factory=dict_row,
+            ) as db:
+                provision_staff(db, cfg.get("staff", {}))
+            return
         store = Store(cfg["records"], None, documents(cfg["policy"])[0]["digest"])
         if args.command == "check-runtime":
             with store.tx() as db:
@@ -294,19 +281,21 @@ def main():
             else:
                 with db.transaction():
                     if args.command == "activate-policy":
-                        db.execute(
-                            """INSERT INTO nv.storage_binding(bucket,aws_owner,region)
-                                  VALUES(%s,%s,%s) ON CONFLICT DO NOTHING""",
-                            (
-                                store.cfg["bucket"],
-                                str(store.cfg["bucket_owner"]),
-                                store.cfg["region"],
-                            ),
-                        )
-                        store.check_binding(db)
+                        if all(
+                            store.cfg.get(k)
+                            for k in ("bucket", "bucket_owner", "region")
+                        ):
+                            db.execute(
+                                """INSERT INTO nv.storage_binding(bucket,aws_owner,region)
+                                      VALUES(%s,%s,%s) ON CONFLICT DO NOTHING""",
+                                (
+                                    store.cfg["bucket"],
+                                    str(store.cfg["bucket_owner"]),
+                                    store.cfg["region"],
+                                ),
+                            )
+                            store.check_binding(db)
                         publish(db, cfg["policy"])
-                    else:
-                        change_admin(db, args.subject, args.command)
     except FileNotFoundError:
         sys.exit(
             f"Configuration file missing: {args.secrets}. Populate it using .streamlit/secrets.example.toml."

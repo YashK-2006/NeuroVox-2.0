@@ -24,7 +24,7 @@ SECTIONS = {
     "Voice Recordings": "recordings",
     "Analytics and Reports": "reports",
     "Notifications": "patients",
-    "Administrator Management": "super",
+    "Account security": "super",
     "Audit Logs": "audit",
     "System Health": "console",
     "Application Settings": "super",
@@ -190,7 +190,7 @@ def patients(store, section):
         status = a.selectbox("Account status", ["Any", "Active", "Suspended"])
         screened = b.selectbox("Questionnaire", ["Any", "Complete", "Incomplete"])
     offset = page_controls("patients")
-    parts = ["true"]
+    parts = ["a.issuer <> 'urn:neurovox:staff'"]
     args = []
     if search:
         parts.append(
@@ -254,7 +254,7 @@ def patients(store, section):
         )
         profile = db.execute(
             """SELECT a.id,a.email,nv.patient_phone(a.id) AS mobile,a.created,a.last_active,p.full_name,p.age,p.gender,p.language,p.medical
-              FROM nv.account a LEFT JOIN nv.patient p ON p.account_id=a.id WHERE a.id=%s""",
+              FROM nv.account a LEFT JOIN nv.patient p ON p.account_id=a.id WHERE a.id=%s AND a.issuer <> 'urn:neurovox:staff'""",
             (target,),
         ).fetchone()
         questions = db.execute(
@@ -399,56 +399,25 @@ def patients(store, section):
 
 
 def management(store):
-    with store.tx() as db:
-        require(db, "super")
-        rows = db.execute("SELECT * FROM nv.role_list()").fetchall()
-    grid(rows)
-    with st.form("access_change"):
-        target = st.text_input("Verified account ID")
+    st.write(
+        "Staff access is restricted to the provisioned operator. Re-verification is required for account changes."
+    )
+    with st.form("patient_status"):
+        identifier = st.text_input("Patient ID")
         action = st.selectbox(
-            "Action",
-            [
-                "Invite administrator",
-                "administrator",
-                "super",
-                "revoke",
-                "sessions",
-                "Suspend account",
-                "Reactivate account",
-            ],
+            "Patient account action", ["Suspend", "Reactivate", "Revoke sessions"]
         )
-        caps = st.multiselect(
-            "Permissions",
-            ["patients", "recordings", "reports", "audit", "export", "delete"],
-        )
-        check = st.checkbox("I confirm this account and access change.")
+        confirm = st.checkbox("Confirm this patient and action")
         submit = st.form_submit_button("Apply change")
-    if submit:
-        if not check:
-            raise Denied("Confirm the change first.")
+    if submit and confirm:
         try:
-            target = UUID(target)
+            target = UUID(identifier)
         except ValueError:
             raise Denied("Enter a valid patient ID.") from None
         with store.tx() as db:
             require(db, "super", True)
-            if action == "Invite administrator":
-                db.execute("SELECT nv.invite(%s,%s,%s)", (target, None, caps))
-                st.success(
-                    "Invitation created for the verified account. It is available on the staff sign-in page for 48 hours."
-                )
-                return
-            db.execute(
-                "SELECT nv.admin_change(%s,%s,%s,%s,%s)",
-                (
-                    target,
-                    "active" if action.endswith("account") else action,
-                    action == "Reactivate account",
-                    None,
-                    caps,
-                ),
-            )
-        st.rerun()
+            db.execute("SELECT nv.console_patient_action(%s,%s)", (target, action))
+        st.success("Patient account updated.")
 
 
 def dashboard(store):
@@ -464,6 +433,17 @@ def dashboard(store):
     choices = [s for s, cap in SECTIONS.items() if cap in caps]
     with st.sidebar:
         st.title("NeuroVox staff", anchor=False)
+        clock = st.components.v2.component(
+            "nv_staff_clock",
+            html='<span role="timer"></span><div role="status"></div>',
+            js="""export default function(c){const node=c.parentElement.querySelector('[role=timer]'),note=node.nextElementSibling;
+            function update(){const left=Math.max(0,Math.ceil(c.data-Date.now()/1000));
+            node.textContent='Session expires in '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
+            const warning=left===0?'Session expired. Verify again to continue.':left<=120?'Session ending soon. Verify again to extend it.':'';
+            if(note.textContent!==warning)note.textContent=warning}
+            update();const timer=setInterval(update,1000);return ()=>clearInterval(timer)}""",
+        )
+        clock(key="console_clock", data=st.session_state.get("staff_until", 0))
         section = st.radio("Workspace", choices)
         portal.link("Verify again", "admin-login")
         st.button("Logout", on_click=portal.signout)
@@ -478,7 +458,7 @@ def dashboard(store):
         patients(store, section)
     elif section == "Voice Recordings":
         portal.library(store, True)
-    elif section == "Administrator Management":
+    elif section == "Account security":
         management(store)
     elif section == "Test Results":
         offset = page_controls("tests")

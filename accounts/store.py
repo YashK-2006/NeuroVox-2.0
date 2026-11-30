@@ -75,7 +75,10 @@ class Store:
                     ]
                 ):
                     raise Denied("This session has ended. Sign out and sign in again.")
-                if identity["iss"] != "https://accounts.google.com":
+                if identity["iss"] not in (
+                    "https://accounts.google.com",
+                    "urn:neurovox:staff",
+                ):
                     raise Denied("Sign in with Google.")
             yield db
 
@@ -150,6 +153,18 @@ class Store:
             )
 
     def s3(self):
+        if not all(
+            self.cfg.get(k)
+            for k in (
+                "region",
+                "bucket",
+                "bucket_owner",
+                "iam_arn",
+                "access_key_id",
+                "secret_access_key",
+            )
+        ):
+            raise Setup("Private recording storage is awaiting configuration.")
         with self.tx() as db:
             self.check_binding(db)
         cfg = self.cfg

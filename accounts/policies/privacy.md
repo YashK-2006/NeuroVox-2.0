@@ -14,6 +14,6 @@ You can reopen, compare, rename and delete your saved takes. Authorized administ
 
 A deleted take leaves an internal account and save-operation identifier so that retrying the original Save cannot restore it. Administrator audit events retain internal identifiers according to the audit schedule above. Contact the operator to request account closure or a review of retained information.
 
-Staff use Google and an independently issued, single-use access code for administrator verification.
+The designated reviewer signs in separately with an application password and a non-SMS authenticator.
 
 Your profile, optional medical history and versioned symptom responses are stored in PostgreSQL for screening and review after you consent. Selecting “Start a saved voice test” and agreeing authorizes storage of each completed test in that session, including quality failures. If saving fails, an incomplete record may remain pending recovery. Authorized patient reviewers may inspect these records, document follow-up and address your correction, access or deletion requests. Reports describe research outputs. Staff roles control each individual WAV download, identifiable report and deletion. Download links expire after 60 seconds. A file already delivered cannot be recalled. Prior recording consents that did not disclose downloads do not authorize an individual WAV download. Profile and symptom information are excluded from model training.

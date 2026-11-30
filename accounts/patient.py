@@ -5,6 +5,7 @@ from uuid import uuid4
 import streamlit as st
 from psycopg.types.json import Jsonb
 
+from .presentation import step
 from .store import Denied
 
 VERSION = "symptoms-1"
@@ -41,36 +42,59 @@ def profile(store, account):
             db.execute("SELECT * FROM nv.patient WHERE account_id=nv.me()").fetchone()
             or {}
         )
-        phone = db.execute("SELECT nv.own_phone() AS phone").fetchone()["phone"]
+        draft = db.execute(
+            "SELECT * FROM nv.personal_draft WHERE owner=nv.me()"
+        ).fetchone()
         prefs = db.execute(
             "SELECT value FROM nv.setting WHERE name='languages'"
         ).fetchone()
-    st.title("Your medical profile", anchor=False)
     st.caption(f"Patient ID · {account['id']}")
-    if phone:
-        st.text(phone)
     if account["email"]:
         st.text(account["email"])
+    if not draft:
+        step("Personal details", 3)
+        st.title("Your personal details", anchor=False)
+        with st.form("personal_details"):
+            name = st.text_input(
+                "Full name",
+                row.get("full_name", account["display_name"]),
+                max_chars=120,
+            )
+            age = st.number_input(
+                "Age in years (optional)",
+                min_value=18,
+                max_value=120,
+                value=row.get("age"),
+                step=1,
+            )
+            gender = st.text_input("Gender", row.get("gender", DECLINE), max_chars=80)
+            language = st.text_input(
+                "Preferred language", row.get("language", DECLINE), max_chars=80
+            )
+            if prefs:
+                st.caption("Supported contact languages · " + prefs["value"])
+            submit = st.form_submit_button("Save and continue")
+        if submit:
+            if not name.strip():
+                raise Denied("Enter your full name.")
+            with store.tx() as db:
+                store._current(db)
+                db.execute(
+                    """INSERT INTO nv.personal_draft VALUES(nv.me(),%s,%s,%s,%s) ON CONFLICT(owner) DO UPDATE SET
+                full_name=excluded.full_name,age=excluded.age,gender=excluded.gender,language=excluded.language""",
+                    (name.strip(), age, gender, language),
+                )
+            st.rerun()
+        return
+    name, age, gender, language = (
+        draft[k] for k in ("full_name", "age", "gender", "language")
+    )
+    step("Medical history", 4)
+    st.title("Your medical history", anchor=False)
     st.write(
-        "You choose which medical details to share. Authorized reviewers can read this history alongside your questionnaire and saved tests."
+        "These answers are optional. The authorized reviewer can read the details you share."
     )
     with st.form("medical_profile"):
-        name = st.text_input(
-            "Full name", row.get("full_name", account["display_name"]), max_chars=120
-        )
-        age = st.number_input(
-            "Age in years (optional)",
-            min_value=18,
-            max_value=120,
-            value=row.get("age"),
-            step=1,
-        )
-        gender = st.text_input("Gender", row.get("gender", DECLINE), max_chars=80)
-        language = st.text_input(
-            "Preferred language", row.get("language", DECLINE), max_chars=80
-        )
-        if prefs:
-            st.caption("Supported contact languages · " + prefs["value"])
         values = {
             k: st.text_input(
                 label + " (optional)",
@@ -102,11 +126,13 @@ def profile(store, account):
                     store.digest,
                 ),
             )
+            db.execute("DELETE FROM nv.personal_draft WHERE owner=nv.me()")
         st.query_params["page"] = "questionnaire"
         st.rerun()
 
 
 def questionnaire(store):
+    step("Screening questionnaire", 5)
     st.title("Your symptom questionnaire", anchor=False)
     st.write(
         "During the past four weeks, how much have you noticed each change? These answers describe your experience and do not diagnose Parkinson’s."
@@ -157,7 +183,7 @@ def questionnaire(store):
                 (version, Jsonb(values), store.digest, op),
             )
         st.session_state.pop("questionnaire_operation", None)
-        st.query_params["page"] = "voice"
+        st.query_params["page"] = "dashboard"
         st.rerun()
 
 

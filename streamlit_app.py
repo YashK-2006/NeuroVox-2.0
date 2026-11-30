@@ -9,16 +9,9 @@ from datetime import UTC, datetime
 from hashlib import sha256
 from pathlib import Path
 
-import parselmouth
 import streamlit as st
 
 from accounts import portal
-from accounts.audio import limits, validated
-from phase9.acoustics import SETTINGS, Retake, measure, prepare
-from phase9.recording_trace import recording_trace
-from phase9.study import screening_tables, study_rows
-from screening.duevoci import analyze_passage
-from screening.figshare_inference import classify, classify_bigvsan
 
 if "PHASE8_UNLOCK" in os.environ:
     raise RuntimeError("Launch the app with PHASE8_UNLOCK unset.")
@@ -28,50 +21,10 @@ st.set_page_config(
     initial_sidebar_state="auto",
 )
 UI = Path(__file__).parent / "phase9/ui"
-st.html("""<style>
-@font-face{font-family:Inter;src:url("app/static/neurovox/inter.woff2") format("woff2");font-weight:100 900;font-display:swap}
-[data-testid="stHeader"],[data-testid="stToolbar"],#MainMenu,footer{display:none!important}
-[data-testid="stAppViewContainer"],.stApp{background:#f1f1f1;color-scheme:light}
-[data-testid="stMainBlockContainer"]{width:100%;max-width:none;padding:0;}
-.st-key-account_surface{max-width:62rem;margin:auto;padding:clamp(1rem,4vw,3.5rem);}
-
-body:has([data-testid="stSidebar"]) [data-testid="stHeader"]{display:block!important;background:transparent;pointer-events:none}
-body:has([data-testid="stSidebar"]) [data-testid="stHeader"] button{pointer-events:auto}
-.st-key-account_surface button:focus-visible{outline:3px solid #956111;outline-offset:3px}
-/* The recording photograph is editorial. The form and its native OAuth button
-   remain first in reading order at every viewport width. */
-.st-key-account_surface:has(.st-key-signin_panel){max-width:74rem;padding:clamp(1rem,4vw,3.5rem);}
-.st-key-signin_panel{
-  position:relative;isolation:isolate;overflow:hidden;border-radius:1.5rem;
-  border:1px solid #d9d6d1;background:#fff;color:#1f1f1f;
-}
-.st-key-signin_panel::after{
-  content:"";position:absolute;inset:0 0 0 55%;z-index:-1;
-  background:#c5b197 url("app/static/neurovox/mobile.webp") center/cover no-repeat;
-}
-.st-key-signin_content{width:55%;padding:clamp(1.5rem,4.5vw,4rem);gap:.85rem}
-.st-key-signin_content h1{font-family:Inter,Arial,sans-serif;font-size:clamp(2.5rem,4.4vw,4rem);
-  letter-spacing:-.06em;line-height:1.04;font-weight:600;text-wrap:balance}
-.st-key-signin_content p{line-height:1.55}
-.st-key-signin_content hr{margin:.75rem 0 .25rem;border-color:#dedbd6}
-.st-key-google_login button{min-height:3.2rem;border-radius:2rem}
-.st-key-signin_content a{color:#483a29;text-underline-offset:.18em}
-@media(max-width:700px){
- .st-key-signin_content{width:100%;padding:1.5rem}
- .st-key-signin_panel::after{display:none}
-}
-</style>""")
-workspace = st.components.v2.component(
-    "neurovox_workspace",
-    html=(UI / "workspace.html")
-    .read_text()
-    .replace("<!-- PROJECT STORY -->", (UI / "home.html").read_text())
-    .replace("<!-- PASSAGE GUIDE -->", (UI / "passage_guide.html").read_text())
-    .replace("<!-- MODEL PANEL -->", (UI / "figshare_panel.html").read_text()),
-    css=(UI / "workspace.css").read_text()
-    + (UI / "editorial.css").read_text()
-    + (UI / "journey.css").read_text(),
-    js=(UI / "journey.js").read_text() + "\n" + (UI / "workspace.js").read_text(),
+st.html(
+    "<style>"
+    + (Path(__file__).parent / "accounts/surfaces.css").read_text()
+    + "</style>"
 )
 
 
@@ -96,6 +49,14 @@ def handle_audio():
     except portal.ERRORS:
         portal.go("signin")
         return
+    import parselmouth
+
+    from accounts.audio import limits, validated
+    from phase9.acoustics import SETTINGS, Retake, measure, prepare
+    from phase9.recording_trace import recording_trace
+    from screening.duevoci import analyze_passage
+    from screening.figshare_inference import classify, classify_bigvsan
+
     try:
         token = str(uuid.UUID(token))
     except ValueError:
@@ -282,7 +243,7 @@ except portal.ERRORS as error:
 page = portal.page_name()
 account = None
 account_error = None
-if store.identity and not missing:
+if store.identity and not missing and page not in ("admin", "admin-login", "inspect"):
     try:
         account = portal.account_state(store)
     except portal.ERRORS as exc:
@@ -294,9 +255,9 @@ if (
     and not st.session_state.get("welcomed")
 ):
     st.session_state.welcomed = True
-    page = "voice" if account and account["accepted"] else "signup"
+    page = "dashboard" if account and account["accepted"] else "signup"
     portal.go(page)
-portal.staff_access.restore_destination()
+
 access = bool(
     account
     and account["accepted"]
@@ -307,6 +268,7 @@ access = bool(
 )
 if page != "home":
     with st.container(key="account_surface"):
+        portal.presentation.style()
         try:
             if account_error and page not in ("terms", "privacy"):
                 raise account_error
@@ -344,9 +306,11 @@ if page != "home":
                 if st.button("I agree · Open Voice Lab"):
                     st.session_state.save_session_consent = True
                     st.rerun()
-            if page != "voice" or not access:
+            if page not in ("admin", "admin-login", "inspect") and (
+                page != "voice" or not access
+            ):
                 st.markdown(
-                    "[← NeuroVox home](?page=home) · [My profile](?page=profile) · [Administrator sign-in](?page=admin-login)"
+                    "[← NeuroVox home](?page=home) · [My profile](?page=profile)"
                 )
         except portal.ERRORS as exc:
             portal.failure(exc)
@@ -355,6 +319,23 @@ if page != "home":
             st.stop()
     if page != "voice" or not access:
         st.stop()
+
+from phase9.acoustics import SETTINGS
+from phase9.study import screening_tables, study_rows
+
+workspace = st.components.v2.component(
+    "neurovox_workspace",
+    html=(UI / "workspace.html")
+    .read_text()
+    .replace("<!-- PROJECT STORY -->", (UI / "home.html").read_text())
+    .replace("<!-- PASSAGE GUIDE -->", (UI / "passage_guide.html").read_text())
+    .replace("<!-- MODEL PANEL -->", (UI / "figshare_panel.html").read_text()),
+    css=(UI / "workspace.css").read_text()
+    + (UI / "editorial.css").read_text()
+    + (UI / "journey.css").read_text(),
+    js=(UI / "journey.js").read_text() + "\n" + (UI / "workspace.js").read_text(),
+)
+
 
 try:
     motor_study = study_rows()

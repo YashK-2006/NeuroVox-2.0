@@ -18,6 +18,9 @@ FILES = {
         "private_media.js",
         "patient.py",
         "staff_access.py",
+        "authenticator.js",
+        "presentation.py",
+        "surfaces.css",
         "console.py",
     ],
     "accounts/policies": ["terms.md", "privacy.md"],
@@ -32,6 +35,8 @@ FILES = {
         "008_governance.sql",
         "009_invitations.sql",
         "010_google_only.sql",
+        "011_exclusive_console.sql",
+        "012_patient_counts.sql",
     ],
     "docs/accounts": ["deployment.md", "runtime-iam.json"],
     "phase9": [
@@ -55,6 +60,8 @@ FILES = {
     ],
     "static/neurovox": [
         "device.webp",
+        "google-signin.svg",
+        "voice-ribbon.svg",
         "guide.webp",
         "hero.webp",
         "lab-preview.webp",

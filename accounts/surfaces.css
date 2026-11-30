@@ -1,0 +1,35 @@
+:root{--nv-bg:#edf3f2;--nv-panel:#fff;--nv-ink:#122e34;--nv-muted:#426166;--nv-line:#aec3c3;--nv-link:#065d62;--nv-control:#f6f9f9;--nv-radius:16px}
+:root[data-nv-theme=dark]{--nv-bg:#0b1b21;--nv-panel:#172e35;--nv-ink:#edf9f8;--nv-muted:#b6cdce;--nv-line:#486268;--nv-link:#9ce2db;--nv-control:#1d363d}
+[data-testid=stHeader],[data-testid=stToolbar],#MainMenu,footer{display:none!important}
+body:has([data-testid=stSidebar]) [data-testid=stHeader]{display:block!important;background:transparent;pointer-events:none}
+body:has([data-testid=stSidebar]) [data-testid=stHeader] button{pointer-events:auto}
+[data-testid=stMainBlockContainer]{width:100%;max-width:none;padding:0}
+@font-face{font-family:Inter;src:url("app/static/neurovox/inter.woff2") format("woff2");font-weight:100 900;font-display:swap}
+.stApp:has(.st-key-account_surface){background:var(--nv-bg);color:var(--nv-ink)}
+.st-key-account_surface{max-width:76rem;margin:auto;padding:clamp(1rem,4vw,3rem);font-family:Inter,Arial,sans-serif;color:var(--nv-ink);font-variant-numeric:tabular-nums}
+.st-key-account_surface :is(h1,h2,h3,p,label){color:inherit}
+.st-key-account_surface [data-testid=stCaptionContainer]{color:var(--nv-muted)}
+.st-key-account_surface a{color:var(--nv-link)}
+.st-key-account_surface :focus-visible{outline:3px solid #138c8c;outline-offset:3px}
+.st-key-account_surface :is(input,textarea,select),.st-key-account_surface [data-baseweb=select]>div{background:var(--nv-control);color:var(--nv-ink)}
+.st-key-account_surface [data-testid=stForm],.st-key-signin_card,.st-key-staff_login{background:var(--nv-panel);color:var(--nv-ink);border:1px solid var(--nv-line);border-radius:var(--nv-radius);padding:clamp(1.2rem,3vw,2.5rem)}
+.st-key-signin_card{box-shadow:0 14px 44px #17383d13;animation:nv-enter .28s ease-out}
+.nv-hero{background:radial-gradient(ellipse at 94% 70%,#14686b 0,transparent 65%),#0a333e;color:#f0fffa;border-radius:24px;padding:clamp(1.6rem,4vw,3.75rem);overflow:hidden}
+.nv-hero h1{font:600 clamp(2.7rem,6vw,5.2rem)/.99 Inter,Arial,sans-serif;letter-spacing:-.065em;color:#f0fffa!important;margin:2rem 0 1rem}
+.nv-hero p{color:#d4ece9!important;max-width:37ch;font-size:1.05rem}.nv-brand{font-weight:650;letter-spacing:-.04em;font-size:1.35rem}
+.nv-ribbon{display:block;width:100%;height:auto;fill:none;stroke:#8ddcd2;stroke-width:1.15}.nv-ribbon{transform-origin:center;animation:nv-wave 8s ease-in-out infinite alternate}
+.nv-hero ol{display:flex;flex-wrap:wrap;gap:1.4rem;margin:0;padding-left:1.2rem;font-size:.83rem;color:#e6faf7}
+.st-key-google_login button{min-height:48px;background:white!important;color:#1f1f1f!important;border:1px solid #747775;border-radius:8px;font:500 1rem Inter,Arial,sans-serif}
+.st-key-google_login button:hover{box-shadow:0 3px 10px #1235;transform:translateY(-1px)}
+.stApp:has(.st-key-staff_login){background:radial-gradient(ellipse at 50% 0,#244550,#0a1820 75%);min-height:100vh}
+.st-key-staff_login{max-width:32rem;margin:3vh auto;color:#ecf7f4;background:#142e38;border-color:#40616b}
+.st-key-staff_login [data-testid=stForm]{padding:0;border:0;background:transparent;color:inherit}
+.st-key-staff_login [data-testid=stCaptionContainer]{color:#b7d9da}
+.st-key-staff_login .stButton button,.st-key-staff_login [data-testid=stFormSubmitButton] button{min-height:46px}
+@keyframes nv-enter{from{opacity:.3;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes nv-wave{to{transform:scaleY(.82) translateY(4px)}}
+@media(max-width:760px){.nv-hero{padding:1.4rem}.nv-hero h1{margin:.8rem 0}.nv-ribbon{max-height:75px}.st-key-account_surface{padding:1rem}.st-key-staff_login{margin:1rem auto}}
+@media(prefers-reduced-motion:reduce){.nv-ribbon,.st-key-signin_card{animation:none}.st-key-google_login button:hover{transform:none}}
+.st-key-google_login button::before{content:"";width:20px;height:20px;flex:none;background:center/contain no-repeat url("app/static/neurovox/google-signin.svg")}
+
+.st-key-account_surface [data-testid=stCaptionContainer] p{color:var(--nv-muted)!important;opacity:1}.st-key-staff_login [data-testid=stCaptionContainer] p{color:#cee6e6!important}.st-key-account_surface:has(.st-key-staff_login){--nv-ink:#ecf7f4;--nv-muted:#b7d9da;--nv-control:#19353e;--nv-panel:#142e38;--nv-line:#55777b}

@@ -219,6 +219,8 @@ function makeWorkspace(root, emit, options) {
     $("feedback").textContent = message;
     $("feedback").dataset.issue = String(["retake","error"].includes(next));
     $("privacyNote").hidden = next !== "waiting";
+    $("pauseCapture").hidden = next !== "recording";
+    $("pauseCapture").textContent = "Pause capture";
     $("inputLevel").hidden = next !== "recording";
     $("analyze").hidden = !["ready", "analyzing"].includes(next);
     $("viewResults").hidden = next !== "complete";
@@ -746,7 +748,7 @@ function makeWorkspace(root, emit, options) {
       };
       recording = r;
       node.port.onmessage = (e) => {
-        if (recording !== r) return;
+        if (recording !== r || r.paused) return;
         const left = r.rate * captureLimit - r.n;
         const chunk = e.data.subarray(0, Math.min(left, e.data.length));
         r.chunks.push(chunk);
@@ -766,7 +768,7 @@ function makeWorkspace(root, emit, options) {
       $("inputLevel").hidden = true;
       r.timer = setInterval(() => {
         $("timer").textContent = clock(r.n / r.rate) + " / " + clock(captureLimit);
-        if (r.n > 0) { $("inputLevel").hidden = false; inputLevel(r); }
+        if (!r.paused && r.n > 0) { $("inputLevel").hidden = false; inputLevel(r); }
       }, 200);
       stream.getAudioTracks()[0].onended = () => {
         if (recording === r) {
@@ -798,6 +800,14 @@ function makeWorkspace(root, emit, options) {
       );
     }
   }
+  $("pauseCapture").onclick = () => {
+    if (!recording) return;
+    recording.paused = !recording.paused;
+    for (const track of recording.stream.getAudioTracks()) track.enabled = !recording.paused;
+    $("pauseCapture").textContent = recording.paused ? "Resume capture" : "Pause capture";
+    $("status").textContent = recording.paused ? "Recording paused" : "Recording";
+    $("inputLevel").hidden = recording.paused;
+  };
   $("record").onclick = start;
   function row(body, values) {
     const tr = element("tr");
