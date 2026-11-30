@@ -90,24 +90,14 @@ def suite(db):
     user(admin)
     assert not scalar("SELECT nv.can('console')")
     assert not db.execute("SELECT FROM nv.patient WHERE account_id=%s", (a,)).fetchall()
-    ch = uuid4()
-    assert scalar("SELECT nv.begin_sms(%s,'admin',NULL,%s)", (ch, key()))
-    assert scalar("SELECT nv.begin_sms(%s,'admin',NULL,%s)", (uuid4(), key())) is None
-    for _ in range(5):
-        assert scalar("SELECT nv.try_sms(%s,'admin')", (ch,))
-    assert not scalar("SELECT nv.try_sms(%s,'admin')", (ch,))
+    assert scalar("SELECT to_regprocedure('nv.begin_sms(uuid,text,text,text)') IS NULL")
+    assert not scalar("SELECT nv.verify_staff(%s,%s)", (key(), operator))
+    code = key()
     db.execute("RESET ROLE")
-    db.execute(
-        "UPDATE nv.sms_attempt SET started=now()-interval '6 minutes' WHERE challenge=%s",
-        (ch,),
-    )
+    db.execute("INSERT INTO nv.staff_code(actor,digest) VALUES(%s,%s)", (admin, code))
     user(admin)
-    assert not scalar("SELECT nv.finish_sms(%s,'admin',%s)", (ch, key()))
-    # This fixture represents an independently verified factor at the DB boundary. No SMS is sent.
-    db.execute("RESET ROLE")
-    db.execute(
-        "INSERT INTO nv.admin_session(digest,actor) VALUES(%s,%s)", (operator, admin)
-    )
+    assert scalar("SELECT nv.verify_staff(%s,%s)", (code, operator))
+    assert not scalar("SELECT nv.verify_staff(%s,%s)", (code, key()))
     user(admin, operator)
     assert scalar("SELECT nv.can('console')") and scalar("SELECT nv.can('super',true)")
     assert scalar("SELECT count(*) FROM nv.patient") == 1
@@ -144,32 +134,7 @@ def suite(db):
         ).fetchall()
     )
     print(
-        "PASS MFA gate, cooldown, five-attempt cap, expiry, fresh factor, audit, immediate role revocation"
-    )
-    user(a)
-    number = "+12025550198"
-    ch = uuid4()
-    assert scalar("SELECT nv.begin_sms(%s,'link',%s,%s)", (ch, number, key()))
-    assert scalar("SELECT nv.try_sms(%s,'link')", (ch,))
-    assert scalar("SELECT nv.finish_sms(%s,'link',%s)", (ch, key()))
-    assert not scalar("SELECT nv.finish_sms(%s,'link',%s)", (ch, key()))
-    db.execute("RESET ROLE")
-    token = key()
-    db.execute(
-        "INSERT INTO nv.mobile_session(digest,subject) SELECT %s,subject FROM nv.mobile_identity WHERE phone=%s",
-        (token, number),
-    )
-    db.execute("SET LOCAL ROLE nv_runtime")
-    person = scalar("SELECT subject FROM nv.mobile_principal(%s)", (token,))
-    db.execute(
-        "SELECT set_config('nv.issuer','urn:neurovox:mobile',true),set_config('nv.subject',%s,true),set_config('nv.mobile',%s,true)",
-        (str(person), token),
-    )
-    assert scalar("SELECT nv.me()") == a and not scalar("SELECT nv.is_admin()")
-    db.execute("SELECT nv.logout_sessions()")
-    assert scalar("SELECT nv.me()") is None
-    print(
-        "PASS verified-identity linking, one-use challenge, mobile identity resolution and logout"
+        "PASS removed SMS endpoints, one-use staff factor, fresh authorization, audit and role revocation"
     )
 
 

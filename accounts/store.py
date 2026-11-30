@@ -32,7 +32,6 @@ class Store:
         self.cfg = settings
         self.identity = identity
         self.digest = digest
-        self.mobile_hash = ""
         self.mfa_hash = ""
 
     @contextmanager
@@ -60,8 +59,8 @@ class Store:
                 (identity.get("iss", ""), identity.get("sub", "")),
             )
             db.execute(
-                "SELECT set_config('nv.mobile',%s,true),set_config('nv.mfa',%s,true)",
-                (self.mobile_hash, self.mfa_hash),
+                "SELECT set_config('nv.mfa',%s,true)",
+                (self.mfa_hash,),
             )
             db.execute("SET LOCAL TIME ZONE 'UTC'")
             db.execute(
@@ -76,14 +75,8 @@ class Store:
                     ]
                 ):
                     raise Denied("This session has ended. Sign out and sign in again.")
-                if (
-                    identity["iss"] == "urn:neurovox:mobile"
-                    and not db.execute(
-                        "SELECT FROM nv.mobile_principal(%s) WHERE subject::text=%s",
-                        (self.mobile_hash, identity["sub"]),
-                    ).fetchone()
-                ):
-                    raise Denied("Your mobile session has ended.")
+                if identity["iss"] != "https://accounts.google.com":
+                    raise Denied("Sign in with Google.")
             yield db
 
     def _current(self, db):
@@ -118,7 +111,6 @@ class Store:
             raise Denied("Review and accept the current documents.")
         with self.tx() as db:
             self._current(db)
-            db.execute("SELECT nv.lock_phone_identity()")
             i = self.identity
             if self.account(db, required=False) is None:
                 db.execute(

@@ -13,7 +13,7 @@ import streamlit as st
 from botocore.exceptions import BotoCoreError, ClientError
 from psycopg import Error as DatabaseError
 
-from . import patient, phone
+from . import patient, staff_access
 from .policy import DISCLOSURE, documents
 from .store import Denied, Setup, Store
 
@@ -106,39 +106,13 @@ def context():
             "name": claims.get("name", ""),
         }
     store = Store(records, ident, policy["digest"])
-    store.sms = cfg.get("sms", {})
-    store.mobile_hash = phone.digest(st.session_state.get("mobile_token", ""))
-    store.mfa_hash = phone.digest(st.session_state.get("mfa_token", ""))
-    if not ident and store.mobile_hash and records.get("dsn"):
-        with store.tx() as db:
-            row = db.execute(
-                "SELECT * FROM nv.mobile_principal(%s)", (store.mobile_hash,)
-            ).fetchone()
-        if row:
-            ident = {
-                "iss": phone.MOBILE,
-                "sub": str(row["subject"]),
-                "email": None,
-                "name": "",
-            }
-        else:
-            st.session_state.pop("mobile_token", None)
-            st.session_state.clear_mobile = True
+    store.mfa_hash = staff_access.digest(st.session_state.get("mfa_token", ""))
     if ident and ident["iss"] == GOOGLE:
         ident["expires"] = float(claims["exp"])
         ident["issued"] = int(claims.get("iat", 0))
     key = (ident["iss"], ident["sub"]) if ident else None
     if st.session_state.get("principal", key) != key:
-        mobile_token = (
-            st.session_state.get("mobile_token")
-            if ident and ident["iss"] == phone.MOBILE
-            else None
-        )
         st.session_state.clear()
-        if mobile_token:
-            st.session_state.mobile_token = mobile_token
-        else:
-            st.session_state.clear_mobile = True
         store.mfa_hash = ""
     st.session_state.principal = key
     store.identity = ident
@@ -166,15 +140,13 @@ def signout():
     try:
         cfg = st.secrets.to_dict()
         store = Store(cfg.get("records", {}), None, "")
-        store.mobile_hash = phone.digest(st.session_state.get("mobile_token", ""))
-        store.mfa_hash = phone.digest(st.session_state.get("mfa_token", ""))
-        if store.cfg.get("dsn") and (store.mobile_hash or store.mfa_hash):
+        store.mfa_hash = staff_access.digest(st.session_state.get("mfa_token", ""))
+        if store.cfg.get("dsn") and store.mfa_hash:
             with store.tx() as db:
                 db.execute("SELECT nv.logout_sessions()")
     except (FileNotFoundError, *ERRORS):
         pass
     st.session_state.clear()
-    st.session_state.clear_mobile = True
     st.query_params.clear()
     if getattr(st.user, "is_logged_in", False):
         st.logout()
@@ -629,10 +601,7 @@ def signin_panel(store, auth_ready, setup_pending, administrative=False):
             st.write(
                 "Google sign-in is temporarily unavailable. You can explore the recording guide and study results from Home."
             )
-        if not administrative:
-            with st.expander("Continue with Mobile Number"):
-                phone.form(store, "mobile")
-        else:
+        if administrative:
             st.caption(
                 "Sign in with the Google account assigned to your administrator role. A second verification step is required."
             )
@@ -685,7 +654,7 @@ def route(store, policy, missing, page, account, auth_ready):
         if not account["console"] or page == "admin-login":
             st.title("Administrator verification", anchor=False)
             st.write("Verify the second factor assigned by your administrator.")
-            phone.form(store, "admin")
+            staff_access.verify(store)
         elif page == "inspect":
             detail(store, True)
         else:
@@ -728,9 +697,6 @@ def route(store, policy, missing, page, account, auth_ready):
         link("Compare two takes", "compare")
         link("Medical profile", "medical")
         link("Update symptom questionnaire", "questionnaire")
-        if store.identity["iss"] == GOOGLE:
-            with st.expander("Link a verified mobile number"):
-                phone.form(store, "link")
         patient.request_form(store)
         st.caption("Last accepted policy version: " + str(account["accepted_version"]))
         with st.form("profile"):

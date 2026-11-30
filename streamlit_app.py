@@ -296,7 +296,7 @@ if (
     st.session_state.welcomed = True
     page = "voice" if account and account["accepted"] else "signup"
     portal.go(page)
-portal.phone.bridge()
+portal.staff_access.return_to_staff()
 access = bool(
     account
     and account["accepted"]

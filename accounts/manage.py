@@ -2,7 +2,6 @@
 
 import argparse
 import os
-import re
 import sys
 import tomllib
 from datetime import UTC, datetime, timedelta
@@ -81,16 +80,34 @@ def change_admin(db, subject, action):
             )
         db.execute("DELETE FROM nv.admin WHERE account_id=%s", (target,))
     else:
-        dest = getpass(
-            "Approved second-factor phone in international format (hidden): "
-        ).strip()
-        if not re.fullmatch(r"\+[1-9][0-9]{7,14}", dest):
-            raise Setup("Enter an approved international phone number.")
-        db.execute(
-            """INSERT INTO nv.admin(account_id,super,factor_phone) VALUES(%s,%s,%s)
-                     ON CONFLICT(account_id) DO UPDATE SET super=nv.admin.super OR excluded.super,factor_phone=excluded.factor_phone""",
-            (target, action == "grant-super", dest),
-        )
+        if action != "issue-codes":
+            db.execute(
+                """INSERT INTO nv.admin(account_id,super) VALUES(%s,%s)
+                        ON CONFLICT(account_id) DO UPDATE SET super=nv.admin.super OR excluded.super""",
+                (target, action == "grant-super"),
+            )
+        if not db.execute(
+            "SELECT FROM nv.admin WHERE account_id=%s", (target,)
+        ).fetchone():
+            raise Setup("Staff access must already be assigned.")
+        # Obtain a separately delivered high-entropy batch, never print or store plaintext.
+        codes = getpass(
+            "Paste eight distinct 32-character hex codes from the staff member’s private password manager (space-separated, hidden): "
+        ).split()
+        if (
+            len(set(codes)) != 8
+            or len(codes) != 8
+            or not all(
+                len(c) == 32 and all(x in "0123456789abcdef" for x in c) for c in codes
+            )
+        ):
+            raise Setup("Use eight independently generated 128-bit codes.")
+        db.execute("DELETE FROM nv.staff_code WHERE actor=%s", (target,))
+        for code in codes:
+            db.execute(
+                "INSERT INTO nv.staff_code(actor,digest) VALUES(%s,%s)",
+                (target, sha256(code.encode()).hexdigest()),
+            )
     db.execute("DELETE FROM nv.admin_session WHERE actor=%s", (target,))
     db.execute("UPDATE nv.sms_attempt SET consumed=true WHERE actor=%s", (target,))
     db.execute(
@@ -242,7 +259,7 @@ def main():
     commands.add_parser("migrate")
     commands.add_parser("check-runtime")
     commands.add_parser("activate-policy")
-    for name in ("grant-admin", "grant-super", "revoke-admin"):
+    for name in ("grant-admin", "grant-super", "revoke-admin", "issue-codes"):
         commands.add_parser(name).add_argument("--subject", required=True)
     commands.add_parser("reconcile").add_argument("--apply", action="store_true")
     args = parser.parse_args()

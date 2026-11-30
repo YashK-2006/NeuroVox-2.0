@@ -12,7 +12,7 @@ import streamlit as st
 from matplotlib.backends.backend_pdf import PdfPages
 from matplotlib.figure import Figure
 
-from . import phone, portal
+from . import portal
 from .store import Denied
 
 SECTIONS = {
@@ -417,9 +417,6 @@ def management(store):
                 "Reactivate account",
             ],
         )
-        dest = st.text_input(
-            "Approved second-factor phone for assignment (international format)"
-        )
         caps = st.multiselect(
             "Permissions",
             ["patients", "recordings", "reports", "audit", "export", "delete"],
@@ -436,7 +433,7 @@ def management(store):
         with store.tx() as db:
             require(db, "super", True)
             if action == "Invite administrator":
-                db.execute("SELECT nv.invite(%s,%s,%s)", (target, dest, caps))
+                db.execute("SELECT nv.invite(%s,%s,%s)", (target, None, caps))
                 st.success(
                     "Invitation created for the verified account. It is available on the staff sign-in page for 48 hours."
                 )
@@ -447,7 +444,7 @@ def management(store):
                     target,
                     "active" if action.endswith("account") else action,
                     action == "Reactivate account",
-                    dest or None,
+                    None,
                     caps,
                 ),
             )
@@ -544,10 +541,6 @@ def dashboard(store):
             db.execute("SELECT 1")
         st.write("PostgreSQL · connected")
         st.write("Streamlit runtime · " + st.__version__)
-        st.write(
-            "SMS verification · "
-            + ("configured" if phone.ready(store.sms, "mobile") else "unconfigured")
-        )
         for path in (
             "screening/figshare_model.json",
             "screening/bigvsan_model.json",

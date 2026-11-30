@@ -16,9 +16,8 @@ FILES = {
         "policy.py",
         "store.py",
         "private_media.js",
-        "digits.js",
         "patient.py",
-        "phone.py",
+        "staff_access.py",
         "console.py",
     ],
     "accounts/policies": ["terms.md", "privacy.md"],
@@ -32,6 +31,7 @@ FILES = {
         "007_review.sql",
         "008_governance.sql",
         "009_invitations.sql",
+        "010_google_only.sql",
     ],
     "docs/accounts": ["deployment.md", "runtime-iam.json"],
     "phase9": [

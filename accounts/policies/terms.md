@@ -2,7 +2,7 @@
 
 NeuroVox is a voice research workspace operated by {operator}. Contact {contact} about these terms or your records. Effective {effective}, version {version}.
 
-Sign in with Google or a verified mobile number and read both documents before creating a profile. Use recordings of your own voice that you are willing to process. Speak a sustained “ah” for the vowel models, or read a passage for DueVoci. The server checks the audio and measures acoustic properties. A research classification can be wrong and cannot diagnose Parkinson’s, rule it out, or predict your personal motor progression.
+Sign in with Google and read both documents before creating a profile. Use recordings of your own voice that you are willing to process. Speak a sustained “ah” for the vowel models, or read a passage for DueVoci. The server checks the audio and measures acoustic properties. A research classification can be wrong and cannot diagnose Parkinson’s, rule it out, or predict your personal motor progression.
 
 Before entering a saved testing session, you explicitly authorize storing each completed test. You can manage your recordings afterward. When you save a recording, NeuroVox stores the audio and its acoustic measurements in your account history. Authorized NeuroVox administrators can access and listen to every saved recording. Administrators use this access for recording-quality review and support. Their playback requests are logged.
 
