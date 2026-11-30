@@ -1,0 +1,170 @@
+[
+  {
+    "route": "signin",
+    "width": 360,
+    "theme": "light",
+    "issues": []
+  },
+  {
+    "route": "admin-login",
+    "width": 360,
+    "theme": "light",
+    "issues": []
+  },
+  {
+    "route": "signin",
+    "width": 360,
+    "theme": "dark",
+    "issues": []
+  },
+  {
+    "route": "admin-login",
+    "width": 360,
+    "theme": "dark",
+    "issues": []
+  },
+  {
+    "route": "signin",
+    "width": 390,
+    "theme": "light",
+    "issues": []
+  },
+  {
+    "route": "admin-login",
+    "width": 390,
+    "theme": "light",
+    "issues": []
+  },
+  {
+    "route": "signin",
+    "width": 390,
+    "theme": "dark",
+    "issues": []
+  },
+  {
+    "route": "admin-login",
+    "width": 390,
+    "theme": "dark",
+    "issues": []
+  },
+  {
+    "route": "signin",
+    "width": 768,
+    "theme": "light",
+    "issues": []
+  },
+  {
+    "route": "admin-login",
+    "width": 768,
+    "theme": "light",
+    "issues": []
+  },
+  {
+    "route": "signin",
+    "width": 768,
+    "theme": "dark",
+    "issues": []
+  },
+  {
+    "route": "admin-login",
+    "width": 768,
+    "theme": "dark",
+    "issues": []
+  },
+  {
+    "route": "signin",
+    "width": 1024,
+    "theme": "light",
+    "issues": []
+  },
+  {
+    "route": "admin-login",
+    "width": 1024,
+    "theme": "light",
+    "issues": []
+  },
+  {
+    "route": "signin",
+    "width": 1024,
+    "theme": "dark",
+    "issues": []
+  },
+  {
+    "route": "admin-login",
+    "width": 1024,
+    "theme": "dark",
+    "issues": []
+  },
+  {
+    "route": "signin",
+    "width": 1280,
+    "theme": "light",
+    "issues": []
+  },
+  {
+    "route": "admin-login",
+    "width": 1280,
+    "theme": "light",
+    "issues": []
+  },
+  {
+    "route": "signin",
+    "width": 1280,
+    "theme": "dark",
+    "issues": []
+  },
+  {
+    "route": "admin-login",
+    "width": 1280,
+    "theme": "dark",
+    "issues": []
+  },
+  {
+    "route": "signin",
+    "width": 1440,
+    "theme": "light",
+    "issues": []
+  },
+  {
+    "route": "admin-login",
+    "width": 1440,
+    "theme": "light",
+    "issues": []
+  },
+  {
+    "route": "signin",
+    "width": 1440,
+    "theme": "dark",
+    "issues": []
+  },
+  {
+    "route": "admin-login",
+    "width": 1440,
+    "theme": "dark",
+    "issues": []
+  },
+  {
+    "route": "signin",
+    "width": 1536,
+    "theme": "light",
+    "issues": []
+  },
+  {
+    "route": "admin-login",
+    "width": 1536,
+    "theme": "light",
+    "issues": []
+  },
+  {
+    "route": "signin",
+    "width": 1536,
+    "theme": "dark",
+    "issues": []
+  },
+  {
+    "route": "admin-login",
+    "width": 1536,
+    "theme": "dark",
+    "issues": []
+  }
+]

@@ -1,0 +1,13 @@
+{
+  "environment": "Local Streamlit patient sign-in, Lighthouse mobile simulation",
+  "version": "12.8.2",
+  "scores": {
+    "performance": 0.55,
+    "accessibility": 1
+  },
+  "metrics": {
+    "largest-contentful-paint": "19.7\u00a0s",
+    "total-blocking-time": "0\u00a0ms",
+    "cumulative-layout-shift": "0"
+  }
+}
