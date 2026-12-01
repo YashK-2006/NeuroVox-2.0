@@ -233,7 +233,7 @@ if page not in ("home", "voice", "dashboard", "history", "results"):
     page = "dashboard"
 
 from phase9.acoustics import SETTINGS
-from phase9.study import screening_tables, study_rows
+from phase9.study import model_benchmarks, screening_tables, study_rows
 from phase9.motor_demo import VERSION as MOTOR_VERSION
 
 workspace = st.components.v2.component(
@@ -271,6 +271,7 @@ workspace(
         "settings": SETTINGS,
         "study": motor_study,
         "screening": screening_tables(),
+        "benchmarks": model_benchmarks(),
     },
     on_action_change=handle_audio,
 )

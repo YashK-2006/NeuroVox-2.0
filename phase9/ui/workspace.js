@@ -1117,6 +1117,47 @@ function makeWorkspace(root, emit, options) {
   function study(data) {
     const summary = $("studySummary");
     summary.replaceChildren();
+    if ($("modelBenchmarks") && data.benchmarks) {
+      const box = $("modelBenchmarks");
+      box.replaceChildren();
+      for (const [heading, items] of [
+        ["Live models shipped in Voice Lab", data.benchmarks.live_app || []],
+        ["Offline multi-task & reference research models", data.benchmarks.research || []],
+      ]) {
+        if (!items.length) continue;
+        box.append(element("h3", heading));
+        const wrap = element("div");
+        wrap.className = "scroll";
+        const table = element("table");
+        const head = table.createTHead().insertRow();
+        for (const label of [
+          "Model",
+          "Speech task",
+          "Training dataset",
+          "Test coverage",
+          "Test accuracy",
+          "Balanced acc. / r",
+          "Details / AUROC",
+        ]) {
+          head.append(element("th", label));
+        }
+        const body = table.createTBody();
+        for (const item of items) {
+          row(body, [
+            item.model,
+            item.task,
+            item.dataset,
+            item.coverage,
+            item.accuracy,
+            item.balanced_accuracy,
+            item.details,
+          ]);
+        }
+        wrap.append(table);
+        box.append(wrap);
+      }
+    }
+    if ($("screenStudies")) $("screenStudies").replaceChildren();
     for (const group of data.screening) {
       const panel = $("screenStudies");
       panel.append(element("h3",group.title),element("p",group.context));
@@ -1129,7 +1170,7 @@ function makeWorkspace(root, emit, options) {
       for (const record of group.rows) row(body,record);
       wrap.append(table); panel.append(wrap);
       // TODO(review): approve denominator and undefined-rate explanations.
-      const test = group.rows.find(record => record[0] === "Test");
+      const test = group.rows.find(record => ["Test", "Locked test", "Test (gated)"].includes(record[0]));
       if (test) {
         const tile = element("article"); tile.className = "tile";
         tile.append(element("small",group.title + " · Test"),element("strong",test[4] + " balanced accuracy"),element("p",test[1] + " speakers scored / enrolled"));

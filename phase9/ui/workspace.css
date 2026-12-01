@@ -372,7 +372,8 @@ th {
   height: auto;
   border-radius: var(--radius-lg);
 }
-#screenStudies h3 {
+#screenStudies h3,
+#modelBenchmarks h3 {
   margin-top: var(--space-6);
 }
 #screenStudies p {

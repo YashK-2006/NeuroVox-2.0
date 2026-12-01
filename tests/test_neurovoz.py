@@ -296,11 +296,18 @@ from neurovoz.inference import classify_sample, predict_screening
 from neurovoz.motor_updrs import predict_updrs_and_symptoms
 from phase9.acoustics import decode
 from phase9.motor_demo import predict as predict_motor
-from phase9.study import screening_tables
+from phase9.study import model_benchmarks, screening_tables
 from phase9.test_acoustics import synthetic_vowel, wav
 
 tables = screening_tables()
 assert any("MaxAccuVocal" in g["title"] and g["rows"] for g in tables), tables
+bench = model_benchmarks()
+live_names = {x["model"] for x in bench["live_app"]}
+assert any("DueVoci v2" in m for m in live_names), live_names
+assert any("MaxAccuVocal (" in m for m in live_names), live_names
+assert any("MedialVox" in m for m in live_names), live_names
+assert any("AccuVox" in m for m in live_names), live_names
+assert len(bench["research"]) >= 10, len(bench["research"])
 
 rng = np.random.default_rng(SEED)
 raw_wav = wav(synthetic_vowel(155) + rng.normal(0, 0.002, 32000))
