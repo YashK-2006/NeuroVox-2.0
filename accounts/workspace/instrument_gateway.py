@@ -36,7 +36,7 @@ def render(auth_ready: bool):
     gateway = st.components.v2.component(
         "nv_instrument_gateway",
         html=HERE.joinpath("gateway.html").read_text().replace("<!-- GOOGLE -->", icon),
-        css=HERE.joinpath("gateway.css").read_text(),
+        css=(HERE.parents[1] / "phase9/ui/tokens.css").read_text() + HERE.joinpath("gateway.css").read_text(),
         js=HERE.joinpath("gateway.js").read_text(),
     )
     gateway(

@@ -20,7 +20,8 @@ st.set_page_config(
 )
 UI = Path(__file__).parent / "phase9/ui"
 st.html(
-    "<style>"
+    '<link rel="preload" href="app/static/neurovox/inter.woff2" as="font" type="font/woff2" crossorigin><style>'
+    + (UI / "tokens.css").read_text()
     + (Path(__file__).parent / "accounts/workspace/surfaces.css").read_text()
     + "</style>"
 )
@@ -225,7 +226,7 @@ workspace = st.components.v2.component(
     .replace("<!-- MOTOR SCREENS -->", (UI / "motor.html").read_text())
     .replace("<!-- MOTOR CSS -->", (UI / "motor.css").read_text())
     .replace("<!-- MODEL PANEL -->", (UI / "figshare_panel.html").read_text()),
-    css=(UI / "workspace.css").read_text()
+    css=(UI / "tokens.css").read_text() + (UI / "workspace.css").read_text()
     + (UI / "editorial.css").read_text()
     + (UI / "journey.css").read_text(),
     js=(UI / "motor.js").read_text() + "\n" + (UI / "journey.js").read_text() + "\n" + (UI / "workspace.js").read_text(),

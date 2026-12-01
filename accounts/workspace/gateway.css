@@ -3,12 +3,10 @@
   color-scheme: dark;
 }
 .gateway {
-  --bg: #080e16;
-  --surface: #132530;
   --glass: #172d38d9;
-  --fg: #f1faf8;
-  --muted: #b5c9cb;
-  --mint: #8ef9d1;
+  --fg: var(--text);
+  --muted: var(--text-muted);
+  --mint: var(--accent);
   --cyan: #77d6fa;
   --violet: #939be7;
   --deep: #228b83;

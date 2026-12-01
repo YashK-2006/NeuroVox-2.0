@@ -10,3 +10,4 @@ tools/ui/node_modules/.bin/tsc --noEmit --allowJs --checkJs --noImplicitAny fals
 "$PYTHON" -m unittest phase9.test_acoustics
 "$PYTHON" -m compileall -q streamlit_app.py accounts/workspace phase9
 "$PYTHON" scripts/ui_assets.py
+"$PYTHON" scripts/ui_contrast.py
