@@ -1,0 +1,11 @@
+{
+  "permutation_draws": 500,
+  "observed_vowel_a_auroc": 0.7012195121951219,
+  "perm_auroc_mean": 0.4916596452328159,
+  "perm_auroc_sd": 0.08833300222122605,
+  "perm_auroc_p95": 0.6408536585365854,
+  "perm_auroc_pvalue": 0.00998003992015968,
+  "observed_vowel_a_bacc": 0.6987250554323725,
+  "perm_bacc_pvalue": 0.001996007984031936,
+  "age_plus_sex_logreg_auroc": 0.6374458874458874
+}
