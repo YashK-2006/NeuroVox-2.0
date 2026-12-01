@@ -68,3 +68,12 @@
 #screenStudies h3{margin-top:var(--space-6)}
 #screenStudies p{margin-block:var(--space-3);color:var(--text-muted)}
 @media(max-width:850px){.workgrid,.dashboard-grid,.guidepage,.motor-grid{grid-template-columns:1fr}.panel,.motor-card{padding:var(--space-4)}}
+.steps{list-style-position:inside;counter-reset:stage;gap:var(--space-2);padding:0;margin-bottom:var(--space-5)}
+.steps li{display:inline-flex;align-items:center;gap:var(--space-2);counter-increment:stage;color:var(--text-subtle);font-size:var(--step--1);padding:var(--space-2);border-bottom:var(--stroke) solid var(--border)}
+.steps li::before{content:counter(stage);font-weight:700}
+.steps li[aria-current]{color:var(--accent);border-color:var(--accent)}
+.motor .start-card .motif{width:45%;height:var(--space-12);stroke:var(--accent);fill:none;stroke-width:2}
+.motor .start-card a,.motor-card>a{margin:var(--space-4) var(--space-3) 0 0}
+.motor-head,#motorReport>*,#studySummary,.motor-card+.motor-card{margin-block-end:var(--space-6)}
+#storyPage .compare-grid article,#storyPage .story-faq,#storyPage .story-split{background:var(--surface);color:var(--text)}
+#storyPage .story-faq summary{color:var(--accent)}

@@ -30,6 +30,7 @@
 
   </section>
   <div id="voicePage" hidden>
+    <ol class="steps" aria-label="Voice test steps" id="voiceSteps"><li>Record or upload</li><li>Quality check</li><li>Measurements</li><li>Motor-score demo</li></ol>
     <div id="guestNotice" class="task-selection" hidden><strong>Demo data</strong> · Audio is processed on the server for this session.</div>
     <div class="task-selection">  <label for="modelChoice">Research model</label>
   <select id="modelChoice">
@@ -148,15 +149,15 @@
           <div id="plotempty"><i data-icon="wave"></i>Record or upload a WAV to see its waveform</div>
           <output id="hover" hidden></output>
         </div>
-        <div id="recordingTraces" hidden>
-          <p id="excerptNote" hidden>Amber marks an excerpt from the longest continuously voiced stretch in the original recording. The pulses and close-up describe this excerpt. DueVoci scores speech features across the passage.</p>
+        <details id="recordingTraces" hidden><summary>Pitch, pulses and waveform close-up</summary>
+          <p id="excerptNote" hidden>Mint marks an excerpt from the longest continuously voiced stretch in the original recording. The pulses and close-up describe this excerpt. DueVoci scores speech features across the passage.</p>
           <h3>Pitch across the recording</h3>
-          <canvas id="pitchTrace" role="img" aria-label="Pitch in hertz across the recording. Amber shading marks the displayed segment."></canvas>
+          <canvas id="pitchTrace" role="img" aria-label="Pitch in hertz across the recording. Mint shading marks the displayed segment."></canvas>
           <h3>Vocal pulse marks</h3>
           <canvas id="pulseTrace" role="img" aria-label="Detected pulse times across the displayed segment"></canvas>
           <h3>Waveform close-up · 70 ms</h3>
-          <canvas id="detailTrace" role="img" aria-label="Central 70 milliseconds of the displayed segment, with pulse times in orange"></canvas>
-        </div>
+          <canvas id="detailTrace" role="img" aria-label="Central 70 milliseconds of the displayed segment, with pulse times in mint"></canvas>
+        </details>
       </section>
     </div>
     <div class="resultgrid">
@@ -194,6 +195,7 @@
     </div>
   </div>
   <section id="studyPage" hidden>
+    <div id="studySummary" class="tiles"></div>
     <section class="panel"><h2>Parkinson’s voice screening</h2><div id="screenStudies"></div></section>
     <div class="panel historical">
       <div class="paneltop">

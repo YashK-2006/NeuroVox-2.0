@@ -45,6 +45,13 @@ function motorViews(root) {
   function trend(parent, points) {
     const el = card(parent, "Motor-score trend");
     if (!points.length) return;
+    if (points.length === 1) {
+      const point = points[0];
+      add(el, "p", "●  " + point.motor_updrs + " motor UPDRS points", "motor-number");
+      add(el, "p", date(point.date) + " · Prediction interval " + point.lower + " – " + point.upper);
+      add(el, "p", point.cusum_triggered ? "CUSUM triggered." : "One session recorded. A trend needs another session.");
+      return;
+    }
     const fig = shape(el, "svg", {
       viewBox: "0 0 400 140",
       role: "img",
@@ -93,13 +100,21 @@ function motorViews(root) {
     });
     add(el, "p", date(points[0].date) + " → " + date(points.at(-1).date));
     const details = add(el, "details");
-    add(details, "summary", "Trend values and CUSUM markers");
+    add(details, "summary", "Session values and alerts");
     table(details, points);
   }
   function history(points, version) {
     historyPanel.replaceChildren();
+    const recent = find("recentTake");
+    recent.replaceChildren();
+    if (points.length) {
+      const latest = points.at(-1);
+      if (version.startsWith("stub")) add(recent,"span","Demo data","demo-tag");
+      add(recent,"p",latest.motor_updrs + " motor UPDRS points","motor-number");
+      add(recent,"p",date(latest.date));
+    } else add(recent,"p","Your latest motor-score result will appear here after a completed voice test.");
     if (!points.length) {
-      add(historyPanel, "p", "No completed motor-score demos in this session.");
+      add(historyPanel, "p", "No sessions yet. Run a voice test to start your trend.");
       return;
     }
     if (version.startsWith("stub"))

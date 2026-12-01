@@ -45,3 +45,4 @@
 @supports (animation-timing-function: linear(0,1)) {
   :root,:host { --ease-spring: linear(0,.7 40%,1.03 75%,1); }
 }
+:root,:host{--axis-font:12px Inter,system-ui,sans-serif}

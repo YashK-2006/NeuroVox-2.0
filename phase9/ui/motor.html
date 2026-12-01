@@ -6,7 +6,8 @@
       scoring.
     </p>
   </div>
-  <div class="motor-card start-card">
+  <div class="dashboard-grid"><div class="motor-card start-card">
+    <svg class="motif" viewBox="0 0 240 48" aria-hidden="true"><path d="M0 24h38q8-2 12-10t8 19 10-24 12 31 10-26 12 16 10-9 12 3h106"/></svg>
     <h2>Start a voice test</h2>
     <p>
       Find a quiet spot. Record a steady “ah” or upload a PCM WAV. The lab
@@ -16,7 +17,7 @@
       >Start voice test ↗</a
     >
     <a href="#history">Session history</a>
-  </div>
+  </div><section class="motor-card"><h2>Latest session</h2><div id="recentTake"></div></section></div>
 </section>
 <section id="resultsPage" class="motor" hidden>
   <div id="motorReport" aria-live="polite"></div>
@@ -29,6 +30,7 @@
 </section>
 <section id="historyPage" class="motor" hidden>
   <h1 id="historyTitle" tabindex="-1">Session history</h1>
-  <div id="motorHistory"></div>
-  <a href="#voice" class="motor-primary">Run a voice test</a>
+  <p class="page-subtitle">Motor-score demos completed during this session.</p>
+  <div class="motor-card"><div id="motorHistory"></div>
+  <a href="#voice" class="motor-primary">Run a voice test</a></div>
 </section>

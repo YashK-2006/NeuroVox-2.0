@@ -46,6 +46,7 @@ function paintSize(canvas) {
 }
 // All three traces use seconds from the start of the full recording.
 function drawRecordingTraces($, sample, offset, span) {
+  const palette = getComputedStyle($("plot"));
   const {rate, trace} = sample;
   const start = trace.first / rate, end = trace.last / rate;
   function panel(id, from, to, caption, ylabel, limits) {
@@ -53,10 +54,10 @@ function drawRecordingTraces($, sample, offset, span) {
     const left = 45, right = w - 10, top = 10, bottom = h - 38;
     const x = (seconds) => left + (seconds - from) / (to - from) * (right - left);
     const y = (value) => bottom - (value - limits[0]) / (limits[1] - limits[0]) * (bottom - top);
-    c.font = "11px -apple-system,Arial";
-    c.strokeStyle = "#577087";
+    c.font = palette.getPropertyValue("--axis-font").trim();
+    c.strokeStyle = palette.getPropertyValue("--border-strong").trim();
     c.strokeRect(left, top, right - left, bottom - top);
-    c.fillStyle = "#c6d5e5";
+    c.fillStyle = palette.getPropertyValue("--text-muted").trim();
     c.textAlign = "center";
     c.fillText(caption, (left + right) / 2, h - 4);
     const decimals = to - from <= 0.1 ? 3 : 2;
@@ -86,9 +87,9 @@ function drawRecordingTraces($, sample, offset, span) {
   const low = visiblePitch.length ? Math.max(0, Math.floor(Math.min(...visiblePitch) - 5)) : 0;
   const high = visiblePitch.length ? Math.ceil(Math.max(...visiblePitch) + 5) : 1;
   const pitch = panel("pitchTrace", offset, offset + span, "Time in full recording (s)", "Pitch (Hz)", [low, high]);
-  pitch.c.fillStyle = "#ffbd5b38";
+  pitch.c.fillStyle = palette.getPropertyValue("--chart-selection").trim();
   pitch.c.fillRect(pitch.x(start), pitch.top, pitch.x(end) - pitch.x(start), pitch.bottom - pitch.top);
-  pitch.c.fillStyle = "#90dfec";
+  pitch.c.fillStyle = palette.getPropertyValue("--info").trim();
   trace.pitch_hz.forEach((hz, i) => {
     if (hz > 0) pitch.c.fillRect(pitch.x(trace.pitch_start + i * trace.pitch_step) - 1, pitch.y(hz) - 1, 2.4, 2.4);
   });
@@ -105,7 +106,7 @@ function drawRecordingTraces($, sample, offset, span) {
   }
   const windowLabel = trace.passage ? "Voiced excerpt" : trace.candidate ? "Candidate segment" : "Selected segment";
   const pulses = panel("pulseTrace", start, end, windowLabel + " · recording time (s)", "Pulse marks", [0, 1]);
-  marks(pulses, trace.pulse_times, "#93d7e5");
+  marks(pulses, trace.pulse_times, palette.getPropertyValue("--chart-line").trim());
   if (!trace.pulse_times.length) {
     pulses.c.textAlign = "center";
     pulses.c.fillText("No pulses detected", pulses.x((start + end) / 2), (pulses.top + pulses.bottom) / 2);
@@ -115,9 +116,9 @@ function drawRecordingTraces($, sample, offset, span) {
   const samples = trace.detail_samples;
   const from = trace.detail_first / rate, to = (trace.detail_first + samples.length - 1) / rate;
   const peak = Math.max(0.00001, Math.abs(Math.min(...samples)), Math.abs(Math.max(...samples)));
-  const detail = panel("detailTrace", from, to, "Central 70 ms · orange pulse marks · time (s)", "Amplitude", [-peak, peak]);
-  marks(detail, trace.pulse_times.filter(t => t >= from && t <= to), "#ffac58");
-  detail.c.strokeStyle = "#9be5f2";
+  const detail = panel("detailTrace", from, to, "Central 70 ms · mint pulse marks · time (s)", "Amplitude", [-peak, peak]);
+  marks(detail, trace.pulse_times.filter(t => t >= from && t <= to), palette.getPropertyValue("--accent").trim());
+  detail.c.strokeStyle = palette.getPropertyValue("--info").trim();
   detail.c.beginPath();
   samples.forEach((v, i) => {
     const x = detail.x((trace.detail_first + i) / rate);
@@ -229,6 +230,12 @@ function makeWorkspace(root, emit, options) {
     ];
   function status(next, message = "") {
     state = next;
+    const step = next === "complete" ? 2 : ["loading","ready","analyzing","retake","error"].includes(next) ? 1 : 0;
+    Array.from($("voiceSteps").children).forEach((item,index) => {
+      if (index === step) item.setAttribute("aria-current","step");
+      else item.removeAttribute("aria-current");
+      item.hidden = index === 3 && !motorMode();
+    });
     if (!["analyzing","loading"].includes(next)) clearTimeout(responseTimer);
     showClassification(message);
 
@@ -468,6 +475,7 @@ function makeWorkspace(root, emit, options) {
   };
   if ($("screenClass")) $("viewResults").querySelector("span").textContent = "View screening explanation";
   function chart() {
+    const palette = getComputedStyle(plot);
     const s = paintSize(plot);
     if (!s || !sample) return;
     const { c, w, h } = s,
@@ -481,9 +489,9 @@ function makeWorkspace(root, emit, options) {
     const peak = sample?.peak || 1;
     const X = (t) => L + ((t - offset) / span) * (R - L),
       Y = (a) => T + ((1 - a / peak) / 2) * (B - T);
-    c.font = "10px -apple-system,Arial";
-    c.fillStyle = "#b3c5d9";
-    c.strokeStyle = "#8bb3cc23";
+    c.font = palette.getPropertyValue("--axis-font").trim();
+    c.fillStyle = palette.getPropertyValue("--text-muted").trim();
+    c.strokeStyle = palette.getPropertyValue("--border").trim();
     c.lineWidth = 1;
     for (const amp of [-peak, 0, peak]) {
       c.beginPath();
@@ -521,9 +529,9 @@ function makeWorkspace(root, emit, options) {
     c.clip();
     if (sample?.trace) {
       const start = sample.trace.first / sample.rate, end = sample.trace.last / sample.rate;
-      c.fillStyle = "#ffbd5b38";
+      c.fillStyle = palette.getPropertyValue("--chart-selection").trim();
       c.fillRect(X(start), T, X(end) - X(start), B - T);
-      c.strokeStyle = "#ffc271";
+      c.strokeStyle = palette.getPropertyValue("--accent").trim();
       c.setLineDash([3, 3]);
       for (const t of [start, end]) {
         c.beginPath();
@@ -535,7 +543,7 @@ function makeWorkspace(root, emit, options) {
     }
     if (pcm) {
       c.beginPath();
-      c.strokeStyle = "#76e1ff";
+      c.strokeStyle = palette.getPropertyValue("--chart-line").trim();
       c.lineWidth = 1.3;
       for (let x = L; x < R; x++) {
         const a = Math.floor(
@@ -570,7 +578,7 @@ function makeWorkspace(root, emit, options) {
           pcm[Math.min(pcm.length - 1, Math.floor(t * sample.rate))] / 32768;
         $("hover").textContent = t.toFixed(3) + " s · " + a.toFixed(3);
         $("hover").hidden = false;
-        c.strokeStyle = "#d8f3ff94";
+        c.strokeStyle = palette.getPropertyValue("--text-subtle").trim();
         c.beginPath();
         c.moveTo(x, T);
         c.lineTo(x, B);
@@ -1028,6 +1036,8 @@ function makeWorkspace(root, emit, options) {
     }
   });
   function study(data) {
+    const summary = $("studySummary");
+    summary.replaceChildren();
     for (const group of data.screening) {
       const panel = $("screenStudies");
       panel.append(element("h3",group.title),element("p",group.context));
@@ -1039,6 +1049,17 @@ function makeWorkspace(root, emit, options) {
       const body = table.createTBody();
       for (const record of group.rows) row(body,record);
       wrap.append(table); panel.append(wrap);
+      // TODO(review): approve denominator and undefined-rate explanations.
+      const test = group.rows.find(record => record[0] === "Test");
+      if (test) {
+        const tile = element("article"); tile.className = "tile";
+        tile.append(element("small",group.title + " · Test"),element("h3",test[4] + " balanced accuracy"),element("p",test[1] + " speakers scored / enrolled"));
+        summary.append(tile);
+      }
+      for (const td of body.querySelectorAll("td")) {
+        if (td.textContent === "Undefined") { td.title = "The study could not estimate this rate for this group."; td.tabIndex = 0; }
+      }
+      panel.append(element("p","Rates describe scored speakers. A small denominator makes each decision count more. Undefined means the rate could not be estimated."));
     }
     $("settings").replaceChildren();
     for (const [k, v] of data.settings)
@@ -1092,6 +1113,7 @@ function makeWorkspace(root, emit, options) {
   if (!location.hash && ["dashboard","results","history","voice"].includes(options.initialPage)) history.replaceState(history.state, "", "#"+options.initialPage);
   if (options.initialPage === "home" && new URLSearchParams(location.search).get("page") === "home") history.replaceState(history.state, "", "#story");
   nav(route(), true);
+  $("recordingTraces").ontoggle = () => { traceLayout = ""; if ($("recordingTraces").open) chart(); };
   measurements();
   status("waiting");
   chart();
