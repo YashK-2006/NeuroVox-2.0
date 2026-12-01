@@ -121,7 +121,7 @@ function mountJourney(root) {
     stage(Math.round(progress * (tabs.length - 1)), progress);
   }
   function scroll() {
-    if ((inOrbit || railInView) && !frame)
+    if (!document.hidden && (inOrbit || railInView) && !frame)
       frame = requestAnimationFrame(position);
   }
   const orbitObserver = new IntersectionObserver(([entry]) => {

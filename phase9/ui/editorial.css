@@ -75,31 +75,4 @@
   line-height: 1.08;
   text-wrap: balance;
 }
-.nv .pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 22px;
-  min-height: 48px;
-  margin-top: 22px;
-  padding: 6px 7px 6px 20px;
-  border-radius: 40px;
-  background: white;
-  color: #171717;
-  font-weight: 580;
-  text-decoration: none;
-}
-.pill b {
-  border-radius: 50%;
-  background: #1f1f1f;
-  color: white;
-  width: 36px;
-  height: 36px;
-  display: grid;
-  place-items: center;
-  transition: transform 0.2s;
-}
-.pill:is(:hover, :focus-visible) b {
-  transform: translate(2px, -2px);
-}
-
 @media(max-width:780px){.cover-foot{align-items:start;flex-direction:column-reverse}.cover picture img{object-position:34% center}}

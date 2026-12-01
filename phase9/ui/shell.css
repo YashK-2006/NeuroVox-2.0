@@ -34,3 +34,26 @@
  #menu{display:inline-flex} #mainNav{display:none}
  #menu[aria-expanded=true]+nav{display:grid;position:absolute;right:var(--container-pad);top:100%;background:var(--surface);padding:var(--space-3);box-shadow:var(--elevation-3);border:var(--stroke) solid var(--border);border-radius:var(--radius-md)}
 }
+.nv [hidden]:not(#visible-element){display:none}
+.nv #plotempty svg,.nv #play svg{width:var(--space-6);height:var(--space-6);stroke:currentColor;fill:none;stroke-width:1.6}
+.nv .pill{background:var(--accent);color:var(--accent-contrast)}
+.nv :is(button,.motor-primary,.pill){transition:transform var(--dur-fast) var(--ease-out)}
+.nv :is(button,.motor-primary,.pill):hover:not(:disabled){transform:translateY(calc(-1 * var(--stroke)))}
+.nv :is(button,.motor-primary,.pill):active:not(:disabled){transform:scale(.98)}
+.nv main :is(section,h1,details){scroll-margin-top:var(--nav-height)}
+.nv main{view-transition-name:nv-content}
+.nv .top{view-transition-name:nv-navigation}
+.nv .foot{view-transition-name:nv-footer}
+@media(prefers-reduced-motion:no-preference){
+ #mainNav [aria-current]{view-transition-name:nv-nav-pill}
+ #menu[aria-expanded=true]+nav,.dashboard-grid .motor-card,.guidepage li{animation:surface-enter var(--dur-base) var(--ease-out) both}
+ .dashboard-grid .motor-card:nth-child(2),.guidepage li:nth-child(2){animation-delay:var(--stagger)}
+ .guidepage li:nth-child(3){animation-delay:calc(2 * var(--stagger))}
+ .record[data-active=true] span,.start-card .motif{animation:breathe var(--dur-page) var(--ease-in-out) alternate 2}
+ .status:is([data-state=analyzing],[data-state=loading])::before{content:"";width:1em;height:1em;border:var(--stroke) solid currentColor;border-right-color:transparent;border-radius:50%;animation:turn var(--dur-page) linear infinite;margin-right:var(--space-2)}
+ .motor .trend-line,.motor .gauge-value{animation:surface-enter var(--dur-slow) var(--ease-out)}
+ @keyframes turn{to{transform:rotate(1turn)}}
+ @keyframes breathe{to{opacity:.65;transform:scale(.97)}}
+ @keyframes surface-enter{from{opacity:0;transform:translateY(var(--space-2))}}
+}
+@media(prefers-reduced-motion:reduce){.nv *,.nv *::before{animation-duration:0s;transition-duration:0s;scroll-behavior:auto}}

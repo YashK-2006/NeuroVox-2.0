@@ -587,7 +587,7 @@ function makeWorkspace(root, emit, options) {
     }
     c.restore();
     const layout = [w, zoom, offset, devicePixelRatio].join("/");
-    if (sample?.trace && layout !== traceLayout) {
+    if (sample?.trace && $("recordingTraces").open && layout !== traceLayout) {
       drawRecordingTraces($, sample, offset, span);
       traceLayout = layout;
     }
@@ -1021,7 +1021,13 @@ function makeWorkspace(root, emit, options) {
       root.querySelector(".top").scrollIntoView({ block: "start" });
     }
   }
-  const syncRoute = () => nav(route());
+  const syncRoute = () => {
+    const next = route();
+    if (next === view) return;
+    if (!document.hidden && document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.startViewTransition(() => nav(next));
+    } else nav(next);
+  };
   window.addEventListener("hashchange", syncRoute);
   $("menu").onclick = () => $("menu").setAttribute("aria-expanded", String($("menu").getAttribute("aria-expanded") !== "true"));
   $("mainNav").onclick = () => $("menu").setAttribute("aria-expanded","false");
