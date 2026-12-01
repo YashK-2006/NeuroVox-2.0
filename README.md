@@ -139,3 +139,14 @@ Run `env -u PHASE8_UNLOCK .venv/bin/python run_phase7.py` with the pinned Phase 
 [Protocol](docs/phase7_protocol.md) · [Results and figures](reports/phase_07/report.md) · [Daily errors and intervals](reports/phase_07/daily_errors.csv) · [Verification](reports/phase_07/verification.json)
 
 </details>
+
+### Interface verification
+
+Open the local demo and navigate to [the component library](http://localhost:8541/#styleguide). With the Python app dependencies, Playwright, Chrome and Ruff installed, run the following from the repository root. The check starts a credential-isolated Streamlit process, builds the Cloud package, runs browser and accessibility checks, and applies Lighthouse budgets. Node packages are development tools only.
+
+```sh
+npm ci --prefix tools/ui
+.venv-phase9/bin/python scripts/ui_check.py
+```
+
+See [the UI overhaul report](docs/UI_OVERHAUL.md) for evidence, limits and screenshots.

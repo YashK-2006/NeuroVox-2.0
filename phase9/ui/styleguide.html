@@ -1,0 +1,19 @@
+  <section id="styleguidePage" hidden><h1 tabindex="-1" id="styleguideTitle">Component library</h1>
+    <p class="page-subtitle">Workspace controls and reading surfaces.</p>
+    <div class="dashboard-grid"><section class="component-card"><h2>Actions</h2>
+    <div class="actions"><button data-variant="primary" class="primary">Primary ↗</button><button data-variant="secondary">Secondary</button><button data-variant="ghost" class="ghost">Ghost</button><button data-variant="secondary" disabled>Disabled</button></div>
+    <label>Appearance <select><option>Instrument dark</option></select></label>
+    <details><summary>Control information</summary>Use Tab to focus a control and Enter to activate it.</details></section>
+    <section class="component-card"><h2>States</h2><span class="badge">Demo data</span> <span class="quality-tag">Complete</span>
+    <div class="tile"><small>Motor score</small><p>Run a voice test to see a result.</p></div>
+    <p role="status" class="status" data-state="analyzing">Analyzing…</p></section>
+    <section class="component-card"><h2>Reading a result</h2><div class="banner">Record or upload a WAV to see measurements.</div>
+    <div class="skeleton" role="progressbar" aria-label="Loading measurement"></div><div class="scroll"><table><thead><tr><th>Measure</th><th>Value (Hz)</th></tr></thead><tbody><tr><td>Pitch</td><td>Unavailable</td></tr></tbody></table></div>
+    <details><summary>Measurement definition</summary>Pitch describes how frequently the vocal folds vibrate.</details></section>
+    <section class="component-card"><h2>Playback</h2><p>No recording selected.</p>
+    <audio id="referenceAudio" preload="none"></audio><div class="steps" aria-label="Recording workflow"><span>Capture → Quality → Measurements</span></div>
+    <div class="plotwrap chart-example" role="img" aria-label="Empty waveform">Record or upload a WAV to see its waveform.</div></section>
+    <section class="component-card"><h2>Controls and feedback</h2><div class="actions"><button data-variant="icon" aria-label="Play" disabled>▷</button>
+    <button data-variant="record" class="record" aria-label="Recording control example" disabled><span></span></button></div>
+    <p class="banner warning">Insufficient recording quality</p><p class="banner error">Playback unavailable</p>
+    <button data-variant="secondary" id="showToast">Preview notification</button><p id="toastPreview" role="status"></p></section></div></section>

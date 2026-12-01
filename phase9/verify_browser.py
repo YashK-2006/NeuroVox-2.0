@@ -7,6 +7,7 @@ import itertools
 import json
 import tempfile
 from pathlib import Path
+from contextlib import nullcontext
 
 import numpy as np
 from playwright.sync_api import expect, sync_playwright
@@ -15,14 +16,14 @@ from phase9.test_acoustics import synthetic_vowel, wav
 from phase9.verify_session import test_workspace
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "reports/phase_09/screenshots"
+OUT = ROOT / "Runtime Images/phase9-browser"
 
 
 def browser_checks(engine, page, recording, temp, shots):
     errors = []
     page.on("pageerror", lambda err: errors.append(str(err)))
     loc = page.locator
-    loc("#storyNav").click()
+    loc("#brand").click()
 
     def states(value):
         expect(loc("#status")).to_have_text(value, timeout=20000)
@@ -46,11 +47,10 @@ def browser_checks(engine, page, recording, temp, shots):
     expect(loc("#csv")).to_be_hidden()
     expect(loc("#analyze")).to_be_disabled()
     expect(loc("#play")).to_be_disabled()
-    # The compact header and the two top panels must share their intended rows.
-    for el in ("#voiceNav", "#record", "#play"):
-        assert page.locator(el).evaluate(
-            "(e)=>getComputedStyle(e.closest('.glass')).backdropFilter.includes('blur') || getComputedStyle(e.closest('.glass')).webkitBackdropFilter?.includes('blur')"
-        )
+    # The new shell uses a solid sticky header and branded controls.
+    expect(loc("#voiceNav")).to_have_attribute("aria-current", "page")
+    expect(loc("#record")).to_have_attribute("data-variant", "record")
+    expect(loc("#play")).to_have_attribute("data-variant", "icon")
 
     def shot(name):
         if shots:
@@ -62,7 +62,7 @@ def browser_checks(engine, page, recording, temp, shots):
     loc("#file").set_input_files(recording)
     states("Ready")
     expect(loc("#recordingTraces")).to_be_visible()
-    expect(loc("#segmentAudio")).to_be_visible()
+    expect(loc("#segmentPlayer .player")).to_be_visible()
     loc("#segmentAudio").evaluate("audio => audio.play()")
     loc("#play").click()
     expect(loc("#play")).to_have_attribute("aria-label", "Pause sample")
@@ -80,13 +80,15 @@ def browser_checks(engine, page, recording, temp, shots):
     loc("#seek").press("ArrowRight")
     loc("#analyze").click()
     states("Complete")
-    loc("#storyNav").click()
+    loc("#brand").click()
     expect(loc("#storyPage")).to_be_visible()
     page.go_back()
     expect(loc("#voicePage")).to_be_visible()
     states("Complete")
     loc("#viewResults").click()
-    expect(loc("#measureTitle")).to_be_focused()
+    expect(
+        loc("#screenClass") if loc("#screenClass").count() else loc("#measureTitle")
+    ).to_be_focused()
     expect(loc("#tiles")).to_contain_text("Variation in cycle length")
     assert len(loc("#measureRows tr").all()) == 13
     expect(loc("#tiles")).to_contain_text("HNR")
@@ -104,12 +106,15 @@ def browser_checks(engine, page, recording, temp, shots):
         values[0]["segment_start_s"]
     )
     bounds = [int(values[0][key]) for key in ("start_sample", "end_sample")]
-    assert loc("#segmentAudio").evaluate("""async (segment, [first, last]) => {
+    assert loc("#segmentAudio").evaluate(
+        """async (segment, [first, last]) => {
         const full = segment.closest('.wavepanel').querySelector('#audio');
         const pcm = async audio => new Int16Array(await (await fetch(audio.src)).arrayBuffer(), 44);
         const [whole, part] = await Promise.all([pcm(full), pcm(segment)]);
         return part.length === last - first && part.every((v, i) => v === whole[first + i]);
-    }""", bounds)
+    }""",
+        bounds,
+    )
     assert all(
         r["wav_sha256"] == hashlib.sha256(recording.read_bytes()).hexdigest()
         for r in values
@@ -157,7 +162,7 @@ def browser_checks(engine, page, recording, temp, shots):
     assert loc("#intervals tr").count() == 4
     shot("study")
     loc("#voiceNav").click()
-    loc("#studyLink").click()
+    loc("#studyNav").click()
     expect(loc("#studyPage")).to_be_visible()
     loc("#brand").click()
     expect(loc("#storyPage")).to_be_visible()
@@ -172,6 +177,7 @@ def browser_checks(engine, page, recording, temp, shots):
     ):
         bounds = loc(selector).bounding_box()
         assert bounds["x"] >= 0 and bounds["x"] + bounds["width"] <= 391
+    loc("#menu").click()
     loc("#voiceNav").click()
     expect(loc("#voicePage")).to_be_visible()
     panels = [
@@ -180,7 +186,7 @@ def browser_checks(engine, page, recording, temp, shots):
             ".capture",
             ".wavepanel",
             ".resultgrid .panel:first-child",
-            ".screening",
+            *([".screening"] if loc(".screening").is_visible() else []),
         )
     ]
     assert all(p["x"] >= 0 and p["x"] + p["width"] <= 391 for p in panels), panels
@@ -216,9 +222,21 @@ def main():
     p.add_argument("recording", type=Path)
     p.add_argument("--engine", choices=["chrome", "webkit"], default="chrome")
     p.add_argument("--screenshots", action="store_true")
+    p.add_argument(
+        "--url", help="Authorized running workspace for this authenticated protocol"
+    )
+    p.add_argument(
+        "--storage-state", type=Path, help="Private Playwright state for that workspace"
+    )
     args = p.parse_args()
+    if args.storage_state and not args.url:
+        p.error("--storage-state requires an explicitly supplied --url")
     OUT.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory() as folder, test_workspace() as url, sync_playwright() as pw:
+    with (
+        tempfile.TemporaryDirectory() as folder,
+        nullcontext(args.url) if args.url else test_workspace() as url,
+        sync_playwright() as pw,
+    ):
         tmp = Path(folder)
         (tmp / "other-vowel.wav").write_bytes(
             wav(synthetic_vowel(formants=(300, 800, 2300)))
@@ -238,9 +256,15 @@ def main():
             viewport={"width": 1440, "height": 1050},
             reduced_motion="reduce",
             accept_downloads=True,
+            storage_state=args.storage_state,
         )
         page = ctx.new_page()
         page.goto(url + "/#voice")
+        page.locator(".gateway, #brand").first.wait_for(state="visible")
+        if page.locator(".gateway").is_visible():
+            raise SystemExit(
+                "This protocol requires an authorized signed-in lab session. For the public demo run scripts/ui_check.py."
+            )
         result = browser_checks(
             args.engine, page, args.recording.resolve(), tmp, args.screenshots
         )

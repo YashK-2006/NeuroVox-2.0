@@ -1,5 +1,6 @@
 export default function mount(c) {
   const root = c.parentElement.querySelector(".gateway");
+  root.closest(".nv").querySelector(".skip").onclick = () => root.closest("main").focus();
   const google = root.querySelector(".google"),
     demo = root.querySelector(".demo");
   const message = root.querySelector(".message"),

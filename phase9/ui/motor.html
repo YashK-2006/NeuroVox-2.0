@@ -7,7 +7,7 @@
     </p>
   </div>
   <div class="dashboard-grid"><div class="motor-card start-card">
-    <svg class="motif" viewBox="0 0 240 48" aria-hidden="true"><path d="M0 24h38q8-2 12-10t8 19 10-24 12 31 10-26 12 16 10-9 12 3h106"/></svg>
+    <svg class="motif" viewBox="0 0 240 48" aria-hidden="true"><path d="M0 24H42C50 24 50 14 56 14S62 36 68 36S75 4 81 4S88 43 94 43S101 12 107 12S114 30 120 30S127 22 133 22S140 24 146 24H240"/></svg>
     <h2>Start a voice test</h2>
     <p>
       Find a quiet spot. Record a steady “ah” or upload a PCM WAV. The lab
@@ -23,9 +23,9 @@
   <div id="motorReport" aria-live="polite"></div>
   <div id="printError" role="status"></div>
   <div class="motor-actions">
-    <button id="motorRetry" class="motor-primary">Run another test</button
+    <button data-variant="primary" id="motorRetry" class="motor-primary">Run another test</button
     ><a href="#history">View history</a
-    ><button id="motorPrint" hidden>Print / save PDF</button>
+    ><button data-variant="secondary" id="motorPrint" hidden>Print / save PDF</button>
   </div>
 </section>
 <section id="historyPage" class="motor" hidden>

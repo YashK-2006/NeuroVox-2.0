@@ -1,0 +1,110 @@
+{
+  "signin": {
+    "failedAudits": [],
+    "observed": "signin",
+    "performance": 0.53,
+    "accessibility": 1,
+    "best": 1,
+    "cls": 0.2444444444444444,
+    "lcp_ms": 3300.142500000002
+  },
+  "dashboard": {
+    "failedAudits": [],
+    "observed": "dashboard",
+    "performance": 0.63,
+    "accessibility": 1,
+    "best": 1,
+    "cls": 0.10012887409979425,
+    "lcp_ms": 3298.4407999999985
+  },
+  "history": {
+    "failedAudits": [],
+    "observed": "history",
+    "performance": 0.64,
+    "accessibility": 1,
+    "best": 1,
+    "cls": 0.09453216628086421,
+    "lcp_ms": 3297.4838999999993
+  },
+  "guide": {
+    "failedAudits": [],
+    "observed": "guide",
+    "performance": 0.6,
+    "accessibility": 1,
+    "best": 1,
+    "cls": 0.1518076141734182,
+    "lcp_ms": 3336.127299999998
+  },
+  "voice": {
+    "failedAudits": [],
+    "observed": "voice",
+    "performance": 0.61,
+    "accessibility": 1,
+    "best": 1,
+    "cls": 0.13623192455150462,
+    "lcp_ms": 3298.7953500000012
+  },
+  "study": {
+    "failedAudits": [],
+    "observed": "study",
+    "performance": 0.64,
+    "accessibility": 1,
+    "best": 1,
+    "cls": 0.0696854721257716,
+    "lcp_ms": 3478.352600000001
+  },
+  "results": {
+    "failedAudits": [],
+    "observed": "results",
+    "performance": 0.62,
+    "accessibility": 1,
+    "best": 1,
+    "cls": 0.10028348202803498,
+    "lcp_ms": 3518.2035000000005
+  },
+  "story": {
+    "failedAudits": [],
+    "observed": "story",
+    "performance": 0.64,
+    "accessibility": 1,
+    "best": 1,
+    "cls": 0.07410886032878944,
+    "lcp_ms": 3478.3298499999996
+  },
+  "styleguide": {
+    "failedAudits": [],
+    "observed": "styleguide",
+    "performance": 0.61,
+    "accessibility": 1,
+    "best": 1,
+    "cls": 0.13623192455150462,
+    "lcp_ms": 3297.557400000001
+  },
+  "terms": {
+    "failedAudits": [],
+    "observed": "terms",
+    "performance": 0.66,
+    "accessibility": 1,
+    "best": 1,
+    "cls": 0.06956525788483796,
+    "lcp_ms": 3096.5060000000003
+  },
+  "privacy": {
+    "failedAudits": [],
+    "observed": "privacy",
+    "performance": 0.62,
+    "accessibility": 1,
+    "best": 1,
+    "cls": 0.13623192455150462,
+    "lcp_ms": 3060.1345999999994
+  },
+  "admin-login": {
+    "failedAudits": [],
+    "observed": "admin-login",
+    "performance": 0.49,
+    "accessibility": 1,
+    "best": 1,
+    "cls": 0.38134581816245505,
+    "lcp_ms": 3175.618050000002
+  }
+}

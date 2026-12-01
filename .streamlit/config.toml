@@ -1,9 +1,5 @@
 [theme]
-base = "light"
-primaryColor = "#2B2B2B"
-backgroundColor = "#F1F1F1"
-secondaryBackgroundColor = "#FFFFFF"
-textColor = "#010101"
+base = "dark"
 
 [server]
 enableStaticServing = true

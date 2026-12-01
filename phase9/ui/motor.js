@@ -234,6 +234,10 @@ function motorViews(root) {
     }
     w.opener = null;
     w.document.title = "NeuroVox · voice test report";
+    const source = getComputedStyle(root);
+    for (const token of ["--font","--step-3","--space-2","--space-4","--accent","--text","--line","--band","--border-strong","--print-paper","--print-ink","--print-accent"]) {
+      w.document.documentElement.style.setProperty(token,source.getPropertyValue(token));
+    }
     const style = w.document.createElement("style");
     style.textContent = root.querySelector("#reportPrintCSS").textContent;
     w.document.head.append(style);

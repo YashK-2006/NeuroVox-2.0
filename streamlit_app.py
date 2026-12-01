@@ -9,7 +9,9 @@ from pathlib import Path
 
 import streamlit as st
 
-from accounts.workspace import instrument_gateway, portal, presentation
+from phase9.ui_shell import footer, header, shell
+
+from accounts.workspace import instrument_gateway, portal
 
 if "PHASE8_UNLOCK" in os.environ:
     raise RuntimeError("Launch the app with PHASE8_UNLOCK unset.")
@@ -20,7 +22,7 @@ st.set_page_config(
 )
 UI = Path(__file__).parent / "phase9/ui"
 st.html(
-    '<link rel="preload" href="app/static/neurovox/inter.woff2" as="font" type="font/woff2" crossorigin><style>'
+    "<style>"
     + (UI / "tokens.css").read_text()
     + (Path(__file__).parent / "accounts/workspace/surfaces.css").read_text()
     + "</style>"
@@ -181,21 +183,25 @@ try:
     store, policy, missing, auth_ready = portal.context()
     page = portal.page_name()
     if page in ("terms", "privacy"):
-        with st.container(key="account_surface"):
-            st.title("Privacy & recordings" if page == "privacy" else "Terms of use")
-            if page == "privacy":
-                st.write("Google verifies your identity. Audio and acoustic measurements are processed "
-                         "on the NeuroVox server during your session. Voice Lab does not add your "
-                         "recordings or results to a patient history. Downloaded files stay on your device.")
-            else:
-                st.write("Use your own recordings for research exploration. Model results cannot "
-                         "diagnose or rule out Parkinson’s disease.")
-            st.markdown("[Return to NeuroVox](?page=voice)")
+        title = "Privacy & recordings" if page == "privacy" else "Terms of use"
+        body = (
+            "Google verifies your identity. Audio and acoustic measurements are processed "
+            "on the NeuroVox server during your session. Voice Lab does not add your "
+            "recordings or results to a patient history. Downloaded files stay on your device."
+            if page == "privacy" else
+            "Use your own recordings for research exploration. Model results cannot "
+            "diagnose or rule out Parkinson’s disease."
+        )
+        st.html("<style>" + (UI / "shell.css").read_text() + "</style>" +
+                shell(f'<section class="intro"><h1>{title}</h1><p>{body}</p>'
+                      '<a href="?page=voice">Return to NeuroVox</a></section>'))
         st.stop()
     if page in ("admin", "admin-login", "inspect"):
+        css = (UI / "shell.css").read_text()
+        st.html("<style>" + css + "</style>" + '<div class="nv native-chrome">' + header() + "</div>")
         with st.container(key="account_surface"):
-            presentation.style()
             portal.route(store, policy, missing, page, None, auth_ready)
+        st.html('<div class="nv native-chrome">' + footer() + "</div>")
         st.stop()
     guest = st.session_state.get("guest_demo") if not store.identity else None
     if not store.identity and not guest:
@@ -219,18 +225,19 @@ from phase9.motor_demo import VERSION as MOTOR_VERSION
 
 workspace = st.components.v2.component(
     "neurovox_workspace",
-    html=(UI / "workspace.html")
+    html=shell((UI / "workspace.html")
     .read_text()
+    .replace("<!-- STYLEGUIDE -->", (UI / "styleguide.html").read_text())
     .replace("<!-- PROJECT STORY -->", (UI / "home.html").read_text())
     .replace("<!-- PASSAGE GUIDE -->", (UI / "passage_guide.html").read_text())
     .replace("<!-- MOTOR SCREENS -->", (UI / "motor.html").read_text())
     .replace("<!-- MOTOR CSS -->", (UI / "motor.css").read_text())
-    .replace("<!-- MODEL PANEL -->", (UI / "figshare_panel.html").read_text()),
+    .replace("<!-- MODEL PANEL -->", (UI / "figshare_panel.html").read_text()), workspace=True),
     css=(UI / "tokens.css").read_text() + (UI / "workspace.css").read_text()
     + (UI / "editorial.css").read_text()
     + (UI / "journey.css").read_text()
     + (UI / "shell.css").read_text(),
-    js=(UI / "player.js").read_text() + "\n" + (UI / "motor.js").read_text() + "\n" + (UI / "journey.js").read_text() + "\n" + (UI / "workspace.js").read_text(),
+    js=(UI / "motion.js").read_text() + "\n" + (UI / "player.js").read_text() + "\n" + (UI / "motor.js").read_text() + "\n" + (UI / "journey.js").read_text() + "\n" + (UI / "workspace.js").read_text(),
 )
 
 

@@ -6,6 +6,8 @@ from uuid import uuid4
 
 import streamlit as st
 
+from phase9.ui_shell import UI, shell
+
 HERE = Path(__file__).parent
 
 
@@ -35,8 +37,8 @@ def render(auth_ready: bool):
     )
     gateway = st.components.v2.component(
         "nv_instrument_gateway",
-        html=HERE.joinpath("gateway.html").read_text().replace("<!-- GOOGLE -->", icon),
-        css=(HERE.parents[1] / "phase9/ui/tokens.css").read_text() + HERE.joinpath("gateway.css").read_text(),
+        html=shell(HERE.joinpath("gateway.html").read_text().replace("<!-- GOOGLE -->", icon), component=True),
+        css=(UI / "tokens.css").read_text() + HERE.joinpath("gateway.css").read_text() + (UI / "shell.css").read_text(),
         js=HERE.joinpath("gateway.js").read_text(),
     )
     gateway(

@@ -1,23 +1,5 @@
-<div class="nv">
-  <a class="skip" href="#mainContent">Skip to content</a>
-  <header class="top">
-    <a class="wordmark" href="#story" id="brand" aria-label="NeuroVox 2.0 home"
-      ><svg class="pulse-logo" viewBox="0 0 42 32" aria-hidden="true"><path d="M2 16h6l3-8 5 21 6-26 5 19 4-6h9"/></svg>NeuroVox <span class="version">2.0</span></a
-    >
-    <button id="menu" aria-expanded="false" aria-controls="mainNav">Menu</button>
-    <nav id="mainNav" aria-label="Workspace"><a href="#dashboard" id="dashboardNav">Dashboard</a><a href="#history" id="historyNav">History</a><a href="#guide" id="guideNav">Recording guide</a><a href="#voice" id="voiceNav">Voice lab</a><a href="#study" id="studyNav">Study results</a><button type="button" id="logoutNav">Sign out</button></nav>
-  </header>
-  <main id="mainContent" tabindex="-1">
   <style id="reportPrintCSS"><!-- MOTOR CSS --></style>
-  <section id="styleguidePage" hidden><h1 tabindex="-1" id="styleguideTitle">Component library</h1>
-    <p class="page-subtitle">Workspace controls and reading surfaces.</p>
-    <div class="dashboard-grid"><section class="component-card"><h2>Actions</h2>
-    <div class="actions"><button class="primary">Primary ↗</button><button>Secondary</button><button class="ghost">Ghost</button><button disabled>Disabled</button></div>
-    <label>Appearance <select><option>Instrument dark</option></select></label>
-    <details><summary>Control information</summary>Use Tab to focus a control and Enter to activate it.</details></section>
-    <section class="component-card"><h2>States</h2><span class="badge">Demo data</span> <span class="quality-tag">Complete</span>
-    <div class="tile"><small>Motor score</small><p>Run a voice test to see a result.</p></div>
-    <p role="status" class="status" data-state="analyzing">Analyzing…</p></section></div></section>
+  <!-- STYLEGUIDE -->
   <!-- MOTOR SCREENS -->
   <!-- PROJECT STORY -->
   <section class="intro" hidden>
@@ -53,15 +35,15 @@
         </p>
         <div id="passageInstructions" hidden><!-- PASSAGE GUIDE --></div>
         <div class="recrow">
-          <button class="record glass" id="record" aria-label="Start recording">
+          <button data-variant="record" class="record glass" id="record" aria-label="Start recording">
             <span></span>
           </button>
           <label class="record-label" for="record">
             <strong id="recLabel">Start recording</strong
             ><small id="timer">Microphone</small>
           </label>
-          <button class="glass upload" id="pauseCapture" hidden>Pause capture</button>
-          <button class="glass upload" id="upload">
+          <button data-variant="secondary" class="glass upload" id="pauseCapture" hidden>Pause capture</button>
+          <button data-variant="secondary" class="glass upload" id="upload">
             <i data-icon="upload"></i>Upload WAV</button
           ><input
             id="file"
@@ -92,22 +74,22 @@
           <span id="privacyNote" class="privacy-note"
             ><i data-icon="lock"></i>Audio is processed on the app server for this session.</span
           >
-          <button class="analyze" id="analyze" disabled>
+          <button data-variant="primary" class="analyze" id="analyze" disabled>
             <i data-icon="scan"></i><span>Analyze sample</span></button
-          ><button class="analyze" id="viewResults" hidden>
+          ><button data-variant="primary" class="analyze" id="viewResults" hidden>
             <span>View measurements</span> <i data-icon="down"></i>
           </button>
-          <button id="clear" class="quiet" disabled>Clear sample</button>
+          <button data-variant="ghost" id="clear" class="quiet" disabled>Clear sample</button>
         </div>
       </section>
       <section class="panel wavepanel">
         <div class="paneltop">
           <h2>Waveform</h2>
           <div class="zooms">
-            <button id="minus" title="Zoom out" aria-label="Zoom out" disabled>
+            <button data-variant="icon" id="minus" title="Zoom out" aria-label="Zoom out" disabled>
               −</button
-            ><button id="zoomreset" title="Reset zoom" disabled>1×</button
-            ><button id="plus" title="Zoom in" aria-label="Zoom in" disabled>
+            ><button data-variant="secondary" id="zoomreset" title="Reset zoom" disabled>1×</button
+            ><button data-variant="icon" id="plus" title="Zoom in" aria-label="Zoom in" disabled>
               +
             </button>
           </div>
@@ -116,7 +98,7 @@
           <div>
             <span class="player-label" id="fullLabel" hidden>Full recording</span>
             <div class="glass player">
-              <button id="play" aria-label="Play sample" disabled>
+              <button data-variant="icon" id="play" aria-label="Play sample" disabled>
                 <i data-icon="play"></i></button
               ><span id="playtime">—</span
               ><input
@@ -165,7 +147,7 @@
       <section class="panel">
         <div class="paneltop">
           <h2 id="measureTitle" tabindex="-1">Acoustic measurements</h2>
-          <button id="csv" class="export" hidden>
+          <button data-variant="secondary" id="csv" class="export" hidden>
             <i data-icon="download"></i>Export CSV
           </button>
         </div>
@@ -237,9 +219,3 @@
       interpolated between clinical assessments.
     </p>
   </section>
-  </main>
-  <footer class="foot">
-    <span>NeuroVox 2.0</span>
-    <span>Research prototype. Not a medical device.</span>
-  </footer>
-</div>

@@ -171,7 +171,7 @@ function mountJourney(root) {
               { opacity: 0.25, transform: "translateY(22px)" },
               { opacity: 1, transform: "none" },
             ],
-            { duration: 550, easing: "ease-out" },
+            { duration: parseFloat(getComputedStyle(root).getPropertyValue("--dur-slow")), easing: getComputedStyle(root).getPropertyValue("--ease-out").trim() },
           );
         reveal.unobserve(entry.target);
       }

@@ -185,6 +185,8 @@ function makeWorkspace(root, emit, options) {
   }
   const passageMode = () => $("modelChoice").value === "duevoci";
   const passageSubtitle = "Read a connected passage aloud and explore pauses, pitch and intensity.";
+  attachPlayer($("referenceAudio"),"component preview");
+  $("showToast").onclick = () => { $("toastPreview").textContent = "Notification preview"; };
   attachPlayer(segmentAudio, "selected segment");
   $("fullVolume").oninput = () => { audio.volume = Number($("fullVolume").value); };
   const motor = motorViews(root);
@@ -301,7 +303,7 @@ function makeWorkspace(root, emit, options) {
     head.hidden =
       !sample || time <= 0 || fraction < 0 || fraction > 1;
     if (!head.hidden)
-      head.style.left = 45 + fraction * (plot.clientWidth - 55) + "px";
+      head.style.transform = "translateX(" + (45 + fraction * (plot.clientWidth - 55)) + "px)";
   }
   function playbackUI() {
     const t = audio.currentTime || 0;
@@ -704,7 +706,7 @@ function makeWorkspace(root, emit, options) {
     $("levelValue").textContent = display;
     $("levelMeter").style.setProperty(
       "--level",
-      ((level + 60) / 60) * 100 + "%",
+      String((level + 60) / 60),
     );
     $("levelMeter").setAttribute("aria-valuenow", String(Math.round(level)));
     $("levelMeter").setAttribute("aria-valuetext", display);
@@ -934,6 +936,7 @@ function makeWorkspace(root, emit, options) {
         (term.points >= 0 ? "+" : "") + term.points.toFixed(3)]);
     }
   }
+  let animatedTake;
   function measurements() {
     $("tiles").replaceChildren();
     $("tiles").hidden = passageMode();
@@ -949,7 +952,11 @@ function makeWorkspace(root, emit, options) {
       if (val != null) value.append(element("span", units[i]));
       tile.append(element("small", name), value, element("p", meanings[i]));
       $("tiles").append(tile);
+      if (animatedTake !== token && result && !passageMode()) {
+        revealMeasurement(strong,val,format,parseFloat(getComputedStyle(root).getPropertyValue("--dur-base")));
+      }
     });
+    if (result) animatedTake = token;
     $("measureRows").replaceChildren();
     $("full").hidden = !result;
     $("csv").hidden = !result;
@@ -1018,7 +1025,7 @@ function makeWorkspace(root, emit, options) {
         ($(next+"Title") || $("title")).focus({
           preventScroll: true,
         });
-      root.querySelector(".top").scrollIntoView({ block: "start" });
+      root.scrollIntoView({ block: "start", behavior: "instant" });
     }
   }
   const syncRoute = () => {
@@ -1059,11 +1066,21 @@ function makeWorkspace(root, emit, options) {
       const test = group.rows.find(record => record[0] === "Test");
       if (test) {
         const tile = element("article"); tile.className = "tile";
-        tile.append(element("small",group.title + " · Test"),element("h3",test[4] + " balanced accuracy"),element("p",test[1] + " speakers scored / enrolled"));
+        tile.append(element("small",group.title + " · Test"),element("strong",test[4] + " balanced accuracy"),element("p",test[1] + " speakers scored / enrolled"));
         summary.append(tile);
       }
-      for (const td of body.querySelectorAll("td")) {
-        if (td.textContent === "Undefined") { td.title = "The study could not estimate this rate for this group."; td.tabIndex = 0; }
+      for (const tr of body.rows) {
+        const counts = tr.cells[1].textContent.split("/").map(Number);
+        for (const td of Array.from(tr.cells).slice(2)) {
+          if (td.textContent === "Undefined" || counts[0] < 10) {
+            const note = td.textContent === "Undefined"
+              ? "The study could not estimate this rate for this group."
+              : "Based on " + tr.cells[1].textContent + " speakers scored / enrolled.";
+            td.title = note;
+            td.tabIndex = 0;
+            td.setAttribute("aria-label",td.textContent + ". " + note);
+          }
+        }
       }
       panel.append(element("p","Rates describe scored speakers. A small denominator makes each decision count more. Undefined means the rate could not be estimated."));
     }

@@ -20,11 +20,12 @@ export default function(component) {
     root.append(button);return;
   }
   const canvas=document.createElement("canvas");
-  canvas.width=1000;canvas.height=150;canvas.style.width="100%";
+  canvas.width=1000;canvas.height=150;canvas.className="waveform";
   canvas.setAttribute("role","img");canvas.setAttribute("aria-label","Recorded amplitude over "+data.duration.toFixed(2)+" seconds, with the saved window highlighted.");
-  const c=canvas.getContext("2d");c.fillStyle="#232323";c.fillRect(0,0,1000,150);
-  if(data.window){c.fillStyle="#79591d";c.fillRect(1000*data.window[0],0,1000*(data.window[1]-data.window[0]),150);}
-  c.strokeStyle="#ede6d9";c.beginPath();
+  const tokens=getComputedStyle(root);
+  const c=canvas.getContext("2d");c.fillStyle=tokens.getPropertyValue("--bg").trim();c.fillRect(0,0,1000,150);
+  if(data.window){c.fillStyle=tokens.getPropertyValue("--chart-selection").trim();c.fillRect(1000*data.window[0],0,1000*(data.window[1]-data.window[0]),150);}
+  c.strokeStyle=tokens.getPropertyValue("--chart-line").trim();c.beginPath();
   data.peaks.forEach(([lo,hi],i)=>{const x=i*1000/data.peaks.length;c.moveTo(x,75-70*hi);c.lineTo(x,76-70*lo);});
   c.stroke();root.append(canvas);
   for(const [key,label] of [["full","Full recording"],["segment",data.label]]) {
