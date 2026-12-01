@@ -1,0 +1,20 @@
+\begin{table}[t]
+\centering
+\caption{Speaker-level Nested 5$\times$3 CV Performance (Development, $n=86$).}
+\label{tab:neurovoz_cv}
+\begin{tabular}{llcccc}
+\hline
+Task & Model & AUROC [95\% CI] & Bal. Acc. & Sens. & Spec. \\
+\hline
+vowel\_a & svm\_linear & 0.737 [0.62, 0.84] & 0.714 & 0.610 & 0.818 \\
+vowel\_e & svm\_rbf & 0.735 [0.61, 0.84] & 0.727 & 0.659 & 0.795 \\
+vowel\_i & rf & 0.789 [0.68, 0.89] & 0.791 & 0.878 & 0.705 \\
+vowel\_o & svm\_linear & 0.771 [0.66, 0.87] & 0.738 & 0.659 & 0.818 \\
+vowel\_u & svm\_linear & 0.765 [0.65, 0.87] & 0.774 & 0.821 & 0.727 \\
+ddk & logreg\_l2 & 0.903 [0.83, 0.96] & 0.834 & 0.744 & 0.925 \\
+listen\_repeat & rf & 0.886 [0.81, 0.95] & 0.837 & 0.878 & 0.795 \\
+monologue & svm\_rbf & 0.821 [0.68, 0.93] & 0.777 & 0.625 & 0.929 \\
+late\_fusion\_6tasks & mean\_best\_per\_task & 0.885 [0.81, 0.95] & 0.812 & 0.829 & 0.795 \\
+\hline
+\end{tabular}
+\end{table}
