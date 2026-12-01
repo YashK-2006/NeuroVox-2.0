@@ -524,7 +524,7 @@ def dashboard(store):
         for path in (
             "screening/figshare_model.json",
             "screening/bigvsan_model.json",
-            "models/neurovoz/MaxAccuVocal.joblib",
+            "models/neurovoz/MaxAccuVocal.json",
             "reports/duevoci_three_cohort/DueVoci-v2.json",
         ):
             st.write(

@@ -101,8 +101,7 @@ FILES = {
     ],
     "neurovoz": ["__init__.py", "constants.py", "features.py", "inference.py"],
     "models/neurovoz": [
-        "MaxAccuVocal.joblib",
-        "neurovoz_screening_v1.joblib",
+        "MaxAccuVocal.json",
         "neurovoz_screening_v1.sha256",
     ],
     "results/neurovoz/tables": ["final_test_metrics.csv"],

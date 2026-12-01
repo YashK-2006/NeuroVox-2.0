@@ -3,16 +3,17 @@
 from __future__ import annotations
 
 import os
-from concurrent.futures import ProcessPoolExecutor
 from math import gcd
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
-import pandas as pd
 import parselmouth as pm
 from parselmouth.praat import call
 from scipy.signal import find_peaks, resample_poly
+
+if TYPE_CHECKING:
+    import pandas as pd
 
 from neurovoz.constants import CACHE_DIR, CORPUS_DIR
 from phase9.acoustics import (
@@ -479,6 +480,10 @@ def extract_partition_features(
     max_workers: int | None = None,
 ) -> pd.DataFrame:
     """Extract and cache Branch A features for ONE partition only (enforcing test isolation)."""
+    from concurrent.futures import ProcessPoolExecutor
+
+    import pandas as pd
+
     if partition not in ("development", "test"):
         raise ValueError("partition must be 'development' or 'test'")
     spk_part = {s["speaker_id"]: s["partition"] for s in split_manifest["speakers"]}
@@ -518,6 +523,8 @@ def extract_partition_features(
 
 
 if __name__ == "__main__":
+    import pandas as pd
+
     from neurovoz.splits import load_split_manifest
 
     man = pd.read_parquet(CACHE_DIR / "manifest.parquet")

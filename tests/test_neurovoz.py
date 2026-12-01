@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -157,6 +159,15 @@ class DeterminismAndExportTests(unittest.TestCase):
             res_a = predict_screening(good_wav, bundle_path=bundle_path)
             res_b = predict_screening(good_wav, bundle_path=bundle_path)
             self.assertEqual(res_a, res_b)
+            json_bundle_path = bundle_path.with_suffix(".json")
+            self.assertTrue(json_bundle_path.exists())
+            res_json = predict_screening(good_wav, bundle_path=json_bundle_path)
+            self.assertAlmostEqual(
+                float(res_json["probability"]),
+                float(res_a["probability"]),
+                places=10,
+            )
+            self.assertEqual(res_json["label"], res_a["label"])
             self.assertEqual(res_a["model_name"], "MaxAccuVocal")
             self.assertTrue(res_a["quality_ok"])
             self.assertIn(res_a["label"], ("HC", "PD"))
@@ -173,10 +184,14 @@ class DeterminismAndExportTests(unittest.TestCase):
         pred_csv = RESULTS_DIR / "tables" / "final_test_vowel_a_predictions.csv"
         bundle_path = MODELS_DIR / "neurovoz_screening_v1.joblib"
         alias_path = MODELS_DIR / "MaxAccuVocal.joblib"
+        json_path = MODELS_DIR / "MaxAccuVocal.json"
+        sha_path = MODELS_DIR / "neurovoz_screening_v1.sha256"
         access_log = RESULTS_DIR / "final_test_access.log"
         if not pred_csv.exists() or not bundle_path.exists():
             self.skipTest("Final test export not yet generated")
         self.assertTrue(alias_path.exists())
+        self.assertTrue(json_path.exists())
+        self.assertTrue(sha_path.exists())
         self.assertEqual(
             hashlib.sha256(alias_path.read_bytes()).hexdigest(),
             hashlib.sha256(bundle_path.read_bytes()).hexdigest(),
@@ -186,7 +201,12 @@ class DeterminismAndExportTests(unittest.TestCase):
         self.assertIn("timestamp_utc", log_data)
         self.assertIn("git_hash", log_data)
         actual_sha = hashlib.sha256(bundle_path.read_bytes()).hexdigest()
+        recorded_sha = sha_path.read_text().strip().split()[0]
+        self.assertEqual(actual_sha, recorded_sha)
         self.assertEqual(actual_sha, log_data["bundle_sha256"])
+        json_payload = json.loads(json_path.read_text())
+        self.assertEqual(json_payload["format"], "neurovoz-linear-json-v1")
+        self.assertEqual(json_payload["source_joblib_sha256"], actual_sha)
         split_sha = (RESULTS_DIR / "split_manifest.sha256").read_text().strip().split()[0]
         self.assertEqual(split_sha, log_data["split_manifest_sha256"])
         with self.assertRaises(FileExistsError):
@@ -194,17 +214,24 @@ class DeterminismAndExportTests(unittest.TestCase):
 
         saved = pd.read_csv(pred_csv)
         for row in saved.itertuples():
-            out = predict_screening(
-                ROOT / "datsets" / "NeuroVoz" / row.rel_path,
-                bundle_path=bundle_path,
+            wav_path = ROOT / "datsets" / "NeuroVoz" / row.rel_path
+            out_json = predict_screening(wav_path)
+            out_job = predict_screening(wav_path, bundle_path=bundle_path)
+            self.assertTrue(out_json["quality_ok"])
+            self.assertTrue(out_job["quality_ok"])
+            self.assertAlmostEqual(
+                float(out_json["probability"]), float(row.prob), places=10
             )
-            self.assertTrue(out["quality_ok"])
-            self.assertAlmostEqual(float(out["probability"]), float(row.prob), places=10)
-            self.assertEqual(out["label"], row.pred_label)
+            self.assertAlmostEqual(
+                float(out_json["probability"]), float(out_job["probability"]), places=10
+            )
+            self.assertEqual(out_json["label"], row.pred_label)
+            self.assertEqual(out_job["label"], row.pred_label)
 
     def test_maxaccuvocal_ui_schema_and_parity(self) -> None:
         alias_path = MODELS_DIR / "MaxAccuVocal.joblib"
-        if not alias_path.exists():
+        json_path = MODELS_DIR / "MaxAccuVocal.json"
+        if not alias_path.exists() or not json_path.exists():
             self.skipTest("MaxAccuVocal bundle not exported yet")
         self.assertEqual(set(FEATURE_DISPLAY), set(VOWEL_BRANCH_A_FEATURES))
         for fname, unit in FEATURE_DISPLAY.values():
@@ -217,11 +244,16 @@ class DeterminismAndExportTests(unittest.TestCase):
             wav_path = Path(tmp) / "sample.wav"
             wav_path.write_bytes(raw_wav)
             cli_out = predict_screening(wav_path)
-        ui_out = classify_sample(decode(raw_wav))
+        sample = decode(raw_wav)
+        ui_out = classify_sample(sample)
+        ui_job = classify_sample(sample, bundle_path=alias_path)
         self.assertEqual(ui_out["status"], "scored")
         self.assertEqual(ui_out["model_name"], "MaxAccuVocal")
         self.assertEqual(ui_out["label"], cli_out["label"])
         self.assertAlmostEqual(ui_out["probability"], cli_out["probability"], places=10)
+        self.assertAlmostEqual(ui_out["probability"], ui_job["probability"], places=10)
+        self.assertAlmostEqual(ui_out["score"], ui_job["score"], places=10)
+        self.assertAlmostEqual(ui_out["threshold"], ui_job["threshold"], places=10)
         self.assertEqual(len(ui_out["terms"]), len(VOWEL_BRANCH_A_FEATURES))
         reconstructed = ui_out["intercept"] + sum(t["points"] for t in ui_out["terms"])
         self.assertAlmostEqual(reconstructed, ui_out["score"], places=10)
@@ -230,6 +262,66 @@ class DeterminismAndExportTests(unittest.TestCase):
         self.assertEqual(quiet_ui["status"], "insufficient")
         self.assertTrue(quiet_ui["reason"])
         self.assertIsInstance(Retake("ok"), Retake)
+
+    def test_cloud_runtime_without_joblib_sklearn_pandas_lightgbm(self) -> None:
+        if not (MODELS_DIR / "MaxAccuVocal.json").exists():
+            self.skipTest("MaxAccuVocal.json not exported yet")
+        probe = """
+import importlib.abc
+import sys
+import tempfile
+from pathlib import Path
+import numpy as np
+
+BLOCKED = {"joblib", "sklearn", "pandas", "lightgbm"}
+for mod in list(sys.modules):
+    if mod.split(".")[0] in BLOCKED:
+        del sys.modules[mod]
+
+class _BlockImports(importlib.abc.MetaPathFinder):
+    def find_spec(self, fullname, path, target=None):
+        if fullname.split(".")[0] in BLOCKED:
+            raise ModuleNotFoundError(f"Blocked in cloud runtime test: {fullname}")
+        return None
+
+sys.meta_path.insert(0, _BlockImports())
+
+from neurovoz.constants import SEED
+from neurovoz.inference import classify_sample, predict_screening
+from phase9.acoustics import decode
+from phase9.study import screening_tables
+from phase9.test_acoustics import synthetic_vowel, wav
+
+tables = screening_tables()
+assert any("MaxAccuVocal" in g["title"] and g["rows"] for g in tables), tables
+
+rng = np.random.default_rng(SEED)
+raw_wav = wav(synthetic_vowel(155) + rng.normal(0, 0.002, 32000))
+ui_out = classify_sample(decode(raw_wav))
+assert ui_out["status"] == "scored", ui_out
+assert ui_out["model_name"] == "MaxAccuVocal", ui_out
+assert len(ui_out["terms"]) == 81, len(ui_out["terms"])
+
+with tempfile.TemporaryDirectory() as tmp:
+    wav_path = Path(tmp) / "cloud_probe.wav"
+    wav_path.write_bytes(raw_wav)
+    cli_out = predict_screening(wav_path)
+assert cli_out["quality_ok"] is True, cli_out
+assert cli_out["label"] == ui_out["label"]
+assert abs(cli_out["probability"] - ui_out["probability"]) < 1e-10
+"""
+        proc = subprocess.run(
+            [sys.executable, "-c", probe],
+            cwd=str(ROOT),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(
+            proc.returncode,
+            0,
+            msg=f"Cloud isolation probe failed:\nSTDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}",
+        )
 
 
 if __name__ == "__main__":

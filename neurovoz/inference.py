@@ -1,18 +1,17 @@
-"""Versioned MaxAccuVocal screening model bundle export and inference API."""
+"""Versioned MaxAccuVocal screening model bundle export and cloud-safe inference API."""
 
 from __future__ import annotations
 
 import hashlib
+import json
 import subprocess
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-import joblib
 import numpy as np
-import pandas as pd
 import parselmouth as pm
-from scipy.special import logit
+from scipy.special import expit, logit
 
 from neurovoz.constants import (
     DISCLAIMER,
@@ -28,6 +27,9 @@ from neurovoz.features import (
     extract_from_wav_bytes,
 )
 from phase9.acoustics import Retake, Sample
+
+if TYPE_CHECKING:
+    import pandas as pd
 
 _BASE_DISPLAY: dict[str, tuple[str, str]] = {
     "jitter_local_pct": ("Jitter (local)", "%"),
@@ -97,6 +99,39 @@ def predict_with_artifact(artifact: dict[str, Any], df: pd.DataFrame) -> np.ndar
     )
 
 
+def bundle_to_portable_json(
+    bundle: dict[str, Any], *, sha256_hex: str | None = None
+) -> dict[str, Any]:
+    """Serialize a linear calibrated joblib bundle into pure-JSON weights for cloud inference."""
+    est = bundle["estimator"]
+    if not hasattr(est, "coef_"):
+        raise ValueError("Portable JSON export supports linear estimators only")
+    platt = bundle["platt"]
+    a = float(platt.coef_[0, 0])
+    c = float(platt.intercept_[0])
+    w = a * np.asarray(est.coef_[0], dtype=float)
+    intercept = float(a * float(est.intercept_[0]) + c)
+    p_thresh = float(bundle["threshold"])
+    return {
+        "format": "neurovoz-linear-json-v1",
+        "model_brand": str(bundle.get("model_brand", MODEL_NAME)),
+        "model_version": str(bundle["model_version"]),
+        "model_name": str(bundle["model_name"]),
+        "task_family": str(bundle.get("task_family", "vowel_a")),
+        "disclaimer": str(bundle["disclaimer"]),
+        "features": list(bundle["feature_cols"]),
+        "impute_median": [float(v) for v in bundle["imputer"].statistics_],
+        "mean": [float(v) for v in bundle["scaler"].mean_],
+        "scale": [float(v) for v in bundle["scaler"].scale_],
+        "coefficients": [float(v) for v in w],
+        "intercept": intercept,
+        "probability_threshold": p_thresh,
+        "threshold": float(logit(np.clip(p_thresh, 1e-6, 1.0 - 1e-6))),
+        "threshold_spec90": float(bundle.get("threshold_spec90", p_thresh)),
+        "source_joblib_sha256": sha256_hex or "",
+    }
+
+
 def fit_and_save_bundle(
     dev_df: pd.DataFrame,
     *,
@@ -105,7 +140,9 @@ def fit_and_save_bundle(
     threshold_spec90: float,
     out_path: Path | None = None,
 ) -> tuple[dict[str, Any], Path, str]:
-    """Fit winning /a/ model on full development set and export versioned joblib."""
+    """Fit winning /a/ model on full development set and export versioned joblib + JSON."""
+    import joblib
+
     from neurovoz.train import fit_calibrated_model
 
     if set(dev_df["partition"].unique()) != {"development"}:
@@ -141,6 +178,11 @@ def fit_and_save_bundle(
     joblib.dump(bundle, dest)
     sha = hashlib.sha256(dest.read_bytes()).hexdigest()
     dest.with_suffix(".sha256").write_text(f"{sha}  {dest.name}\n")
+    if hasattr(bundle["estimator"], "coef_"):
+        json_dest = dest.with_suffix(".json")
+        json_dest.write_text(
+            json.dumps(bundle_to_portable_json(bundle, sha256_hex=sha), indent=2) + "\n"
+        )
     return bundle, dest, sha
 
 
@@ -148,12 +190,21 @@ def load_bundle(bundle_path: Path | str | None = None) -> dict[str, Any]:
     if bundle_path is not None:
         path = Path(bundle_path)
     else:
-        preferred = MODELS_DIR / f"{MODEL_NAME}.joblib"
-        path = (
-            preferred
-            if preferred.exists()
-            else (MODELS_DIR / "neurovoz_screening_v1.joblib")
-        )
+        json_pref = MODELS_DIR / f"{MODEL_NAME}.json"
+        if json_pref.exists():
+            path = json_pref
+        else:
+            joblib_pref = MODELS_DIR / f"{MODEL_NAME}.joblib"
+            path = (
+                joblib_pref
+                if joblib_pref.exists()
+                else (MODELS_DIR / "neurovoz_screening_v1.joblib")
+            )
+    if path.suffix == ".json":
+        payload: dict[str, Any] = json.loads(path.read_text())
+        return payload
+    import joblib
+
     bundle: dict[str, Any] = joblib.load(path)
     return bundle
 
@@ -161,7 +212,49 @@ def load_bundle(bundle_path: Path | str | None = None) -> dict[str, Any]:
 def _score_features_with_terms(
     bundle: dict[str, Any], feats: dict[str, Any]
 ) -> dict[str, Any]:
-    cols: list[str] = list(bundle["feature_cols"])
+    if bundle.get("format") == "neurovoz-linear-json-v1":
+        cols = list(bundle["features"])
+        vals = np.array([float(feats[c]) for c in cols], dtype=np.float64)
+        imp_med = np.asarray(bundle["impute_median"], dtype=np.float64)
+        mean = np.asarray(bundle["mean"], dtype=np.float64)
+        scale = np.asarray(bundle["scale"], dtype=np.float64)
+        w = np.asarray(bundle["coefficients"], dtype=np.float64)
+        intercept = float(bundle["intercept"])
+
+        imputed = np.where(np.isfinite(vals), vals, imp_med)
+        standardized = (imputed - mean) / scale
+        contributions = standardized * w
+        score = float(np.sum(contributions) + intercept)
+        prob = float(expit(score))
+        p_thresh = float(bundle["probability_threshold"])
+        score_thresh = float(bundle["threshold"])
+        terms = [
+            {
+                "name": FEATURE_DISPLAY.get(col, (col, "value"))[0],
+                "feature_key": col,
+                "unit": FEATURE_DISPLAY.get(col, (col, "value"))[1],
+                "value": float(imputed[i]),
+                "mean": float(mean[i]),
+                "scale": float(scale[i]),
+                "weight": float(w[i]),
+                "points": float(contributions[i]),
+            }
+            for i, col in enumerate(cols)
+        ]
+        return {
+            "probability": prob,
+            "label": "PD" if prob >= p_thresh else "HC",
+            "score": score,
+            "threshold": score_thresh,
+            "probability_threshold": p_thresh,
+            "intercept": intercept,
+            "terms": terms,
+        }
+
+    # Sklearn/joblib bundle path (offline dev/evaluation)
+    import pandas as pd
+
+    cols = list(bundle["feature_cols"])
     raw_vals = np.array([float(feats[c]) for c in cols], dtype=float)
     row_df = pd.DataFrame([dict(zip(cols, raw_vals, strict=True))])
 
@@ -176,7 +269,7 @@ def _score_features_with_terms(
     p_thresh = float(bundle["threshold"])
     score_thresh = float(logit(np.clip(p_thresh, 1e-6, 1.0 - 1e-6)))
 
-    terms: list[dict[str, Any]] = []
+    terms = []
     if hasattr(est, "coef_"):
         a = float(platt.coef_[0, 0])
         c = float(platt.intercept_[0])
@@ -186,13 +279,12 @@ def _score_features_with_terms(
         score = float(np.sum(contributions) + intercept)
         for i, col in enumerate(cols):
             disp_name, unit = FEATURE_DISPLAY.get(col, (col, "value"))
-            val = float(imputed[i])
             terms.append(
                 {
                     "name": disp_name,
                     "feature_key": col,
                     "unit": unit,
-                    "value": val,
+                    "value": float(imputed[i]),
                     "mean": float(sc.mean_[i]),
                     "scale": float(sc.scale_[i]),
                     "weight": float(w[i]),
@@ -252,7 +344,9 @@ def predict_screening(
 ) -> dict[str, Any]:
     """Run standalone PD-vs-HC research screening inference on one WAV file."""
     bundle = load_bundle(bundle_path)
-    threshold = float(bundle["threshold"])
+    threshold = float(
+        bundle.get("probability_threshold", bundle.get("threshold", 0.5))
+    )
     base_meta = {
         "threshold": threshold,
         "model_name": str(bundle.get("model_brand", MODEL_NAME)),
