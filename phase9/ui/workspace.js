@@ -184,6 +184,8 @@ function makeWorkspace(root, emit, options) {
   }
   const passageMode = () => $("modelChoice").value === "duevoci";
   const passageSubtitle = "Read a connected passage aloud and explore pauses, pitch and intensity.";
+  attachPlayer(segmentAudio, "selected segment");
+  $("fullVolume").oninput = () => { audio.volume = Number($("fullVolume").value); };
   const motor = motorViews(root);
   const motorMode = () => $("modelChoice").value === "motor";
   let responseTimer;
@@ -932,7 +934,7 @@ function makeWorkspace(root, emit, options) {
       tile.className = "tile";
       const val = result?.rows.find((r) => r.name === name)?.value;
       const strong = element("strong", result ? format(val) : "—");
-      if (result && val == null) strong.style.fontSize = "12px";
+      if (result && val == null) strong.className = "unavailable";
       const value = element("div");
       value.className = "tile-value";
       value.append(strong);
@@ -973,7 +975,7 @@ function makeWorkspace(root, emit, options) {
   };
   function route() {
     const next = location.hash.slice(1);
-    return ["guide", "study", "voice", "dashboard", "history", "results"].includes(next) ? next : "story";
+    return ["guide", "study", "voice", "dashboard", "history", "results", "styleguide"].includes(next) ? next : "story";
   }
   function nav(next, initial = false) {
     if (next === "voice" && !options.access) {
@@ -983,7 +985,7 @@ function makeWorkspace(root, emit, options) {
     const changed = view !== next;
     if (changed && view === "story" && !initial) root.querySelector(".cover").classList.add("seen");
     view = next;
-    for (const page of ["story", "guide", "voice", "study","dashboard","history","results"]) {
+    for (const page of ["story", "guide", "voice", "study","dashboard","history","results","styleguide"]) {
       $(page + "Page").hidden = page !== next;
       const button = page === "story" ? $("brand") : $(page + "Nav");
       if (!button) continue;

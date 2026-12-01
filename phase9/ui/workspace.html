@@ -9,6 +9,15 @@
   </header>
   <main id="mainContent" tabindex="-1">
   <style id="reportPrintCSS"><!-- MOTOR CSS --></style>
+  <section id="styleguidePage" hidden><h1 tabindex="-1" id="styleguideTitle">Component library</h1>
+    <p class="page-subtitle">Workspace controls and reading surfaces.</p>
+    <div class="dashboard-grid"><section class="component-card"><h2>Actions</h2>
+    <div class="actions"><button class="primary">Primary ↗</button><button>Secondary</button><button class="ghost">Ghost</button><button disabled>Disabled</button></div>
+    <label>Appearance <select><option>Instrument dark</option></select></label>
+    <details><summary>Control information</summary>Use Tab to focus a control and Enter to activate it.</details></section>
+    <section class="component-card"><h2>States</h2><span class="badge">Demo data</span> <span class="quality-tag">Complete</span>
+    <div class="tile"><small>Motor score</small><p>Run a voice test to see a result.</p></div>
+    <p role="status" class="status" data-state="analyzing">Analyzing…</p></section></div></section>
   <!-- MOTOR SCREENS -->
   <!-- PROJECT STORY -->
   <section class="intro" hidden>
@@ -118,13 +127,13 @@
                 step=".001"
                 value="0"
                 disabled
-              /><span id="length">—</span>
+              /><span id="length">—</span><input class="volume" id="fullVolume" aria-label="Full recording volume" type="range" min="0" max="1" step=".05" value="1">
             </div>
             <audio id="audio" preload="metadata"></audio>
           </div>
           <div id="segmentPlayer" hidden>
             <label class="player-label" for="segmentAudio">Selected segment</label>
-            <audio id="segmentAudio" controls preload="metadata" aria-label="Play selected segment"></audio>
+            <audio id="segmentAudio" preload="metadata" aria-label="Play selected segment"></audio>
           </div>
         </div>
         <div class="wavnote" id="wavnote"></div>

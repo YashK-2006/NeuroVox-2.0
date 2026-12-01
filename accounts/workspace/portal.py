@@ -552,9 +552,11 @@ def detail(store, admin):
 
 
 def private_component(kind, data):
-    js = (Path(__file__).with_name("private_media.js")).read_text()
+    ui = Path(__file__).resolve().parents[2] / "phase9/ui"
+    js = (ui / "player.js").read_text() + "\n" + Path(__file__).with_name("private_media.js").read_text()
     component = st.components.v2.component(
-        "nv_private_media", html='<div class="saved-media"></div>', js=js
+        "nv_private_media", html='<div class="saved-media"></div>', js=js,
+        css=(ui / "tokens.css").read_text() + (ui / "workspace.css").read_text(),
     )
     component(key="private_" + kind, data=data)
 

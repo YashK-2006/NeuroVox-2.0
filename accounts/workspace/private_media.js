@@ -30,8 +30,8 @@ export default function(component) {
   for(const [key,label] of [["full","Full recording"],["segment",data.label]]) {
     if(!data[key]) continue;
     const caption=document.createElement("p");caption.textContent=label;
-    const player=document.createElement("audio");player.controls=true;player.preload="metadata";
-    player.setAttribute("aria-label",label);player.src="data:audio/wav;base64,"+data[key];root.append(caption,player);
+    const player=document.createElement("audio");player.preload="metadata";
+    player.setAttribute("aria-label",label);player.src="data:audio/wav;base64,"+data[key];root.append(caption,player);attachPlayer(player,label);
     const speed=document.createElement("select");speed.setAttribute("aria-label",label+" playback speed");
     [0.75,1,1.25,1.5,2].forEach(n=>speed.add(new Option(n+"×",n,false,n===1)));
     speed.onchange=()=>player.playbackRate=Number(speed.value);root.append(speed);
