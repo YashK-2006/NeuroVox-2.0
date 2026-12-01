@@ -99,5 +99,6 @@ GRBAS_FILE_FOR_TASK = {
     "FREE": "Free.csv",
 }
 
+MODEL_NAME = "MaxAccuVocal"
 MODEL_VERSION = "neurovoz-screening-v1.0.0"
 DISCLAIMER = "Research screening prototype, not a medical device."

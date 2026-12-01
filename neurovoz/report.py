@@ -11,6 +11,7 @@ from neurovoz.constants import (
     DISCLAIMER,
     DOCS_DIR,
     LATEX_DIR,
+    MODEL_NAME,
     MODEL_VERSION,
     MODELS_DIR,
     RESULTS_DIR,
@@ -98,6 +99,7 @@ def generate_reports() -> dict[str, Any]:
 
     master = {
         "disclaimer": DISCLAIMER,
+        "model_name": MODEL_NAME,
         "model_version": MODEL_VERSION,
         "audit": audit,
         "splits_summary": {
@@ -202,7 +204,7 @@ See [DATA_AUDIT.md](DATA_AUDIT.md) and [ANALYSIS_PLAN.md](ANALYSIS_PLAN.md).
 ## (iv) One-Shot Locked Test Results (n = 22 Speakers: 11 HC, 11 PD)
 
 - **Access audit:** Logged once in `results/neurovoz/final_test_access.log` at `{final["access_log"]["timestamp_utc"]}` (git `{final["access_log"]["git_hash"][:10]}`).
-- **Primary `/a/` Frozen Artifact (`{final["bundle_model_version"]}`):** Evaluated via `predict_screening()` at pre-set threshold $t = {train["primary_threshold_youden"]:.3f}$:
+- **Primary `/a/` Frozen Artifact (`{MODEL_NAME}` / `{final["bundle_model_version"]}`):** Evaluated via `predict_screening()` at pre-set threshold $t = {train["primary_threshold_youden"]:.3f}$:
   - **Speaker-level (primary):** **AUROC = {_fmt_ci(test_va["auroc"])}**, **Bal. Acc. = {_fmt_ci(test_va["balanced_accuracy"])}**, **Sens. = {_fmt_ci(test_va["sensitivity"])}**, **Spec. = {_fmt_ci(test_va["specificity"])}**, **AUPRC = {_fmt_ci(test_va["auprc"])}**, **MCC = {_fmt_ci(test_va["mcc"])}**, **Brier = {test_va["brier"]["value"]:.3f}**, **ECE = {test_va["ece"]["value"]:.3f}**.
   - **Recording-level (secondary):** AUROC = `{final["primary_vowel_a_recording"]["auroc"]["value"]:.3f}`, Bal. Acc. = `{final["primary_vowel_a_recording"]["balanced_accuracy"]["value"]:.3f}`.
 - **6-Task Late Fusion (locked test):** **AUROC = {_fmt_ci(final["late_fusion_6tasks_speaker"]["auroc"])}**, **Bal. Acc. = {_fmt_ci(final["late_fusion_6tasks_speaker"]["balanced_accuracy"])}**.
@@ -238,12 +240,13 @@ See [DATA_AUDIT.md](DATA_AUDIT.md) and [ANALYSIS_PLAN.md](ANALYSIS_PLAN.md).
     (DOCS_DIR / "RESULTS.md").write_text(results_md)
     (ROOT / "docs" / "NEUROVOZ_REPORT.md").write_text(results_md)
 
-    model_card = f"""# Model Card: {MODEL_VERSION}
+    model_card = f"""# Model Card: {MODEL_NAME} (`{MODEL_VERSION}`)
 
 > **{DISCLAIMER}**
 
 ## Model Details
-- **Artifact:** `models/neurovoz/neurovoz_screening_v1.joblib` (SHA-256: `{final["bundle_sha256"]}`)
+- **Model Name:** `{MODEL_NAME}`
+- **Artifact:** `models/neurovoz/MaxAccuVocal.joblib` (`models/neurovoz/neurovoz_screening_v1.joblib`, SHA-256: `{final["bundle_sha256"]}`)
 - **Algorithm:** `{train["primary_best_model"]}` over {len(VOWEL_BRANCH_A_FEATURES)} shared Branch A handcrafted acoustic features (`phase9.acoustics` jitter/shimmer/HNR/NHR + F0, CPPS, F1–F3, MFCC 1–13 + deltas, 0–8 kHz spectral centroid/rolloff/flux), standardized and Platt-calibrated inside development CV.
 - **Inference API:** `neurovoz.inference.predict_screening(audio_path)` (standalone; **not** wired into `streamlit_app.py`).
 - **Pre-set Threshold:** `{train["primary_threshold_youden"]:.4f}` (development Youden's J optimum).

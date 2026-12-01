@@ -88,7 +88,7 @@ See [DATA_AUDIT.md](DATA_AUDIT.md) and [ANALYSIS_PLAN.md](ANALYSIS_PLAN.md).
 ## (iv) One-Shot Locked Test Results (n = 22 Speakers: 11 HC, 11 PD)
 
 - **Access audit:** Logged once in `results/neurovoz/final_test_access.log` at `2026-12-01T17:44:53.101968+00:00` (git `1df6c811de`).
-- **Primary `/a/` Frozen Artifact (`neurovoz-screening-v1.0.0`):** Evaluated via `predict_screening()` at pre-set threshold $t = 0.564$:
+- **Primary `/a/` Frozen Artifact (`MaxAccuVocal` / `neurovoz-screening-v1.0.0`):** Evaluated via `predict_screening()` at pre-set threshold $t = 0.564$:
   - **Speaker-level (primary):** **AUROC = 0.686 [0.471, 0.893]**, **Bal. Acc. = 0.636 [0.455, 0.818]**, **Sens. = 0.545 [0.273, 0.818]**, **Spec. = 0.727 [0.455, 1.000]**, **AUPRC = 0.722 [0.553, 0.916]**, **MCC = 0.277 [-0.098, 0.683]**, **Brier = 0.219**, **ECE = 0.145**.
   - **Recording-level (secondary):** AUROC = `0.663`, Bal. Acc. = `0.586`.
 - **6-Task Late Fusion (locked test):** **AUROC = 0.926 [0.752, 1.000]**, **Bal. Acc. = 0.909 [0.773, 1.000]**.

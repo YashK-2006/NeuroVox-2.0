@@ -11,8 +11,8 @@
 ## 1. Readiness Status, Session Chronology, & Environment
 
 ### 1.1 Screening Model Readiness
-- **Offline research screening model (`neurovoz-screening-v1.0.0`):** **READY** for offline research inference via `neurovoz.inference.predict_screening(audio_path)` and `models/neurovoz/neurovoz_screening_v1.joblib`.
-- **Streamlit web application integration:** **Intentionally NOT wired into `streamlit_app.py`** per Hard Rule 5 and Phase 7 ("a function `predict_screening(audio_path)` that is NOT wired into the app"; existing API routes, UI, `phase9/acoustics.py`, `phase9/motor_demo.py`, `accounts/`, and `screening/` remain untouched).
+- **Offline research screening model (`MaxAccuVocal` / `neurovoz-screening-v1.0.0`):** **READY** for offline research inference via `neurovoz.inference.predict_screening(audio_path)` and `models/neurovoz/MaxAccuVocal.joblib` (symlinked to `models/neurovoz/neurovoz_screening_v1.joblib`).
+- **Streamlit web application integration:** **Intentionally NOT wired into `streamlit_app.py`** per Hard Rule 5 and Phase 7 ("a function `predict_screening(audio_path)` that is NOT wired into the app"). In `streamlit_app.py`, live sustained-`/a/` classification currently uses `screening.figshare_inference.classify` (`screening/figshare_model.json`), passage screening uses `screening.duevoci.analyze_passage` (`DueVoci-v2.json`), and motor UPDRS uses the `phase9/motor_demo.py` stub fixture (`stub-0.1`).
 - **Operational caveats before any deployment:** Sustained `/a/` standalone screening achieves **0.737 [0.624, 0.841]** development nested-CV AUROC and **0.686 [0.471, 0.893]** one-shot locked-test AUROC (`n = 22` speakers; sensitivity `0.545`, specificity `0.727`, Bayesian PPV `1.98%` at `1%` prevalence and `3.92%` at `2%` prevalence), degrades under `5–10 dB` SNR noise and lossy compression, fails cross-corpus transfer onto Italian Elderly `/a/` (`0.138` AUROC unadjusted), and reflects a predominantly ON-medication (`51/53`), age-confounded (`+7.1 yr` PD), and session-date-confounded hospital cohort. Connected speech (`listen_repeat`, `ddk`) and 6-task late fusion (`0.926` test AUROC) separate groups substantially better than `/a/` alone, but `/a/` recordings also carry non-voice quality/session artifacts (`0.740` artifact AUROC on `/a/`, `0.894` on `listen_repeat`).
 
 ### 1.2 Git Commit Chronology (`main`, Ahead of `origin/main`)
@@ -46,6 +46,7 @@
 | `BOOTSTRAP_DRAWS` | `2000` | Stratified speaker-cluster bootstrap resamples for 95% CIs |
 | `PERMUTATION_DRAWS` | `500` | Speaker-level label permutation null draws in Phase 3 |
 | `FDR_ALPHA` | `0.05` | Benjamini-Hochberg false discovery rate threshold |
+| `MODEL_NAME` | `"MaxAccuVocal"` | Official NeuroVoz screening model identifier |
 | `MODEL_VERSION` | `"neurovoz-screening-v1.0.0"` | Frozen artifact semantic version |
 
 ---
@@ -406,18 +407,18 @@ Task-level 5×3 speaker-grouped `LogisticRegression(C=1.0, class_weight="balance
 
 ## 9. Phase 6 & 7 — Frozen Model Bundle & One-Shot Locked Test (`neurovoz/final_test.py`)
 
-### 9.1 Frozen Primary Bundle (`models/neurovoz/neurovoz_screening_v1.joblib`)
+### 9.1 Frozen Primary Bundle (`MaxAccuVocal`, `models/neurovoz/MaxAccuVocal.joblib` -> `neurovoz_screening_v1.joblib`)
 - **Artifact SHA-256:** `12f0919ed97704aa43e70f16c948c3a7bccc1132ce56bb8ec7a1b1eca9c2e6c9`
 - **Access Log (`results/neurovoz/final_test_access.log`):**
   - `timestamp_utc`: `2026-12-01T17:44:53.101968+00:00`
   - `git_hash`: `1df6c811de7c67c5c57a6d014c05005737e470f4`
   - `split_manifest_sha256`: `eade7a2efd62f488e639627439c50beca74f1473fb6bc91ecc8deca37f94a22a`
 - **Fitted Bundle Internals (`85` dev speakers, `195` `/a/` dev takes, `81` `VOWEL_BRANCH_A_FEATURES`, `inner_seed=542`):**
-  - `model_name = "svm_linear"`, selected `best_params = {'C': 0.01}` (`SVC(kernel='linear', C=0.01, probability=False, random_state=42)`).
+  - `model_name = "svm_linear"` (`model_brand = "MaxAccuVocal"`), selected `best_params = {'C': 0.01}` (`SVC(kernel='linear', C=0.01, probability=False, random_state=42)`).
   - `imputer = SimpleImputer(strategy='median')`, `scaler = StandardScaler()`.
   - `platt = LogisticRegression(C=1e6, solver='lbfgs', max_iter=1000, random_state=42)` with fitted `coef = [[1.185957496099201]]`, `intercept = [0.062035259841145496]`.
   - Pre-set operating thresholds: `threshold = 0.5638105134359814` (Youden $J$), `threshold_spec90 = 0.6660919404764668`.
-  - Inference API: `neurovoz.inference.predict_screening(audio_path, bundle_path=None)` returns `{threshold, model_version, disclaimer, probability, label, quality_ok, app_gate_passed, reason}`. On `Retake`/`PraatError`/`ValueError`/`OSError`, returns `quality_ok=False, probability=None, label=None`.
+  - Inference API: `neurovoz.inference.predict_screening(audio_path, bundle_path=None)` loads `MaxAccuVocal.joblib` (or `neurovoz_screening_v1.joblib`) and returns `{threshold, model_name, model_version, disclaimer, probability, label, quality_ok, app_gate_passed, reason}`. On `Retake`/`PraatError`/`ValueError`/`OSError`, returns `quality_ok=False, probability=None, label=None`.
 
 ### 9.2 One-Shot Locked Test Results (`n = 22` Speakers: `11 HC`, `11 PD`, `final_test_metrics.csv`)
 | Task | Model | Pre-Set $t$ | CV AUROC | Test Spk | Test AUROC [95% CI] | Test Bal. Acc. [95% CI] | Test Sens | Test Spec | AUPRC | MCC | Brier | ECE |
@@ -458,8 +459,8 @@ Task-level 5×3 speaker-grouped `LogisticRegression(C=1.0, class_weight="balance
 | `AuditUnitTests` | `test_frame_quality_metrics_on_sine_and_silence` | **Synthetic** 44.1 kHz `150 Hz` sine & zero-padded tone | Verifies `_frame_quality_metrics`: tone `silence_ratio < 0.05`, `rms_dbfs > -20.0`; 1 s silence + 1 s tone `silence_ratio > 0.45`, `estimated_snr_db > 30.0`. |
 | `SplitTests` | `test_splits_leakage_balance_and_reproducibility` | **Real cached NeuroVoz** (`manifest.parquet`, `split_manifest.json`) | Verifies `create_splits(manifest, seed=42)` equals saved `split_manifest.json` verbatim; `len(dev)+len(test) == 108`; `dev_ids ∩ test_ids == ∅`; zero speaker overlap in verified recordings; every fold covers all `86` dev speakers once per repeat, all recordings of each speaker stay together, and `abs(n_pd - n_hc) <= 2` per fold. |
 | `ExtractorEquivalenceTests` | `test_training_and_app_extract_identical_features` | **Synthetic** `155 Hz` harmonic vowel + Gaussian noise (`seed=42`) | Compares `phase9.acoustics.analyze(decode(blob))` vs `neurovoz.features.extract_from_wav_bytes(blob, task_family="vowel_a", enforce_ah_gate=True)`: `app_gate_passed == True`, exact equality of `start_sample` & `end_sample`, and exact float equality across all `13` `APP_COLUMN_MAP` Praat measurements. |
-| `DeterminismAndExportTests` | `test_deterministic_fit_and_predict_screening_contract` | **Synthetic** `20`-spk × `2`-take Gaussian table + **Synthetic** `155 Hz` & zero WAVs | Verifies `fit_calibrated_model` determinism (`atol=1e-12`, `rtol=0`), `fit_and_save_bundle` + `predict_screening()` determinism on clean WAV (`quality_ok=True`, `"not a medical device"` disclaimer), and abstention on silent WAV (`quality_ok=False`, `probability=None`, `label=None`). |
-| `DeterminismAndExportTests` | `test_exported_bundle_reproduces_locked_test_predictions` | **Real locked test** (`45` NeuroVoz `/a/` WAVs, `.joblib`, `.log`) | Verifies `final_test_access.log` contains `timestamp_utc` & `git_hash`, `neurovoz_screening_v1.joblib` SHA-256 & `split_manifest.sha256` match log, `run_final_test(allow_rerun=False)` raises `FileExistsError` guard, and `predict_screening()` on all `45` real locked-test `/a/` WAVs matches `final_test_vowel_a_predictions.csv` (`prob` within `1e-10`, identical `pred_label`). |
+| `DeterminismAndExportTests` | `test_deterministic_fit_and_predict_screening_contract` | **Synthetic** `20`-spk × `2`-take Gaussian table + **Synthetic** `155 Hz` & zero WAVs | Verifies `fit_calibrated_model` determinism (`atol=1e-12`, `rtol=0`), `fit_and_save_bundle` + `predict_screening()` determinism on clean WAV (`quality_ok=True`, `model_name == "MaxAccuVocal"`, `"not a medical device"` disclaimer), and abstention on silent WAV (`quality_ok=False`, `probability=None`, `label=None`). |
+| `DeterminismAndExportTests` | `test_exported_bundle_reproduces_locked_test_predictions` | **Real locked test** (`45` NeuroVoz `/a/` WAVs, `.joblib`, `.log`) | Verifies `MaxAccuVocal.joblib` SHA-256 equals `neurovoz_screening_v1.joblib`, matches `final_test_access.log` (`timestamp_utc`, `git_hash`, `split_manifest.sha256`), `run_final_test(allow_rerun=False)` raises `FileExistsError` guard, and `predict_screening()` on all `45` real locked-test `/a/` WAVs matches `final_test_vowel_a_predictions.csv` (`prob` within `1e-10`, identical `pred_label`). |
 
 ### 10.3 Protected App & Sibling Regression Suites (`10` Existing Tests — Unmodified Code)
 - `phase9/test_acoustics.py` (`5` tests, **synthetic WAV fixtures + frozen study metadata**): `test_limited_wav_input` (invalid headers/31 s/3-ch/4 kHz rejection), `test_retake_reasons` (silence/clipping/short/unvoiced rejection messages), `test_segment_and_scale` (`160 Hz` padded synthetic vowel bounds & NHR/HNR inequality), `test_only_a_reaches_measurement` (rejects synthetic `/e, i, o, u/`, pure tone, diphthongs, discontinuous vowels; accepts `131 Hz` & `161 Hz`), `test_historical_cohorts` (`study_rows()` frozen checks).

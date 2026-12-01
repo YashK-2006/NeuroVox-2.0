@@ -152,6 +152,7 @@ class DeterminismAndExportTests(unittest.TestCase):
             res_a = predict_screening(good_wav, bundle_path=bundle_path)
             res_b = predict_screening(good_wav, bundle_path=bundle_path)
             self.assertEqual(res_a, res_b)
+            self.assertEqual(res_a["model_name"], "MaxAccuVocal")
             self.assertTrue(res_a["quality_ok"])
             self.assertIn(res_a["label"], ("HC", "PD"))
             self.assertIn("not a medical device", res_a["disclaimer"].lower())
@@ -166,9 +167,15 @@ class DeterminismAndExportTests(unittest.TestCase):
     def test_exported_bundle_reproduces_locked_test_predictions(self) -> None:
         pred_csv = RESULTS_DIR / "tables" / "final_test_vowel_a_predictions.csv"
         bundle_path = MODELS_DIR / "neurovoz_screening_v1.joblib"
+        alias_path = MODELS_DIR / "MaxAccuVocal.joblib"
         access_log = RESULTS_DIR / "final_test_access.log"
         if not pred_csv.exists() or not bundle_path.exists():
             self.skipTest("Final test export not yet generated")
+        self.assertTrue(alias_path.exists())
+        self.assertEqual(
+            hashlib.sha256(alias_path.read_bytes()).hexdigest(),
+            hashlib.sha256(bundle_path.read_bytes()).hexdigest(),
+        )
         self.assertTrue(access_log.exists())
         log_data = json.loads(access_log.read_text())
         self.assertIn("timestamp_utc", log_data)

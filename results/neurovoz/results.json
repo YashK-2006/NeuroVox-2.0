@@ -1,5 +1,6 @@
 {
   "disclaimer": "Research screening prototype, not a medical device.",
+  "model_name": "MaxAccuVocal",
   "model_version": "neurovoz-screening-v1.0.0",
   "audit": {
     "total_wavs": 2976,

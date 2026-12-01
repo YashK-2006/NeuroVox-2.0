@@ -12,7 +12,14 @@ import joblib
 import pandas as pd
 import parselmouth as pm
 
-from neurovoz.constants import DISCLAIMER, MODEL_VERSION, MODELS_DIR, ROOT, SEED
+from neurovoz.constants import (
+    DISCLAIMER,
+    MODEL_NAME,
+    MODEL_VERSION,
+    MODELS_DIR,
+    ROOT,
+    SEED,
+)
 from neurovoz.features import VOWEL_BRANCH_A_FEATURES, extract_from_wav_bytes
 from neurovoz.train import predict_with_artifact
 from phase9.acoustics import Retake
@@ -47,6 +54,7 @@ def fit_and_save_bundle(
     )
 
     bundle = {
+        "model_brand": MODEL_NAME,
         "model_version": MODEL_VERSION,
         "disclaimer": DISCLAIMER,
         "task_family": "vowel_a",
@@ -74,7 +82,11 @@ def fit_and_save_bundle(
 
 
 def load_bundle(bundle_path: Path | str | None = None) -> dict[str, Any]:
-    path = Path(bundle_path) if bundle_path is not None else (MODELS_DIR / "neurovoz_screening_v1.joblib")
+    if bundle_path is not None:
+        path = Path(bundle_path)
+    else:
+        preferred = MODELS_DIR / f"{MODEL_NAME}.joblib"
+        path = preferred if preferred.exists() else (MODELS_DIR / "neurovoz_screening_v1.joblib")
     bundle: dict[str, Any] = joblib.load(path)
     return bundle
 
@@ -89,6 +101,7 @@ def predict_screening(
     threshold = float(bundle["threshold"])
     base_meta = {
         "threshold": threshold,
+        "model_name": str(bundle.get("model_brand", MODEL_NAME)),
         "model_version": str(bundle["model_version"]),
         "disclaimer": str(bundle["disclaimer"]),
     }
