@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\caption{Development Baselines and Artifact Check (5$\times$3 Speaker-Grouped CV).}
+\label{tab:neurovoz_baselines}
+\begin{tabular}{lcccc}
+\hline
+Baseline & AUROC [95\% CI] & Bal. Acc. & Sens. & Spec. \\
+\hline
+majority\_class & 0.500 [0.50, 0.50] & 0.500 & 0.00 & 1.00 \\
+age\_plus\_sex\_logreg & 0.637 [0.51, 0.75] & 0.681 & 0.48 & 0.89 \\
+age\_plus\_sex\_lgbm & 0.615 [0.49, 0.73] & 0.662 & 0.62 & 0.70 \\
+single\_jitter\_local & 0.535 [0.41, 0.66] & 0.581 & 0.37 & 0.80 \\
+single\_shimmer\_local & 0.548 [0.42, 0.67] & 0.622 & 0.59 & 0.66 \\
+single\_hnr\_db & 0.249 [0.15, 0.36] & 0.502 & 0.05 & 0.95 \\
+vowel\_a\_logreg\_default & 0.701 [0.58, 0.81] & 0.699 & 0.83 & 0.57 \\
+vowel\_a\_plus\_demographics\_check & 0.701 [0.58, 0.81] & 0.686 & 0.78 & 0.59 \\
+\hline
+\end{tabular}
+\end{table}

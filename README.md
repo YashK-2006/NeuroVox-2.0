@@ -56,7 +56,9 @@ If the vowel check requests a retake after choosing a window, the app labels it 
 
 The scoring denominators matter here. A recording that fails quality checks contributes to coverage and receives no class prediction. A research class cannot establish a speaker’s diagnosis.
 
-**More studies** &nbsp; [Italian sustained vowels](reports/italian_long_voice/model_card.md) · [Short-vowel experiments](reports/short_voice/report.md) · [Observed motor progression feasibility](reports/observed_motor/report.md) · [Dataset inventory](datsets/README.md)
+**More studies** &nbsp; [NeuroVoz PD screening](docs/neurovoz/RESULTS.md) · [Italian sustained vowels](reports/italian_long_voice/model_card.md) · [Short-vowel experiments](reports/short_voice/report.md) · [Observed motor progression feasibility](reports/observed_motor/report.md) · [Dataset inventory](datsets/README.md)
+
+> **NeuroVoz citation & disclaimer:** If you use the NeuroVoz screening experiments (`make train-neurovoz`), cite Mendes-Laureano et al., *Scientific Data* 11, 1367 (2024) and Zenodo record [`10.5281/zenodo.10777657`](https://doi.org/10.5281/zenodo.10777657) / [`10.5281/zenodo.13647600`](https://doi.org/10.5281/zenodo.13647600) (CC BY-NC-ND 4.0). Outputs are from a **research screening prototype, not a medical device.**
 
 ## Reproduce the studies
 

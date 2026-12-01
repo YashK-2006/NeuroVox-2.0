@@ -1,0 +1,26 @@
+\begin{table}[t]
+\centering
+\caption{Robustness Under Signal Degradation and Cross-Corpus Transfer (16 kHz).}
+\label{tab:neurovoz_robustness}
+\begin{tabular}{lccc}
+\hline
+Condition / Transfer & AUROC [95\% CI] & Bal. Acc. & Cov. (\%) \\
+\hline
+clean & 0.800 [0.70, 0.89] & 0.745 & 100.0 \\
+resample\_16k & 0.799 [0.70, 0.89] & 0.745 & 100.0 \\
+noise\_snr\_20db & 0.739 [0.63, 0.84] & 0.614 & 100.0 \\
+noise\_snr\_10db & 0.665 [0.53, 0.78] & 0.576 & 100.0 \\
+noise\_snr\_5db & 0.645 [0.52, 0.76] & 0.589 & 99.0 \\
+codec\_opus\_24k & 0.771 [0.67, 0.87] & 0.613 & 99.0 \\
+codec\_mp3\_64k & 0.761 [0.65, 0.86] & 0.690 & 100.0 \\
+gain\_-12db & 0.811 [0.71, 0.90] & 0.714 & 74.9 \\
+gain\_+6db & 0.801 [0.70, 0.90] & 0.745 & 100.0 \\
+short\_silences & 0.771 [0.67, 0.87] & 0.674 & 99.5 \\
+\hline
+NeuroVoz $\rightarrow$ Italian (Elderly HC vs PD) & 0.138 [0.03, 0.27] & 0.294 & -- \\
+Italian (Elderly HC vs PD) $\rightarrow$ NeuroVoz & 0.482 [0.36, 0.61] & 0.411 & -- \\
+NeuroVoz $\rightarrow$ Italian (Elderly HC vs PD) (non-deploy Z) & 0.127 [0.02, 0.25] & 0.176 & -- \\
+Italian (Elderly HC vs PD) $\rightarrow$ NeuroVoz (non-deploy Z) & 0.413 [0.29, 0.54] & 0.427 & -- \\
+\hline
+\end{tabular}
+\end{table}

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import tempfile
 import unittest
@@ -24,6 +25,7 @@ from neurovoz.features import (
     VOWEL_BRANCH_A_FEATURES,
     extract_from_wav_bytes,
 )
+from neurovoz.final_test import run_final_test
 from neurovoz.inference import fit_and_save_bundle, predict_screening
 from neurovoz.splits import create_splits
 from neurovoz.train import fit_calibrated_model, predict_with_artifact
@@ -168,7 +170,17 @@ class DeterminismAndExportTests(unittest.TestCase):
         if not pred_csv.exists() or not bundle_path.exists():
             self.skipTest("Final test export not yet generated")
         self.assertTrue(access_log.exists())
-        saved = pd.read_csv(pred_csv).head(3)
+        log_data = json.loads(access_log.read_text())
+        self.assertIn("timestamp_utc", log_data)
+        self.assertIn("git_hash", log_data)
+        actual_sha = hashlib.sha256(bundle_path.read_bytes()).hexdigest()
+        self.assertEqual(actual_sha, log_data["bundle_sha256"])
+        split_sha = (RESULTS_DIR / "split_manifest.sha256").read_text().strip().split()[0]
+        self.assertEqual(split_sha, log_data["split_manifest_sha256"])
+        with self.assertRaises(FileExistsError):
+            run_final_test(allow_rerun=False)
+
+        saved = pd.read_csv(pred_csv)
         for row in saved.itertuples():
             out = predict_screening(
                 ROOT / "datsets" / "NeuroVoz" / row.rel_path,
