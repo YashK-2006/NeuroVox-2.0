@@ -1,0 +1,11 @@
+{
+  "n_dev_speakers": 86,
+  "n_vowel_a_fdr_sig": 25,
+  "n_age_sex_adj_fdr_sig": 13,
+  "best_task": "ddk",
+  "best_task_auroc": 0.9006410256410257,
+  "vowel_a_auroc": 0.7012195121951219,
+  "artifact_quality_va_auroc": 0.7400221729490022,
+  "artifact_quality_date_va_auroc": 0.8774944567627494,
+  "compact_vif_count": 47
+}

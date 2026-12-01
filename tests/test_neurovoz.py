@@ -3,14 +3,32 @@
 from __future__ import annotations
 
 import json
+import tempfile
 import unittest
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
 from neurovoz.audit import _frame_quality_metrics, _repetition_for_task
-from neurovoz.constants import CACHE_DIR, RESULTS_DIR, SEED, TASK_FAMILY_MAP
+from neurovoz.constants import (
+    CACHE_DIR,
+    MODELS_DIR,
+    RESULTS_DIR,
+    ROOT,
+    SEED,
+    TASK_FAMILY_MAP,
+)
+from neurovoz.features import (
+    APP_COLUMN_MAP,
+    VOWEL_BRANCH_A_FEATURES,
+    extract_from_wav_bytes,
+)
+from neurovoz.inference import fit_and_save_bundle, predict_screening
 from neurovoz.splits import create_splits
+from neurovoz.train import fit_calibrated_model, predict_with_artifact
+from phase9.acoustics import analyze, decode
+from phase9.test_acoustics import synthetic_vowel, wav
 
 
 class AuditUnitTests(unittest.TestCase):
@@ -69,6 +87,96 @@ class SplitTests(unittest.TestCase):
                 n_pd = sum(spk_y[s] for s in fold_ids)
                 n_hc = len(fold_ids) - n_pd
                 self.assertLessEqual(abs(n_pd - n_hc), 2, f"{rep_name} fold {fold}")
+
+
+class ExtractorEquivalenceTests(unittest.TestCase):
+    def test_training_and_app_extract_identical_features(self) -> None:
+        rng = np.random.default_rng(42)
+        blob = wav(synthetic_vowel(155) + rng.normal(0, 0.002, 32000))
+        app_out = analyze(decode(blob))
+        train_out = extract_from_wav_bytes(
+            blob, task_family="vowel_a", enforce_ah_gate=True
+        )
+        self.assertTrue(train_out["app_gate_passed"])
+        self.assertEqual(train_out["start_sample"], app_out["start_sample"])
+        self.assertEqual(train_out["end_sample"], app_out["end_sample"])
+        app_map = {r["name"]: r["value"] for r in app_out["rows"]}
+        for orig_name, col_name in APP_COLUMN_MAP:
+            self.assertEqual(train_out[col_name], app_map[orig_name], orig_name)
+
+
+class DeterminismAndExportTests(unittest.TestCase):
+    def test_deterministic_fit_and_predict_screening_contract(self) -> None:
+        rng = np.random.default_rng(SEED)
+        rows = []
+        for s_idx in range(20):
+            y = int(s_idx >= 10)
+            for rep in (1, 2):
+                feats = {
+                    col: float(rng.normal(0.5 * y, 1.0))
+                    for col in VOWEL_BRANCH_A_FEATURES
+                }
+                rows.append(
+                    {
+                        "speaker_id": f"{s_idx:04d}",
+                        "y": y,
+                        "task_family": "vowel_a",
+                        "partition": "development",
+                        "extract_ok": True,
+                        "rel_path": f"syn_{s_idx}_{rep}.wav",
+                        **feats,
+                    }
+                )
+        df = pd.DataFrame(rows)
+        cols = list(VOWEL_BRANCH_A_FEATURES)
+        art1, _, _ = fit_calibrated_model(df, cols, "logreg_l2", inner_seed=SEED)
+        art2, _, _ = fit_calibrated_model(df, cols, "logreg_l2", inner_seed=SEED)
+        p1 = predict_with_artifact(art1, df)
+        p2 = predict_with_artifact(art2, df)
+        np.testing.assert_allclose(p1, p2, rtol=0, atol=1e-12)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            bundle_path = tmp_dir / "bundle.joblib"
+            fit_and_save_bundle(
+                df,
+                model_name="logreg_l2",
+                threshold_youden=0.5,
+                threshold_spec90=0.7,
+                out_path=bundle_path,
+            )
+            good_wav = tmp_dir / "good.wav"
+            good_wav.write_bytes(wav(synthetic_vowel(155) + rng.normal(0, 0.002, 32000)))
+            res_a = predict_screening(good_wav, bundle_path=bundle_path)
+            res_b = predict_screening(good_wav, bundle_path=bundle_path)
+            self.assertEqual(res_a, res_b)
+            self.assertTrue(res_a["quality_ok"])
+            self.assertIn(res_a["label"], ("HC", "PD"))
+            self.assertIn("not a medical device", res_a["disclaimer"].lower())
+
+            quiet_wav = tmp_dir / "quiet.wav"
+            quiet_wav.write_bytes(wav(np.zeros(16000)))
+            bad_res = predict_screening(quiet_wav, bundle_path=bundle_path)
+            self.assertFalse(bad_res["quality_ok"])
+            self.assertIsNone(bad_res["probability"])
+            self.assertIsNone(bad_res["label"])
+
+    def test_exported_bundle_reproduces_locked_test_predictions(self) -> None:
+        pred_csv = RESULTS_DIR / "tables" / "final_test_vowel_a_predictions.csv"
+        bundle_path = MODELS_DIR / "neurovoz_screening_v1.joblib"
+        access_log = RESULTS_DIR / "final_test_access.log"
+        if not pred_csv.exists() or not bundle_path.exists():
+            self.skipTest("Final test export not yet generated")
+        self.assertTrue(access_log.exists())
+        saved = pd.read_csv(pred_csv).head(3)
+        for row in saved.itertuples():
+            out = predict_screening(
+                ROOT / "datsets" / "NeuroVoz" / row.rel_path,
+                bundle_path=bundle_path,
+            )
+            self.assertTrue(out["quality_ok"])
+            self.assertAlmostEqual(float(out["probability"]), float(row.prob), places=10)
+            self.assertEqual(out["label"], row.pred_label)
 
 
 if __name__ == "__main__":
