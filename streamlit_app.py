@@ -232,9 +232,17 @@ page = st.query_params.get("page", "dashboard")
 if page not in ("home", "voice", "dashboard", "history", "results"):
     page = "dashboard"
 
+import importlib
+
+import phase9.study as _study_mod
 from phase9.acoustics import SETTINGS
-from phase9.study import model_benchmarks, screening_tables, study_rows
 from phase9.motor_demo import VERSION as MOTOR_VERSION
+
+if not hasattr(_study_mod, "model_benchmarks"):
+    _study_mod = importlib.reload(_study_mod)
+model_benchmarks = _study_mod.model_benchmarks
+screening_tables = _study_mod.screening_tables
+study_rows = _study_mod.study_rows
 
 workspace = st.components.v2.component(
     "neurovox_workspace",
