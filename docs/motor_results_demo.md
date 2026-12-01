@@ -12,7 +12,7 @@ Sign in with Google and choose **Start voice test**, or choose **Try the demo wi
 
 The sign-in page uses a local SVG voice ring, a pointer-responsive idle animation and a glass action panel. The ring is decorative. The sign-in page never requests microphone permission. The logo is the repository's original four-colour Google SVG, inlined in the button.
 
-The client-side `handleGoogleSignIn` in `accounts/workspace/gateway.js` emits a login action. Its server callback in `google_gateway.py` calls the existing native Streamlit OIDC handler. The GIS integration point is marked for future work. No provider credentials go to the component.
+The client-side `handleGoogleSignIn` in `accounts/workspace/gateway.js` emits a login action. Its server callback in `instrument_gateway.py` calls the existing native Streamlit OIDC handler. The GIS integration point is marked for future work. No provider credentials go to the component.
 
 **Configuration.** Guest demo requires no credentials. Google OIDC uses `auth.client_id`, `auth.client_secret`, `auth.cookie_secret`, `auth.redirect_uri` and `auth.server_metadata_url` in Streamlit secrets. `GOOGLE_CLIENT_ID` is an optional server environment variable; when supplied, it must match the configured OIDC client ID. For details see [.streamlit/secrets.example.toml](../.streamlit/secrets.example.toml). Register the exact callback for the deployment, including `http://localhost:8541/oauth2callback` for the local command above.
 

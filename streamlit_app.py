@@ -9,7 +9,7 @@ from pathlib import Path
 
 import streamlit as st
 
-from accounts.workspace import google_gateway, portal, presentation
+from accounts.workspace import instrument_gateway, portal, presentation
 
 if "PHASE8_UNLOCK" in os.environ:
     raise RuntimeError("Launch the app with PHASE8_UNLOCK unset.")
@@ -198,7 +198,7 @@ try:
         st.stop()
     guest = st.session_state.get("guest_demo") if not store.identity else None
     if not store.identity and not guest:
-        google_gateway.render(auth_ready)
+        instrument_gateway.render(auth_ready)
         st.stop()
     if not guest:
         check_lab_access(store)
