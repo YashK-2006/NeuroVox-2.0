@@ -171,6 +171,10 @@ function makeWorkspace(root, emit, options) {
   root
     .querySelectorAll("[data-icon]")
     .forEach((e) => (e.innerHTML = svg(e.dataset.icon)));
+  root.querySelector(".skip").onclick = event => {
+    event.preventDefault();
+    $("mainContent").focus();
+  };
   $("logoutNav").onclick = () => emit({op:"signout"});
   if (options.guest) {
     $("guestNotice").hidden = false;
@@ -1012,6 +1016,11 @@ function makeWorkspace(root, emit, options) {
   $("menu").onclick = () => $("menu").setAttribute("aria-expanded", String($("menu").getAttribute("aria-expanded") !== "true"));
   $("mainNav").onclick = () => $("menu").setAttribute("aria-expanded","false");
   root.addEventListener("keydown", e => {
+    if (e.key === "Tab" && $("menu").getAttribute("aria-expanded") === "true") {
+      const first = $("menu"), last = $("logoutNav");
+      if (e.shiftKey && e.target === first) { e.preventDefault(); last.focus(); }
+      if (!e.shiftKey && e.target === last) { e.preventDefault(); first.focus(); }
+    }
     if(e.key === "Escape" && $("menu").getAttribute("aria-expanded") === "true") {
       $("menu").setAttribute("aria-expanded","false"); $("menu").focus();
     }

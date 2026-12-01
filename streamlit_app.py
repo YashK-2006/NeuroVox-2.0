@@ -228,7 +228,8 @@ workspace = st.components.v2.component(
     .replace("<!-- MODEL PANEL -->", (UI / "figshare_panel.html").read_text()),
     css=(UI / "tokens.css").read_text() + (UI / "workspace.css").read_text()
     + (UI / "editorial.css").read_text()
-    + (UI / "journey.css").read_text(),
+    + (UI / "journey.css").read_text()
+    + (UI / "shell.css").read_text(),
     js=(UI / "motor.js").read_text() + "\n" + (UI / "journey.js").read_text() + "\n" + (UI / "workspace.js").read_text(),
 )
 

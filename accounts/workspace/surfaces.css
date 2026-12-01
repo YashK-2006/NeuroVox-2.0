@@ -33,3 +33,5 @@ body:has([data-testid=stSidebar]) [data-testid=stHeader] button{pointer-events:a
 .st-key-google_login button::before{content:"";width:20px;height:20px;flex:none;background:center/contain no-repeat url("app/static/neurovox/google-signin.svg")}
 
 .st-key-account_surface [data-testid=stCaptionContainer] p{color:var(--nv-muted)!important;opacity:1}.st-key-staff_login [data-testid=stCaptionContainer] p{color:#cee6e6!important}.st-key-account_surface:has(.st-key-staff_login){--nv-ink:#ecf7f4;--nv-muted:#b7d9da;--nv-control:#19353e;--nv-panel:#142e38;--nv-line:#55777b}
+html,body,.stApp,[data-testid=stAppViewContainer]{background-color:var(--bg);color:var(--text);font-variant-numeric:tabular-nums}
+.stApp .st-key-account_surface{--nv-bg:var(--bg);--nv-panel:var(--surface);--nv-ink:var(--text);--nv-muted:var(--text-muted);--nv-link:var(--accent);background:var(--bg);color:var(--text);max-width:var(--container-max)}
