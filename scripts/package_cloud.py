@@ -99,6 +99,13 @@ FILES = {
         "figshare_model.json",
         "bigvsan_model.json",
     ],
+    "neurovoz": ["__init__.py", "constants.py", "features.py", "inference.py"],
+    "models/neurovoz": [
+        "MaxAccuVocal.joblib",
+        "neurovoz_screening_v1.joblib",
+        "neurovoz_screening_v1.sha256",
+    ],
+    "results/neurovoz/tables": ["final_test_metrics.csv"],
     "reports/duevoci_three_cohort": ["DueVoci-v2.json"],
     "reports/phase_08": ["intervals.csv", "paired_comparisons.csv"],
     "reports/italian_long_voice": ["performance.csv"],

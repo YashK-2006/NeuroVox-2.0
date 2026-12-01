@@ -75,6 +75,7 @@ def handle_audio():
     from phase9.motor_demo import predict
     from screening.duevoci import analyze_passage
     from screening.figshare_inference import classify, classify_bigvsan
+    from neurovoz.inference import classify_sample as classify_maxaccuvocal
 
     try:
         token = str(uuid.UUID(token))
@@ -156,6 +157,13 @@ def handle_audio():
                 result["bigvsan"] = {
                     "status": "insufficient",
                     "reason": "The short-window acoustic measurements could not be extracted.",
+                }
+            try:
+                result["maxaccuvocal"] = classify_maxaccuvocal(sample)
+            except (Retake, parselmouth.PraatError, ValueError, OSError):
+                result["maxaccuvocal"] = {
+                    "status": "insufficient",
+                    "reason": "MaxAccuVocal acoustic measurements could not be extracted for this sample.",
                 }
             view.update(result=result, status="complete")
     except (Retake, binascii.Error, parselmouth.PraatError) as exc:

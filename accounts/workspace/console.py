@@ -220,7 +220,7 @@ def patients(store, section):
           p.account_id IS NOT NULL AS profile_complete,a.active,a.last_active,
           CASE WHEN nv.can('recordings') THEN (SELECT count(*) FROM nv.test_session t WHERE t.owner=a.id) END AS tests,
           CASE WHEN nv.can('recordings') THEN (SELECT count(*) FROM nv.recording r WHERE r.owner=a.id AND r.state='ready') END AS saved_recordings,
-          (SELECT jsonb_strip_nulls(jsonb_build_object('Figshare',z.snapshot->'result'->'screening'->>'label','BigVSAN',z.snapshot->'result'->'bigvsan'->>'label','DueVoci',z.snapshot->'result'->'duevoci'->>'label'))
+          (SELECT jsonb_strip_nulls(jsonb_build_object('Figshare',z.snapshot->'result'->'screening'->>'label','BigVSAN',z.snapshot->'result'->'bigvsan'->>'label','MaxAccuVocal',z.snapshot->'result'->'maxaccuvocal'->>'label','DueVoci',z.snapshot->'result'->'duevoci'->>'label'))
            FROM nv.recording r JOIN nv.analysis z ON z.recording=r.id WHERE r.owner=a.id AND r.state='ready' ORDER BY r.saved DESC LIMIT 1) AS latest_research_labels FROM nv.account a LEFT JOIN nv.patient p ON p.account_id=a.id
           WHERE """
             + " AND ".join(parts)
@@ -273,7 +273,7 @@ def patients(store, section):
             db.execute(
                 """SELECT r.id,r.title,r.saved,r.quality,r.duration,s.snapshot->>'spec' AS version,s.snapshot->>'task' AS task,
               s.snapshot->'result'->'rows' AS measures,s.snapshot->'result'->'screening'->>'label' AS figshare,
-              s.snapshot->'result'->'bigvsan'->>'label' AS bigvsan,s.snapshot->'result'->'duevoci'->>'label' AS duevoci,s.snapshot->'settings' AS config
+              s.snapshot->'result'->'bigvsan'->>'label' AS bigvsan,s.snapshot->'result'->'maxaccuvocal'->>'label' AS maxaccuvocal,s.snapshot->'result'->'duevoci'->>'label' AS duevoci,s.snapshot->'settings' AS config
               FROM nv.recording r JOIN nv.analysis s ON s.recording=r.id WHERE r.owner=%s AND r.state='ready' ORDER BY r.saved DESC LIMIT 100""",
                 (target,),
             ).fetchall()
@@ -524,6 +524,7 @@ def dashboard(store):
         for path in (
             "screening/figshare_model.json",
             "screening/bigvsan_model.json",
+            "models/neurovoz/MaxAccuVocal.joblib",
             "reports/duevoci_three_cohort/DueVoci-v2.json",
         ):
             st.write(

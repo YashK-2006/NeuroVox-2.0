@@ -26,10 +26,15 @@ from neurovoz.features import (
     extract_from_wav_bytes,
 )
 from neurovoz.final_test import run_final_test
-from neurovoz.inference import fit_and_save_bundle, predict_screening
+from neurovoz.inference import (
+    FEATURE_DISPLAY,
+    classify_sample,
+    fit_and_save_bundle,
+    predict_screening,
+)
 from neurovoz.splits import create_splits
 from neurovoz.train import fit_calibrated_model, predict_with_artifact
-from phase9.acoustics import analyze, decode
+from phase9.acoustics import Retake, analyze, decode
 from phase9.test_acoustics import synthetic_vowel, wav
 
 
@@ -196,6 +201,35 @@ class DeterminismAndExportTests(unittest.TestCase):
             self.assertTrue(out["quality_ok"])
             self.assertAlmostEqual(float(out["probability"]), float(row.prob), places=10)
             self.assertEqual(out["label"], row.pred_label)
+
+    def test_maxaccuvocal_ui_schema_and_parity(self) -> None:
+        alias_path = MODELS_DIR / "MaxAccuVocal.joblib"
+        if not alias_path.exists():
+            self.skipTest("MaxAccuVocal bundle not exported yet")
+        self.assertEqual(set(FEATURE_DISPLAY), set(VOWEL_BRANCH_A_FEATURES))
+        for fname, unit in FEATURE_DISPLAY.values():
+            self.assertTrue(fname.strip())
+            self.assertTrue(unit.strip())
+
+        rng = np.random.default_rng(SEED)
+        raw_wav = wav(synthetic_vowel(155) + rng.normal(0, 0.002, 32000))
+        with tempfile.TemporaryDirectory() as tmp:
+            wav_path = Path(tmp) / "sample.wav"
+            wav_path.write_bytes(raw_wav)
+            cli_out = predict_screening(wav_path)
+        ui_out = classify_sample(decode(raw_wav))
+        self.assertEqual(ui_out["status"], "scored")
+        self.assertEqual(ui_out["model_name"], "MaxAccuVocal")
+        self.assertEqual(ui_out["label"], cli_out["label"])
+        self.assertAlmostEqual(ui_out["probability"], cli_out["probability"], places=10)
+        self.assertEqual(len(ui_out["terms"]), len(VOWEL_BRANCH_A_FEATURES))
+        reconstructed = ui_out["intercept"] + sum(t["points"] for t in ui_out["terms"])
+        self.assertAlmostEqual(reconstructed, ui_out["score"], places=10)
+
+        quiet_ui = classify_sample(decode(wav(np.zeros(16000))))
+        self.assertEqual(quiet_ui["status"], "insufficient")
+        self.assertTrue(quiet_ui["reason"])
+        self.assertIsInstance(Retake("ok"), Retake)
 
 
 if __name__ == "__main__":

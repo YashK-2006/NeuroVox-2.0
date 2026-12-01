@@ -53,4 +53,27 @@ def screening_tables():
         except (OSError, ValueError, KeyError):
             rows = []
         groups.append(dict(title=title, context=context, rows=rows))
+    # NeuroVoz MaxAccuVocal locked-test summary table
+    nv_rows = []
+    try:
+        with (FOLDER.parent.parent / "results/neurovoz/tables/final_test_metrics.csv").open() as source:
+            for r in csv.DictReader(source):
+                if r.get("task") != "vowel_a_primary":
+                    continue
+                n_spk = str(int(float(r["test_speakers"])))
+                rates = [
+                    f"{float(r[k]):.1%}"
+                    for k in ("test_sens", "test_spec", "test_bacc")
+                ]
+                nv_rows.append(["Locked test", f"{n_spk} / {n_spk}", *rates])
+    except (OSError, ValueError, KeyError):
+        nv_rows = []
+    if nv_rows:
+        groups.append(
+            dict(
+                title="MaxAccuVocal · NeuroVoz Castilian Spanish (/a/)",
+                context="Research screening prototype (not a medical device). Linear SVM over 81 Branch A handcrafted features, evaluated once on 22 locked test speakers (AUROC 0.686).",
+                rows=nv_rows,
+            )
+        )
     return groups

@@ -6,7 +6,7 @@
 - **Model Name:** `MaxAccuVocal`
 - **Artifact:** `models/neurovoz/MaxAccuVocal.joblib` (`models/neurovoz/neurovoz_screening_v1.joblib`, SHA-256: `12f0919ed97704aa43e70f16c948c3a7bccc1132ce56bb8ec7a1b1eca9c2e6c9`)
 - **Algorithm:** `svm_linear` over 81 shared Branch A handcrafted acoustic features (`phase9.acoustics` jitter/shimmer/HNR/NHR + F0, CPPS, F1–F3, MFCC 1–13 + deltas, 0–8 kHz spectral centroid/rolloff/flux), standardized and Platt-calibrated inside development CV.
-- **Inference API:** `neurovoz.inference.predict_screening(audio_path)` (standalone; **not** wired into `streamlit_app.py`).
+- **Inference API & App Wiring:** `neurovoz.inference.predict_screening(audio_path)` and `neurovoz.inference.classify_sample(sample)` (available in `streamlit_app.py` and `phase9/ui/workspace.html` under Research model -> `MaxAccuVocal · Castilian Spanish NeuroVoz`).
 - **Pre-set Threshold:** `0.5638` (development Youden's J optimum).
 
 ## Intended Use & Out-of-Scope
