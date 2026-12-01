@@ -4,6 +4,7 @@ Save each new dataset under `datsets/<source-name>/` in the project root. Keep i
 
 | Folder | Contents |
 |---|---|
+| `NeuroVoz/` | Extracted Castilian Spanish NeuroVoz corpus (2,976 WAVs, metadata, GRBAS, transcriptions, audio_features; Mendes-Laureano et al., *Sci. Data* 2024; Zenodo `10.5281/zenodo.10777657` / `13647600`, CC BY-NC-ND 4.0). Audited in [DATA_AUDIT.md](../docs/neurovoz/DATA_AUDIT.md). |
 | `watch-pd/` | WATCH-PD source metadata and reserved location for an authorized longitudinal release. See the [motor-progression feasibility report](../reports/observed_motor/report.md). |
 | `italian/` | Complete extracted Italian Parkinson’s Voice and Speech dataset and source metadata |
 | `pc-gita/` | Extracted Zenodo 17753641 source tree, including the recordings from its three nested archives |
@@ -17,4 +18,4 @@ Save each new dataset under `datsets/<source-name>/` in the project root. Keep i
 
 For a fresh run of the frozen PC-GITA inventory, restore the original repository ZIP, set `SHORTVOICE_ZIP` to its path, and extract the three nested ZIPs to their original locations under `pc-gita/`. The frozen Figshare ingestion and Italian preparation also read original ZIPs and may require restoring them. Saved models and reports remain available in their existing locations. [PC-GITA snapshot](https://zenodo.org/records/17753641) · [Figshare release](https://doi.org/10.6084/m9.figshare.23849127) · [Italian release](https://doi.org/10.21227/aw6b-tg17)
 
-The real mPower and NeuroVoz corpora have not been acquired for this project.
+The real mPower corpus has not been acquired for this project. NeuroVoz is present locally under `datsets/NeuroVoz/` for private research screening analysis only (not redistributed or committed).

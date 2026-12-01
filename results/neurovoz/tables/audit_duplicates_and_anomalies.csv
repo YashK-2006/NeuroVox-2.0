@@ -1,0 +1,6 @@
+category,speaker_id,count,detail
+unverified_speaker_no_metadata,0059,5,"groups=['PD'], tasks=['A1', 'E1', 'I1', 'O1', 'U1']..."
+unverified_speaker_no_metadata,0068,25,"groups=['HC', 'PD'], tasks=['A1', 'A2', 'ACAMPADA', 'BARBAS', 'BURRO']..."
+unverified_speaker_no_metadata,0069,26,"groups=['HC', 'PD'], tasks=['A1', 'A2', 'ABLANDADA', 'ACAMPADA', 'BARBAS']..."
+unverified_speaker_no_metadata,0084,15,"groups=['HC'], tasks=['A1', 'A2', 'ACAMPADA', 'BURRO', 'E2']..."
+hc_with_medication_on_flag,0045,1,HC speaker 0045 has Medication status='ON' and Medication=nan

@@ -1,0 +1,47 @@
+source_file,column,dtype,non_null_rows,total_rows
+metadata_hc.csv,ID,int64,1444,1444
+metadata_hc.csv,Group,object,1444,1444
+metadata_hc.csv,Date ,object,1415,1444
+metadata_hc.csv,Sex,float64,1416,1444
+metadata_hc.csv,Age,float64,1388,1444
+metadata_hc.csv,Diagnosis,object,1444,1444
+metadata_hc.csv,Vocal tremor,int64,1444,1444
+metadata_hc.csv,Cephalic tremor,int64,1444,1444
+metadata_hc.csv,Mandibular tremor,int64,1444,1444
+metadata_hc.csv,Sialorrhoea,int64,1444,1444
+metadata_hc.csv,Dysphagia,int64,1444,1444
+metadata_hc.csv,Hypophonic voice,int64,1444,1444
+metadata_hc.csv,Time Disease (years),float64,0,1444
+metadata_hc.csv,UPDRS scale,float64,0,1444
+metadata_hc.csv,H-Y Stadium,float64,0,1444
+metadata_hc.csv,Date Evaluation Scales ,float64,0,1444
+metadata_hc.csv,Medication ,float64,0,1444
+metadata_hc.csv,Medication status,object,25,1444
+metadata_hc.csv,Occupation,object,1056,1444
+metadata_hc.csv,Fiber/VocalFolds,object,1444,1444
+metadata_hc.csv,Observations,object,768,1444
+metadata_hc.csv,Doctor,float64,0,1444
+metadata_hc.csv,Audio,object,1444,1444
+metadata_pd.csv,ID,int64,1459,1459
+metadata_pd.csv,Group,object,1459,1459
+metadata_pd.csv,Date ,object,1459,1459
+metadata_pd.csv,Sex,int64,1459,1459
+metadata_pd.csv,Age,float64,1459,1459
+metadata_pd.csv,Diagnosis,object,1459,1459
+metadata_pd.csv,Vocal tremor,int64,1459,1459
+metadata_pd.csv,Cephalic tremor,int64,1459,1459
+metadata_pd.csv,Mandibular tremor,int64,1459,1459
+metadata_pd.csv,Sialorrhoea,int64,1459,1459
+metadata_pd.csv,Dysphagia,int64,1459,1459
+metadata_pd.csv,Hypophonic voice,int64,1459,1459
+metadata_pd.csv,Time Disease (years),float64,1315,1459
+metadata_pd.csv,UPDRS scale,float64,1289,1459
+metadata_pd.csv,H-Y Stadium,float64,1431,1459
+metadata_pd.csv,Date Evaluation Scales ,object,1079,1459
+metadata_pd.csv,Medication ,object,1136,1459
+metadata_pd.csv,Medication status,object,1459,1459
+metadata_pd.csv,Occupation,object,1400,1459
+metadata_pd.csv,Vocal folds analysis,object,1459,1459
+metadata_pd.csv,Observations,object,924,1459
+metadata_pd.csv,Doctor,float64,1150,1459
+metadata_pd.csv,Audio,object,1459,1459

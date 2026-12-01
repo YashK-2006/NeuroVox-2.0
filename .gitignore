@@ -12,3 +12,5 @@ client_secret*.json
 .neon
 
 /Runtime Images/
+.venv-neurovoz/
+data/neurovoz_cache/

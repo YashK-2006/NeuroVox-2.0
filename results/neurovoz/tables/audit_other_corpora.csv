@@ -1,0 +1,13 @@
+folder,is_symlink,wav_count,csv_count
+NeuroVoz,False,3639,36
+ah-phonation-classification,False,139,0
+figshare-and-bigvsan,False,12079,0
+hotdesk-vowels,True,3,0
+italian,False,831,0
+mpower-synthetic-fixture,False,191,4
+pc-gita,False,900,0
+saarbruecken-vowels,True,36,0
+uci-parkinsons-174,False,0,0
+uci-telemonitoring,False,0,0
+vocalset,True,100,0
+watch-pd,False,0,0

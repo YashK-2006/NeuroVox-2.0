@@ -1,0 +1,51 @@
+{
+  "total_wavs": 2976,
+  "total_filename_speaker_ids": 112,
+  "verified_speakers": 108,
+  "verified_hc_speakers": 55,
+  "verified_pd_speakers": 53,
+  "verified_recordings": 2905,
+  "unverified_recordings": 71,
+  "unverified_speaker_ids": [
+    "0059",
+    "0068",
+    "0069",
+    "0084"
+  ],
+  "corrupt_wavs": 0,
+  "duplicate_sha256_rows": 0,
+  "duplicate_pcm_rows": 0,
+  "sample_rates": [
+    44100
+  ],
+  "channels": [
+    1
+  ],
+  "bit_depths": [
+    16
+  ],
+  "clipping_ge_0_5pct": 16,
+  "hc_age_mean": 64.0377358490566,
+  "hc_age_sd": 10.357015950090107,
+  "hc_age_missing": 2,
+  "pd_age_mean": 71.13207547169812,
+  "pd_age_sd": 10.722079548312832,
+  "age_mw_p": 0.00045971196207196356,
+  "hc_sex_counts": {
+    "M": 28,
+    "F": 26,
+    "Unknown": 1
+  },
+  "pd_sex_counts": {
+    "M": 33,
+    "F": 20
+  },
+  "sex_fisher_or": 1.5321428571428573,
+  "sex_fisher_p": 0.3306090653448476,
+  "date_mw_p": 1.90606639335773e-11,
+  "snr_mw_p": 0.0002812355327611389,
+  "duration_mw_p": 4.071665603133491e-09,
+  "silence_mw_p": 4.824233645519157e-07,
+  "grbas_matched_rows": 2811,
+  "transcription_matched_rows": 1769
+}

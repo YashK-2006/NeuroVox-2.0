@@ -1,0 +1,3 @@
+cohort,speakers,recordings,hc_speakers,pd_speakers,notes
+All WAVs on disk,112,2976,58,56,"Includes 4 unverified IDs (0059, 0068, 0069, 0084); 0068 & 0069 have both HC and PD files."
+Verified metadata cohort,108,2905,55,53,"Matches Mendes-Laureano et al. (2024) 108-speaker cohort (55 HC, 53 PD) with consistent labels."
