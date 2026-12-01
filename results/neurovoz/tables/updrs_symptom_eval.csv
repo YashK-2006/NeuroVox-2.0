@@ -1,0 +1,8 @@
+target,dev_n,dev_pos_or_pd,dev_metric_name,dev_metric,dev_secondary,test_n,test_pos_or_pd,test_metric_name,test_metric,test_secondary,notes
+motor_updrs_score,81,37,cv_mae_and_spearman,7.5993,0.468,20,9,test_mae_and_spearman,8.0867,0.2923,"PD-only CV r=0.324 | PD-only Test r=-0.033, MAE=10.498, 90% cov=0.950"
+hypophonic_voice,80,15,cv_auroc,0.7928,0.1875,20,5,test_auroc,0.6667,0.25,tier_marked_prev=0.71
+dysphonia_grbas_g,83,20,cv_auroc,0.7548,0.241,21,7,test_auroc,0.7857,0.3333,tier_marked_prev=0.67
+breathiness_grbas_b,83,12,cv_auroc,0.7617,0.1446,21,6,test_auroc,0.7778,0.2857,tier_marked_prev=0.33
+vocal_tremor,80,4,cv_auroc,0.8651,0.05,20,1,test_auroc,1.0,0.05,tier_marked_prev=0.29
+sialorrhoea,80,13,cv_auroc,0.6693,0.1625,20,4,test_auroc,0.6562,0.2,tier_marked_prev=0.29
+dysphagia,80,6,cv_auroc,0.6351,0.075,20,2,test_auroc,0.3333,0.1,tier_marked_prev=0.14

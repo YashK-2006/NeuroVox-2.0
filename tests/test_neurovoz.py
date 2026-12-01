@@ -34,6 +34,11 @@ from neurovoz.inference import (
     fit_and_save_bundle,
     predict_screening,
 )
+from neurovoz.motor_updrs import (
+    UPDRS_MODEL_PATH,
+    UPDRS_MODEL_VERSION,
+    predict_updrs_and_symptoms,
+)
 from neurovoz.splits import create_splits
 from neurovoz.train import fit_calibrated_model, predict_with_artifact
 from phase9.acoustics import Retake, analyze, decode
@@ -288,7 +293,9 @@ sys.meta_path.insert(0, _BlockImports())
 
 from neurovoz.constants import SEED
 from neurovoz.inference import classify_sample, predict_screening
+from neurovoz.motor_updrs import predict_updrs_and_symptoms
 from phase9.acoustics import decode
+from phase9.motor_demo import predict as predict_motor
 from phase9.study import screening_tables
 from phase9.test_acoustics import synthetic_vowel, wav
 
@@ -297,10 +304,18 @@ assert any("MaxAccuVocal" in g["title"] and g["rows"] for g in tables), tables
 
 rng = np.random.default_rng(SEED)
 raw_wav = wav(synthetic_vowel(155) + rng.normal(0, 0.002, 32000))
-ui_out = classify_sample(decode(raw_wav))
+sample = decode(raw_wav)
+ui_out = classify_sample(sample)
 assert ui_out["status"] == "scored", ui_out
 assert ui_out["model_name"] == "MaxAccuVocal", ui_out
 assert len(ui_out["terms"]) == 81, len(ui_out["terms"])
+
+updrs_out = predict_updrs_and_symptoms(sample)
+assert updrs_out["model_version"] == "neurovoz-updrs-v1.0.0", updrs_out
+assert len(updrs_out["symptoms"]) == 6, len(updrs_out["symptoms"])
+motor_out = predict_motor(raw_wav, "cloud-probe-user")
+assert motor_out["quality"]["passed"] is True, motor_out
+assert motor_out["motor_updrs"] == updrs_out["motor_updrs"]
 
 with tempfile.TemporaryDirectory() as tmp:
     wav_path = Path(tmp) / "cloud_probe.wav"
@@ -322,6 +337,30 @@ assert abs(cli_out["probability"] - ui_out["probability"]) < 1e-10
             0,
             msg=f"Cloud isolation probe failed:\nSTDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}",
         )
+
+    def test_updrs_and_explainable_symptoms_contract(self) -> None:
+        if not UPDRS_MODEL_PATH.exists():
+            self.skipTest("MaxAccuVocal_UPDRS.json not exported yet")
+        meta = json.loads(UPDRS_MODEL_PATH.read_text())
+        self.assertEqual(meta["format"], "neurovoz-updrs-symptoms-json-v1")
+        self.assertEqual(meta["model_version"], UPDRS_MODEL_VERSION)
+        self.assertEqual(meta["features"], list(VOWEL_BRANCH_A_FEATURES))
+        self.assertEqual(len(meta["symptoms"]), 6)
+
+        rng = np.random.default_rng(SEED)
+        raw_wav = wav(synthetic_vowel(155) + rng.normal(0, 0.002, 32000))
+        out = predict_updrs_and_symptoms(decode(raw_wav))
+        self.assertGreaterEqual(out["motor_updrs"], 0.0)
+        self.assertLessEqual(out["motor_updrs"], out["scale_max"])
+        self.assertEqual(out["interval"]["coverage"], 0.9)
+        self.assertEqual(len(out["top_features"]), 8)
+        self.assertEqual(len(out["symptoms"]), 6)
+        self.assertIn("rigidity", out["limitation_note"].lower())
+        for s in out["symptoms"]:
+            self.assertGreaterEqual(s["probability"], 0.0)
+            self.assertLessEqual(s["probability"], 1.0)
+            self.assertEqual(len(s["drivers"]), 3)
+            self.assertTrue(s["explanation"])
 
 
 if __name__ == "__main__":

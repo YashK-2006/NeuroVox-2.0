@@ -131,23 +131,28 @@ def handle_audio():
             if bounds is None:
                 view.update(result=analyze_passage(sample), status="complete")
                 return
-            if view.get("motor") and "motor_result" not in view:
+            if "motor_result" not in view:
                 report = predict(
-                    sample, guest or store.identity["sub"], st.session_state.get("motor_history", []),
+                    sample,
+                    guest or store.identity["sub"],
+                    st.session_state.get("motor_history", []),
                     checked_bounds=bounds,
                 )
-                if not report["quality"]["passed"]:
+                if view.get("motor") and not report["quality"]["passed"]:
                     raise Retake(" ".join(report["quality"]["issues"]))
+            else:
+                report = view["motor_result"]
             result = measure(sample, bounds)
             definitions = json.loads(
                 (UI.parent / "measure_definitions.json").read_text()
             )
             for row in result["rows"]:
                 row["definition"] = definitions[row["name"]]
+            result["motor_updrs_report"] = report
+            if report.get("quality", {}).get("passed") and "motor_result" not in view:
+                view["motor_result"] = report
+                st.session_state.motor_history = report["history"]
             if view.get("motor"):
-                if "motor_result" not in view:
-                    view["motor_result"] = report
-                    st.session_state.motor_history = report["history"]
                 view.update(result=result, status="complete")
                 return
             result["screening"] = classify(result)

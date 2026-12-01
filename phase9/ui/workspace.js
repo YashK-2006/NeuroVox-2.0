@@ -451,7 +451,7 @@ function makeWorkspace(root, emit, options) {
     result = v.result || null;
     if (v.motor_result && v.status === "complete") {
       motor.show(v.motor_result);
-      if (view === "voice") location.hash = "results";
+      if (motorMode() && view === "voice") location.hash = "results";
     }
     status(v.status === "retake" && !v.playback ? "error" : v.status, v.error || "");
     if (sample)
@@ -905,7 +905,73 @@ function makeWorkspace(root, emit, options) {
   };
   function showClassification(message) {
     $("classificationTitle").parentElement.hidden = motorMode();
-    $("viewResults").querySelector("span").textContent = motorMode() ? "View motor-score demo" : "View screening explanation";
+    $("viewResults").querySelector("span").textContent = motorMode() ? "View motor UPDRS report" : "View screening explanation";
+    if ($("openMotorReport")) $("openMotorReport").onclick = () => { location.hash = "results"; };
+    const updrs = !motorMode() && !passageMode() ? result?.motor_updrs_report : null;
+    if ($("updrsInline")) {
+      $("updrsInline").hidden = !updrs;
+      $("updrsInlineSymptoms").replaceChildren();
+      $("updrsInlineTerms").replaceChildren();
+      if (updrs) {
+        const updrsReady = !!updrs.quality?.passed;
+        $("updrsInlineDrivers").hidden = !updrsReady;
+        $("openMotorReport").hidden = !updrsReady;
+        if (!updrsReady) {
+          $("updrsInlineTier").textContent = "Unavailable";
+          $("updrsInlineScore").textContent =
+            "UPDRS motor estimate unavailable for this segment: " +
+            (updrs.quality?.issues?.join(" ") || "quality threshold not met.");
+          $("updrsInlineDrivers").open = false;
+        } else {
+          const scaleMax = updrs.scale_max || 132;
+          $("updrsInlineTier").textContent =
+            updrs.motor_updrs.toFixed(1) + " / " + scaleMax + " pts";
+          $("updrsInlineScore").textContent =
+            (updrs.severity_label || "Estimated UPDRS range") +
+            " · 90% empirical interval " +
+            updrs.interval.lower.toFixed(1) +
+            "–" +
+            updrs.interval.upper.toFixed(1) +
+            " pts (NeuroVoz sustained-/a/ acoustic estimate).";
+          $("updrsInlineScope").textContent = updrs.limitation_note || "";
+          for (const s of updrs.symptoms || []) {
+            const item = element("article");
+            item.className = "symptom-item";
+            const head = element("div");
+            head.className = "symptom-head";
+            head.append(element("strong", s.name));
+            const pill = element(
+              "span",
+              Math.round(s.probability * 100) + "% · " + s.status,
+            );
+            pill.className = "badge";
+            head.append(pill);
+            const meta = element(
+              "p",
+              s.domain +
+                " · Tier prevalence: " +
+                s.tier_counts +
+                " (" +
+                Math.round(s.tier_prevalence * 100) +
+                "%) · Dev CV AUROC " +
+                Number(s.dev_cv_auroc).toFixed(2),
+            );
+            meta.className = "symptom-meta";
+            item.append(head, meta, element("small", s.explanation));
+            $("updrsInlineSymptoms").append(item);
+          }
+          for (const f of updrs.top_features || []) {
+            row($("updrsInlineTerms"), [
+              f.name,
+              f.value != null
+                ? Number(f.value.toPrecision(4)) + " " + (f.unit || "")
+                : "—",
+              (f.shap >= 0 ? "+" : "") + Number(f.shap).toFixed(2) + " pts",
+            ]);
+          }
+        }
+      }
+    }
     if (motorMode()) return;
     const model = $("modelChoice");
     const name = model.selectedOptions[0].textContent.split(" · ")[0];

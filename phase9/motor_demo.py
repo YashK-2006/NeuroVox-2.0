@@ -1,14 +1,21 @@
-"""Session-only UPDRS interface fixture. No clinical model is loaded here."""
+"""Acoustic MDS-UPDRS motor severity and explainable symptom adapter powered by pure-NumPy NeuroVoz models."""
+
+from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
-from hashlib import sha256
+from typing import Any
 
 import numpy as np
 import parselmouth as pm
 
+from neurovoz.motor_updrs import (
+    UPDRS_MODEL_VERSION,
+    UPDRS_SCALE_MAX,
+    predict_updrs_and_symptoms,
+)
 from phase9.acoustics import FLOOR, Retake, Sample, decode, prepare
 
-VERSION = "stub-0.1"
+VERSION = UPDRS_MODEL_VERSION
 FEATURES = (
     ("Jitter", "Variation in the timing of vocal cycles."),
     ("Shimmer", "Variation in loudness from one vocal cycle to the next."),
@@ -16,7 +23,9 @@ FEATURES = (
 )
 
 
-def quality_window(sample, bounds=None):
+def quality_window(
+    sample: Sample, bounds: tuple[int, int] | None = None
+) -> tuple[int, int]:
     bounds = prepare(sample) if bounds is None else bounds
     first, last = bounds
     sound = pm.Sound(sample.mono[first:last], sampling_frequency=sample.rate)
@@ -29,41 +38,47 @@ def quality_window(sample, bounds=None):
     return bounds
 
 
-def predict(audio, patient_id, history=(), *, now=None, checked_bounds=None):
-    """Accept WAV bytes or the server's decoded Sample. Patient scope comes from OIDC."""
+def predict(
+    audio: Sample | bytes,
+    patient_id: str,
+    history: tuple[dict[str, Any], ...] | list[dict[str, Any]] = (),
+    *,
+    now: datetime | None = None,
+    checked_bounds: tuple[int, int] | None = None,
+) -> dict[str, Any]:
+    """Accept WAV bytes or decoded Sample. Returns real NeuroVoz UPDRS + explainable symptoms."""
     if not patient_id:
         raise ValueError("A verified session identity is required.")
     now = now or datetime.now(UTC)
-    response = dict(
-        model_version=VERSION,
-        timestamp=now.isoformat(),
-        motor_updrs=None,
-        interval=None,
-        change_28d={"available": False, "value": None},
-        alert={"cusum_triggered": None},
-        top_features=[],
-        history=list(history),
-    )
+    response: dict[str, Any] = {
+        "model_version": VERSION,
+        "scale_max": UPDRS_SCALE_MAX,
+        "timestamp": now.isoformat(),
+        "motor_updrs": None,
+        "raw_updrs": None,
+        "severity_tier": None,
+        "severity_label": None,
+        "interval": None,
+        "change_28d": {"available": False, "value": None},
+        "alert": {"cusum_triggered": None},
+        "top_features": [],
+        "symptoms": [],
+        "limitation_note": "",
+        "cv_metrics": None,
+        "history": list(history),
+    }
     try:
         sample = audio if isinstance(audio, Sample) else decode(audio)
         # Only the internal decoded-sample path supplies the existing vowel gate bounds.
         quality_window(sample, checked_bounds if isinstance(audio, Sample) else None)
-    except (Retake, pm.PraatError) as exc:
+        pred = predict_updrs_and_symptoms(sample)
+    except (Retake, pm.PraatError, OSError, ValueError) as exc:
         return dict(
             response, quality={"passed": False, "issues": [str(exc)], "snr_db": None}
         )
-    # TODO: replace fixture values with a speaker-held-out regressor, calibrated
-    # conformal bounds, causal history features and TreeSHAP in motor-score points.
-    # Hashing only gives repeatable illustrations. These numbers have no acoustic interpretation.
-    seed = sha256(sample.wav_sha256.encode()).digest()
-    features = [
-        dict(name=name, meaning=meaning, shap=round((seed[i] - 128) / 32, 1))
-        for i, (name, meaning) in enumerate(FEATURES)
-    ]
-    score = round(26 + sum(f["shap"] for f in features), 1)
-    interval = dict(
-        lower=round(score - 4.5, 1), upper=round(score + 4.5, 1), coverage=0.9
-    )
+
+    score = float(pred["motor_updrs"])
+    interval = dict(pred["interval"])
     past = [p for p in history if datetime.fromisoformat(p["date"]) <= now]
     nearby = [
         p
@@ -78,9 +93,9 @@ def predict(audio, patient_id, history=(), *, now=None, checked_bounds=None):
                 now - datetime.fromisoformat(p["date"]) - timedelta(days=28)
             ),
         )
-        response["change_28d"] = dict(
-            available=True, value=round(score - previous["motor_updrs"], 1)
-        )
+        response["change_28d"] = {
+            "available": True, "value": round(score - previous["motor_updrs"], 1)
+        }
     baseline = past[0]["motor_updrs"] if past else score
     cusum = max(0.0, (past[-1]["cusum"] if past else 0.0) + score - baseline - 1)
     alert = cusum >= 8
@@ -95,8 +110,14 @@ def predict(audio, patient_id, history=(), *, now=None, checked_bounds=None):
         response,
         quality={"passed": True, "snr_db": None, "issues": []},
         motor_updrs=score,
+        raw_updrs=pred["raw_updrs"],
+        severity_tier=pred["severity_tier"],
+        severity_label=pred["severity_label"],
         interval=interval,
         alert={"cusum_triggered": alert},
-        top_features=sorted(features, key=lambda f: -abs(f["shap"])),
+        top_features=pred["top_features"],
+        symptoms=pred["symptoms"],
+        limitation_note=pred["limitation_note"],
+        cv_metrics=pred["cv_metrics"],
         history=[*past, point],
     )

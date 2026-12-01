@@ -201,7 +201,8 @@ def main(url, stage):
                         server.send(message)
                     pending.clear()
                     expect(page.locator("#resultsPage")).to_be_visible(timeout=20000)
-                    expect(page.locator("#motorReport")).to_contain_text("Demo data")
+                    expect(page.locator("#motorReport")).to_contain_text("NeuroVoz UPDRS")
+                    expect(page.locator("#motorReport")).to_contain_text("Explainable motor")
                     page.wait_for_timeout(460 if motion == "no-preference" else 80)
                     assert page.locator("#resultsTitle").bounding_box()["y"] >= 0, (
                         "Result opened below the score"
@@ -211,7 +212,7 @@ def main(url, stage):
                         evidence["demo-result-axe"] = audit(page)
                     page.evaluate("location.hash='history'")
                     expect(page.locator("#historyPage")).to_be_visible()
-                    expect(page.locator("#motorHistory")).to_contain_text("Demo data")
+                    expect(page.locator("#motorHistory")).to_contain_text("NeuroVoz UPDRS")
                     snap(page, prefix + "history-" + str(index))
                     if width == 1440 and motion == "reduce":
                         evidence["history-" + str(index) + "-axe"] = audit(page)

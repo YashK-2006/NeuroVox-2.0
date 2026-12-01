@@ -525,6 +525,7 @@ def dashboard(store):
             "screening/figshare_model.json",
             "screening/bigvsan_model.json",
             "models/neurovoz/MaxAccuVocal.json",
+            "models/neurovoz/MaxAccuVocal_UPDRS.json",
             "reports/duevoci_three_cohort/DueVoci-v2.json",
         ):
             st.write(

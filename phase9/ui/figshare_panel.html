@@ -10,5 +10,22 @@
       <tbody id="screenTerms"></tbody>
     </table></div>
   </details>
+  <div id="updrsInline" class="updrs-inline" hidden>
+    <div class="paneltop">
+      <h3 id="updrsInlineTitle">Estimated motor UPDRS &amp; symptoms</h3>
+      <span class="badge" id="updrsInlineTier"></span>
+    </div>
+    <p id="updrsInlineScore"></p>
+    <div id="updrsInlineSymptoms" class="symptom-list"></div>
+    <details id="updrsInlineDrivers" hidden>
+      <summary>Acoustic UPDRS score drivers &amp; clinical scope</summary>
+      <p id="updrsInlineScope" class="guide"></p>
+      <div class="scroll"><table>
+        <thead><tr><th>Acoustic driver</th><th>Measured value</th><th>UPDRS shift (pts)</th></tr></thead>
+        <tbody id="updrsInlineTerms"></tbody>
+      </table></div>
+    </details>
+    <button data-variant="secondary" type="button" id="openMotorReport">Open full UPDRS &amp; symptom report</button>
+  </div>
   <p class="guide">PD and control are research labels for the recording. A voice score cannot establish or rule out Parkinson’s disease.</p>
 </section>

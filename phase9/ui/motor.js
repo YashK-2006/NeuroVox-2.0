@@ -107,9 +107,14 @@ function motorViews(root) {
     historyPanel.replaceChildren();
     const recent = find("recentTake");
     recent.replaceChildren();
+    const badge = version
+      ? version.startsWith("stub")
+        ? "Demo data"
+        : "NeuroVoz UPDRS"
+      : "";
     if (points.length) {
       const latest = points.at(-1);
-      if (version.startsWith("stub")) add(recent,"span","Demo data","demo-tag");
+      if (badge) add(recent, "span", badge, "demo-tag");
       add(recent,"p",latest.motor_updrs + " motor UPDRS points","motor-number");
       add(recent,"p",date(latest.date));
     } else add(recent,"p","Your latest motor-score result will appear here after a completed voice test.");
@@ -117,8 +122,7 @@ function motorViews(root) {
       add(historyPanel, "p", "No sessions yet. Run a voice test to start your trend.");
       return;
     }
-    if (version.startsWith("stub"))
-      add(historyPanel, "span", "Demo data", "demo-tag");
+    if (badge) add(historyPanel, "span", badge, "demo-tag");
     trend(historyPanel, points);
   }
   function show(r) {
@@ -136,13 +140,16 @@ function motorViews(root) {
       );
       return;
     }
-    const demo = r.model_version.startsWith("stub");
-    if (demo) add(report, "span", "Demo data", "demo-tag");
+    const stub = r.model_version.startsWith("stub");
+    const scaleMax = r.scale_max || 132;
+    add(report, "span", stub ? "Demo data" : "NeuroVoz UPDRS", "demo-tag");
     add(report, "span", "Quality check passed", "quality-tag");
     add(
       report,
       "p",
-      (demo ? "Illustrative score and model explanations. " : "") +
+      (stub
+        ? "Illustrative score and model explanations. "
+        : "NeuroVoz sustained-/a/ MDS-UPDRS Part III & explainable symptom estimate. ") +
         "Test completed · " +
         date(r.timestamp),
     );
@@ -151,24 +158,30 @@ function motorViews(root) {
     const gauge = shape(score, "svg", {
       viewBox: "0 0 200 112",
       role: "img",
-      "aria-label": r.motor_updrs + " of 108 motor-score points",
+      "aria-label": r.motor_updrs + " of " + scaleMax + " motor-score points",
     });
     for (const cls of ["gauge-track", "gauge-value"]) {
       const path = shape(gauge, "path", {
         d: "M16 94 A84 84 0 0 1 184 94",
         fill: "none",
-        pathLength: 108,
+        pathLength: String(scaleMax),
         class: cls,
       });
       if (cls === "gauge-value")
-        path.style.strokeDasharray = r.motor_updrs + " 108";
+        path.style.strokeDasharray = r.motor_updrs + " " + scaleMax;
     }
     shape(gauge, "text", {
       x: 100,
       y: 88,
       "text-anchor": "middle",
     }).textContent = r.motor_updrs.toFixed(1);
-    add(score, "p", "Motor-score points · scale 0–108");
+    add(
+      score,
+      "p",
+      "MDS-UPDRS Part III points · scale 0–" +
+        scaleMax +
+        (r.severity_label ? " · " + r.severity_label : ""),
+    );
     const uncertainty = card(grid, "Prediction interval");
     add(
       uncertainty,
@@ -181,13 +194,13 @@ function motorViews(root) {
       "p",
       Math.round(r.interval.coverage * 100) +
         "% nominal coverage" +
-        (demo ? " · illustrative conformal interval" : ""),
+        (stub ? " · illustrative conformal interval" : " · empirical dev OOF interval"),
     );
     const bar = add(uncertainty, "div", null, "interval-track"),
       band = add(bar, "i");
-    band.style.left = (r.interval.lower / 108) * 100 + "%";
+    band.style.left = (r.interval.lower / scaleMax) * 100 + "%";
     band.style.width =
-      ((r.interval.upper - r.interval.lower) / 108) * 100 + "%";
+      ((r.interval.upper - r.interval.lower) / scaleMax) * 100 + "%";
     const change = card(grid, "28-day change");
     const delta = r.change_28d.value;
     add(
@@ -198,25 +211,77 @@ function motorViews(root) {
         : "Insufficient history",
     );
     add(change, "p", "Compared with a test about 28 days earlier.");
-    const why = card(grid, "Feature contributions");
+    const why = card(grid, "Acoustic UPDRS drivers");
     add(
       why,
       "p",
-      demo
+      stub
         ? "Illustrative TreeSHAP display · model points"
-        : "TreeSHAP contributions · model points",
+        : "Exact linear acoustic feature shifts · UPDRS points",
     );
     for (const f of r.top_features) {
       const label = add(why, "p");
-      add(label, "strong", f.name + "  " + (f.shap > 0 ? "+" : "") + f.shap);
-      const bar = add(why, "div", null, "feature-track"),
-        fill = add(bar, "i");
+      add(
+        label,
+        "strong",
+        f.name + "  " + (f.shap > 0 ? "+" : "") + f.shap + (stub ? "" : " pts"),
+      );
+      const track = add(why, "div", null, "feature-track"),
+        fill = add(track, "i");
       const size =
         (45 * Math.abs(f.shap)) /
         Math.max(1, ...r.top_features.map((a) => Math.abs(a.shap)));
       fill.style.left = (f.shap < 0 ? 50 - size : 50) + "%";
       fill.style.width = size + "%";
       add(why, "small", f.meaning);
+    }
+    if (Array.isArray(r.symptoms) && r.symptoms.length) {
+      const symSection = card(
+        report,
+        "Explainable motor & bulbar symptoms (by UPDRS severity & acoustics)",
+      );
+      if (r.severity_label) {
+        add(
+          symSection,
+          "p",
+          "Predicted severity band: " +
+            r.severity_label +
+            ". Symptom likelihoods combine this sample's 81 sustained-/a/ acoustics with observed NeuroVoz dev clinical rates in this UPDRS tier.",
+        );
+      }
+      const sgrid = add(symSection, "div", null, "symptom-grid");
+      for (const s of r.symptoms) {
+        const scard = add(sgrid, "article", null, "symptom-card");
+        const head = add(scard, "div", null, "symptom-head");
+        add(head, "strong", s.name);
+        add(
+          head,
+          "span",
+          Math.round(s.probability * 100) + "% · " + s.status,
+          "badge",
+        );
+        add(
+          scard,
+          "p",
+          s.domain +
+            " · NeuroVoz UPDRS tier prevalence: " +
+            s.tier_counts +
+            " (" +
+            Math.round(s.tier_prevalence * 100) +
+            "%) · Dev CV AUROC " +
+            Number(s.dev_cv_auroc).toFixed(2),
+          "symptom-meta",
+        );
+        const track = add(scard, "div", null, "feature-track"),
+          fill = add(track, "i");
+        fill.style.left = "0%";
+        fill.style.width =
+          Math.max(2, Math.min(100, Math.round(s.probability * 100))) + "%";
+        add(scard, "small", s.explanation);
+      }
+      if (r.limitation_note) {
+        add(symSection, "p", r.limitation_note, "symptom-meta");
+      }
     }
     trend(report, r.history);
     add(
