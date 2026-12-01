@@ -1,0 +1,339 @@
+{
+  "access_log": {
+    "timestamp_utc": "2026-12-01T17:44:53.101968+00:00",
+    "git_hash": "1df6c811de7c67c5c57a6d014c05005737e470f4",
+    "split_manifest_sha256": "eade7a2efd62f488e639627439c50beca74f1473fb6bc91ecc8deca37f94a22a",
+    "bundle_path": "models/neurovoz/neurovoz_screening_v1.joblib",
+    "bundle_sha256": "12f0919ed97704aa43e70f16c948c3a7bccc1132ce56bb8ec7a1b1eca9c2e6c9",
+    "primary_model": "svm_linear",
+    "preset_threshold": 0.5638105134359814
+  },
+  "bundle_sha256": "12f0919ed97704aa43e70f16c948c3a7bccc1132ce56bb8ec7a1b1eca9c2e6c9",
+  "bundle_model_version": "neurovoz-screening-v1.0.0",
+  "primary_vowel_a_speaker": {
+    "balanced_accuracy": {
+      "value": 0.6363636363636364,
+      "ci_low": 0.45454545454545453,
+      "ci_high": 0.8181818181818182
+    },
+    "sensitivity": {
+      "value": 0.5454545454545454,
+      "ci_low": 0.2727272727272727,
+      "ci_high": 0.8181818181818182
+    },
+    "specificity": {
+      "value": 0.7272727272727273,
+      "ci_low": 0.45454545454545453,
+      "ci_high": 1.0
+    },
+    "auroc": {
+      "value": 0.6859504132231405,
+      "ci_low": 0.47107438016528924,
+      "ci_high": 0.8925619834710744
+    },
+    "auprc": {
+      "value": 0.7224611173140585,
+      "ci_low": 0.5534353778316627,
+      "ci_high": 0.9159772090654442
+    },
+    "mcc": {
+      "value": 0.2773500981126146,
+      "ci_low": -0.09759000729485331,
+      "ci_high": 0.6831300510639732
+    },
+    "brier": {
+      "value": 0.21904628537643836,
+      "ci_low": 0.15639016480654855,
+      "ci_high": 0.2810192209636587
+    },
+    "ece": {
+      "value": 0.14547710450844945,
+      "ci_low": 0.0970749130612065,
+      "ci_high": 0.3382825203784686
+    },
+    "confusion": {
+      "tn": 8.0,
+      "fp": 3.0,
+      "fn": 5.0,
+      "tp": 6.0
+    }
+  },
+  "primary_vowel_a_recording": {
+    "balanced_accuracy": {
+      "value": 0.5863095238095238,
+      "ci_low": 0.43074879227053137,
+      "ci_high": 0.7593960706812366
+    },
+    "sensitivity": {
+      "value": 0.4583333333333333,
+      "ci_low": 0.22727272727272727,
+      "ci_high": 0.72
+    },
+    "specificity": {
+      "value": 0.7142857142857143,
+      "ci_low": 0.5,
+      "ci_high": 0.9090909090909091
+    },
+    "auroc": {
+      "value": 0.6626984126984127,
+      "ci_low": 0.45950250626566425,
+      "ci_high": 0.8628766233766233
+    },
+    "auprc": {
+      "value": 0.7084460845640594,
+      "ci_low": 0.534328368790445,
+      "ci_high": 0.879070021594665
+    },
+    "mcc": {
+      "value": 0.17762353461188415,
+      "ci_low": -0.14815772853492987,
+      "ci_high": 0.5235697429738919
+    },
+    "brier": {
+      "value": 0.22923090790863704,
+      "ci_low": 0.1627784429527649,
+      "ci_high": 0.29619411901685533
+    },
+    "ece": {
+      "value": 0.10964500983397268,
+      "ci_low": 0.09058194451097276,
+      "ci_high": 0.28220117350983465
+    },
+    "confusion": {
+      "tn": 15.0,
+      "fp": 6.0,
+      "fn": 13.0,
+      "tp": 11.0
+    }
+  },
+  "late_fusion_6tasks_speaker": {
+    "balanced_accuracy": {
+      "value": 0.9090909090909091,
+      "ci_low": 0.7727272727272727,
+      "ci_high": 1.0
+    },
+    "sensitivity": {
+      "value": 0.9090909090909091,
+      "ci_low": 0.7272727272727273,
+      "ci_high": 1.0
+    },
+    "specificity": {
+      "value": 0.9090909090909091,
+      "ci_low": 0.7272727272727273,
+      "ci_high": 1.0
+    },
+    "auroc": {
+      "value": 0.9256198347107438,
+      "ci_low": 0.7520661157024794,
+      "ci_high": 1.0
+    },
+    "auprc": {
+      "value": 0.9590909090909092,
+      "ci_low": 0.8701298701298701,
+      "ci_high": 1.0
+    },
+    "mcc": {
+      "value": 0.8181818181818182,
+      "ci_low": 0.5477225575051661,
+      "ci_high": 1.0
+    },
+    "brier": {
+      "value": 0.16229615378474388,
+      "ci_low": 0.12509462741655594,
+      "ci_high": 0.2056832745283917
+    },
+    "ece": {
+      "value": 0.31562780801166135,
+      "ci_low": 0.2574974693639627,
+      "ci_high": 0.41192373812503275
+    },
+    "confusion": {
+      "tn": 10.0,
+      "fp": 1.0,
+      "fn": 1.0,
+      "tp": 10.0
+    }
+  },
+  "all_tasks_table": [
+    {
+      "task": "vowel_a_primary",
+      "model": "svm_linear",
+      "threshold": 0.5638105134359814,
+      "cv_auroc": 0.7366962305986697,
+      "cv_bacc": 0.7139689578713969,
+      "test_speakers": 22,
+      "test_auroc": 0.6859504132231405,
+      "test_auroc_lo": 0.47107438016528924,
+      "test_auroc_hi": 0.8925619834710744,
+      "test_bacc": 0.6363636363636364,
+      "test_bacc_lo": 0.45454545454545453,
+      "test_bacc_hi": 0.8181818181818182,
+      "test_sens": 0.5454545454545454,
+      "test_spec": 0.7272727272727273,
+      "test_auprc": 0.7224611173140585,
+      "test_mcc": 0.2773500981126146,
+      "test_brier": 0.21904628537643836,
+      "test_ece": 0.14547710450844945
+    },
+    {
+      "task": "vowel_e",
+      "model": "svm_rbf",
+      "threshold": 0.5576749507620575,
+      "cv_auroc": 0.7350332594235034,
+      "cv_bacc": 0.7269955654101996,
+      "test_speakers": 21,
+      "test_auroc": 0.6545454545454545,
+      "test_auroc_lo": 0.4,
+      "test_auroc_hi": 0.8818181818181818,
+      "test_bacc": 0.5727272727272728,
+      "test_bacc_lo": 0.37727272727272726,
+      "test_bacc_hi": 0.7681818181818182,
+      "test_sens": 0.6,
+      "test_spec": 0.5454545454545454,
+      "test_auprc": 0.7093223443223443,
+      "test_mcc": 0.14545454545454545,
+      "test_brier": 0.2317026452603271,
+      "test_ece": 0.10487405512548266
+    },
+    {
+      "task": "vowel_i",
+      "model": "rf",
+      "threshold": 0.45876987417852094,
+      "cv_auroc": 0.7893569844789358,
+      "cv_bacc": 0.7912971175166297,
+      "test_speakers": 22,
+      "test_auroc": 0.8016528925619836,
+      "test_auroc_lo": 0.578512396694215,
+      "test_auroc_hi": 0.9669421487603306,
+      "test_bacc": 0.6363636363636364,
+      "test_bacc_lo": 0.45454545454545453,
+      "test_bacc_hi": 0.8181818181818181,
+      "test_sens": 0.8181818181818182,
+      "test_spec": 0.45454545454545453,
+      "test_auprc": 0.8386064618684939,
+      "test_mcc": 0.2927700218845599,
+      "test_brier": 0.1906621371899842,
+      "test_ece": 0.21932232523535827
+    },
+    {
+      "task": "vowel_o",
+      "model": "svm_linear",
+      "threshold": 0.5489614098201355,
+      "cv_auroc": 0.7710643015521065,
+      "cv_bacc": 0.738359201773836,
+      "test_speakers": 22,
+      "test_auroc": 0.7355371900826446,
+      "test_auroc_lo": 0.4958677685950413,
+      "test_auroc_hi": 0.9338842975206612,
+      "test_bacc": 0.6818181818181819,
+      "test_bacc_lo": 0.5,
+      "test_bacc_hi": 0.8636363636363636,
+      "test_sens": 0.5454545454545454,
+      "test_spec": 0.8181818181818182,
+      "test_auprc": 0.7870129870129872,
+      "test_mcc": 0.37796447300922725,
+      "test_brier": 0.20315494299806974,
+      "test_ece": 0.18806845476336076
+    },
+    {
+      "task": "vowel_u",
+      "model": "svm_linear",
+      "threshold": 0.4971308263672809,
+      "cv_auroc": 0.7645687645687645,
+      "cv_bacc": 0.7738927738927739,
+      "test_speakers": 19,
+      "test_auroc": 0.75,
+      "test_auroc_lo": 0.5,
+      "test_auroc_hi": 0.9431818181818182,
+      "test_bacc": 0.6420454545454546,
+      "test_bacc_lo": 0.4715909090909091,
+      "test_bacc_hi": 0.8125,
+      "test_sens": 0.375,
+      "test_spec": 0.9090909090909091,
+      "test_auprc": 0.6223099816849816,
+      "test_mcc": 0.3440511766019877,
+      "test_brier": 0.2075953261387165,
+      "test_ece": 0.24667501457724628
+    },
+    {
+      "task": "ddk",
+      "model": "logreg_l2",
+      "threshold": 0.6192863789475302,
+      "cv_auroc": 0.9025641025641026,
+      "cv_bacc": 0.8342948717948718,
+      "test_speakers": 20,
+      "test_auroc": 0.9299999999999999,
+      "test_auroc_lo": 0.7999999999999999,
+      "test_auroc_hi": 1.0,
+      "test_bacc": 0.8,
+      "test_bacc_lo": 0.6000000000000001,
+      "test_bacc_hi": 0.95,
+      "test_sens": 0.7,
+      "test_spec": 0.9,
+      "test_auprc": 0.9351301476301476,
+      "test_mcc": 0.6123724356957946,
+      "test_brier": 0.11523328783846791,
+      "test_ece": 0.21862300484657346
+    },
+    {
+      "task": "listen_repeat",
+      "model": "rf",
+      "threshold": 0.46339028275431887,
+      "cv_auroc": 0.8863636363636364,
+      "cv_bacc": 0.8367516629711751,
+      "test_speakers": 22,
+      "test_auroc": 0.9421487603305785,
+      "test_auroc_lo": 0.8264462809917356,
+      "test_auroc_hi": 1.0,
+      "test_bacc": 0.8636363636363636,
+      "test_bacc_lo": 0.6818181818181819,
+      "test_bacc_hi": 1.0,
+      "test_sens": 0.8181818181818182,
+      "test_spec": 0.9090909090909091,
+      "test_auprc": 0.956439393939394,
+      "test_mcc": 0.7302967433402214,
+      "test_brier": 0.13857809344971592,
+      "test_ece": 0.24418646865561106
+    },
+    {
+      "task": "monologue",
+      "model": "svm_rbf",
+      "threshold": 0.6929327439131188,
+      "cv_auroc": 0.8214285714285714,
+      "cv_bacc": 0.7767857142857143,
+      "test_speakers": 16,
+      "test_auroc": 0.9047619047619048,
+      "test_auroc_lo": 0.6825396825396826,
+      "test_auroc_hi": 1.0,
+      "test_bacc": 0.8174603174603174,
+      "test_bacc_lo": 0.6190476190476191,
+      "test_bacc_hi": 1.0,
+      "test_sens": 0.8571428571428571,
+      "test_spec": 0.7777777777777778,
+      "test_auprc": 0.8917233560090703,
+      "test_mcc": 0.629940788348712,
+      "test_brier": 0.14146752194240786,
+      "test_ece": 0.23681310172732523
+    },
+    {
+      "task": "late_fusion_6tasks",
+      "model": "mean_best_per_task",
+      "threshold": 0.4783295703877577,
+      "cv_auroc": 0.8852549889135255,
+      "cv_bacc": 0.812361419068736,
+      "test_speakers": 22,
+      "test_auroc": 0.9256198347107438,
+      "test_auroc_lo": 0.7520661157024794,
+      "test_auroc_hi": 1.0,
+      "test_bacc": 0.9090909090909091,
+      "test_bacc_lo": 0.7727272727272727,
+      "test_bacc_hi": 1.0,
+      "test_sens": 0.9090909090909091,
+      "test_spec": 0.9090909090909091,
+      "test_auprc": 0.9590909090909092,
+      "test_mcc": 0.8181818181818182,
+      "test_brier": 0.16229615378474388,
+      "test_ece": 0.31562780801166135
+    }
+  ]
+}
