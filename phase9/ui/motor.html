@@ -1,0 +1,34 @@
+<section id="dashboardPage" class="motor" hidden>
+  <div class="motor-head">
+    <h1 id="dashboardTitle" tabindex="-1">Voice dashboard</h1>
+    <p>
+      Measure a sustained vowel and explore a demonstration of motor UPDRS
+      scoring.
+    </p>
+  </div>
+  <div class="motor-card start-card">
+    <h2>Start a voice test</h2>
+    <p>
+      Find a quiet spot. Record a steady “ah” or upload a PCM WAV. The lab
+      checks recording quality before showing a result.
+    </p>
+    <a href="#voice" class="motor-primary" id="startMotor"
+      >Start voice test ↗</a
+    >
+    <a href="#history">Session history</a>
+  </div>
+</section>
+<section id="resultsPage" class="motor" hidden>
+  <div id="motorReport" aria-live="polite"></div>
+  <div id="printError" role="status"></div>
+  <div class="motor-actions">
+    <button id="motorRetry" class="motor-primary">Run another test</button
+    ><a href="#history">View history</a
+    ><button id="motorPrint" hidden>Print / save PDF</button>
+  </div>
+</section>
+<section id="historyPage" class="motor" hidden>
+  <h1 id="historyTitle" tabindex="-1">Session history</h1>
+  <div id="motorHistory"></div>
+  <a href="#voice" class="motor-primary">Run a voice test</a>
+</section>

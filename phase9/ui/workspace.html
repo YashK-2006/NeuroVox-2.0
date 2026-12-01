@@ -6,8 +6,10 @@
       >NeuroVox <span class="version">2.0</span></a
     >
     <button id="menu" aria-expanded="false" aria-controls="mainNav">Menu</button>
-    <nav id="mainNav" aria-label="Workspace"><a href="#guide" id="guideNav">Recording guide</a><a href="#voice" id="voiceNav">Voice lab</a><a href="#study" id="studyNav">Study results</a><button type="button" id="logoutNav">Sign out</button></nav>
+    <nav id="mainNav" aria-label="Workspace"><a href="#dashboard" id="dashboardNav">Dashboard</a><a href="#history" id="historyNav">History</a><a href="#guide" id="guideNav">Recording guide</a><a href="#voice" id="voiceNav">Voice lab</a><a href="#study" id="studyNav">Study results</a><button type="button" id="logoutNav">Sign out</button></nav>
   </header>
+  <style id="reportPrintCSS"><!-- MOTOR CSS --></style>
+  <!-- MOTOR SCREENS -->
   <!-- PROJECT STORY -->
   <section class="intro" hidden>
     <div>
@@ -19,8 +21,10 @@
 
   </section>
   <div id="voicePage" hidden>
+    <div id="guestNotice" class="task-selection" hidden><strong>Demo data</strong> · Audio is processed on the server for this session.</div>
     <div class="task-selection">  <label for="modelChoice">Research model</label>
   <select id="modelChoice">
+    <option value="motor">Motor UPDRS · demo</option>
     <option value="screening">MedialVox · real Figshare recordings</option>
     <option value="bigvsan">AccuVox · Figshare + BigVSAN</option>
     <option value="duevoci">DueVoci · Italian connected speech</option>

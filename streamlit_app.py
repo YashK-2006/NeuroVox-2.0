@@ -49,9 +49,17 @@ def handle_audio():
     try:
         principal = st.session_state.get("principal")
         store, _, _, _ = portal.context()
-        if not principal or principal != st.session_state.get("principal"):
-            return
-        check_lab_access(store)
+        guest = st.session_state.get("guest_demo") if not store.identity else None
+        if guest:
+            if op == "load" and action.get("task") != "motor":
+                return
+            if op == "analyze" and not st.session_state.get("view", {}).get("motor"):
+                return
+            store.input_mode = "Both"
+        else:
+            if not principal or principal != st.session_state.get("principal"):
+                return
+            check_lab_access(store)
     except portal.ERRORS:
         st.session_state.pop("view", None)
         st.session_state.pop("audio_sample", None)
@@ -61,6 +69,7 @@ def handle_audio():
     from accounts.workspace.audio import limits, validated
     from phase9.acoustics import Retake, measure, prepare
     from phase9.recording_trace import recording_trace
+    from phase9.motor_demo import predict
     from screening.duevoci import analyze_passage
     from screening.figshare_inference import classify, classify_bigvsan
 
@@ -93,6 +102,7 @@ def handle_audio():
             sample = validated(blob, passage, limit, max_samples)
             view.update(
                 task="passage" if passage else "vowel",
+                motor=action.get("task") == "motor",
                 name=str(action.get("name", "Voice sample"))[:110],
                 rate=sample.rate,
                 duration=sample.duration,
@@ -117,12 +127,25 @@ def handle_audio():
             if bounds is None:
                 view.update(result=analyze_passage(sample), status="complete")
                 return
+            if view.get("motor") and "motor_result" not in view:
+                report = predict(
+                    sample, guest or store.identity["sub"], st.session_state.get("motor_history", []),
+                    checked_bounds=bounds,
+                )
+                if not report["quality"]["passed"]:
+                    raise Retake(" ".join(report["quality"]["issues"]))
             result = measure(sample, bounds)
             definitions = json.loads(
                 (UI.parent / "measure_definitions.json").read_text()
             )
             for row in result["rows"]:
                 row["definition"] = definitions[row["name"]]
+            if view.get("motor"):
+                if "motor_result" not in view:
+                    view["motor_result"] = report
+                    st.session_state.motor_history = report["history"]
+                view.update(result=result, status="complete")
+                return
             result["screening"] = classify(result)
             try:
                 result["bigvsan"] = classify_bigvsan(sample)
@@ -173,20 +196,25 @@ try:
             presentation.style()
             portal.route(store, policy, missing, page, None, auth_ready)
         st.stop()
-    if not store.identity:
+    guest = st.session_state.get("guest_demo") if not store.identity else None
+    if not store.identity and not guest:
         google_gateway.render(auth_ready)
         st.stop()
-    check_lab_access(store)
+    if not guest:
+        check_lab_access(store)
 except portal.ERRORS as error:
     portal.failure(error)
     st.button("Sign out", on_click=portal.signout)
     st.stop()
 
-# Old onboarding bookmarks and the OIDC callback both open the lab.
-page = "home" if st.query_params.get("page") == "home" else "voice"
+# Preserve explicit lab links. New sign-ins land on the dashboard.
+page = st.query_params.get("page", "dashboard")
+if page not in ("home", "voice", "dashboard", "history", "results"):
+    page = "dashboard"
 
 from phase9.acoustics import SETTINGS
 from phase9.study import screening_tables, study_rows
+from phase9.motor_demo import VERSION as MOTOR_VERSION
 
 workspace = st.components.v2.component(
     "neurovox_workspace",
@@ -194,11 +222,13 @@ workspace = st.components.v2.component(
     .read_text()
     .replace("<!-- PROJECT STORY -->", (UI / "home.html").read_text())
     .replace("<!-- PASSAGE GUIDE -->", (UI / "passage_guide.html").read_text())
+    .replace("<!-- MOTOR SCREENS -->", (UI / "motor.html").read_text())
+    .replace("<!-- MOTOR CSS -->", (UI / "motor.css").read_text())
     .replace("<!-- MODEL PANEL -->", (UI / "figshare_panel.html").read_text()),
     css=(UI / "workspace.css").read_text()
     + (UI / "editorial.css").read_text()
     + (UI / "journey.css").read_text(),
-    js=(UI / "journey.js").read_text() + "\n" + (UI / "workspace.js").read_text(),
+    js=(UI / "motor.js").read_text() + "\n" + (UI / "journey.js").read_text() + "\n" + (UI / "workspace.js").read_text(),
 )
 
 
@@ -212,7 +242,10 @@ workspace(
     data={
         "view": st.session_state.get("view"),
         "access": True,
+        "guest": bool(guest),
         "initialPage": page,
+        "motorVersion": MOTOR_VERSION,
+        "motorHistory": st.session_state.get("motor_history", []),
         "settings": SETTINGS,
         "study": motor_study,
         "screening": screening_tables(),

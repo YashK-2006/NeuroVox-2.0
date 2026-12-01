@@ -172,9 +172,31 @@ function makeWorkspace(root, emit, options) {
     .querySelectorAll("[data-icon]")
     .forEach((e) => (e.innerHTML = svg(e.dataset.icon)));
   $("logoutNav").onclick = () => emit({op:"signout"});
+  if (options.guest) {
+    $("guestNotice").hidden = false;
+    $("modelChoice").replaceChildren($("modelChoice").querySelector('[value="motor"]'));
+    $("modelChoice").disabled = true;
+    $("logoutNav").textContent = "Exit demo";
+  }
   const passageMode = () => $("modelChoice").value === "duevoci";
   const passageSubtitle = "Read a connected passage aloud and explore pauses, pitch and intensity.";
+  const motor = motorViews(root);
+  const motorMode = () => $("modelChoice").value === "motor";
+  let responseTimer;
+  function awaitResponse() {
+    pending = true;
+    clearTimeout(responseTimer);
+    responseTimer = setTimeout(() => {
+      pending = false;
+      status("error", "The request timed out. Record again or re-upload your WAV to retry.");
+    }, 45000);
+  }
+  $("motorRetry").onclick = () => { clear(); location.hash = "voice"; };
+  $("startMotor").onclick = () => {
+    if (!motorMode()) { $("modelChoice").value = "motor"; $("modelChoice").onchange(); }
+  };
   let previousPassage = false;
+  let previousMotor = true;
   let segmentActive = false;
   let token = "",
     state = "waiting",
@@ -201,6 +223,7 @@ function makeWorkspace(root, emit, options) {
     ];
   function status(next, message = "") {
     state = next;
+    if (!["analyzing","loading"].includes(next)) clearTimeout(responseTimer);
     showClassification(message);
 
     const names = {
@@ -314,6 +337,7 @@ function makeWorkspace(root, emit, options) {
   function fresh() {
     token = crypto.randomUUID();
     pending = false;
+    motor.show(null);
     forgetSample();
     return token;
   }
@@ -336,8 +360,8 @@ function makeWorkspace(root, emit, options) {
     try {
       const wav = await asBase64(blob);
       if (id === token) {
-        pending = true;
-        emit({ op: "load", token, wav, name, source, task: passageMode() ? "passage" : "vowel" });
+        awaitResponse();
+        emit({ op: "load", token, wav, name, source, task: passageMode() ? "passage" : motorMode() ? "motor" : "vowel" });
       }
     } catch {
       if (id === token) {
@@ -394,9 +418,13 @@ function makeWorkspace(root, emit, options) {
   }
   function receive(v) {
     if (!token && v?.playback) {
+      previousMotor = !!v.motor;
+      if (v.motor) $("modelChoice").value = "motor";
+      else if (v.task === "vowel" && motorMode()) $("modelChoice").value = "screening";
       token = v.token;
       if (v.task === "passage") {
         previousPassage = true;
+        previousMotor = false;
         $("modelChoice").value = "duevoci";
         $("modelChoice").onchange();
       }
@@ -406,6 +434,10 @@ function makeWorkspace(root, emit, options) {
     pending = false;
     if (v.playback && !sample) setAudio(v);
     result = v.result || null;
+    if (v.motor_result && v.status === "complete") {
+      motor.show(v.motor_result);
+      if (view === "voice") location.hash = "results";
+    }
     status(v.status === "retake" && !v.playback ? "error" : v.status, v.error || "");
     if (sample)
       $("wavnote").textContent =
@@ -423,6 +455,7 @@ function makeWorkspace(root, emit, options) {
     chart();
   }
   $("viewResults").onclick = () => {
+    if (motorMode()) { location.hash = "results"; return; }
     const target = $("screenClass") || $("measureTitle");
     target.focus({ preventScroll: true });
     target.scrollIntoView({ block: "start" });
@@ -627,7 +660,7 @@ function makeWorkspace(root, emit, options) {
     if (!sample) return;
     audio.pause();
     status("analyzing");
-    pending = true;
+    awaitResponse();
     emit({ op: "analyze", token });
   };
   function disposeMic() {
@@ -635,6 +668,7 @@ function makeWorkspace(root, emit, options) {
     if (!r) return;
     recording = null;
     clearInterval(r.timer);
+    if (r.media && r.media.state !== "inactive") r.media.stop();
     r.source?.disconnect();
     r.node?.disconnect();
     r.stream?.getTracks().forEach((t) => t.stop());
@@ -667,6 +701,25 @@ function makeWorkspace(root, emit, options) {
   async function start() {
     if (recording) {
       const r = recording;
+      if (r.finishing) return;
+      if (r.media && r.media.state !== "inactive") {
+        r.finishing = true;
+        const current = token;
+        r.media.onstop = async () => {
+          if (recording !== r || token !== current) return;
+          try {
+            const buffer = await new Blob(r.parts).arrayBuffer();
+            const decoded = await r.ctx.decodeAudioData(buffer);
+            if (recording === r && token === current)
+              load(wavBlob([decoded.getChannelData(0).subarray(0, Math.round(r.n * decoded.sampleRate / r.rate))], decoded.sampleRate), "Microphone recording", "microphone");
+          } catch {
+            if (recording === r) { disposeMic(); status("error","The browser could not decode the recording. Retry or upload a PCM WAV."); }
+          }
+        };
+        r.media.stop();
+        status("loading","Preparing your recording…");
+        return;
+      }
       disposeMic();
       if (r.chunks.length)
         load(wavBlob(r.chunks, r.rate), "Microphone recording", "microphone");
@@ -739,19 +792,30 @@ function makeWorkspace(root, emit, options) {
         power: 0,
         loud: 0,
       };
+      // Prefer lossless MediaRecorder. Other browsers use the existing PCM worklet.
+      const mime = ["audio/wav;codecs=1","audio/webm;codecs=pcm"].find(type =>
+        window.MediaRecorder?.isTypeSupported(type));
+      if (mime) {
+        try {
+          r.media = new MediaRecorder(stream, {mimeType:mime});
+          r.parts = [];
+          r.media.ondataavailable = event => { if (recording === r && event.data.size) r.parts.push(event.data); };
+          r.media.start();
+        } catch { r.media = null; }
+      }
       recording = r;
       node.port.onmessage = (e) => {
         if (recording !== r || r.paused) return;
         const left = r.rate * captureLimit - r.n;
         const chunk = e.data.subarray(0, Math.min(left, e.data.length));
-        r.chunks.push(chunk);
+        if (!r.media) r.chunks.push(chunk);
         r.n += chunk.length;
         r.frames += chunk.length;
         for (const x of chunk) {
           r.power += x * x;
           if (Math.abs(x) >= 0.99) r.loud++;
         }
-        if (r.n >= r.rate * captureLimit) start();
+        if (r.n >= r.rate * captureLimit && (!r.media || r.media.state === "recording")) start();
       };
       source.connect(node);
       node.connect(mute);
@@ -760,7 +824,7 @@ function makeWorkspace(root, emit, options) {
       $("timer").textContent = "0:00 / " + clock(captureLimit);
       $("inputLevel").hidden = true;
       r.timer = setInterval(() => {
-        $("timer").textContent = clock(r.n / r.rate) + " / " + clock(captureLimit);
+        $("timer").textContent = clock(r.n / r.rate) + " · " + Math.ceil(captureLimit - r.n / r.rate) + " s remaining";
         if (!r.paused && r.n > 0) { $("inputLevel").hidden = false; inputLevel(r); }
       }, 200);
       stream.getAudioTracks()[0].onended = () => {
@@ -796,6 +860,7 @@ function makeWorkspace(root, emit, options) {
   $("pauseCapture").onclick = () => {
     if (!recording) return;
     recording.paused = !recording.paused;
+    if (recording.media) { if (recording.paused) recording.media.pause(); else recording.media.resume(); }
     for (const track of recording.stream.getAudioTracks()) track.enabled = !recording.paused;
     $("pauseCapture").textContent = recording.paused ? "Resume capture" : "Pause capture";
     $("status").textContent = recording.paused ? "Recording paused" : "Recording";
@@ -809,7 +874,8 @@ function makeWorkspace(root, emit, options) {
   }
   $("modelChoice").onchange = () => {
     const passage = passageMode();
-    if (passage !== previousPassage) {
+    if (passage !== previousPassage || previousMotor !== motorMode()) {
+      previousMotor = motorMode();
       previousPassage = passage;
       clear();
     }
@@ -822,6 +888,9 @@ function makeWorkspace(root, emit, options) {
     showClassification($("feedback").textContent);
   };
   function showClassification(message) {
+    $("classificationTitle").parentElement.hidden = motorMode();
+    $("viewResults").querySelector("span").textContent = motorMode() ? "View motor-score demo" : "View screening explanation";
+    if (motorMode()) return;
     const model = $("modelChoice");
     const name = model.selectedOptions[0].textContent.split(" · ")[0];
     const prediction = result?.[model.value];
@@ -900,7 +969,7 @@ function makeWorkspace(root, emit, options) {
   };
   function route() {
     const next = location.hash.slice(1);
-    return ["guide", "study", "voice"].includes(next) ? next : "story";
+    return ["guide", "study", "voice", "dashboard", "history", "results"].includes(next) ? next : "story";
   }
   function nav(next, initial = false) {
     if (next === "voice" && !options.access) {
@@ -910,15 +979,16 @@ function makeWorkspace(root, emit, options) {
     const changed = view !== next;
     if (changed && view === "story" && !initial) root.querySelector(".cover").classList.add("seen");
     view = next;
-    for (const page of ["story", "guide", "voice", "study"]) {
+    for (const page of ["story", "guide", "voice", "study","dashboard","history","results"]) {
       $(page + "Page").hidden = page !== next;
       const button = page === "story" ? $("brand") : $(page + "Nav");
+      if (!button) continue;
       if (page === next) button.setAttribute("aria-current", "page");
       else button.removeAttribute("aria-current");
     }
     root.dataset.page = next;
     $("menu").setAttribute("aria-expanded", "false");
-    root.querySelector(".intro").hidden = next === "story" || next === "guide";
+    root.querySelector(".intro").hidden = !["voice","study"].includes(next);
     const voice = next === "voice";
     $("title").textContent = voice ? "Voice lab" : "Study results";
     $("subtitle").textContent = voice
@@ -931,7 +1001,7 @@ function makeWorkspace(root, emit, options) {
     } else chart();
     if (!initial) {
       if (changed)
-        $(next === "story" ? "storyTitle" : next === "guide" ? "guideTitle" : "title").focus({
+        ($(next+"Title") || $("title")).focus({
           preventScroll: true,
         });
       root.querySelector(".top").scrollIntoView({ block: "start" });
@@ -1008,7 +1078,7 @@ function makeWorkspace(root, emit, options) {
   observer.observe(plot);
   window.addEventListener("pagehide", disposeMic, { once: true });
   const disposeJourney = mountJourney(root);
-  if (options.initialPage === "voice") history.replaceState(history.state, "", "#voice");
+  if (!location.hash && ["dashboard","results","history","voice"].includes(options.initialPage)) history.replaceState(history.state, "", "#"+options.initialPage);
   if (options.initialPage === "home" && new URLSearchParams(location.search).get("page") === "home") history.replaceState(history.state, "", "#story");
   nav(route(), true);
   measurements();
@@ -1017,6 +1087,7 @@ function makeWorkspace(root, emit, options) {
 
   return {
     receive,
+    motorHistory: motor.history,
     setAccess(access) {
       if (options.access === access) return;
       options.access = access;
@@ -1030,6 +1101,7 @@ function makeWorkspace(root, emit, options) {
     },
     study,
     dispose() {
+      clearTimeout(responseTimer);
       alive = false;
       disposeJourney();
       disposeMic();
@@ -1047,7 +1119,7 @@ export default function (component) {
   const root = component.parentElement.querySelector(".nv");
   if (!root.workspace) {
     root.workspace = makeWorkspace(root, (action) =>
-      component.setTriggerValue("action", action), {access: component.data.access, initialPage: component.data.initialPage},
+      component.setTriggerValue("action", action), {guest: component.data.guest, access: component.data.access, initialPage: component.data.initialPage},
     );
     root.workspace.study(component.data);
     const mo = new MutationObserver(() => {
@@ -1059,5 +1131,6 @@ export default function (component) {
     mo.observe(document.body, { childList: true, subtree: true });
   }
   root.workspace.setAccess(component.data.access);
+  root.workspace.motorHistory(component.data.motorHistory || [], component.data.motorVersion || "");
   root.workspace.receive(component.data.view);
 }

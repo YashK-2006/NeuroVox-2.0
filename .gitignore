@@ -9,3 +9,6 @@ client_secret*.json
 .env.*
 !*.example
 .streamlit/*.pem
+.neon
+
+/Runtime Images/
