@@ -1,0 +1,16 @@
+claim_id,claim_summary,source_id,location,status
+CL01,Corpus contains 72 new verified full-text PDFs (2023-2026) plus 5 base papers (B1-B5),literature/metadata.csv,rows 2-78,verified
+CL02,New corpus preprint share is 16/72 (22.2% <= 25% cap),literature/metadata.csv,type column,verified
+CL03,New corpus year distribution: 2023=7; 2024=13; 2025=24; 2026=28,literature/metadata.csv,year column,verified
+CL04,B1 actual DOI is 10.1109/JBHI.2025.3548917 pp. 5181-5190 (not 3548971),B1,PubMed PMID 40053624; Crossref,verified
+CL05,B3 HuBERT+DAPT+DAT achieves 92.13% specificity and 91.22% sensitivity across 4 corpora,B3,Abstract p.1 & Table 3,verified
+CL06,B3 does not assess symptom severity and has 0 occurrences of UPDRS kappa 0.65-0.75,B3,Sec 5 & full-text search,verified
+CL07,B4 GAMM achieves MSE 6.56 / MAE 2.00 on UCI Telemonitoring last-time-point split,B4,Table 4,verified
+CL08,B5 PRISMA of 69 studies: 76.8% (53/69) internal-only validation and 13.0% (9/69) external,B5,Fig 11 & Fig 12C pp.18-19,verified
+CL09,B5 Hawi et al. [10] SMOTE example: 88.8% accuracy vs 71.1% specificity,B5,Sec 3,verified
+CL10,70-90% of PD patients develop voice/speech changes,B5; 2025_Dudek_AnalysisVoiceSpeechAnd,B5 intro & Dudek 2025,verified
+CL11,Shahriar 2026 achieves MAE 0.561 R2 0.989 on UCI; LOCF baseline achieves MAE 0.591 R2 0.999,2026_Shahriar_UncertaintyAwarePersonalized,p.1 & Table/Fig 4,verified
+CL12,Johnson & Logeswari 2026 DAT-PD reduces mPower MDS-UPDRS MAE from 5.21 to 2.74 (95% CI 2.44-3.01),2026_DR_LongitudinalVoiceBiomarkerTr,Abstract p.1,verified
+CL13,Dehghanghanatkaman 2025 longitudinal multimodal R2 0.9925 +/- 0.0027 MAE 0.50 +/- 0.15,2025_A_DynamicContextAwareMulti,p.2,verified
+CL14,Casado et al. 2026 leaky pipeline AUC 1.0 vs strict subject split AUC 0.8836 and permutation 0.556,2026_Casado_InterpretableAndAuditablePip,pp.2-3,verified
+CL15,0/72 verified PD voice papers implement subject-grouped conformal 28-day delta-UPDRS forecasting,literature/evidence_table.csv,full corpus audit,verified
