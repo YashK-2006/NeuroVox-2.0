@@ -1,0 +1,420 @@
+
+--- PAGE 1 ---
+ International Journal of All Research Education and Scientific Methods (IJARESM), 
+ISSN: 2455-6211, Volume 12, Issue 9, September-2024, Available online at: www.ijaresm.com 
+ 
+Page | 1176 
+Enhanced Detection of Parkinson's Disease Using 
+XGBoost and Explainable AI:  
+A SHAP-Based Approach 
+ 
+Reena Roy R1, Chikkam Venkat Satya Dhiraj2, Thogaru Vamshi Krishna3,  
+Kandalam Saketha Vishnu Sasank4, Vasamsetti Sai Rohith5, Guduru Sai Vinay Raju6 
+ 
+1,2,3,45,6School of Computer Science and Engineering, Vellore Institute of Technology, 
+Chennai – 600127 
+ 
+----------------------------------------------------------------***************--------------------------------------------------------- 
+ 
+ABSTRACT 
+ 
+Parkinson's disease (PD) is a neurodegenerative disorder that has a major impact on both motor and cognitive 
+abilities as it progresses. Timely and precise identification is essential for successful handling and care. This 
+research introduces a sophisticated method for identifying Parkinson's disease by combining the XGBoost 
+machine learning algorithm with SHapley Additive exPlanations (SHAP), a prominent technique in explainable 
+artificial intelligence (XAI). XGBoost, recognized for its excellent precision and computational speed, is utilized 
+for constructing a strong predictive model with clinical and demographic information. SHAP values are used to 
+explain the model's predictions and give understanding on how each feature impacts the diagnosis. The merging 
+of XGBoost and SHAP not only improves the clarity of the model but also pinpoints crucial biomarkers and risk 
+factors related to Parkinson's disease. This two-pronged method guarantees a great degree of readability and 
+dependability in the diagnostic procedure, potentially resulting in better clinical decision-making and tailored 
+treatment strategies. Our results show that the effectiveness of integrating advanced machine learning methods 
+with XAI tools in the early diagnosis and treatment of Parkinson's disease. 
+ 
+Keywords— Parkinson’s Disease, Machine Learning, XGBoost, Explainable AI (XAI), SHAP. 
+ 
+INTRODUCTION 
+ 
+Parkinson's disease (PD) is a condition that impacts motor function by causing the gradual decline of neurons 
+producing dopamine in the brain. Timely identification is crucial for successful control and care, leading to a notable 
+enhancement in patient well-being. Advancements in machine learning (ML) and artificial intelligence (AI) provide 
+hopeful methods for early detection of PD. 
+ 
+An example of this method involves utilizing XGBoost, a sophisticated gradient boosting algorithm praised for its 
+effectiveness and precision in classification assignments. XGBoost has been effectively used in different medical 
+diagnosis situations, such as PD detection, because of its efficient handling of large datasets and intricate feature 
+interactions (Santos, 2023). In our research, we utilize XGBoost to create a predictive model with clinical and 
+demographic information to improve the early identification of Parkinson's disease. 
+ 
+In order to maintain the transparency and interpretability of the model, we integrate SHapley Additive exPlanations 
+(SHAP), which is an explainable AI (XAI) tool. SHAP offers a cohesive assessment of feature significance, enabling us 
+to comprehend the impact of each feature on the model's predictions. This is especially crucial in medical settings, 
+where grasping the reasoning behind a diagnosis can help clinicians in making educated decisions and establishing 
+confidence in AI-powered tools (Krajushkina et al., 2018). 
+ 
+Our research shows the XGBoost model's precision and identifies key factors impacting PD diagnosis, including speech 
+patterns, motor abilities, and other biomarkers. Combining XGBoost with SHAP creates a strong and easy-to-
+understand platform for detecting early PD, which could lead to tailored treatment plans and improved patient results 
+++(Yuan et al., 2024). 
+ 
+This paper outlines our approach, covering data gathering, preprocessing, model development, and assessment. We also 
+explore the potential outcomes of our discoveries for clinical application and upcoming research paths in the area of 
+diagnosing neurodegenerative diseases. 
+. 
+ 
+
+--- PAGE 2 ---
+ International Journal of All Research Education and Scientific Methods (IJARESM), 
+ISSN: 2455-6211, Volume 12, Issue 9, September-2024, Available online at: www.ijaresm.com 
+ 
+Page | 1177 
+LITERATURE REVIEW 
+ 
+Mo Wang (2023). presented a novel approach that utilizes explainable Artificial Intelligence to analyze the impact of 
+urban configurations on flooding risks in Shenzhen City. The study employed an XGBoost model, integrating SHapley 
+Additive exPlanation and Partial Dependency Plots, to highlight the significant influence of urban morphology on flood 
+susceptibility. Advantages of this methodology include the ability to provide insights into complex interactions 
+between urban features and flooding, enhance transparency through explainable AI, and offer data-driven 
+recommendations for urban planning. However, the approach also faces disadvantages, such as the requirement for 
+extensive datasets to train the model effectively and potential challenges in conveying complex results to non-experts. 
+ 
+Tiexiang Mo, Shanshan Li (2023). proposed a white box model utilizing Extreme Gradient Boosting (XGBoost) and 
+Bayesian optimization to predict cavity water depth and cavity length of aeration facilities. This novel approach 
+incorporates the Shapley Additive Explanation (SHAP) method to provide clear explanations of prediction results, 
+highlighting the significance of input features and their interactions. Advantages of this model include improved 
+prediction accuracy comparable to traditional black box models and the ability to offer transparent, interpretable results. 
+However, limitations may arise from the need for extensive training data and the complexity of integrating Bayesian 
+optimization, which could pose challenges in implementation and understanding for practitioners. 
+ 
+Tianqi Chen (2016). describes XGBoost, a scalable end-to-end tree boosting system that has gained popularity among 
+data scientists for achieving state-of-the-art results in various machine learning challenges. The novelty of this research 
+lies in its proposed sparsity-aware algorithm for handling sparse data and the introduction of a weighted quantile sketch 
+for approximate tree learning. Advantages of XGBoost include its ability to efficiently process vast datasets, scaling to 
+billions of examples with significantly reduced resource requirements compared to existing systems. However, 
+potential disadvantages may include the complexity of implementation and tuning, as well as the need for a strong 
+understanding of underlying principles to optimize its performance effectively. 
+ 
+Enja Kokalj (2021). proposes the TransSHAP method, which adapts SHAP for explaining predictions made by 
+transformer-based neural networks, particularly BERT-based text classifiers. The novelty of this approach lies in its 
+ability to provide sequential visualizations of explanations, addressing limitations of existing methods that do not 
+consider the structural and sequential dependencies inherent in text data. Advantages of TransSHAP include enhanced 
+interpretability of model predictions and competitive performance in human evaluations compared to state-of-the-art 
+solutions. However, potential disadvantages may include the complexity of the method and the need for careful 
+evaluation to ensure the effectiveness of sequential explanations in various contexts. 
+ 
+Fuliang Yi (2023). introduces an interpretable framework, XGBoost-SHAP, designed to address class imbalance issues 
+in diagnosing Alzheimer's disease (AD) as it progresses from normal cognition (NC) to mild cognitive impairment 
+(MCI). The novelty of this approach lies in its combination of extreme gradient boosting and Shapley additive 
+explanations to facilitate multiclass classification of NC, MCI, and AD. Advantages of the framework include 
+significantly improved classification performance compared to traditional methods, with enhanced sensitivity, 
+specificity, and interpretability of feature importance through SHAP values. However, potential disadvantages may 
+involve the complexity of implementation and the need for large, diverse datasets to train the model effectively, which 
+could limit its generalizability in clinical settings. 
+ 
+Ziqi Li (2022). demonstrates the application of SHAP (SHapley Additive exPlanations) to interpret XGBoost (eXtreme 
+Gradient Boosting) for extracting spatial effects from machine learning models in geographical contexts. The novelty 
+of this approach lies in its ability to provide local interpretations of complex spatial phenomena, offering a flexible 
+alternative to traditional spatial statistical models such as the Spatial Lag Model (SLM) and Multi-scale Geographically 
+Weighted Regression (MGWR). Advantages include the capacity to handle complex spatial and non-spatial interactions 
+while delivering similar spatial effect estimates to established models, alongside improved interpretability. However, 
+potential disadvantages may include the computational complexity associated with SHAP in large datasets and the need 
+for careful consideration of the model assumptions when applying machine learning in spatial contexts. 
+ 
+Yalin Wu (2022). proposes a novel binary logistic regression model, XGBoost-BLR, for the early detection of Type-II 
+Diabetes Mellitus (T2DM) by leveraging feature transformation techniques from XGBoost. The novelty of this 
+approach lies in its ability to adapt to multiple datasets while improving prediction accuracy through a series of 
+preprocessing steps, including outlier removal, normalization, and missing value handling. Advantages of the 
+XGBoost-BLR model include high identification rates of 94% and 98% for diabetes prediction in the Pima Indians 
+Diabetes Database and Early-Stage Diabetes Risk Prediction Database, respectively, along with the ability to enhance 
+feature significance through careful selection. However, potential disadvantages may include the complexity of 
+preprocessing steps and the need for robust datasets to ensure generalizability and reliability of the model's predictions. 
+
+--- PAGE 3 ---
+ International Journal of All Research Education and Scientific Methods (IJARESM), 
+ISSN: 2455-6211, Volume 12, Issue 9, September-2024, Available online at: www.ijaresm.com 
+ 
+Page | 1178 
+Jiangnan Wu (2023). examines the variables impacting the desire to quit among Chinese patients and ICU medical 
+staff. Data from a cross-sectional survey of 3,653 people are analyzed using the extreme gradient boosting (XGBoost) 
+approach. This research is new since it takes a holistic approach to evaluating the influence of psychological, work-
+related, and demographic variables on turnover intentions. With an Area Under the Curve (AUC) of 0.77 and predictive 
+accuracy of 75.38%, the XGBoost model has the advantage of being able to detect important indicators including pride 
+in hospital job, years of experience, frequency of night shifts, and income satisfaction. On the other hand, drawbacks 
+might include restricted generalizability because of the particular sample group and the intrinsic difficulties in 
+understanding model findings in the context of human behavior. 
+ 
+S Mihirette (2022). addresses privacy concerns in Healthcare Information Systems (HIS) and proposes techniques for 
+enhancing data privacy while ensuring transparency in healthcare data exchange. The novelty of this research lies in the 
+application of the Shapley Additive exPlanations (SHAP) algorithm to identify and classify critical data elements that 
+pose privacy risks within healthcare datasets. Advantages of the proposed patient-centric architecture include the 
+integration of a data broker and privacy broker, which utilize application programming interfaces and middleware to 
+effectively safeguard healthcare data privacy. However, potential disadvantages may include the complexity of 
+implementation and the need for ongoing evaluation to ensure the robustness of privacy measures in an evolving 
+healthcare landscape. 
+ 
+Viswan Vimbi (2024). provides a thorough analysis of the use of Shapley Additive Explanations (SHAP) and Local 
+Interpretable Model-agnostic Explanations (LIME) in machine learning and deep learning models for the diagnosis of 
+Alzheimer's disease (AD). This research is innovative since it thoroughly follows PRISMA and Kitchenham's 
+principles, finding 23 pertinent papers to investigate the potential, advantages, and difficulties of various interpretative 
+frameworks. Benefits include the potential for XAI to increase clinical decision support systems' integrity and 
+strengthen the reliability of AI-based AD forecasts. The analysis does, however, also draw attention to several 
+difficulties that may prevent wider adoption in clinical settings, such as the requirement for application uniformity and 
+the complexity of model interpretations. 
+ 
+Pooja Gupta (2023). investigates the psychological impact of the COVID-19 pandemic on healthcare professionals in 
+North India by predicting individual stress levels using extreme gradient boosting (XGBoost) and SHAP values for 
+interpretability. The novelty of this research lies in its application of advanced machine learning techniques to identify 
+key stressors amidst the pandemic, specifically analyzing data collected through the COVID-19 Stress Scale from a 
+sample of 436 healthcare workers. Advantages of the XGBoost classifier include high classification accuracy of 88% 
+and the ability to provide insights into significant predictors of stress, such as medicine shortages and difficulty 
+concentrating. However, potential disadvantages may involve the reliance on self-reported data, which could introduce 
+biases, and the need for extensive validation in different contexts to ensure generalizability of the findings. 
+ 
+Md. Johir Raihan (2023). addresses the critical need for an automated Computer-Aided Diagnostic (CAD) system for 
+chronic kidney disease (CKD) using machine learning (ML) techniques, specifically employing the XGBoost classifier 
+to predict CKD presence. The novelty of this research lies in integrating Biogeography Based Optimization (BBO) to 
+reduce the feature set and enhance model performance, while also applying SHapley Additive exPlanations (SHAP) to 
+interpret the model's predictions. Advantages include improved diagnostic accuracy and interpretability, as SHAP 
+analysis identifies key features, such as hemoglobin and albumin, that significantly contribute to CKD detection. 
+However, potential disadvantages may involve the complexity of feature selection methods and the need for extensive 
+validation across diverse populations to ensure the robustness and generalizability of the findings in clinical practice.  
+ 
+METHODOLOGY 
+ 
+This study combines the explainable AI (XAI) technique SHapley Additive exPlanations (SHAP) with the machine 
+learning algorithm XGBoost to diagnose Parkinson's illness in a novel way. The UCI Machine Learning Repository's 
+Parkinson's disease dataset provided the data used in this investigation. A variety of clinical characteristics found in the 
+dataset were utilized as features to build the prediction model. The "status" variable indicates if the participants have 
+Parkinson's disease. The methodology is broken down into five main phases: data preparation, model training, model 
+assessment, SHAP analysis, and result interpretation. 
+ 
+Data Preprocessing: The dataset includes a variety of traits that are pertinent to the diagnosis of Parkinson's disease, 
+including voice characteristics and demographic data. The data was first divided into the target variable (y) and features 
+(X). With the exception of "name" and "status," which is the binary target variable that indicates the existence of 
+illness, all columns were included in the features. To make sure the model could be tested and trained on various 
+subsets of the data, the data was then split into training and testing sets using an 80-20 split. This method guarantees the 
+model's generalizability while reducing the danger of overfitting. 
+
+--- PAGE 4 ---
+ International Journal of All Research Education and Scientific Methods (IJARESM), 
+ISSN: 2455-6211, Volume 12, Issue 9, September-2024, Available online at: www.ijaresm.com 
+ 
+Page | 1179 
+Model Training: The model was developed using an XGBoost classifier, which is renowned for its excellent 
+prediction accuracy and gradient boosting capabilities. In order to properly handle the binary classification issue, the 
+classifier was setup with the evaluation metric set to 'logloss' and started without the usage of a label encoder. Using the 
+training subset of the data, the model was trained to identify the underlying patterns based on input feature that 
+differentiate Parkinson's disease-positive from disease-negative instances. In order to reduce the loss function and 
+improve the model's prediction ability, the parameters have to be optimized throughout the training phase. 
+ 
+Model Evaluation: The XGBoost model that had been trained was then assessed on the testing subset to measure its 
+effectiveness in predicting Parkinson's disease. The test data was used to make predictions, and their accuracy was 
+determined by comparing them to the real labels. The accuracy of the model was 87%, indicating its ability to 
+differentiate between individuals with Parkinson's disease and those who are healthy. The XGBoost algorithm's 
+potential for early diagnosis is highlighted by its exceptional accuracy. 
+ 
+SHAP Analysis: The contribution of each feature to the model's output was examined using SHAP in order to 
+guarantee the interpretability of the model's predictions. The test set's SHAP values were calculated to show how each 
+characteristic affected the prediction of the presence or absence of Parkinson's disease. The SHAP summary plot, often 
+known as the beeswarm plot, was created to show the most important predictors and illustrate the influence of each 
+characteristic throughout the dataset. A waterfall plot was also made for a single instance to give a thorough analysis of 
+each prediction and provide insight into the ways in which particular factors influenced the model's conclusion. 
+ 
+Interpretation of Results: The combination of XGBoost and SHAP produced a highly effective prediction model and 
+made it easier to comprehend how the model makes decisions. Important characteristics like "spread1" and 
+"MDVP(Hz)" were found by the SHAP analysis to be significant predictors of Parkinson's disease, offering important 
+insights into the elements that are most suggestive of the condition. For clinical application, interpretability is essential 
+since it empowers medical practitioners to believe in and act upon the forecasts made by the model. The outcomes of 
+the model are further guaranteed to be transparent by the usage of SHAP, which complies with the moral requirements 
+necessary for medical AI applications. 
+ 
+RESULT AND DISCUSSIONS 
+ 
+The image shows the output that uses an XGBoost classifier applied to a dataset, likely focused on Parkinson's disease. 
+The dataset includes various features like frequency, jitter, shimmer, and other signal processing metrics. The model 
+achieved an accuracy of 95%, indicating strong performance on the classification task. 
+ 
+ 
+ 
+Figure 1. Sample of the dataset and model accuracy 
+ 
+SHAP Beeswarm Plot 
+ 
+ 
+Description: The influence of each feature on the model's output throughout the whole dataset is shown in this 
+graph. 
+o 
+Features (Y-axis): The most influential features are at the top of the list, which is arranged by 
+significance. The three most important aspects are "PPE," "MDVP (Hz)," and "MDVP (Hz)". 
+o 
+SHAP Value (X-axis): The SHAP values, which represent how much each feature contributes to the 
+model's prediction for each sample, are displayed on the x-axis. 
+
+--- PAGE 5 ---
+ International Journal of All Research Education and Scientific Methods (IJARESM), 
+ISSN: 2455-6211, Volume 12, Issue 9, September-2024, Available online at: www.ijaresm.com 
+ 
+Page | 1180 
+o 
+Color Coding: The feature values are represented by the colors, which go from low (blue) to high (pink). 
+An increased likelihood that the case would be classed as Parkinson's positive is suggested by high values 
+of "PPE," which are, for example, closely correlated with higher SHAP values. 
+o 
+Key Insight: The variables that correspond with voice frequency and variability, such the "PPE" and 
+"MDVP" metrics, have the biggest influence on the model's predictions and match up with symptoms that 
+are known to occur in Parkinson's disease. 
+ 
+ 
+ 
+Figure 2. SHAP analysis using beeswarm plot 
+ 
+SHAP Waterfall Plot 
+ 
+ 
+Description: This plot illustrates how different features contribute to the prediction for a single instance 
+(presumably a patient in the test set). 
+o 
+Features and Contributions: Each bar represents a feature's contribution to pushing the prediction higher 
+or lower. For example, "PPE" adds a significant positive contribution to the final model output, while 
+"MDVP (Hz)" has a negative impact. 
+o 
+Baseline and Prediction: The model's baseline prediction (expected value) is shown on the left, with the 
+actual prediction on the right. This particular instance is classified with a high probability of Parkinson's, 
+largely driven by the high values of "PPE" and "MDVP." 
+o 
+Key Insight: The figure illustrates how particular factors, such as "PPE," might influence the model's 
+judgment when making individual predictions. It facilitates comprehension of the model's reasoning 
+behind a certain prediction, which is essential for the transparency and reliability of the model. 
+ 
+ 
+ 
+Figure 3. SHAP analysis using waterfall plot 
+ 
+
+--- PAGE 6 ---
+ International Journal of All Research Education and Scientific Methods (IJARESM), 
+ISSN: 2455-6211, Volume 12, Issue 9, September-2024, Available online at: www.ijaresm.com 
+ 
+Page | 1181 
+Combined Analysis: 
+ 
+ 
+Model Performance: The XGBoost model successfully detects Parkinson's disease using attributes associated 
+with voice measures, as verified by the SHAP analysis. While the waterfall plot offers specific insights for 
+individual forecasts, the summary plot clearly displays a pattern of significant elements. 
+ 
+Interpretability: By making it evident how each feature affects predictions, SHAP improves the interpretability 
+of the XGBoost model. This is important for clinical applications where knowing the logic behind a diagnosis 
+is crucial. 
+ 
+These visualizations provide a deep understanding of the model's behavior, demonstrating both overall trends across the 
+dataset and specific case-level interpretations 
+ 
+IMPLICATIONS AND FUTURE DIRECTIONS 
+ 
+The incorporation of XGBoost and SHAP in identifying Parkinson's disease has important consequences for clinical 
+practice and the wider field of healthcare machine learning. The impressive precision of the XGBoost model highlights 
+how machine learning algorithms can improve the diagnostic process, offering a dependable tool for detecting 
+Parkinson's disease early. This could result in earlier treatments, which may help delay the advancement of the disease 
+and enhance the results for patients. Additionally, employing SHAP for interpreting the model's predictions provides 
+transparency, a crucial element in earning the confidence of healthcare professionals and patients. SHAP ensures that 
+the model's decisions in healthcare settings are accurate and interpretable by clearly explaining the contribution of each 
+feature, which helps address a key challenge in AI deployment. 
+ 
+Additionally, the study emphasizes how crucial explainability is for machine learning models, particularly in delicate 
+fields like healthcare. By identifying particular aspects (such certain voice characteristics) that are most suggestive of 
+Parkinson's disease, physicians might possibly identify novel biomarkers with the use of SHAP values.  
+ 
+This interpretability can help with personalized medicine as well, allowing treatment strategies to be customized for 
+each patient depending on the major risk factors that the model has discovered. Therefore, by bridging the gap between 
+intricate machine learning models and useful clinical applications, this method can increase the accessibility and use of 
+powerful AI technologies in actual healthcare settings. 
+ 
+Future studies should concentrate on expanding this approach to larger and more varied data sets in order to confirm 
+the model's strength in various populations and environments. Adding more elements like genetic information, imaging 
+findings, and other medical markers could improve the model's predictive precision and offer a more thorough grasp of 
+Parkinson's disease. Furthermore, delving into alternative explainable AI methods in conjunction with SHAP could 
+provide additional perspectives, guaranteeing utmost transparency and informativeness in the model's forecasts. 
+ 
+Additionally, it is necessary to incorporate these machine learning models into clinical decision support systems 
+(CDSS) to aid in their implementation in standard healthcare procedures. This would require improving the models and 
+also tackling the ethical, legal, and regulatory obstacles linked to AI in medicine. It will be essential for the successful 
+implementation of these models to verify their compliance with patient data protection rules and validate them in 
+clinical trials. 
+ 
+In conclusion, the combination of XGBoost and SHAP represents a promising direction for improving Parkinson's 
+disease detection and exemplifies the growing role of explainable AI in healthcare. Future work should continue to 
+refine these models, explore their application in other diseases, and focus on integrating AI-driven tools into everyday 
+clinical workflows to fully realize their potential in improving patient care. 
+ 
+CONCLUSION 
+ 
+Parkinson's disease (PD) is a neurodegenerative disorder where early detection is crucial for effective treatment. This 
+research employs XGBoost for PD identification using clinical data and SHAP for model interpretability. XGBoost 
+achieved 95% accuracy in predicting disease presence, and SHAP analysis identified key predictors such as 
+'MDVP(Hz)' and 'spread1', enhancing diagnostic clarity.  
+ 
+Visualization techniques like SHAP Beeswarm and Waterfall Plots elucidate feature impact and individual predictions, 
+supporting personalized medicine and new biomarker discovery. Future work should involve larger datasets and 
+explore other explainable AI methods to improve performance and address ethical and regulatory challenges for clinical 
+application. 
+ 
+
+--- PAGE 7 ---
+ International Journal of All Research Education and Scientific Methods (IJARESM), 
+ISSN: 2455-6211, Volume 12, Issue 9, September-2024, Available online at: www.ijaresm.com 
+ 
+Page | 1182 
+REFERENCES 
+ 
+[1]. 
+García-Puente, B., et al. "Evaluation of XGBoost vs. other Machine Learning models for wind parameters 
+identification." RE&PQJ 21.4 (2023). 
+[2]. 
+Krajushkina, Anna, et al. "Gait Analysis Based Approach for Parkinson's Disease Modeling with Decision 
+Tree Classifiers." 2018 IEEE International Conference on Systems, Man, and Cybernetics (SMC). IEEE, 2018. 
+[3]. 
+Shao, Yuan, et al. "XGBoost-SHAP-based interpretable diagnostic framework for early cognitive impairment 
+in type 2 diabetes mellitus." (2024). 
+[4]. 
+Wang, Mo, et al. "An XGBoost-SHAP approach to quantifying morphological impact on urban flooding 
+susceptibility." Ecological Indicators 156 (2023): 111137. 
+[5]. 
+Mo, Tiexiang, Shanshan Li, and Guodong Li. "An interpretable machine learning model for predicting cavity 
+water depth and cavity length based on XGBoost–SHAP." Journal of Hydroinformatics 25.4 (2023): 1488-
+1500. 
+[6]. 
+Chen, Tianqi, and Carlos Guestrin. "Xgboost: A scalable tree boosting system." Proceedings of the 22nd acm 
+sigkdd international conference on knowledge discovery and data mining. 2016. 
+[7]. 
+Kokalj, Enja, et al. "BERT meets shapley: Extending SHAP explanations to transformer-based 
+classifiers." Proceedings of the EACL hackashop on news media content analysis and automated report 
+generation. 2021. 
+[8]. 
+Yi, Fuliang, et al. "XGBoost-SHAP-based interpretable diagnostic framework for alzheimer’s disease." BMC 
+medical informatics and decision making 23.1 (2023): 137. 
+[9]. 
+Li, Ziqi. "Extracting spatial effects from machine learning model using local interpretation method: An 
+example of SHAP and XGBoost." Computers, Environment and Urban Systems 96 (2022): 101845. 
+[10]. 
+Wu, Yalin, et al. "Novel binary logistic regression model based on feature transformation of XGBoost for type 
+2 Diabetes Mellitus prediction in healthcare systems." Future Generation Computer Systems 129 (2022): 1-12. 
+[11]. 
+Wu, Jiangnan, et al. "Factors affecting intention to leave among ICU healthcare professionals in China: 
+insights from a cross-sectional survey and xgboost analysis." Risk Management and Healthcare Policy (2023): 
+2543-2553. 
+[12]. 
+Mihirette, Samson, and Qing Tan. "SHAP Algorithm for Healthcare Data Classification." International 
+Conference on Hybrid Artificial Intelligence Systems. Cham: Springer International Publishing, 2022. 
+[13]. 
+Vimbi, Viswan, Noushath Shaffi, and Mufti Mahmud. "Interpreting artificial intelligence models: a systematic 
+review on the application of LIME and SHAP in Alzheimer’s disease detection." Brain Informatics 11.1 
+(2024): 10. 
+[14]. 
+Gupta, Pooja, Srabanti Maji, and Ritika Mehra. "Predictive modeling of stress in the healthcare industry 
+during COVID-19: A novel approach using XGBoost, SHAP values, and tree explainer." International Journal 
+of Decision Support System Technology (IJDSST) 15.1 (2023): 1-20. 
+[15]. 
+Raihan, Md Johir, et al. "Detection of the chronic kidney disease using XGBoost classifier and explaining the 
+influence of the attributes on the model using SHAP." Scientific Reports 13.1 (2023): 6263. 
+ 

@@ -1,0 +1,907 @@
+
+--- PAGE 1 ---
+Foundational speech models evaluation on multilingual dementia prediction
+Bartłomiej Eljasiak ID 1, Wojciech Szec´owka ID 1,2, Piotr Masztalski ID 1,2, Agnieszka Pruszek ID 1,4,
+Teresa Brzozka1, Zofia Marciniak1, Justyna Krzywdziak ID 1,2, Michał K. Grzeszczyk ID 1, Łukasz
+Łazarski ID 1, Mateusz Matuszewski1, Daria Hemmerling ID 1,2,3
+1 Samsung R&D Institute, Poland
+2 AGH University of Krak´ow, Poland
+3 Harvard Medical School, Boston, USA
+4 Ko´zmi´nski University, Poland
+b.eljasiak@samsung.com, hemmer@agh.edu.pl
+Abstract
+Dementia is neurological disorder that causes loss of cognitive
+functions primarily in older adults. Early dementia detection is
+essential to ensure professional treatment and increase the qual-
+ity of life of affected people. In this paper, we propose a mul-
+tilingual approach to the diagnosis of dementia with the use of
+speech foundational models. We investigate the effectiveness of
+using acoustic multilingual features for cognitive impairments
+detection. The work evaluates several popular speech founda-
+tional models such as Whisper, WavLM, Hubert, Wav2Vec2
+with custom downstream heads. This pipeline is trained in sin-
+gle or multilingual settings and additionally evaluated on un-
+seen languages to test their zero shot capabilities of predict-
+ing dementia. This pipeline achieves results of 0.854 F1 score
+average on combined English datasets and 0.761 F1 score in
+broader, more challenging multilingual setting.
+Index Terms:
+dementia detection, multilanguage, cross-
+country, feature extraction, speech biomarkers, neurodegener-
+ative diseases
+1. Introduction
+Dementia is a cognitive impairment occurring frequently among
+older adults, that in general, results from the degeneration of
+neurons or disturbances in other body systems that affect how
+neurons function. These changes cause the manifestation of
+symptoms such as memory loss, communication and language
+impairments, agnosia, apraxia and impaired executive function
+[1]. According to a report [2] currently more than 55 million
+people worldwide suffer from dementia, and there are nearly 10
+million new cases every year. The given statistics indicate it is
+becoming an increasingly growing problem.
+In this work, we cast the detection of cognitive impair-
+ment as a binary classification problem based on biomarkers de-
+rived from speech recordings. Early detection and intervention
+are crucial to mitigate further deterioration and facilitate timely
+clinical support. According to [3], speech deficits such as lexi-
+cal, sentence and discourse impairments are strongly associated
+with the occurrence of dementia. Such distinctive changes in
+the voice indicate a great possibility of using them for classifica-
+tion. Speech signals have the benefit of being gathered naturally
+and continuously throughout the day, enabling the collection of
+substantial data without burdening the patients [4].
+Despite the rapid development of multimodal approaches,
+many recent studies rely heavily on speech-based models, as
+they have become an industry standard for audio representa-
+tion learning. Foundational speech encoders such as Wav2Vec
+2.0, HuBERT, and WavLM are pre-trained on large-scale cor-
+pora and have demonstrated strong performance across a va-
+riety of downstream tasks. However, their effectiveness typi-
+cally depends on access to vast amounts of labeled or unlabeled
+data, which makes them challenging to utilize in low-resource
+or specialized clinical scenarios such as dementia detection. To
+date, there has also been no comprehensive comparison of these
+leading speech encoders across a broad range of datasets and
+languages within the context of cognitive impairment detection.
+Key contribution of this study is addressing this gap by system-
+atically evaluating the most popular speech encoders in both
+monolingual and multilingual settings, and by further analyz-
+ing their transferability on unseen languages in a zero-shot sce-
+nario, where models are trained on a selected set of languages
+and tested on others.
+Contribution: We present an evaluation of popular speech
+foundational models such as: Wav2Vec 2.0, HuBERT, Whisper
+and WavLM on combined dementia corpora. We show that in-
+cluding other language even when building a monolingual sys-
+tem, can greatly increase performance. Our system achieved
+0.831 ROC AUC and 0.761 F1 score on combined multilingual
+corpora. We also present an insight into zero shot prediction
+of dementia on unseen language, as was done for English with
+0.786 ROC AUC. To the best of our knowledge this is the first
+work presenting multilingual dementia detection on more than
+two languages.
+2. Related work
+Given the limited availability of effective disease-modifying
+therapies for dementia, early detection of cognitive decline is
+essential for planning, risk-factor management, and timely sup-
+port.
+Mild cognitive impairments (MCI) is often viewed as
+a prodromal stage on the dementia/Alzheimer’s disease (AD)
+continuum, and guidelines recommend systematic assessment
+and longitudinal monitoring [5, 6].
+Speech and language change offer a scalable, non-invasive
+digital biomarker:
+temporal/acoustic cues can separate AD
+from healthy aging [7], and fully automatic speech analy-
+sis can distinguish healthy controls, MCI, and early AD [8].
+Benchmark shared tasks have improved comparability, no-
+tably ADReSS (Cookie Theft description; AD classification
+and MMSE regression) [9] and ADReSSo (fully automatic
+pipelines, decline prediction) [10].
+Recent systems leverage
+pretrained representations (e.g., wav2vec 2.0 + BERT), achiev-
+ing strong ADReSSo results [11, 12, 13], with LLM-based aux-
+iliary evaluation further improving performance [14].
+2705
+Interspeech 2026
+27 September - 1 October 2026, Sydney, Australia
+10.21437/Interspeech.2026-2587
+
+--- PAGE 2 ---
+Cross-lingual robustness remains difficult: ADReSS-M ex-
+amined English-to-Greek transfer [15, 16], while TAUKADIAL
+targeted multilingual MCI detection (English/Mandarin), re-
+porting a 0.592 UAR baseline and much higher scores with
+language-dependent timing/acoustic modeling [17, 18].
+Combining acoustic features and wav2vec 2.0 embeddings
+achieved 0.76 F1 in cross-validation in [19]. Uan et al. inte-
+grated augmented linguistic and acoustic features to reach 0.775
+accuracy [20].
+The CogniVoice framework improved F1 by
+2.8 points across languages [21] whereas Oang et al. employed
+translingual markers to achieve 0.782 balanced accuracy during
+validation on TAUKADIAL, though performance dropped on
+unseen languages [22].
+3. Dataset
+Most of the data used in this work were obtained courtesy of De-
+mentiaBank, a part of the TalkBank [23] project. The selection
+criteria for datasets were: the quality, amount of data present
+(N≥40) and task similarity, with focus on describing images.
+The only major exception from this rule was the Ivanova [24]
+dataset, with recordings from a reading task.
+Exact scenar-
+ios and sample counts are visible at Table 1. The choice of
+similar tasks was intended to limit the ability of any model to
+adapt to a given dataset based on the distinguishing features of
+the task. The final datasets obtained via DementiaBank were:
+ADReSS, ADReSSo, ADReSSM, TAUKADIAL, Dem@Care
+and Ivanova. Table 1 shows detailed information about each
+dataset.
+To further expand our multilingual evaluation, we included
+additional Polish dataset DiagNeuro. In [25], this dataset was
+originally collected in a clinical setting using a mixed reality
+(MR) environment to capture multimodal biomarkers. In our re-
+search, we focused exclusively on high-quality acoustic record-
+ings from image description tasks, which provide a solid refer-
+ence point and align well with DementiaBank datasets.
+Although some datasets include disease-specific labels
+(e.g., AD or PD), in our combined corpus all non-healthy partic-
+ipants correspond to dementia (i.e., an dementia stage is present
+irrespective of the underlying etiology). Therefore, we treat the
+prediction target as dementia vs. healthy control and harmonize
+labeling by mapping all non-healthy participants to a single de-
+mentia class, even when the recorded diagnosis indicates AD,
+PD, or another condition. This formulation reflects our focus
+on speech markers of cognitive decline shared across clinical
+etiologies.
+4. Methods
+We adopt a standard pipeline inspired by SUPERB [26] and re-
+lated works [27, 11, 28]. Speech segments are processed by
+a selected speech encoder composed of multiple transformer
+layers. Layer representations are aggregated using a learned
+weighted mean. The resulting segment-level representation is
+passed to a downstream classifier that predicts the probability
+of dementia. During inference, segment-level probabilities are
+averaged to obtain a participant-level score. Final classification
+is based on a validation-selected threshold. The overall archi-
+tecture is shown in Figure 1. The simplicity of this pipeline is
+one of the key assumptions of this work, as we believe that in
+this form it, it is aligned with the building blocks of the largest
+number of the monomodal or multimodal architectures gener-
+ally researched. This furthers improve the transferability of our
+findings into other works.
+4.1. Data preprocessing and diarization
+Many recordings contain both participant and investiga-
+tor speech, requiring diarization.
+When transcripts with
+timestamps were available (e.g., DementiaBank), they were
+used to obtain near-perfect speaker separation.
+Otherwise,
+pyannote.audio [29, 30] was applied.
+Recordings were seg-
+mented into fragments containing at least 6 seconds of partici-
+pant speech. We acknowledge that diarization errors may influ-
+ence segment-level aggregation.
+If the dataset had an official, train/val/split it was retained.
+Otherwise or in the case of TAUKADIAL (see section 6), a dis-
+ease stratified subject split was performed, which assigned 70%
+of subjects to the training split, and 10% and 20% were kept for
+validation and testing.
+4.2. Foundational speech encoders
+We evaluate multiple pretrained speech encoders commonly
+used in prior benchmarks [26, 28, 27]. The selected models
+(see Table 2) were chosen to represent diverse large-scale pre-
+trained architectures. For all encoders, transformer layer out-
+puts are combined using learned weights and passed as a two-
+dimensional tensor to the downstream classifier. The embed-
+ding processing pipeline is identical across models.
+4.3. Downstream model
+We evaluate three downstream classifiers. Following [27], we
+primarily use a lightweight ECAPA-TDNN with variable hid-
+den sizes of 16, 32, or 64. Larger configurations led to overfit-
+ting. Additionally, we test two feed-forward architectures: one
+with self-attention pooling to reduce the time dimension, and
+one requiring temporal aggregation before classification. Hid-
+den sizes of 256, 128, and 64 were evaluated, with the second
+layer set to half of the first. Dropout of 0.3 was applied for reg-
+ularization. Reported results correspond to the best-performing
+downstream model.
+4.4. Training
+We trained this pipeline with the learning rate and weight decay
+set to 0.0001, using AdamW optimizer with exponential decay
+set to reduce learning rate by 5% after each epoch. Batch size
+was set to 32, and 30s fragments of the recordings were used.
+The segments were randomly sampled from the recording ev-
+ery time, meaning that if the duration of the recording was one
+minute. It was counted as two samples in the dataset, and re-
+sulted in two random segments being sampled. Each segment
+could start at any point within the recording, as long as the re-
+maining part was at least 30s. If a recording was shorter than
+30 seconds, padding was applied. The NVIDIA hardware was
+used for training in two environments, first with x8 A100 GPUs
+with CUDA 12.9 and second x4 RTX PRO 6000 with CUDA
+13.1.
+5. Results
+We compared monolingual and multilingual training strategies
+to evaluate cross-lingual generalization.
+In the monolingual
+setup, models were trained and tested on the same target lan-
+guage. In the multilingual setup, models were pretrained on a
+set of other languages and evaluated directly on the target lan-
+guage (cross-lingual transfer, Tables 4,5). Additionally, we ex-
+amined a fine-tuned variant, where the multilingual model was
+further adapted to the target language.
+2706
+
+--- PAGE 3 ---
+Figure 1: Diagram of the foundational speech encoder pipeline used, with highlighted segment handling
+Table 1: Details about datasets used. Some of the files are shared between datasets, so combined corpora used in training had fewer
+samples than sum of all samples present here
+Dataset
+Task type
+Language
+Group
+Subjects
+Recordings
+Total [h]
+Median [s]
+ADReSS
+picture descriptions
+English
+healthy
+78
+78
+1.43
+60.26
+dementia
+78
+78
+1.84
+76.68
+ADReSSo
+picture descriptions
+English
+healthy
+115
+115
+2.17
+67.33
+dementia
+122
+122
+2.89
+75.85
+TAUKADIAL
+picture descriptions, story
+English
+healthy
+31
+93
+1.77
+53.19
+dementia
+52
+156
+2.75
+51.56
+Mandarin
+healthy
+43
+129
+2.13
+51.57
+dementia
+43
+129
+2.14
+53.68
+ADReSSM
+picture descriptions
+English
+healthy
+115
+115
+2.17
+67.34
+dementia
+122
+122
+2.89
+75.86
+Greek
+healthy
+24
+24
+0.25
+25.68
+dementia
+22
+22
+0.24
+40.04
+Dem@Care
+picture descriptions, story,
+listing animals
+Greek
+healthy
+32
+96
+1.09
+32.27
+dementia
+117
+347
+3.61
+34.41
+Ivanova
+reading of Don Quixote
+Spanish
+healthy
+195
+195
+2.20
+37.53
+dementia
+163
+163
+2.60
+49.66
+DiagNeuro
+picture description
+Polish
+healthy
+90
+90
+0.69
+29.98
+dementia
+85
+85
+0.68
+33.68
+All experiments used identical architecture and optimiza-
+tion settings to ensure comparability and to quantify the bene-
+fits of multilingual pretraining, fine-tuning, and generalization
+to unseen languages (Table 5).
+5.1. Speech models evaluation
+We benchmarked four widely used self-supervised speech en-
+coders: Wav2Vec 2.0, HuBERT, WavLM, and Whisper. These
+models were selected due to their architectural diversity and
+strong performance across speech-related downstream tasks. To
+ensure a fair comparison, each encoder was frozen and inte-
+grated with the same set of downstream classification heads. All
+experiments were conducted with identical hyperparameters,
+isolating the impact of the encoder itself on dementia detection
+performance. This controlled setup allowed us to directly com-
+pare representation quality across models Table 2. The WavLM
+family achieved the best overall performance, reaching a 0.761
+F1 score in the multilingual setting. It also led in the English
+and Greek subsets and ranked second in all other languages.
+5.2. Single dataset performance
+Our single pipeline achieves results on pair with SOTA on De-
+mentiaBank datasets, in some cases e.g. ADReSSo with score
+of 0.916 F1 score, outperforming known SOTA. Table 3 shows
+the best results obtained per dataset in two settings: 1) with
+weights of speech encoder frozen, 2) with finetunning. Fine
+Table 2: F1 scores of various popular speech foundational mod-
+els, compared in pretrained setting with multiple possible down-
+stream heads, showing only the best result, for given encoder
+Encoder
+all
+EN
+PL
+ZH
+EL
+SP
+WavLM-Base
+0.737
+0.769
+0.943
+0.500
+0.686
+0.709
+WavLM-Base+
+0.761
+0.800
+0.914
+0.439
+0.619
+0.710
+WavLM-Large
+0.673
+0.854
+0.857
+0.714
+0.779
+0.674
+Hubert-base
+0.706
+0.802
+0.943
+0.579
+0.560
+0.718
+Hubert-large-ls960
+0.711
+0.821
+0.971
+0.699
+0.664
+0.627
+Hubert-large-ll60k
+0.710
+0.788
+0.885
+0.714
+0.651
+0.698
+Wav2vec2-base
+0.721
+0.759
+0.913
+0.617
+0.713
+0.675
+Wav2vec2-large
+0.716
+0.796
+0.856
+0.579
+0.604
+0.704
+Whisper-tiny
+0.684
+0.758
+0.770
+0.385
+0.569
+0.686
+Whisper-small
+0.707
+0.814
+0.857
+0.592
+0.538
+0.628
+Whisper-base
+0.705
+0.813
+0.828
+0.775
+0.604
+0.710
+Whisper-medium
+0.677
+0.798
+0.914
+0.455
+0.560
+0.718
+Whisper-large-v3
+0.701
+0.776
+0.826
+0.775
+0.509
+0.684
+tunning step is worth considering if targeted dataset has enough
+samples, in our case it made significant improvements in Span-
+ish Ivanova dataset increasing the F1 score from 0.718 to 0.742
+and minor improvements in ADReSSo and DiagNeuro.
+5.3. Multilingual results
+Table 4 illustrates the impact of cross-linguistic training on tar-
+get language performance. These results are more modest than
+specialized monolingual models, but they reveal a promising
+2707
+
+--- PAGE 4 ---
+Table 3: Speech foundational models performance on all avail-
+able datasets, compared to any modality SOTA, with models
+trained individually on every dataset in two settings. First with
+frozen speech encoder, and the second training the whole archi-
+tecture
+Split
+Dataset
+Accuracy
+F1 score
+roc auc
+sota
+ADReSS [31]
+0.938
+-
+-
+ADReSSo [14]
+0.873
+0.872
+0.904
+ADReSSM [32]
+0.869
+-
+-
+taukadial [33]
+-
+0.906
+-
+DiagNeuro [25]
+0.790
+0.710
+0.823
+encoder
+frozen
+ADReSS
+0.896
+0.895
+0.961
+ADReSSo
+0.917
+0.916
+0.893
+ADReSSM
+0.782
+0.784
+0.795
+taukadial
+0.743
+0.737
+0.743
+DiagNeuro
+0.943
+0.943
+0.977
+Dem@Care
+0.846
+0.874
+0.714
+Ivanova
+0.720
+0.718
+0.763
+fine
+tuning
+ADReSS
+0.906
+0.905
+0.988
+ADReSSo
+0.917
+0.916
+0.946
+ADReSSM
+0.725
+0.718
+0.834
+taukadial
+0.651
+0.702
+0.614
+DiagNeuro
+0.943
+0.943
+0.987
+Dem@Care
+0.769
+0.766
+0.833
+Ivanova
+0.744
+0.742
+0.765
+trend: increasing the linguistic diversity of the training set can
+lead to a ”boost effect” for individual languages.
+For example, evaluating the Polish subset, we observe a
+steady improvement in metrics as more languages are added to
+the training set. Switching from a bilingual configuration (EN,
+PL) to a quadrilingual configuration (EN, PL, SP, EL) increased
+the F1 score from 0.692 to 0.840. Furthermore, an experiment
+using only English and Spanish for training yielded surprisingly
+high performance on the Polish test set, achieving an F1 score
+of 0.928 and an ROC AUC of 0.945. This suggests that the
+models can capture universal markers of speech pathology that
+transcend language boundaries.
+We further show that incorporating additional languages in
+a monolingual targeted scenario can greatly improve perfor-
+mance. In Table 5 we show that pretraining Whisper-tiny model
+non target languages significantly improved monolingual per-
+formance in case of every targeted language present in this anal-
+ysis. Additionally in case of Spanish, model pretrained on data
+from all the other languages, was even able to beat the baseline
+monolingual approach reaching 0.678 F1 and 0.745 ROC AUC
+score.
+Table 4: Example training scenarios of (1) mono lingual trans-
+fer learning, (2) Improving the performance of monolingual
+model by incorporating other languages
+Train/Val
+Test
+Accuracy
+F1 Score
+roc auc
+EN, SP
+PL
+0.944
+0.929
+0.945
+PL
+EN
+0.626
+0.741
+0.786
+EN, PL
+PL
+0.778
+0.692
+0.938
+EN, PL, SP
+PL
+0.833
+0.771
+0.963
+EN, PL, SP, EL
+PL
+0.861
+0.840
+0.989
+6. Discussion
+During our experiment, we observed a huge disproportion be-
+tween results on official train and test split of TAUKADIAL
+dataset, even with little to none overfitting, this is also present
+in other works [17]. It is our conclusion, that the official test
+split is unrepresentative of the training subset, with out a clear
+Table 5: Results of Whisper-tiny in three settings: (1) mono-
+lingual training on the target language (baseline), (2) multilin-
+gual pretraining on non-target languages with direct evaluation
+on the unseen target language (cross-lingual transfer), and (3)
+pretraining followed by fine-tuning on the target language
+Language
+total [h]
+approach
+F1 score
+roc auc
+English
+12.85
+baseline
+0.751
+0.838
+transfer
+0.615
+0.693
+finetuned
+0.789
+0.857
+Greek
+2.58
+baseline
+0.569
+0.676
+transfer
+0.562
+0.657
+finetuned
+0.635
+0.662
+Mandarin
+4.27
+baseline
+0.358
+0.570
+transfer
+0.507
+0.625
+finetuned
+0.647
+0.717
+Polish
+1.37
+baseline
+0.770
+0.907
+transfer
+0.770
+0.850
+finetuned
+0.857
+0.908
+Spanish
+4.79
+baseline
+0.648
+0.732
+transfer
+0.678
+0.745
+finetuned
+0.708
+0.732
+justification as in e.g. ADReSSM. For this reason we recreated
+our own train/val/test splits as described in section 4.1.
+At the beginning of the study found some files duplicated
+between various datasets creating possibility for data leakage.
+This imposed a necessity of cautious data inspection, which
+resulted in several datasets being discarded and some being
+shrunk e.g. all training files for ADReSSM challenge are also
+present in previous ADReSS challenges. The duplicates were
+detected based on filename or other metadata similarity.
+In
+cases where we couldn’t find clear algorithm, the entire prob-
+lematic dataset had to be removed, this is the main reason be-
+hind not including the popular Pitt and Delaware datasets.
+We believe that the results obtained with our solution
+demonstrates that it is possible to build a multilingual cogni-
+tive impairment detector that is more robust to language vari-
+ation within the evaluated corpora, with multilingual training
+improving monolingual inference. In fact, our multilingual ex-
+periments show a strong synergistic effect: including multiple
+languages during the training phase has a positive effect, im-
+proving the model’s predictive ability for individual languages.
+This suggests foundational models learn universal pathological
+markers from a diverse corpus, enhancing accuracy when ap-
+plied to specific target languages.
+We also observed that input audio length is a crucial hyper-
+parameter, because durations vary across corpora, tailoring the
+sample training length to the dataset’s average optimizes model
+performance. We suspect that, especially in the case of patients
+with mild cognitive impairment, a substantial part of the record-
+ing may be non-informative for classification; this should be
+addressed in future research with segment-level XAI (e.g., attri-
+bution over segment embeddings) and validated under potential
+diarization noise.
+7. Generative AI Use Disclosure
+Parts of this manuscript were drafted and polished with the as-
+sistance of a generative AI system. All authors reviewed, edited,
+and take responsibility for the final content.
+8. References
+[1] Z. Breijyeh and R. Karaman,
+“Comprehensive review on
+alzheimer’s disease: Causes and treatment,” Molecules (Basel,
+2708
+
+--- PAGE 5 ---
+Switzerland), vol. 25, no. 24, p. E5789, December 2020. [Online].
+Available: https://europepmc.org/articles/PMC7764106
+[2] W.
+H.
+Organisation,
+“Dementia:
+Key
+facts,”
+Available:
+https://www.who.int/news-room/fact-sheets/detail/dementia,
+2020.
+[3] K. Daniel and G. Mira, “Language and dementia: Neuropsycho-
+logical aspects,” Annu Rev Appl Linguist, January 2008.
+[4] G. Fagherazzi, A. Fischer, M. Ismael, and V. Despotovic, “Voice
+for health: the use of vocal biomarkers from research to clinical
+practice,” Digital biomarkers, vol. 5, no. 1, pp. 78–88, 2021.
+[5] R. C. Petersen, O. Lopez, M. J. Armstrong, T. S. D. Getchius,
+M. Ganguli, D. Gloss, G. S. Gronseth, D. Marson, T. Pringsheim,
+G. S. Day, M. Sager, J. Stevens, and A. Rae-Grant, “Practice
+guideline update summary: Mild cognitive impairment: Report
+of the guideline development, dissemination, and implementation
+subcommittee of the american academy of neurology,” Neurology,
+vol. 90, no. 3, pp. 126–135, 2018.
+[6] P. M. Butler, J. Yang, R. Brown, M. Hobbs, A. Becker, J. Penalver-
+Andres, P. Syz, S. Muller, G. Cosne, A. Juraver, H. H. Song
+et al., “Smartwatch- and smartphone-based remote assessment of
+brain health and detection of mild cognitive impairment,” Nature
+Medicine, vol. 31, pp. 829–839, 2025.
+[7] J. J. G. Meil´an, F. Mart´ınez-S´anchez, J. Carro, D. E. L´opez,
+L. Millian-Morell, and J. M. Arana, “Speech in alzheimer’s dis-
+ease: can temporal and acoustic parameters discriminate demen-
+tia?” Dementia and Geriatric Cognitive Disorders, vol. 37, no.
+5-6, pp. 327–334, 2014.
+[8] A. K¨onig, A. Satt, A. Sorin, R. Hoory, O. Toledo-Ronen, A. Der-
+reumaux, V. Manera, F. Verhey, P. Aalten, P. H. Robert et al.,
+“Automatic speech analysis for the assessment of patients with
+predementia and alzheimer’s disease,” Alzheimer’s & Dementia:
+Diagnosis, Assessment & Disease Monitoring, vol. 1, no. 1, pp.
+112–124, 2015.
+[9] S. Luz, F. Haider, S. de la Fuente, D. Fromm, and B. MacWhin-
+ney, “Alzheimer’s dementia recognition through spontaneous
+speech: The adress challenge,” in Interspeech 2020, 2020, pp.
+2172–2176.
+[10] S. Luz, F. Haider, S. D. la Fuente, D. Fromm, and B. MacWhin-
+ney, “Detecting cognitive decline using speech only: The adresso
+challenge,” 2021.
+[11] A. Baevski, Y. Zhou, A. Mohamed, and M. Auli, “wav2vec
+2.0: A framework for self-supervised learning of speech repre-
+sentations,” Advances in neural information processing systems,
+vol. 33, pp. 12 449–12 460, 2020.
+[12] J. Devlin, M.-W. Chang, K. Lee, and K. Toutanova, “Bert:
+Pre-training of deep bidirectional transformers for language
+understanding,” in Proceedings of NAACL-HLT 2019, 2019,
+pp. 4171–4186. [Online]. Available:
+https://aclanthology.org/
+N19-1423/
+[13] Y. Zhu, A. Obyat, X. Liang, J. A. Batsis, and R. M. Roth,
+“Wavbert: Exploiting semantic and non-semantic speech using
+wav2vec and bert for dementia detection,” in Interspeech 2021,
+2021, pp. 3790–3794.
+[14] J.-U. Bang, S.-H. Han, and B.-O. Kang, “Alzheimer’s disease
+recognition from spontaneous speech using large language mod-
+els,” ETRI Journal, vol. 46, no. 1, pp. 96–105, 2024.
+[15] S. Luz, F. Haider, D. Fromm, I. Lazarou, I. Kompatsiaris, and
+B. MacWhinney, “Multilingual alzheimer’s dementia recognition
+through
+spontaneous
+speech:
+a
+signal
+processing
+grand
+challenge,” 2023. [Online]. Available: https://arxiv.org/abs/2301.
+05562
+[16] S. Luz, F. Haider, D. Fromm, I. Lazarou, I. Kompatsiaris, and
+B. MacWhinney, “An overview of the adress-m signal processing
+grand challenge on multilingual alzheimer’s dementia recognition
+through spontaneous speech,” IEEE Open Journal of Signal Pro-
+cessing, vol. 5, pp. 738–749, 2024.
+[17] S. Luz, S. De La Fuente Garcia, F. Haider, D. Fromm,
+B. MacWhinney, A. Lanzi, Y.-N. Chang, C.-J. Chou, and Y.-C.
+Liu, “Connected speech-based cognitive assessment in chinese
+and english,” in Interspeech 2024, 2024, pp. 947–951.
+[18] P. A. P´erez-Toro, T. Arias-Vergara, P. Klumpp, T. Weise,
+M. Schuster, E. N¨oth, J. R. Orozco-Arroyave, and A. Maier, “Mul-
+tilingual speech and language analysis for the assessment of mild
+cognitive impairment: Outcomes from the taukadial challenge,”
+in Interspeech 2024, 2024, pp. 982–986.
+[19] G. Gosztolya and L. T´oth, “Combining acoustic feature sets for
+detecting mild cognitive impairment in the interspeech’24 tauka-
+dial challenge,” in Proc. Interspeech, 2024, pp. 957–961.
+[20] J. Uan, F. Wei, H.-D. Li, and J. Liu, “Pre-trained feature fusion
+and matching for mild cognitive impairment detection,” in Proc.
+Interspeech, 2024, pp. 962–966.
+[21] J. Cheng, M. Elgaar, N. Vakil, and H. Amiri, “CogniVoice: Multi-
+modal and Multilingual Fusion Networks for Mild Cognitive Im-
+pairment Assessment from Spontaneous Speech,” in Interspeech
+2024, 2024, pp. 4308–4312.
+[22] B. Oang, Y. Pang, H. Dodge, and J. Zhou, “Translingual language
+markers for cognitive assessment from spontaneous speech,” in
+Proc. Interspeech, 2024, pp. 977–981.
+[23] M. B., “Understanding spoken language through talkbank,” Behav
+Res Methods, August 2019.
+[24] O. Ivanova, J. Meil´an, F. Mart´ınez-S´anchez, I. Mart´ınez-Nicol´as,
+T. Llorente, and N. Gonz´alez, “Discriminating speech traits of
+alzheimer’s disease assessed through a corpus of reading task for
+spanish language,” Computer Speech & Language, vol. 73, p.
+101341, 2022.
+[25] D. Hemmerling, M. Dudek, J. Krzywdziak, M. Zbik, W. Sze-
+cowka, M. Daniol et al., “Gru-based deep multimodal fusion of
+speech and head-imu signals in mixed reality for parkinson’s dis-
+ease detection,” Sensors, vol. 26, no. 1, p. 269, 2026.
+[26] S. wen Yang, P.-H. Chi, Y.-S. Chuang, C.-I. J. Lai, K. Lakhotia,
+Y. Y. Lin, A. T. Liu, J. Shi, X. Chang, G.-T. Lin, T.-H. Huang,
+W.-C. Tseng, K. tik Lee, D.-R. Liu, Z. Huang, S. Dong, S.-W.
+Li, S. Watanabe, A. Mohamed, and H. yi Lee, “SUPERB: Speech
+Processing Universal PERformance Benchmark,” in Interspeech
+2021, 2021, pp. 1194–1198.
+[27] S. Chen, C. Wang, Z. Chen, Y. Wu, S. Liu, Z. Chen, J. Li,
+N. Kanda, T. Yoshioka, X. Xiao, J. Wu, L. Zhou, S. Ren,
+Y. Qian, Y. Qian, J. Wu, M. Zeng, X. Yu, and F. Wei,
+“Wavlm: Large-scale self-supervised pre-training for full stack
+speech processing,” IEEE Journal of Selected Topics in Signal
+Processing, vol. 16, no. 6, p. 1505–1518, Oct. 2022. [Online].
+Available: http://dx.doi.org/10.1109/JSTSP.2022.3188113
+[28] S.-w. Yang, H.-J. Chang, Z. Huang, A. T. Liu, C.-I. Lai, H. Wu,
+J. Shi, X. Chang, H.-S. Tsai, W.-C. Huang et al., “A large-scale
+evaluation of speech foundation models,” IEEE/ACM Transac-
+tions on Audio, Speech, and Language Processing, vol. 32, pp.
+2884–2899, 2024.
+[29] A. Plaquet and H. Bredin, “Powerset multi-class cross entropy
+loss for neural speaker diarization,” in Proc. INTERSPEECH
+2023, 2023.
+[30] H. Bredin, “pyannote.audio 2.1 speaker diarization pipeline: prin-
+ciple, benchmark, and recipe,” in Proc. INTERSPEECH 2023,
+2023.
+[31] J. Laguarta and B. Subirana, “Longitudinal speech biomarkers for
+automated alzheimer’s detection,” frontiers in Computer Science,
+vol. 3, p. 624694, 2021.
+[32] L. Jin, Y. Oh, H. Kim, H. Jung, H. J. Jon, J. E. S., and
+E. Kim, “Consen: Complementary and simultaneous ensemble
+for alzheimer’s disease detection and mmse score prediction,” in
+ICASSP 2023 - 2023 IEEE International Conference on Acous-
+tics, Speech and Signal Processing (ICASSP), 2023, pp. 1–2.
+[33] B. Barrera-Altuna, D. Lee, Z. Zarnaz, J. Han, and S. Kim, “The
+interspeech 2024 taukadial challenge: multilingual mild cognitive
+impairment detection with multimodal approach,” group, vol. 25,
+p. 26, 2024.
+2709

@@ -1,0 +1,106 @@
+id,url,status,reason
+2025_Dudek_AnalysisVoiceSpeechAnd,https://www.mdpi.com/1424-8220/25/8/2405/pdf?version=1744277861,ok,pages=29
+2026_LoaizaBonilla_VoiceBiomarkerFoundationMode,https://www.nature.com/articles/s41746-026-03206-z_reference.pdf,ok,pages=8
+2024_Quatra_ExploitingFoundationModelsAn,https://arxiv.org/pdf/2406.16128,ok,pages=5
+2026_Eljasiak_FoundationalSpeechModelsEval,https://www.isca-archive.org/interspeech_2026/eljasiak26_interspeech.pdf,ok,pages=5
+2025_Klemp_RankingPreTrainedSpeech,https://www.csbj.org/action/showPdf?pii=S2001037025002387,failed,http_403_text/html; charset=utf-8
+2025_Adnan_NovelFusionArchitectureFor,https://www.nature.com/articles/s41531-025-00956-7.pdf,ok,pages=18
+2026_Shelly_VoiceSpeechAndLarge,https://www.mdpi.com/2079-3197/14/7/160/pdf?version=1784180259,ok,pages=21
+2026_Li_EarlyDetectionAlzheimerDisea,https://doi.org/10.2196/79411,failed,http_202_text/html; charset=utf-8
+2025_Akhaddar_SexDifferencesTheDetection,https://spectrum.library.concordia.ca/id/eprint/996458/1/Akhaddar_MCompSc_F2025.pdf,ok,pages=58
+2026_Purohit_AdvancingNeuralRepresentatio,https://infoscience.epfl.ch/bitstreams/49a82cbd-93e5-4e1f-84e6-2e915cdc0473/download,ok,pages=120
+2026_Tsutsumi_DetectionCandidateAcousticBi,https://www.frontiersin.org/journals/neurology/articles/10.3389/fneur.2026.1952100/pdf,ok,pages=15
+2025_Cao_SpeechAndLanguageBiomarkers,https://doi.org/10.1038/s41531-025-00913-4,failed,http_200_text/html; charset=utf-8
+2023_Amato_MachineLearningAndStatistica,https://iris.polito.it/bitstream/11583/2976268/2/ESWA-D-22-05921_R1.pdf,failed,http_403_text/html; charset=utf-8
+2023_Scimeca_RobustAndLanguageIndependent,https://www.frontiersin.org/articles/10.3389/fneur.2023.1198058/pdf,ok,pages=11
+2024_Gianloreno_AssociationsVoiceMetricsWith,https://www.mdpi.com/2075-1729/15/1/27/pdf?version=1735542513,ok,pages=13
+2025_Gianloreno_ExploringBidirectionalAssoci,https://www.mdpi.com/2076-3425/16/1/48/pdf?version=1767000785,ok,pages=17
+2024_Convey_AcousticAnalysisSpeechAnd,https://trepo.tuni.fi/bitstream/10024/160224/5/978-952-03-3605-9.pdf,ok,pages=138
+2025_Sun_HybridPreprocessingAndEnsemb,https://doi.org/10.1177/20552076251352941,failed,http_403_text/html; charset=utf-8
+2024_Yousef_SensitivityAcousticVoiceQual,https://www.mdpi.com/2306-5354/11/12/1253/pdf?version=1733909929,ok,pages=14
+2023_Gnerre_VocalEmotionalExpressionPark,https://www.mdpi.com/2075-4698/13/7/157/pdf?version=1688523307,ok,pages=19
+2026_Shahriar_UncertaintyAwarePersonalized,https://journals.plos.org/plosone/article/file?id=10.1371/journal.pone.0343191&type=printable,ok,pages=22
+2026_DR_LongitudinalVoiceBiomarkerTr,https://www.frontiersin.org/journals/digital-health/articles/10.3389/fdgth.2026.1864460/pdf,ok,pages=20
+2026_M_SpeechBiomarkersFromSmartpho,https://onlinelibrary.wiley.com/doi/pdfdirect/10.1002/ana.78140,failed,http_403_text/html; charset=utf-8
+2026_S_ParkinsonDiseaseAssessmentWi,https://journals.plos.org/plosone/article/file?id=10.1371/journal.pone.0357902&type=printable,ok,pages=28
+2024_Bremm_SensorBasedQuantificationMds,https://www.mdpi.com/1424-8220/24/7/2195/pdf?version=1711703267,ok,pages=17
+2025_Guo_EarlyDetectionParkinsonDisea,https://doi.org/10.1177/1877718x251359494,failed,http_403_text/html; charset=utf-8
+2024_Wright_TowardsVoiceBasedSeverity,https://www.degruyterbrill.com/document/doi/10.1515/cdbme-2024-2168/pdf,failed,http_202_text/html; charset=utf-8
+2026_Chandra_SpeechDigitalBiomarkerComput,https://dash.harvard.edu/bitstreams/6045d17f-8294-4599-9eaa-1475c755f9aa/download,ok,pages=81
+2025_A_DynamicContextAwareMulti,https://www.nature.com/articles/s41598-025-31898-y_reference.pdf,ok,pages=20
+2026_Tong_ModelingParkinsonDiseaseProg,https://arxiv.org/pdf/2507.20058.pdf,ok,pages=22
+2026_Tong_PredictingParkinsonDiseasePr,https://publishing.emanresearch.org/CurrentIssuePDF/EmanPublisher_1_6367angiotherapy-10110648.pdf,failed,http_404_text/html
+2025_Adeniyi_MachineLearningModelsFor,https://journalajrcos.com/index.php/AJRCOS/article/download/593/1275,failed,http_403_text/html; charset=utf-8
+2026_Hemedan_ClinicUpdatedDigitalTwin,https://www.medrxiv.org/content/medrxiv/early/2026/03/22/2026.03.19.26348807.full.pdf,ok,pages=37
+2025_Tanaka_ParkinsonDiseaseBridgingGaps,https://www.mdpi.com/2073-4409/14/15/1161/pdf?version=1753706875,ok,pages=51
+2026_Balasubramanian_FnstFederatedNeuroSymbolic,https://archive.conscientiabeam.com/index.php/76/article/download/5353/9626,ok,pages=24
+2026_Mangalam_TowardTerminologicalClarityD,https://public-pages-files-2025.frontiersin.org/journals/digital-health/articles/10.3389/fdgth.2026.1796008/pdf,ok,pages=11
+2026_Chacko_LongitudinalMonitoringMotorS,https://www.nature.com/articles/s41598-026-77808-8_reference.pdf,ok,pages=19
+2025_Alhawiti_MultiModalDecentralizedHybri,https://www.mdpi.com/1424-8220/25/22/6959/pdf?version=1763112324,ok,pages=24
+2023_Pechprasarn_PredictingParkinsonDiseaseSe,https://ph04.tci-thaijo.org/index.php/JCST/article/download/694/327,ok,pages=21
+2023_Adams_UsingSmartwatchAndSmartphone,https://www.nature.com/articles/s41531-023-00497-x.pdf,ok,pages=10
+2025_H_VoiceBasedDetectionParkinson,https://doi.org/10.3390/bioengineering12111279,failed,http_200_text/html;charset=utf-8
+2026_Huber_TechnologyRemotelyCaptureKey,https://doi.org/10.1177/1877718x261470565,failed,http_403_text/html; charset=utf-8
+2025_NM_InterpretableAndBalancedMach,https://journals.plos.org/plosone/article/file?id=10.1371/journal.pone.0333418&type=printable,ok,pages=34
+2025_S_ExplainableEnsembleAndDeep,https://doi.org/10.3390/diagnostics15222892,failed,http_200_text/html;charset=utf-8
+2026_V_MultimodalExplainableArtific,https://www.nature.com/articles/s41598-026-47769-z.pdf,ok,pages=21
+2026_A_ExplainableMultimodalFeature,https://public-pages-files-2025.frontiersin.org/journals/digital-health/articles/10.3389/fdgth.2026.1771281/pdf,ok,pages=29
+2025_Mancini_InvestigatingTheEffectivenes,https://arxiv.org/pdf/2411.08013,ok,pages=5
+2026_M_PilotStudyEmployingMachine,https://pmc.ncbi.nlm.nih.gov/articles/PMC13509750/pdf/bioengineering-13-00917.pdf,failed,http_403_text/html; charset=utf-8
+2026_M_ExplainableAndInterpretableF,https://doi.org/10.2196/83790,failed,http_202_text/html; charset=utf-8
+2024_R_EnhancedDetectionParkinsonDi,https://doi.org/10.56025/ijaresm.2024.1209241176,ok,pages=7
+2026_Shuvo_AdvancingEarlyParkinsonDetec,https://www.sciencedirect.com/science/article/pii/S2352914826000717/pdf,failed,http_403_text/html; charset=utf-8
+2025_Biswas_ExplainableFrameworkForParki,https://dl.acm.org/doi/pdf/10.1145/3777555.3777558,failed,http_403_text/html; charset=utf-8
+2025_Hoblos_UncertaintyQuantificationMet,https://hal.science/hal-05532297/document,ok,pages=6
+2025_Kaiser_TutorialDistributionFreeUnce,https://doi.org/10.1177/25152459251380452,failed,http_403_text/html; charset=utf-8
+2026_Nguyen_PrefaceAdvancingUncertaintyQ,https://royalsocietypublishing.org/rsta/article-pdf/doi/10.1098/rsta.2025.0067/6162405/rsta.2025.0067.pdf,failed,http_403_text/html; charset=utf-8
+2024_Nolte_EfficientNormalizedConformal,https://arxiv.org/pdf/2402.14080,ok,pages=7
+2026_Long_UnifiedPerspectiveConformalP,https://arxiv.org/pdf/2608.29789,ok,pages=24
+2025_Cini_RelationalConformalPredictio,https://hdl.handle.net/11250/4717461,failed,http_200_text/html
+2025_Unknown_ConformalPredictionForOut,https://link.springer.com/content/pdf/10.1007/s10489-025-06708-7.pdf,ok,pages=23
+2024_Chen_UncertaintyQuantificationCli,https://arxiv.org/pdf/2401.03482,ok,pages=13
+2025_Stewart_ConformalLearningForQuantify,https://www.researchsquare.com/article/rs-6458806/latest.pdf,ok,pages=24
+2025_Tassopoulou_UncertaintyCalibratedPredict,https://arxiv.org/pdf/2511.13911.pdf,ok,pages=27
+2023_Ibarra_TowardsCorpusAndLanguage,https://www.mdpi.com/2306-5354/10/11/1316/pdf?version=1700040847,ok,pages=19
+2024_Klemp_AnalyzingWav2vecEmbeddingsFo,https://www.mdpi.com/1424-8220/24/17/5520/pdf?version=1724671740,ok,pages=22
+2026_Hossain_CrossCorpusConsensusFeature,https://www.nature.com/articles/s41598-026-76171-y_reference.pdf,ok,pages=38
+2025_Ando_ParkmaeCrossLinguisticMasked,https://www.nature.com/articles/s41598-025-30251-7_reference.pdf,ok,pages=18
+2026_Hernandez_AdaptingSelfSupervisedSpeech,https://www.isca-archive.org/interspeech_2026/hernandez26_interspeech.pdf,ok,pages=6
+2024_RosUrrego_AutomaticSpeechBasedAssessme,https://www.nature.com/articles/s41746-024-01027-6.pdf,ok,pages=11
+2025_Quan_FedocwOptimizedFederatedLear,https://www.nature.com/articles/s41746-025-01763-3.pdf,ok,pages=16
+2025_Roy_EnhancingSpeakerIndependentD,https://arxiv.org/pdf/2509.13442,ok,pages=12
+2026_araldi_ParkinsonDiseaseDetectionFro,https://dergipark.org.tr/en/download/article-file/5880115,ok,pages=20
+2026_Pals_CrossLingualParkinsonDisease,https://arxiv.org/pdf/2609.20875,ok,pages=8
+2025_Zeng_EffectHighLowAnd,https://www.nature.com/articles/s41531-025-01090-0.pdf,ok,pages=7
+2025_Hossain_MachineLearningApplicationsF,https://www.mdpi.com/2411-5134/10/4/48/pdf?version=1751030973,ok,pages=22
+2023_Iyer_MachineLearningMethodProcess,https://www.nature.com/articles/s41598-023-47568-w.pdf,ok,pages=9
+2024_MajdaZdancewicz_SpeechSignalAnalysisPatients,https://www.mdpi.com/2076-3417/14/23/11085/pdf?version=1732798194,ok,pages=30
+2025_Giorgetti_TransitioningFromTinymlEdge,https://www.mdpi.com/2504-2289/9/3/61/pdf?version=1741256385,ok,pages=28
+2025_Malche_VoiceActivatedHomeAutomation,https://link.springer.com/content/pdf/10.1007/s43926-025-00165-x.pdf,ok,pages=24
+2023_Hayajneh_TinymlOliveFruitVariety,https://www.mdpi.com/2624-7402/5/4/139/pdf?version=1701478295,ok,pages=18
+2025_Trigkas_EdgeIntelligenceUrbanLandsca,https://www.mdpi.com/2079-9292/14/14/2890/pdf?version=1752904048,ok,pages=33
+2023_Riyanta_DevelopmentSpeechCommandCont,https://journal.umy.ac.id/index.php/jrc/article/download/15918/8489,failed,http_403_text/html; charset=utf-8
+2023_Abadade_ComprehensiveSurveyTinyml,https://ieeexplore.ieee.org/ielx7/6287639/6514899/10177729.pdf,ok,pages=31
+2024_Elhanashi_AdvancementsTinymlApplicatio,https://www.mdpi.com/2079-9292/13/17/3562/pdf?version=1725775114,ok,pages=19
+2026_Zhong_BenchmarkForEarlyStage,https://www.isca-archive.org/interspeech_2026/zhong26b_interspeech.pdf,ok,pages=6
+2025_Dipa_DeepLearningAndExplainable,https://al-kindipublisher.com/index.php/fcsai/article/download/12789/11498,failed,supplemental_fail
+2025_Malekroodi_SpeechBasedParkinsonDetectio,https://www.mdpi.com/2306-5354/12/7/728/pdf?version=1751366031,ok,pages=22
+2026_M_SpeechBiomarkersFromSmartpho,https://onlinelibrary.wiley.com/doi/pdfdirect/10.1002/ana.78140,failed,supplemental_fail
+2026_M_LargeLanguageModelAnalysis,https://journals.plos.org/digitalhealth/article/file?id=10.1371/journal.pdig.0001458&type=printable,ok,pages=17
+2026_Z_FromPhenotypeBiologyMulti,https://link.springer.com/content/pdf/10.1186/s40035-026-00558-0.pdf,ok,pages=34
+2026_Casado_InterpretableAndAuditablePip,https://www.researchsquare.com/article/rs-9430849/latest.pdf,ok,pages=11
+2026_Twki_LeakageAwareComparativeEvalu,https://onlinelibrary.wiley.com/doi/pdfdirect/10.1002/eng2.71113,failed,supplemental_fail
+2025_Starcke_TheEffectDataLeakage,https://www.mdpi.com/2306-5354/12/8/845/pdf?version=1754472565,ok,pages=21
+2026_Oleiwi_EfficientVoiceBasedParkinson,https://www.jvoice.org/article/S0892-1997(26)00112-8/pdf,failed,supplemental_fail
+2026_Djemaa_QuantifyingDataLeakageMultim,https://www.researchsquare.com/article/rs-10534776/latest.pdf,ok,pages=26
+2026_SP_ArtificialIntelligenceForThe,https://www.cureus.com/articles/484409-artificial-intelligence-for-the-diagnosis-and-management-of-neurodegenerative-diseases-a-comprehensive-review-with-an-emphasis-on-parkinsons-and-alzheimers-diseases.pdf,ok,pages=18
+2026_M_ResearchAdvancesDiagnosticMe,https://pmc.ncbi.nlm.nih.gov/articles/PMC13406508/pdf/,failed,supplemental_fail
+2026_Nerrise_FrameworkDigitalBiomarkersFo,https://pmc.ncbi.nlm.nih.gov/articles/PMC13229411/pdf/nihms-2180062.pdf,failed,supplemental_fail
+2026_Rajendra_ArtificialIntelligenceParkin,https://www.sciencedirect.com/science/article/pii/S235291482600095X/pdf,failed,supplemental_fail
+2025_N_MotorSymptomsParkinsonDiseas,https://public-pages-files-2025.frontiersin.org/journals/aging-neuroscience/articles/10.3389/fnagi.2025.1602426/pdf,ok,pages=18
+2026_KS_TheEmergingRoleHigh,https://www.thieme-connect.de/products/ejournals/pdf/10.1055/s-0046-1827056.pdf,failed,supplemental_fail
+2026_E_SpeechAndDeepBrain,https://onlinelibrary.wiley.com/doi/pdfdirect/10.1002/mds.70322,failed,supplemental_fail
+2025_GimenoGmez_UnveilingInterpretabilitySel,https://arxiv.org/pdf/2412.02006.pdf,ok,pages=14
+2026_Adegoke_TemporalPatternRecognitionAn,https://doi.org/10.7753/ijcatr1212.1027,ok,pages=14
+2024_GarciaRos_ImprovingAssessmentProcedura,https://bmcpsychology.biomedcentral.com/counter/pdf/10.1186/s40359-024-01643-7,ok,pages=17
+2026_Tysz_ImpactSubthalamicNucleusDeep,https://link.springer.com/content/pdf/10.1007/s00405-026-10063-9.pdf,ok,pages=10

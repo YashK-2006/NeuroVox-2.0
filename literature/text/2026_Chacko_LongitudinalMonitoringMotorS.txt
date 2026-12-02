@@ -1,0 +1,1256 @@
+
+--- PAGE 1 ---
+ARTICLE | Article in Press
+https://doi.org/10.1038/s41598-026-77808-8
+This Article in Press is shared early to give you faster access to new research. It is citable and carries a permanent DOI. 
+The final edited version will replace it automatically.
+Scientific Reports
+Scientific Reports
+Longitudinal monitoring of motor symptoms in 
+Parkinson’s disease using smartwatch and smartphone 
+app digital biomarkers
+Siju Chacko · Luis Garcia-Gancedo · Lucia Batzu · Silvia Rota · Daniel van Wamelen · 
+Pavlos Zinzalias · Nazneen Barwick · Alastair D. Reith · Steven Williams · Valentin Hamy
+Received: 30 July 2026 / Accepted: 22 October 2026
+© The Author(s) 2026
+Abstract
+As part of a case–control study investigating Parkinson’s disease (PD) progression through clinical imag­
+ing and wet biomarker techniques, we utilised smartwatch and smartphone technology to identify potential 
+markers of PD and evaluate their validity in terms of sensitivity to symptom severity and progression. Digital 
+outcome measures were passively (smartwatch) and actively (task assessments) recorded and processed with 
+cross-sectional, longitudinal (up to 24  months), and bivariate analyses. 26 patients with idiopathic PD on 
+dopamine-replacement therapy and 18 healthy controls (HC) participated. 18 passive and 21 active measures 
+could significantly distinguish PD from HC. Measures associated with tremor, daily walking, active motion 
+tasks, and voice-related tasks were the most sensitive. Free living during early morning and OFF-medication 
+assessment measures were able to effectively track symptom deteriorations. Overall, these findings show that 
+smartwatch/smartphone technology can be used to surface candidate digital measures that characterize PD, and 
+that voice changes, as well as motion measures, may be suitable for assessing longitudinal, symptom-related 
+change in individuals with idiopathic PD on dopamine-replacement therapy.
+Introduction
+Parkinson’s disease (PD) is a progressive neurodegenerative disease that is characterised by various motor and 
+non-motor manifestations. The motor impairments in PD are traditionally assessed using clinical rating scales, 
+such as the Movement Disorder Society Unified Parkinson Disease Rating Scale (MDS-UPDRS) and Hoehn and 
+Yahr staging1. However, there are several limitations associated with these scales, including rater bias, recall bias, 
+and limited grading, which impact the objective assessment of motor symptoms in PD2–5. Additionally, there is 
+limited evidence regarding their ability to measure symptoms in early stages of PD, and because clinic visits are 
+often infrequent, they may not be appropriate for measuring early disease progression4. However, modern digital 
+health technologies provide the opportunity for continuous and frequent monitoring over extended periods of 
+
+--- PAGE 2 ---
+Article in Press
+Scientific Reports
+https://doi.org/10.1038/s41598-026-77808-8
+time, and as such may be more sensitive at identifying progressive changes than traditional motor impairment 
+rating scales6,7.
+Previous studies have shown that wearable sensors and smartphone apps can provide continuous, objective, 
+rater-independent data in PD, and could not only represent feasible diagnostic tools, but could also aid in the 
+monitoring of disease fluctuations linked to medication intake and disease progression5,6,8–15. However, there is 
+only limited longitudinal evidence on the sensitivity of digital measures to changes in motor impairment over 
+time, something that is key to their use for monitoring disease progression in PD and aiding in the management 
+of the disease.
+Here we present the results of a study utilising a smartwatch and smartphone integrated with a bespoke mobile 
+application to explore a large number of digital measures relating to motor and physical functions in individuals 
+with PD, which was conducted as part of a larger 12- to 24-month observational parent study identifying neuro­
+imaging markers of progression in PD (NCT03782753). The measures included both passive (smartwatch) and 
+active (questionnaires and guided tests) measures that accounted for ON/OFF-medication states and provided 
+both cross-sectional and longitudinal data. The key objectives of this smartphone/smartwatch study were to 
+investigate the potential of these measures to act as markers of monitoring longitudinal, symptom-related change, 
+by evaluating their ability to distinguish between individuals with PD and healthy controls (HC), their correlation 
+with the MDS-UPDRS, and their ability to detect changes over time. Ultimately, this work aims to determine 
+whether such digital measures could be used to identify candidate endpoints supporting efficacy assessment in 
+future clinical studies of PD. The investigation of imaging markers of Parkinson’s disease in this study cohort has 
+been reported in Schubert et al., 2026 and is outside the scope of this paper16.
+Results
+Participant demographics and data collection
+Digital outcome measure data were collected from 26 individuals with idiopathic PD and 18 HC. Baseline demo­
+graphics and characteristics are presented in Table 1. In brief, the median age was 60 years (range: 54–66) for 
+PD cases, most of whom were male (n = 18 [69%]), and had a median disease duration of 7 years and a mean 
+L-Dopa-equivalent daily dose of 473 mg. The median age for HC was 63 years (range: 56–68), most of whom 
+were male (n = 13 [72%]). Mean (SD) MDS-UPDRS scores at baseline were 49.5 (21.3) for the PD group and 
+1.94 (1.35) for HCs. The cohort varies slightly from that reported in Schubert et al., 2026, due to differences in 
+data collection settings16.
+Demographic/characteristic
+PD cohort (N = 26)
+HC (N = 18)
+Age, median (range), years
+59.5 (54.0–66.3)
+63.0 (55.5–68.0)
+Sex, n (%)
+Male
+18 (69%)
+13 (72%)
+Female
+8 (31%)
+5 (28%)
+Time since PD diagnosis, median, years
+7
+n/a
+MDS-UPDRS, mean (SD)
+49.5 (21.3)
+1.94 (1.35)
+LEDD, mean, mg
+473.48
+n/a
+Hoehn and Yahr stage, n (%), ON/OFF to 7 days, which enabled a comprehensive analysis of symp­
+toms state
+1
+6 (23.1) / 5 (19.2)
+n/a
+2
+19 (73.1) / 15 (57.7)
+3
+1 (3.8) / 6 (23.1)
+4/5
+0 / 0
+Table 1  Baseline demo­
+graphics and characteristics.
+LEDD, levodopa equivalent 
+dose; MDS-UPDRS, Movement 
+Disorder Society Unified Parkin­
+son Disease Rating Scale; PD, 
+Parkison’s disease; SD, standard 
+deviation.
+ 
+
+--- PAGE 3 ---
+Article in Press
+Scientific Reports
+https://doi.org/10.1038/s41598-026-77808-8
+Overall, data were recorded across 4,923 days across all participants, though the level of data recorded varied 
+considerably between participants (range: 8–374 days; Fig. 1A), as did the duration of each passive recording 
+period (range: 3–105 days). The average (mean) duration of recording was 111.89 days across the subjects. As 
+participants did not record every day, the number of days between each participant’s first and last recording 
+ranged from 8 to 928 (Fig. 1B).
+Passive data
+In total, 241 digital outcome measures were extracted from the raw data (Table 2; Supplementary Table 2). Of 
+these, 18 were identified as having the potential to be useful outcome measures in PD, defined as those that could 
+distinguish individuals with PD from HC based on Mann–Whitney U-tests and area under the receiver-operator 
+characteristic curve (AUC-ROC); nine measures from cross-sectional analyses, five from longitudinal analyses, 
+and an additional four from the medication change subgroup analysis (Supplementary Fig. 1A, B; Table 3). 
+These 18 measures included nine measures of tremor, five measures of walking symmetry/heel-strike frequency, 
+two measures of time spent doing an activity/walking, and two measures of non-tremor-related motion. AUC 
+values for the 18 measures ranged from 0.53 (tremor during moderate-to-vigorous physical activity (MVPA) and 
+tremor during light activity) to 0.86 (tremor while resting/at night and non-tremor-related motion during light 
+activity). Given the large number of measures evaluated (241 in total) and the absence of adjustment for multi­
+plicity, these cross-sectional, longitudinal, and medication-change comparisons should be considered exploratory 
+and hypothesis-generating rather than confirmatory. Of the 241 measures, 119 showed a nominally significant 
+between-group difference on univariate testing; a non-redundant subset of 63 of these (selected on AUC, remov­
+ing measures capturing similar concepts) was carried forward to multivariable XGBoost-based feature selection, 
+which identified 15 measures, while a parallel single-measure ranking highlighted 18 measures (9 overlapping 
+with the multivariable selection); this process is what generated the shortlist of measures presented in Table 3.
+Summary values, correlations, and statistical comparisons (PD cohort versus HC) for each of the 18 digital 
+outcome measures are presented in Table 3.
+In the cross-sectional analyses, digital outcome measures that showed the clearest distinction between indi­
+viduals with PD and HC included: (i) time experiencing tremor while resting and/or at night (greater in PD cases 
+versus HC); (ii) time experiencing tremor during light activity (greater in PD cases versus HC), (iii) non-tremor-
+related motion (spectral energy 1–3 Hz) during light activity or while resting/at night (lower during the day and/
+or during early morning period in individuals with PD), (iv) rest tremor time (spectral energy 3–7 Hz, early 
+morning; lower in individuals with PD); and (v) time spent in light activity and time spent walking (both lower 
+in PD cases).
+In the longitudinal analyses, digital outcome measures that showed the clearest between-group differences 
+over time included: (i) the number of heel strikes occurring during early morning, which were shown to decrease 
+over time in individuals with PD, and (ii) tremor time during light activity and MVPA during early morning, 
+which increased over time in individuals with PD. Supplementary Fig. 2 shows the longitudinal change seen in 
+the number of heel strikes occurring during early morning.
+Of the 18 digital outcome measures identified as potential PD biomarkers, tremor time while resting, tremor 
+while resting/at night or tremor during light activity all showed moderate-to-good correlations with relevant 
+MDS-UPDRS sub-scores (rs 0.46–0.76; ROC AUC 0.77–0.86; 14–21% difference vs HC; all p < 0.001). Fifteen 
+of the outcome measures were also able to distinguish individuals with PD from HC even when the relevant MDS-
+UPDRS sub-scores were graded as zero (e.g., for tremor-related measures, MDS-UPDRS sub-scores 2.10, 3.15–
+3.18 would be relevant, as a score of 0 would indicate no recollection or evidence of tremor from examination; 
+Table 3, Supplementary Fig. 1C), indicating a higher sensitivity for detecting PD-related changes. In particular, 
+time spent walking and non-tremor-related motion during light activity showed clear between-group distinctions 
+(again, even though the MDS-UPDRS sub-score values were zero; ROC A UC 0.79–0.86; all p < 0.001 vs HC).
+
+--- PAGE 4 ---
+Article in Press
+Scientific Reports
+https://doi.org/10.1038/s41598-026-77808-8
+Fig. 1  (A) Passive data recorded (days) for each participant, and (B) distribution of these recorded data for each participant, 
+highlighting the variability in data collection duration across the study population. Day 0 represents the first available record-
+ing for the participant. HC, healthy controls; PD, Parkinson’s disease.
+ 
+
+--- PAGE 5 ---
+Article in Press
+Scientific Reports
+https://doi.org/10.1038/s41598-026-77808-8
+In the medication change subgroup analysis, 20 out of 26 participants with PD had their L-Dopa-equivalent 
+daily dose changed over the course of the study, 13 of whom underwent a ≥ 15% (i.e., the annual change from 
+baseline in L-Dopa-equivalent daily dose) and seven a < 15% PD medication increase in L-Dopa-equivalent daily 
+dose. Individuals with PD who underwent a < 15% medication change showed an increase over time in high-fre­
+quency walking features (e.g., vigorous footsteps or foot drop; as measured by entropy) and a decrease in walking 
+symmetry, while the opposite was observed in individuals who had a ≥ 15% medication change. Both subgroups 
+showed an increase in step asymmetry over time (measured via Teager-Kaiser Energy operator [TKEO] peaks), 
+though a substantially larger increase was observed in participants with a < 15% medication change. The 15% 
+threshold was selected heuristically; however, prior Parkinson’s literature supports medication escalation as a 
+clinically meaningful marker of disease course, with faster increases in dopaminergic treatment associated with 
+distinct progression patterns17 earlier levodopa-induced dyskinesia18, and worse outcomes when early treatment 
+burden is high19. Therefore, comparing digital outcome measure features between individuals with and without 
+a substantial medication increase represents one possible way to explore whether digital measures are sensitive 
+to clinically relevant, progression-related differences, though this comparison should be interpreted with caution 
+given the heuristic threshold used.
+Active task assessment data
+Overall, 21 digital measures from active task assessments could significantly distinguish individuals with PD 
+from HC. Summary values, correlations, and statistical comparisons for each of the 21 digital outcome measures 
+are presented in Table 4.
+For the hand rotation assessment, digital outcome measures that showed the clearest distinction between indi­
+viduals with PD and HC included: (i) acceleration during opening/supination (higher in individuals with PD 
+versus HC); (ii) peak motion during opening/supination (lower in individuals with PD versus HC); (iii) accelera­
+tion during closing/pronation (lower in individuals with PD versus HC); and (iv) trough motion during closing/
+pronation (lower in individuals with PD versus HC). Differences in these measures during ON-medication and 
+OFF-medication periods were minimal. Supplementary Fig. 3 shows an example from the assessments, demon­
+strating the longitudinal change seen in the lowest signal during hand closing or pronation in PD versus HC.
+For the vocal task assessment, digital outcome measures that could significantly distinguish individuals with 
+PD and HC included: (i) uniformity of speech and voice control (greater uniformity and less control in individuals 
+with PD versus HC); (ii) sustain and repeat ability of sounds (lower in individuals with PD); and (iii) evidence 
+of a ‘breathy’ voice, as measured using Mel Frequency Cepstral Coefficients (MFCCs; 9th and 12th coefficient; 
+greater in individuals with PD). The latter measure was also shown to deteriorate over time, and its capacity to 
+distinguish individuals with PD from HC was maintained across both PD medication change subgroups. Supple­
+mentary Fig. 4 shows the longitudinal change seen in the autocorrelation of the signal in PD versus HC.
+Table 2  Summary of digital outcome measures extracted from passive data.
+Measure group
+Total number of measures extracted
+Walking speed
+12
+Heel strike acceleration
+18
+Number of heel strikes
+6
+Gait symmetry
+18
+TKEO-based measures
+30
+Entropy-based measures
+72
+Spectral energy-based measures
+72
+Time activities and tremor
+13
+Total
+241
+TKEO, Teager-Kaiser Energy operator: TKEO is a nonlinear operator that estimates a signal’s instantaneous energy by combining its amplitude 
+and frequency, making it useful for detecting sudden onsets or transients in signals.
+
+--- PAGE 6 ---
+Article in Press
+Scientific Reports
+https://doi.org/10.1038/s41598-026-77808-8
+Digital outcome measure
+Significant 
+analyses*
+PD mean
+HC mean
+ROC 
+AUC
+PD vs HC 
+difference 
+(mean)
+Longitudinal 
+SMD (95% 
+CI)†
+Bivariate correlation 
+coefficient (UPDRS 
+sub-scores)
+Tremor time while resting (%)
+Cross-sectional, 
+bivariate (i, ii)
+26.45%
+5.03%
+0.85
+21.42% 
+(p < 0.001)
+0.49 (0.18, 
+0.75)
+0.70 (UPDRS 2.10)
+0.74 (UPDRS 3.17)
+0.61 (UPDRS 3.18)
+Tremor time while resting/at 
+night (%)
+Cross-sectional, 
+bivariate (i, ii)
+17.00%
+3.23%
+0.86
+13.77% 
+(p < 0.001)
+-0.15 (-0.46, 
+0.62)
+0.72 (UPDRS 2.10)
+0.76 (UPDRS 3.17)
+0.63 (UPDRS 3.18)
+Non-tremor-related motion 
+during light activity (spectral 
+energy 1–3 Hz; whole day; 
+median)
+Cross-sectional, 
+bivariate (i)
+3.93
+6.19
+0.86
+-2.26 
+(p < 0.001)
+-0.23 (-0.45, 
+0.50)
+-0.12 (UPDRS 2.10)
+-0.22 (UPDRS 3.15)
+-0.28 (UPDRS 3.16)
+PD-related tremor during 
+light activity (spectral energy 
+3–7 Hz; early morning; 95th 
+percentile)
+Cross-sectional, 
+MEM, bivariate 
+(ii, iii)
+9.48
+12.32
+0.75
+-2.84 
+(p = 0.002)
+0.33 (-0.39, 
+0.72)
+0.52 (UPDRS 2.10)
+0.27 (UPDRS 3.15)
+0.28 (UPDRS 3.16)
+Tremor time during light activ­
+ity (%)
+Cross-sectional, 
+bivariate (i, ii)
+22.13
+4.31
+0.77
+17.82% 
+(p < 0.001)
+-0.25 (-0.50, 
+0.45)
+0.69 (UPDRS 2.10)
+0.60 (UPDRS 3.15)
+0.46 (UPDRS 3.16)
+Time in light activity (per 
+day; %)
+Cross-sectional, 
+bivariate (ii)
+11.09
+20.66
+0.81
+-9.57% 
+(p < 0.001)
+0.04 (-0.58, 
+0.44)
+-0.31 (UPDRS 3.16)
+Non-tremor-related motion 
+during light activity (spectral 
+energy 1–3 Hz; early morning; 
+mean)
+Cross-sectional, 
+bivariate (ii)
+4.14
+6.37
+0.84
+-2.23 
+(p < 0.001)
+0.38 (-0.29, 
+0.72)
+-0.13 (UPDRS 2.10)
+0.24 (UPDRS 2.12)
+-0.36 (UPDRS 3.15)
+-0.10 (UPDRS 3.16)
+Non-tremor-related motion 
+while resting/at night (spectral 
+energy 1–3 Hz; Whole Day; 
+95th percentile, %)
+Cross-sectional, 
+bivariate (ii)
+3.31
+5.12
+0.82
+-1.81 
+(p < 0.001)
+-0.40 (-0.66, 
+-0.04)
+-0.21 (UPDRS 2.10)
+-0.23 (UPDRS 3.17)
+-0.28 (UPDRS 3.18)
+Time walking (per day; %)
+Cross-sectional, 
+bivariate (ii)
+8.82%
+19.49%
+0.79
+-10.67% 
+(p < 0.001)
+0.15 (-0.62, 
+0.46)
+-0.20 (UPDRS 2.12)
+-0.19 (UPDRS 2.13)
+-0.03 (UPDRS 3.10)
+-0.13 (UPDRS 3.11)
+Active tremor during MVPA 
+(early morning; spectral 
+energy 7–12 Hz; mean)
+Longitudinal, 
+bivariate (i)
+3.35
+5.73
+0.56
+-2.38 
+(p = 0.04)
+0.92 (0.20, 
+1.32)
+-0.93 (UPDRS 2.10)
+-0.34 (UPDRS 3.15)
+-0.68 (UPDRS 3.16)
+Active tremor during MVPA 
+(early morning; spectral 
+energy 7–12 Hz; median)
+Longitudinal, 
+bivariate (i, iii)
+3.31
+5.56
+0.53
+-2.25 
+(p = 0.04)
+0.90 (0.14, 
+1.32)
+-0.93 (UPDRS 2.10)
+-0.49 (UPDRS 3.15)
+-0.68 (UPDRS 3.16)
+Heel strike frequency with no 
+tremor (early morning; 95th 
+percentile, n)
+MEM, longitudi­
+nal, medication 
+change subgroup, 
+bivariate (i, ii)
+25.08
+22.56
+0.59
+2.52 (p = 0.72) -0.96 (-1.29, 
+-0.53)
+-0.76 (UPDRS 2.10)
+-0.38 (UPDRS 3.15)
+-0.55 (UPDRS 3.16)
+Active tremor during light 
+activity (early morning; spec­
+tral energy 7–12 Hz; mean)
+Longitudinal, 
+bivariate (iii)
+2.63
+2.74
+0.55
+-0.11 
+(p = 0.47)
+0.57 (0.23, 
+0.79)
+-0.22 (UPDRS 2.10)
+-0.30 (UPDRS 3.15)
+-0.16 (UPDRS 3.16)
+Active tremor during light 
+activity (early morning; spec­
+tral energy 7–12 Hz; median)
+Longitudinal, 
+bivariate (ii, iii)
+2.45
+2.51
+0.53
+-0.06 
+(p = 0.58)
+0.57 (0.25, 
+0.79)
+-0.22 (UPDRS 2.10)
+-0.30 (UPDRS 3.15)
+-0.16 (UPDRS 3.16)
+TKEO analysis of walk­
+ing [step symmetry] (during 
+the day; no tremor; 95th 
+percentile)
+Medication 
+change subgroup, 
+bivariate (ii)
+1.01
+1.51
+0.80
+-0.50 
+(p < 0.001)
+-0.19 (-0.48, 
+0.55)
+-0.37 (UPDRS 2.10)
+0.00 (UPDRS 2.12)
+0.15 (UPDRS 2.13)
+-0.04 (UPDRS 3.10)
+0.13 (UPDRS 3.11)
+Entropy [vigorous walking 
+patterns] (all frequencies; 
+no tremor; early morning; 
+median)
+Medication 
+change subgroup, 
+bivariate (i-iii)
+0.62
+0.61
+0.55
+0.01 (p = 0.68) 0.45 (-0.28, 
+0.88)
+-0.76 (UPDRS 2.10)
+0.45 (UPDRS 2.12)
+0.08 (UPDRS 2.13)
+0.69 (UPDRS 3.10)
+0.23 (UPDRS 3.11)
+Table 3  Summary values, correlations, and statistical comparisons (PD cohort versus HC) for each of the 18 digital outcome 
+measures that could clearly distinguish patients with PD from HC (passive data).
+
+--- PAGE 7 ---
+Article in Press
+Scientific Reports
+https://doi.org/10.1038/s41598-026-77808-8
+Discussion
+Overall, our analyses identified various digital outcome measures that could distinguish individuals with PD 
+from HC, both from passive monitoring via a smartwatch and from active assessment via a bespoke smartphone 
+app, and that some of these digital measures detected between-group differences not captured by standard of care 
+PD outcomes such as the MDS-UPDRS. In particular, digital measures of characteristic PD symptoms that are 
+known to be important to patients20, such as tremor (e.g., tremor time while resting, at night, or during light activ­
+ity), were significantly increased in individuals with PD versus HC. Longitudinal analyses also showed that some 
+passive digital measures of tremor (e.g., tremor during light activity or MVPA) worsened over time. These find­
+ings are in line with established PD symptoms and disease progression1, suggesting that these digital measures 
+may be relevant indicators of PD-related symptoms.
+Furthermore, several digital outcome measures detected between-group differences that were not captured 
+by the corresponding MDS-UPDRS items; while further investigation is warranted to assess whether this could 
+be the result of greater sensitivity relative to conventional motor impairment rating scales such as the MDS-
+UPDRS, it nonetheless indicates that such digital measures may capture disease related information not detected 
+with those conventional tools. For example, several measures of tremor (e.g., tremor time while resting, at night, 
+or during light activity), as well as the time per day spent walking, were clear distinguishing markers between 
+individuals with PD and HC, even when MDS-UPDRS question items (e.g., item 2.10 for daily tremor) were 
+unable to detect any symptoms. This finding highlights how digital measures could potentially expand on con­
+ventional PD measures such as the MDS-UPDRS, even though this is considered the current gold standard for 
+assessment of Parkinson’s disease despite known limitations, e.g., attentional and recall bias. Additionally, the 
+digital tremor measures collected also showed clear correlations with relevant MDS-UPDRS tremor sub-scores 
+(e.g., 2.10, 2.12, 3.15–3.18) , similar to previous reports7,11,21–25. Overall, these findings support and expand 
+those of previous studies that have highlighted the limitations of the current PD clinical rating scales such as the 
+MDS-UPDRS3,6, and suggest that passive candidate digital biomarkers may provide added value to conventional 
+motor impairment assessments in PD, from both a diagnostic and disease monitoring perspective. Additionally, 
+as tremor affects the majority of individuals with PD and can be a troublesome motor symptom26, utilising digital 
+technology to provide in depth tremor data (during both ON/OFF periods and while awake/asleep) to monitor 
+symptom progression over time could help optimise management and, thus, reduce the burden of these features. 
+The early-morning period is commonly associated with an OFF state in Parkinson’s disease, as early-morning 
+Digital outcome measure
+Significant 
+analyses*
+PD mean
+HC mean
+ROC 
+AUC
+PD vs HC 
+difference 
+(mean)
+Longitudinal 
+SMD (95% 
+CI)†
+Bivariate correlation 
+coefficient (UPDRS 
+sub-scores)
+Walk symmetry during the day 
+(no tremor; mean)
+MEM, medication 
+change subgroup, 
+bivariate (ii)
+-0.03
+-0.04
+0.61
+0.01 (p = 0.31) 0.369 (0.06, 
+0.64)
+0.02 (UPDRS 2.10)
+-0.24 (UPDRS 2.12)
+-0.32 (UPDRS 2.13)
+-0.57 (UPDRS 3.10)
+-0.23 (UPDRS 3.11)
+Walk symmetry during the day 
+(no tremor; median)
+Medication 
+change subgroup, 
+bivariate (ii)
+-0.01
+-0.02
+0.57
+0.01 (p = 0.77) 0.30 (-0.37, 
+0.50)
+0.10 (UPDRS 2.10)
+-0.18 (UPDRS 2.12)
+-0.22 (UPDRS 2.13)
+-0.56 (UPDRS 3.10)
+-0.05 (UPDRS 3.11)
+*Please refer to the methods for comparative methods used for each analysis (e.g., Mann–Whitney U-test), definitions of significance, and 
+descriptions of bivariate analyses i–iii; all analyses are cross-sectional except the longitudinal SMD†.†SMD of slope in patients with PD with 
+respect to HC; a positive slope indicates that feature is increasing in PD with time while a negative slope indicates that feature is decreasing in 
+PD with time.
+CI, confidence interval; HC, healthy controls; MEM, mixed-effect modelling; MVPA, moderate-to-vigorous physical activity; ROC, receiver 
+operating characteristic curve; PD, Parkinson’s disease; SMD, standardized mean difference; TKEO, Teager-Kaiser Energy operator.
+Table 3  (continued)
+ 
+
+--- PAGE 8 ---
+Article in Press
+Scientific Reports
+https://doi.org/10.1038/s41598-026-77808-8
+OFF27 reflects re-emergence of symptoms after the overnight interval without dopaminergic medication28, and 
+was reported in 59.7% of patients in an international multicenter study27.
+Active task assessments conducted using the smartphone app revealed similar trends to the passively collected 
+data. The hand rotation task was able to clearly distinguish individuals with PD from HC, with lower peak/trough 
+motion values, higher acceleration during opening/supination, and lower acceleration during closing/pronation in 
+individuals with PD. When combined with observations using passive non-tremor-related motion measures (e.g., 
+during light activities and while resting/at night, which were lower in individuals with PD), these results may 
+be indicative of bradykinesia. However, it should be noted that these measures did not show any clear change 
+over time, which may be expected in a progressive condition such as PD, although this may be due to the limited 
+12–24-month study duration.
+Several of the voice assessment measures also showed the potential to distinguish individuals with PD from 
+HC. From the perspective of the PD cohort, these included lower peak wave values, less vocal control, less ability 
+Table 4  Summary values, correlations, and statistical comparisons (PD cohort versus HC) for each of the 21 digital outcome 
+measures that could clearly distinguish patients with PD from HC (active test assessment data).
+Digital outcome measure
+Significant analyses*
+PD mean
+HC mean ROC 
+AUC
+PD vs HC differ­
+ence (mean)
+Change vs baseline 
+(mean ± SD)
+Hand rotation
+Acceleration during opening or supination 
+(mean, SD, 95th percentile)
+Cross-sectional, lon­
+gitudinal, medication 
+change subgroup
+-0.0001
+0.003
+0.004
+-0.0003
+0.005
+0.006
+0.59
+0.65
+0.63
+0.0002 (p = 0.018)
+-0.002 (p = 0.003)
+-0.002 (p = 0.002)
+Peak motion during opening or supination 
+(mean, SD, 95th percentile)
+Cross-sectional, lon­
+gitudinal, medication 
+change subgroup
+0.200
+0.157
+0.490
+0.342
+0.233
+0.751
+0.66
+0.66
+0.66
+-0.141 (p = 0.001)
+-0.076 (p = 0.001)
+-0.261 (p = 0.001)
+Acceleration during closing or pronation 
+(SD, 5th percentile)
+Cross-sectional, medi­
+cation change subgroup
+0.003
+-0.005
+0.005
+-0.007
+0.64
+0.61
+-0.002 (p = 0.002)
+0.002 (p = 0.006)
+Lowest motion during closing or pronation 
+(mean, SD, 5th percentile)
+Cross-sectional, medi­
+cation change subgroup
+0.201
+0.157
+0.028
+0.342
+0.233
+0.055
+-0.141 (p = 0.001)
+-0.076 (p = 0.001)
+-0.027 (p = 0.002)
+Voice assessment†
+Uniformity and voice control (mean, SD)
+Cross-sectional, 
+longitudinal
+0.196
+64.545
+0.469
+164.622
+0.63
+0.71
+-0.273 (p = 0.212)
+-100.077 
+(p = 0.041)
+Sustain and repeat ability (total)
+Cross-sectional, MEM, 
+medication change 
+subgroup
+1.319
+2.119
+0.63
+-0.800 (p = 0.029)
+‘Breathy’ voice (MFCC)
+Cross-sectional, longi­
+tudinal, MEM
+16,194.68
+9206.270
+0.74
+6988.41 (p = 0.001)
+Other assessments
+Spectral energy (3–5 Hz on- and 
+OFF-medication)
+Longitudinal, medica­
+tion change subgroup
+ON/PD: 1.79 ± 0.35
+ON/HC: 1.85 ± 0.37
+OFF/PD: 1.81 ± 0.39
+OFF/HC: 
+1.80 ± 0.44
+Dominant frequencies (1–5 Hz; on- and 
+OFF-medication) and dominant magnitude
+Longitudinal, medica­
+tion change subgroup
+ON/PD: 
+10,361 ± 6782
+ON/HC: 
+9450 ± 4742
+OFF/PD: 
+9477 ± 4020
+OFF/HC: 
+11,032 ± 5773
+*Please refer to the methods for comparative methods used for each analysis (e.g., Mann–Whitney U-test) and definitions of significance; 
+†Uniformity and control were evaluated using signal autocorrelation, sustain and repeat via speech chunk analysis, and ‘Breathy’ voice by the 
+frequency of the 9th MFCC.
+CI, confidence interval; HC, healthy controls; MEM, mixed-effect modelling; MFCC, Mel Frequency Cepstral Coefficient; ROC, receiver–
+operator curve; PD, Parkinson’s disease; SD, standard deviation.
+
+--- PAGE 9 ---
+Article in Press
+Scientific Reports
+https://doi.org/10.1038/s41598-026-77808-8
+to sustain and repeat sounds, and ‘breathier’ speech (as measured using MFCC and indicative of limited/slower 
+vocal cord closure), symptoms that have been reported previously in PD11,22,29,30. As with some of the passive 
+measures (e.g., resting/light activity tremor and time spent walking), some of the voice assessment measures 
+showed deterioration over time (e.g., breathy speech), and were able to clearly distinguish between individu­
+als with PD and HC irrespective of their current medication level. This is consistent with longitudinal passive 
+smartphone-call speech biomarkers31 and earlier evidence that voice and speech abnormalities in PD can worsen 
+over time despite dopaminergic treatment30. Overall, this indicates that monitoring voice changes in individu­
+als with PD may be suitable for assessing longitudinal, symptom-related change. Also of interest is the finding 
+that while these voice measures changed over time, there did not appear to be any impact based on the level of 
+medication change, which was also seen with gait-related symptoms (e.g., maximum number of heel strikes OFF-
+medication, TKEO peaks during walking), which are known to be generally resistant to treatment30,32. Therefore, 
+there may be promise for not only monitoring longitudinal, symptom-related change but also the effects of novel 
+PD treatments in patients already receiving the current pharmacologic standard of care with levodopa through 
+demonstration of medication-based improvements in these candidate digital biomarkers.
+In the passive medication-change subgroup analysis, individuals with PD who underwent a smaller (< 15%) 
+increase in L-Dopa-equivalent daily dose showed a larger increase in gait asymmetry over time than those with 
+a ≥ 15% increase — a pattern that, on the surface, runs counter to the expectation that greater medication esca­
+lation reflects faster underlying disease progression. A possible explanation for this pattern is reverse causa­
+tion combined with a direct symptomatic treatment effect: participants whose disease was progressing faster, 
+or who were responding less well to dopaminergic therapy, may have been more likely to receive a larger dose 
+escalation33, and the dose increase itself can produce a direct symptomatic improvement in gait34, whereas gait 
+impairment has been shown to progress largely independently of medication adjustments in patients whose dose 
+remained stable35. However, LEDD change should not be interpreted as a direct measure of disease progression, 
+since treatment escalation decisions depend on multiple factors beyond underlying disease severity, including 
+physician prescribing practice, patient preference, tolerability, dyskinesia, motor fluctuations, and non-motor 
+symptoms. As noted in the Results, the 15% threshold used to define the subgroups was selected heuristically, 
+and this subgroup analysis should therefore be considered exploratory.
+As with all studies, there are both strengths and limitations that should be considered when interpreting the 
+data. One strength of the study was the collection and analysis of both cross-sectional and longitudinal study 
+data. This resulted in a large volume of data covering 1–2 years, some continuous for periods of up to 7 days, 
+which enabled a comprehensive analysis of symptoms severity and symptom variation over time. A recent sys­
+tematic review of wearables in Parkinson’s disease highlighted that the majority of studies assess medication 
+effect in controlled laboratory settings which can impact results via the Hawthorne effect or increased anxiety in 
+participants36; the use of home-based data collection methods in this study enabled the analysis of symptoms in 
+a non-controlled environment, providing potentially more reflective results of the real-world experiences (and 
+symptomatic variations) of patients with PD. Limitations of the study, on the other hand, include the small study 
+population and reduced population sizes for each longitudinal timepoint, which may limit the generalisability 
+of the results. While the described analyses cover certain aspects of the digital endpoint validation framework37 
+a number of gaps need to be addressed to demonstrate that the candidate digital measures considered are fit for 
+purpose; the results presented here provide preliminary discriminative and concurrent-validity evidence, but reli­
+ability evidence (e.g., test–retest reliability) has not been established, in part because the HC group from which 
+such statistics would be derived was small. Although the 241 passive measures were pre-specified based on data 
+availability rather than derived through exploratory inspection of the study data, the large number of candidate 
+measures examined without correction for multiple comparisons remains a potential source of bias and should be 
+considered a further limitation of the exploratory analyses. As noted in the Results, these cross-sectional, longi­
+tudinal, and medication-change comparisons should therefore be regarded as exploratory and hypothesis-gener­
+ating rather than confirmatory. Similarly, the 9th and 12th MFCC coefficients used for the voice-based measures 
+were selected via exploratory screening rather than a priori literature-based selection; MFCCs, and higher-order 
+
+--- PAGE 10 ---
+Article in Press
+Scientific Reports
+https://doi.org/10.1038/s41598-026-77808-8
+coefficients in particular, are known to be difficult to validate and interpret and can be sensitive to noise38, so this 
+choice should be considered a further limitation requiring independent validation in future work. Variability in 
+compliance with data collection schedules represents an additional limitation, independent of population size. 
+Despite guidance on when and how to use the digital technologies to collect data, participants did not often record 
+data continuously for the prescribed 7-day periods, and there was considerable variation in both the sampling fre­
+quency and duration of recording periods between participants. This variability in adherence and data availability 
+over time is illustrated in Fig. 1B. As noted in the Methods, it was assumed that data was missing not at random, 
+since various mechanisms might be at play (for example, if participants with worsening symptoms wear the 
+device or perform tasks less consistently). This could have introduced a bias in the observed longitudinal trajecto­
+ries. Further investigation is warranted to explain missingness in digital health technology use in the PD popula­
+tion. This could potentially be due to study design (participants were able to start/stop recording at will, unlike a 
+controlled clinical trial environment) or due to the study being conducted during the COVID-19 pandemic, with 
+lockdowns disrupting daily routines and activities (despite participants being able to record the data from home). 
+The latter may also have impacted the timing/availability of clinic visits when MDS-UPDRS data were collected, 
+necessitating limited assessments (baseline and at 12 or 24 months), and could potentially have introduced bias 
+into daily physical activities (e.g., walking outdoors). This is a particularly important consideration for measures 
+such as daily walking time and overall physical activity conditioned by the participants home environment and 
+space, and which appeared as key digital measures highlighted in this study as distinguishing PD from HC; 
+though further studies outside the pandemic setting would be required to confirm/characterise this impact. A fur­
+ther limitation concerns the concurrent-validity analyses: MDS-UPDRS assessments and digital measures were 
+not obtained on the same day, but were compared using digital measurements aggregated across a window of up 
+to 30 days around each clinical assessment; this temporal mismatch may attenuate or otherwise bias the observed 
+correlations owing to symptom fluctuation and changes in medication status between the digital recording period 
+and the clinical visit. This temporal separation between digital/wearable data collection and clinical assessment 
+is not unique to our study: similar designs have been used elsewhere in the PD digital biomarker field, including 
+the WATCH-PD study, in which at-home smartwatch/smartphone monitoring took place over the seven days fol­
+lowing (rather than concurrent with) each in-clinic MDS-UPDRS assessment11, and the PD Monitor validation 
+studies, in which day-to-day sensor variability was evaluated separately from the in-clinic assessment window 
+used to establish concurrent validity15. These studies used a considerably shorter interval (up to 7 days) than the 
+up-to-30-day window used here, and nonetheless reported meaningful associations between digital measures and 
+clinical ratings; this suggests that, while our wider window may be more susceptible to attenuation from inter­
+vening symptom fluctuation and medication changes, such temporal mismatch does not necessarily preclude the 
+detection of clinically relevant relationships. It is important to note that unlike clinical measures, the collection 
+of digital health technology data was not impacted by lockdown restrictions during the COVID pandemic and 
+could continue uninterrupted. Lastly, the study only included patients with a confirmed diagnosis of PD. While 
+this is an integral part of the study design, and necessary to identify digital outcome measures that may be useful 
+PD biomarkers, future studies could include patients with early or non-medicated PD. These studies could also 
+involve further multimodal digital analyses to determine whether these outcomes are sensitive to prodromal dis­
+ease and may help with earlier diagnoses.
+In conclusion, this study highlighted 39 digital outcome measures that could distinguish individuals with PD 
+from HC, including some that were capable of detecting longitudinal change. In particular, passive measures 
+of tremor and walking time, as well as smartphone-guided movement and voice-related activities, were able to 
+track long-term symptomatic changes for up to 2 years, and could significantly distinguish between individuals 
+with PD and HC, even when no symptoms were reported for a specific and relevant MDS-UPDRS question/item 
+(e.g., question 2.10 for daily tremor). This study provides confidence that remote monitoring via smartwatch or 
+smartphone technology to detect PD symptoms and symptomatic changes over time is a viable option that could 
+be developed further for clinical research use. In addition, some of these measures appeared unaffected by dose 
+changes in standard of care PD treatments (i.e., they still distinguished between individuals with PD and HC 
+
+--- PAGE 11 ---
+Article in Press
+Scientific Reports
+https://doi.org/10.1038/s41598-026-77808-8
+regardless) and could therefore enable the efficacy of new PD therapies to be evaluated in patients already receiv­
+ing this standard of care. Moreover, our findings not only highlight the sensitivity and potential benefits of digital 
+measures, but also some of the limitations of current clinical rating tools. Future work should further characterise 
+the utility of these digital measures in larger and independent PD cohorts, and refine and condense them into a 
+small set of measures that could be considered as a digital endpoint in PD.
+Methods
+Parent study
+This analysis focuses on the digital outcome measures from a 12- to 24-month, observational, case–control study 
+using medical imaging techniques to investigate disease progression in patients with idiopathic PD and LRRK2-
+mutated PD, with age- and sex-matched healthy volunteers as controls (HC) (NCT03782753). Participants were 
+enrolled between 1 October 2018 and 31 December 2023 at King’s College London (London, UK). In addition 
+to longitudinal molecular imaging assessments16, the study also used digital health technology data to objectively 
+assess bradykinesia, dyskinesia, speech, sleep and daytime activity.
+Because of the limited data available for patients with LRRK2-mutated PD, only patients with idiopathic PD 
+were included in the current analysis. Eligible participants were between 30 and 85 years of age, with patients 
+in the idiopathic PD group requiring a confirmed diagnosis according to the Movement Disorder Society Clini­
+cal Diagnostic Criteria after the age of 30 years and classification between Stage 1 and 3 on the modified Hoehn 
+and Yahr scale in an ON-medication state39,40, consistent with the parent study eligibility criteria previously 
+described16. Participants with PD who were receiving dopamine replacement therapy were permitted in the study 
+as long as the dose of this medication had been stable for at least 30 days prior to enrolment. All patients were 
+instructed to undertake 1-week digital health technology-based home-monitoring every 2 months for the entire 
+duration of the study. Due to restrictions imposed during the COVID-19 pandemic, the initial study duration of 
+18 months was modified to 24 months for participants enrolled pre-lockdown and 12 months for participants 
+enrolled post-lockdown.
+The study received ethics approval from London Camden and King’s Cross Research Ethics Committee (refer­
+ence 18/LO/1915) and was conducted in accordance with all applicable regulatory requirements and ICH Good 
+Clinical Practice (GCP), all applicable subject privacy requirements, and the guiding principles of the 2008 
+Declaration of Helsinki. Written informed consent was obtained for each participant prior to their participation 
+in the study.
+Data collection
+Passive data
+During the study, participants were instructed to wear the provided Apple watch (series 3) continuously over 7 
+consecutive days every other month for up to 12 or 24 months, except when dressing/bathing, with participants 
+advised to charge the watch during this time to minimise data loss (charging required approximately 1 h per day). 
+While worn, triaxial (x, y, z) accelerometer data were continuously recorded at 50 Hz.
+Active task assessment data
+In addition to passive data collection via Apple watch sensors, data were also collected using a battery of active 
+task assessments, conducted using a bespoke app (developed by Intel® and decommissioned after the study) on 
+an iPhone 6S provided to all study participants (Fig. 2). Participants were instructed to complete the assessments 
+
+--- PAGE 12 ---
+Article in Press
+Scientific Reports
+https://doi.org/10.1038/s41598-026-77808-8
+twice a day: (i) for individuals with PD, during ON- and OFF-medication periods based on timing of medication 
+as well as their own perception of symptoms and (ii) for HC, during the morning and afternoon.
+Tasks were either motion-related (recorded via watch sensors) or voice-related (recorded via the phone’s 
+microphone). There were five motion-related tasks, primarily used to assess tremor and bradykinesia (see Supple­
+mentary Table 1 for further information). These were: (i) a hand rotation-task, where participants were asked to 
+keep their arms straight, parallel to the ground, and rotate their hand (bradykinesia was then assessed based on 
+the speed of rotation); (ii) standing with arms extended parallel to the ground (hand in pronation), primarily to 
+assess postural tremor; (iii) standing with arms at rest, hands down and relaxed, to assess rest tremor; (iv) sitting 
+with arms at rest, hands resting on their lap with palms facing up, to assess rest tremor; and (v) a finger-to-nose 
+action, where participants moved their index finger (of the hand without the Apple watch) from rest at the side 
+of their body to the tip of their nose, to capture rest tremor during a distracting activity. Voice/audio data were 
+recorded via the iPhone’s built-in microphone through the study app. For the long ‘Ahh’ assessment, participants 
+were instructed to pronounce and sustain the syllable ‘Ahh’ for 30 s; for the short ‘Ahh’ assessment, participants 
+were instructed to briefly pronounce the syllable ‘Ahh’ seven times in succession; both tasks were designed to 
+capture phonatory dysfunction and voice-related disability.
+Data protection
+All collected data were de-identified (no personal identification information was collected on the platform), each 
+participant was assigned a unique identification number, and all devices were formatted to remove all collected 
+data at the completion of the study.
+Fig. 2  Example of the active task assessment application: (A) home screen; (B) motion-related assessment; (C) voice-related 
+assessment.
+ 
+
+--- PAGE 13 ---
+Article in Press
+Scientific Reports
+https://doi.org/10.1038/s41598-026-77808-8
+Data processing
+Pre-processing of accelerometer data was required to ensure that the raw data was ready for measure-extraction 
+to address sources of variability. This included (i) linear interpolation-based techniques used to resample data to 
+ensure a 50 Hz sampling rate (to account for any uneven sampling rates), and (ii) to account for uneven record­
+ing segments (30-s, non-overlapping), any segments without complete data were trimmed out or excluded from 
+further analysis.
+Resulting segmented data were processed further using a human activity recognition (HAR) model and tremor 
+detection algorithm. The HAR model classified each segment according to the type of activity (e.g., cycling, sit­
+ting, standing, walking, travelling on a vehicle, mixed activity, or sleep), and the tremor algorithms used Fourier 
+transformation to generate power spectrograms and a machine-learning model analysis to determine if these were 
+indicative of tremor.
+Measures extracted using passively collected data were run through heuristic quality control logics to remove 
+any possible noise in the data. Because audio recordings were collected in real-world settings, they contained 
+variable amounts of background noise; a machine-learning approach was therefore used to identify recordings 
+with minimal background noise, since classification approaches based on absolute spectral measures alone were 
+not considered suitable given the subjective and variable nature of real-world audio data. A self-organising map 
+(SOM)41,42, an artificial neural network that uses competitive (rather than back-propagation-based) learning to 
+cluster similar input patterns, was used for this purpose: recording segments were classified into three clusters 
+(e.g., silence, background noise, and the target ‘ahh’ sound for the long-’ahh’ task), and, for the long-’ahh’ task, 
+a recording was only retained for analysis if at least 80% of the segment corresponded to the target sound; an 
+analogous approach was applied to the short-’ahh’ task and to the active motion-task assessments, using the 
+same SOM-based framework to ensure a consistent quality-control approach was applied across the PD and HC 
+cohorts.
+Passive data
+Passive data processing involved categorising non‑overlapping 30‑second segments into distinct activities using 
+a licensed, proprietary machine‑learning algorithm developed by Intel to measure PD symptoms such as tremor. 
+In addition, specific physical activities were identified using a human activity recognition (HAR) model based 
+on balanced random forests combined with Hidden Markov Models43. Activity levels were categorised as sleep, 
+rest, light activity, and MVPA44. The early-morning period (03:00–08:00 am) was used as a proxy for a likely 
+OFF-medication period, rather than an objectively or prospectively confirmed OFF state; this differs from the 
+subject-perceived OFF state reported during active-task assessments, and from the objectively defined medica­
+tion-withdrawal OFF state used for in-clinic MDS-UPDRS visits (see MDS-UPDRS assessment, below). Find­
+ings of previous studies also indicate that approximately 60–65% of patients with PD experience symptomatic 
+early-morning off periods27,45.
+Once categorised, a series of hand-crafted PD outcome measures were calculated on a per-segment basis and 
+aggregated either for the whole day or during perceived OFF-medication periods. These included measures of 
+walking speed, heel strikes, gait symmetry, and the frequency and intensity of tremors. A TKEO algorithm was 
+applied to identify any sudden changes in the data (e.g., during tremor and activities such as walking). Entropy 
+in the accelerometer data, reflecting the degree of randomness or irregularity, was assessed using the Vasicek 
+method after frequency filtering based on four different (tremor-based) categories: (i) no filter; (ii) 1–3 Hz, a 
+range expected to be associated with non-tremor motion, possibly including bradykinesia; (iii) 3–7 Hz, expected 
+to cover typical PD tremor types (e.g., rest, postural/kinetic); and (iv) 7–12 Hz, expected to reflect action tremors 
+in PD. The intensity of tremors was assessed via spectral energy, calculated by adding the magnitude of discrete 
+Fourier transformed values for each tremor frequency range (i.e., 1–3 Hz [non-tremor motion/bradykinesia], 
+3–7 Hz [typical PD tremor types], and 7–12 Hz [action tremors]).
+
+--- PAGE 14 ---
+Article in Press
+Scientific Reports
+https://doi.org/10.1038/s41598-026-77808-8
+Walking speed was calculated using wavelet transformation and computed using the method described by 
+Martin et al.46. Heel strikes were detected using the PDKit algorithm47, though only segments without any asso­
+ciated tremor during gait (classified by the HAR model) were considered. Walk symmetry was quantified as 
+the difference between peak heights of the first and second peak, where the first peak represents the correlation 
+between steps and the second peak represents stride symmetry (only segments without any associated tremor 
+were considered). Lastly, the percentage of a day spent in different levels of activity was classified using the HAR 
+model and any associated tremor was identified using the tremor algorithm.
+Active task assessment data
+The assessment of bradykinesia used multiple measurements of hand rotation (i.e., the speed of rotation in mil­
+liseconds), assessed using peak and trough accelerometer data. Measures derived from the other motion-based 
+tasks were analysed using wavelet transformation (db8 Daubechies wavelet) followed by spectral energy cal­
+culations (again using Fourier transformed data) for discrete frequency ranges corresponding to different types 
+of tremor (Supplementary Table 1). In addition, the sitting with arms at rest assessment was analysed based on 
+acceleration, frequency and entropy measures using separate frequency ranges (Supplementary Table 1).
+Voice‑based measures may be affected by environmental noise and device‑handling variability, as data were 
+recorded in real‑world settings. Therefore, standard audio pre-processing to remove low quality data (including 
+bandpass filtering (50 Hz–8 kHz) and self-organising mapping, an artificial neural network algorithm, to exclude 
+recordings not suitable for analysis), measures of interest from the voice assessments were extracted using the 
+Librosa library functions. These included absolute measures (spectral data) and relative measures (e.g., MFCCs). 
+Vocal cords typically open and close 80–300 times/sec48 but in patients with PD, they may not close fully, caus­
+ing a ‘breathy’ voice; MFCC detects this through energy differences between frequency bands38. Speech patterns, 
+uniformity, and control were assessed using autocorrelation measures with the 9th and 12th coefficients, selected 
+via exploratory screening rather than a priori literature-based selection.
+Missingness of data
+There was substantial variability in the amount of data recorded across participants (Fig. 1A–B), resulting in 
+missingness at the level of (i) entire monitoring days (e.g., participants not wearing/recording), (ii) within-day 
+segments (e.g., brief gaps due to watch removal/charging or intermittent sensor dropouts), and (iii) active task 
+assessments (i.e., missed scheduled assessments). Missingness was primarily driven by differences in adherence 
+to the home-monitoring schedule, variation in the duration of recording periods, and occasional technical issues 
+(e.g., device battery depletion, lack of internet connectivity for prolonged period, and app updates occasion­
+ally requiring manual adjustments). As the missing-data mechanism was assumed to be missing not at random 
+(MNAR), no imputation was performed. To minimise the impact of incomplete recordings, accelerometer data 
+were divided into 30-s segments and subjected to quality-control, with any segments lacking complete data 
+excluded prior to feature extraction. For analyses requiring stable summary estimates, features were aggregated at 
+the day level and, where applicable, within pre-specified time windows (e.g., the early-morning period). Partici­
+pants with insufficient data within an analysis window (e.g., < 3 recorded days within 30 days of a clinical assess­
+ment) were excluded from the relevant bivariate analyses, and longitudinal models inherently accommodated 
+unequal numbers of observations per participant.
+MDS-UPDRS assessment
+All digital measures were compared with MDS-UPDRS clinical rating scale sub-scores to evaluate the valid­
+ity and relevance of the measures relating to PD symptom severity and/or disease progression. MDS-UPDRS 
+assessments were conducted during study visits at screening, baseline and at a 12- or 24-month follow-up visit; 
+
+--- PAGE 15 ---
+Article in Press
+Scientific Reports
+https://doi.org/10.1038/s41598-026-77808-8
+all assessments were conducted during OFF-medication periods, defined as 12 h without immediate-release dopa­
+minergic supplementation and 24 h without extended-release dopaminergic supplementation. No MDS-UPDRS 
+assessments were recorded on the same day as the digital measures. There were variable time gaps between the 
+MDS-UPDRS assessments and the digital measure recordings. Therefore, for the appropriate analysis (bivari­
+ate), all digital measures (mean value) recorded within 30 days of a clinical assessment for comparison were 
+considered.
+Statistical analysis of digital measures
+All data were analysed using Python 3.10 (using packages: pingouin [0.5.4], statannotations [0.6.0], scikit-learn 
+[1.1.1] and scipy [1.9.1]. Three separate analytical approaches were employed to evaluate the analytical perfor­
+mance and clinical validity of the digital measures: (i) a cross-sectional analysis to assess how well the measures 
+could differentiate patients with PD from HC; (ii) a longitudinal analysis to evaluate trends in measures over time, 
+and (iii) a bivariate analysis comparing digital measures with MDS-UPDRS data to evaluate concurrent validity 
+(the term is used loosely here, as digital measures and MDS-UPDRS assessments were not obtained on the same 
+day; see Limitations). Within these analyses it should be noted that outcomes were not adjusted for multiplicity 
+and data collection was not powered for hypothesis testing, therefore any comparative statistics should be con­
+sidered descriptive.
+Cross-sectional analyses
+Cross-sectional analyses were performed using both passive and active test data. A univariate analysis using the 
+Mann–Whitney U-test was conducted to identify measures that could distinguish patients with PD from HC (with 
+a significance level of 0.05). Standardised mean between-group differences were calculated (together with 95% 
+confidence intervals [CIs]). To further refine outcome measure selection, logistic regression was used to calculate 
+the ROC probability distribution. A multivariable analysis was then conducted to find the minimum set of mea­
+sures (of those identified during the univariate analysis) that could distinguish patients with PD from HC. The 
+multivariate analysis used an XGBoost model, with feature importance evaluated using a K-fold cross-validation 
+approach; all data from a given subject were assigned to a single fold (no participant contributed data to more 
+than one fold: a modified leave-one-subject-out strategy), and each fold’s model was trained from scratch (ran­
+dom initialisation), with no information carried over from prior folds. To ensure robustness, multiple runs were 
+performed, and features were ranked based on the average importance taken across folds and runs. The minimum 
+set of features was then selected using Sequential Backward Selection based on this ranking. Separately, appar­
+ent (in-sample) AUC-ROC was computed for each measure using an independent single-feature logistic regres­
+sion fit and evaluated on the full dataset, distinct from the XGBoost-based multivariate analysis; these estimates 
+reflect in-sample discrimination rather than externally validated performance.
+Longitudinal analyses
+Longitudinal trends were assessed using two complementary approaches. First, an individual linear regression 
+was fitted separately for each participant, with the digital outcome measure as the dependent variable and record­
+ing day (day 1 = the participant’s first recorded day) as the predictor. The resulting per-participant slopes were 
+then compared between the PD and HC groups using the Mann–Whitney U-test (significance level 0.05); slopes 
+were unweighted — i.e., no weighting was applied for the number of days of data contributed by each participant 
+— by the number of days of data contributed by each participant, so that participants with disproportionately 
+more recorded days would not dominate the comparison, though this means the differing precision with which 
+each participant’s slope was estimated was not itself accounted for. Second, a mixed-effects model was fitted sep­
+arately within each cohort (PD, HC), with the digital outcome measure value as the dependent variable, recording 
+
+--- PAGE 16 ---
+Article in Press
+Scientific Reports
+https://doi.org/10.1038/s41598-026-77808-8
+day as a fixed-effect predictor, and participant included as a random effect; participant-specific random slopes 
+for the linear and quadratic time terms were also included, alongside a random intercept, allowing individual 
+trajectories to vary in level, rate, and curvature of change over time. Participants contributing fewer than five 
+recorded timepoints were excluded from this analysis. This model was used to test whether the fixed-effect time 
+coefficient was significant within each cohort (i.e., whether that cohort showed a significant trend over time); no 
+formal statistical comparison was made between the PD and HC cohort-specific coefficients, and between-group 
+comparison of longitudinal trend relied on the Mann–Whitney comparison of individual slopes described above.
+Bivariate analyses
+Mean values for digital outcome measures were compared against the most relevant MDS-UPDRS sub-scores 
+(e.g., for daily tremor frequency this would be MDS-UPDRS question 2.10 [impact of tremor on daily activi­
+ties] and for rest tremor also questions 3.17 and 3.18 [rest tremor amplitude and rest tremor constancy], where a 
+score of 0 would indicate no recollection or evidence of tremor from examination) to assess concurrent validity 
+of the measures. For comparisons with baseline MDS-UPDRS, the first 30 days of recorded data were used to 
+avoid bias due to differences (in time) between clinic visits and data recorded in a home setting. Similarly, for 
+comparisons with follow-up MDS-UPDRS, the last 30 days of recorded data were used. Participants with miss­
+ing MDS-UPDRS data or < 3 days of recorded data at baseline or follow-up were excluded from the analysis. 
+Normality data distribution testing on early datasets indicated a non-normal distribution, therefore, only non-
+parametric statistical comparisons were performed for each digital outcome measure: (i) Spearman’s correlation 
+with MDS-UPDRS sub-score; (ii) Mann–Whitney U-test for measures with an MDS-UPDRS sub-score of 0; 
+and (iii) Spearman’s correlation using change from baseline data (at follow-up; digital outcomes versus MDS-
+UPDRS sub-scores). Correlations > 0.75 were defined as ‘good-to-excellent’, 0.50–0.75 as ‘moderate-to-good’, 
+0.25–0.49 as ‘fair’, and < 0.25 as ‘no correlation’49.
+Subgroup analyses
+Because of the potential confounding effect of changes in PD medications reported at follow-up, a subgroup 
+analysis for all longitudinal outcomes (analysed using linear regression) was performed stratifying patients with 
+PD by their annual change from baseline in PD medication (either a ≥ 15% or a < 15% change in their L-Dopa 
+equivalent daily dose).
+Supplementary Information  The online version contains supplementary material available at https://doi.org/10.1038/
+s41598-026-77808-8.
+Acknowledgements  The authors would like to thank Bobby Pappachan and Shraddha Dumawat for their contributions to 
+data analysis. The authors would also like to thank all study participants and carers for their time and generous contribution 
+to the study. Editorial support (in the form of writing assistance, including development of the initial draft based on author 
+direction, assembling tables and figures, collating authors’ comments, draft revisions based on author feedback, grammatical 
+editing, and referencing) was provided by Philip Chapman of Fishawack Indicia Ltd, part of Avalere Health, and was funded 
+by GSK.
+Author contributions  SC was involved in study design, data analysis and interpretation. LB and SR were involved in 
+study design, study conceptualization, project administration, investigation, data curation, visualization, data analysis and 
+interpretation. LGG was involved in study design, measurement concept and technology selection, supervision and project 
+administration. DvW was involved in data interpretation. PZ was involved in the acquisition, analysis and interpretation of 
+data. NB was involved in study design and data interpretation. ADR was involved in the conceptualization of the study, fund­
+ing acquisition, supervision, and project administration. SW was involved in study design and data interpretation. VH was 
+involved in study design, data analysis (including coordination and data management), and data interpretation. All authors 
+meet criteria for authorship as recommended by the International Committee of Medical Journal Editors, take responsibility 
+for the integrity of the work, contributed to the writing and reviewing of the manuscript, and have given final approval for the 
+version to be published. All authors had full access to the data in this study and take complete responsibility for the integrity 
+
+--- PAGE 17 ---
+Article in Press
+Scientific Reports
+https://doi.org/10.1038/s41598-026-77808-8
+of the data and accuracy of the data analysis.
+Funding  This project was sponsored by King’s College London, co-sponsored by King’s College Hospital NHS Founda­
+tion Trust and was funded by GSK (Study 209396). The study was delivered through the National Institute for Health and 
+Care Research (NIHR) Maudsley Biomedical Research Centre (BRC). The views expressed are those of the author(s) and 
+not necessarily those of the sponsor, GSK, the NIHR or the Department of Health and Social Care.
+Data availability  The data that support the findings of this study (both original and processed) have been digitally notarised 
+into blockchain and are available from the corresponding author upon reasonable request.
+Declarations
+Competing interests  SC, LGG, VH, and NB are employees of GSK and own stocks/shares in GSK and Haleon. LB, SR, 
+SW and DvW have no conflicts of interest pertaining to the work. ADR was an employee of GSK at the time of the study, 
+and owns stocks/shares in GSK.
+Open Access 
+ This article is licensed under a Creative Commons Attribution 4.0 International License, which permits use, 
+sharing, adaptation, distribution and reproduction in any medium or format, as long as you give appropriate credit to the 
+original author(s) and the source, provide a link to the Creative Commons licence, and indicate if changes were made. The 
+images or other third party material in this article are included in the article’s Creative Commons licence, unless indicated 
+otherwise in a credit line to the material. If material is not included in the article’s Creative Commons licence and your 
+intended use is not permitted by statutory regulation or exceeds the permitted use, you will need to obtain permission directly 
+from the copyright holder. To view a copy of this licence, visit http://creativecommons.org/licenses/by/4.0/.
+References
+	 1.	Perlmutter, J. S. Assessment of Parkinson disease manifestations. Curr. Protoc. Neurosci. Chapter 10:Unit10 1. (2009).
+	 2.	Smith, E., Bertoni, J. & Torres-Rusotto, D. Is the UPDRS a reliable tool for detecting the worse side in Parkinson’s 
+Disease?. Neurology94(15 Supplement), 1584 (2020).
+	 3.	Broen, M. P. et al. Unraveling the Relationship between Motor Symptoms, Affective States and Contextual Factors in 
+Parkinson’s Disease: A Feasibility Study of the Experience Sampling Method. PLoS ONE11(3), e0151195 (2016).
+	 4.	Regnault, A. et al. Does the MDS-UPDRS provide the precision to assess progression in early Parkinson’s disease? 
+Learnings from the Parkinson’s progression marker initiative cohort. J. Neurol.266(8), 1927–1936 (2019).
+	 5.	Bot, B. M. et al. The mPower study, Parkinson disease mobile data collected using ResearchKit. Sci. Data.3, 160011 
+(2016).
+	 6.	Lipsmeier, F. et al. Evaluation of smartphone-based testing to generate exploratory outcome measures in a phase 1 
+Parkinson’s disease clinical trial. Mov. Disord.33(8), 1287–1297 (2018).
+	 7.	Lipsmeier, F. et al. Reliability and validity of the Roche PD mobile application for remote monitoring of early Parkinson’s 
+disease. Sci. Rep.12(1), 12081 (2022).
+	 8.	Espay, A. J. et al. Technology in Parkinson’s disease: Challenges and opportunities. Mov. Disord.31(9), 1272–1282 
+(2016).
+	 9.	Rabano-Suarez, P., Del Campo, N., Benatru, I., Moreau, C., Desjardins, C., Sanchez-Ferro, A., Fabbri, M. Digital 
+Outcomes as Biomarkers of Disease Progression in Early Parkinson’s Disease: A Systematic Review. Mov Disord. 
+(2024).
+	10.	Atri, R. et al. Deep learning for daily monitoring of Parkinson’s disease outside the clinic using wearable sensors. 
+Sensorshttps://doi.org/10.3390/s22186831 (2022).
+	11.	Adams, J. L. et al. Using a smartwatch and smartphone to assess early Parkinson’s disease in the WATCH-PD study over 
+12 months. NPJ Parkinsons Dis.10(1), 112 (2024).
+	12.	Crowe, C. et al. Wearable-Enabled Algorithms for the Estimation of Parkinson’s Symptoms Evaluated in a Continuous 
+Home Monitoring Setting Using Inertial Sensors. IEEE Trans. Neural Syst. Rehabil. Eng.32, 3828–3836 (2024).
+	13.	Reichmann, H., Klingelhoefer, L. & Bendig, J. The use of wearables for the diagnosis and treatment of Parkinson’s 
+disease. J. Neural Transm.130(6), 783–791 (2023).
+	14.	Arora, S. et al. Detecting and monitoring the symptoms of Parkinson’s disease using smartphones: A pilot study. 
+Parkinsonism Relat. Disord.21(6), 650–653 (2015).
+	15.	Antonini, A. et al. Toward objective monitoring of Parkinson’s disease motor symptoms using a wearable device: 
+Wearability and performance evaluation of PDMonitor(®). Front. Neurol.14, 1080752 (2023).
+
+--- PAGE 18 ---
+Article in Press
+Scientific Reports
+https://doi.org/10.1038/s41598-026-77808-8
+	16.	Schubert, J. J. et al. Molecular neuroimaging of Parkinson’s disease: Association of motor and non-motor symptoms with 
+synaptic density, dopaminergic and serotonergic systems. Neuroimage Rep6(2), 100337 (2026).
+	17.	Lee, Y. G., Baik, K., Park, M., Kang, S. W. & Yoon, S. H. Subtyping of Parkinson’s disease by longitudinal trajectories 
+of levodopa equivalent daily dose. J. Mov. Disord.18(4), 317–326 (2025).
+	18.	Hong, J. Y. et al. Rapid drug increase and early onset of levodopa-induced dyskinesia in Parkinson’s disease. PLoS 
+ONE15(8), e0237472 (2020).
+	19.	Barer, Y. et al. Risk for mortality in high versus low antiparkinsonian therapy dose during the first year of Parkinson’s 
+disease: A real-world study. Adv. Ther.41(8), 3419–3425 (2024).
+	20.	Mammen, J. R. et al. Understanding what aspects of Parkinson’s disease matter most to patients and families. Sci. 
+Rep.14(1), 21171 (2024).
+	21.	Powers, R., Etezadi-Amoli M, Arnold EM, Kianian S, Mance I, Gibiansky M, et al. Smartwatch inertial sensors 
+continuously monitor real-world motor fluctuations in Parkinson’s disease. Sci Transl Med. 13(579). (2021).
+	22.	Sajal, M. S. R. et al. Telemonitoring Parkinson’s disease using machine learning by combining tremor and voice analysis. 
+Brain Inform.7(1), 12 (2020).
+	23.	Kuosmanen, E. et al. Smartphone-based monitoring of Parkinson disease: Quasi-experimental study to quantify hand 
+tremor severity and medication effectiveness. JMIR Mhealth Uhealth8(11), e21543 (2020).
+	24.	Kostikis, N., Hristu-Varsakelis, D., Arnaoutoglou, M. & Kotsavasiloglou, C. Smartphone-based evaluation of parkinsonian 
+hand tremor: quantitative measurements vs clinical assessment scores. Annu Int Conf IEEE Eng Med Biol Soc.2014, 
+906–909 (2014).
+	25.	Burq, M., Rainaldi E, Ho K, Chen C, Bloem B, Evers L, et al. Virtual exam for Parkinson’s disease enables frequent and 
+reliable remote measurements of motor function. npj Digital Medicine. 5 (2022).
+	26.	Abusrair, A. H., Elsekaily, W. & Bohlega, S. Tremor in Parkinson’s disease: From pathophysiology to advanced therapies. 
+Tremor Other Hyperkinet Mov (N Y)12, 29 (2022).
+	27.	Rizos, A. et al. Characterizing motor and non-motor aspects of early-morning off periods in Parkinson’s disease: An 
+international multicenter study. Parkinsonism Relat. Disord.20(11), 1231–1235 (2014).
+	28.	Han C, Mao W, An J, Jiao L, Chan P, on behalf of the China Early Morning Off Study G. Early morning off in patients 
+with Parkinson’s disease: a Chinese nationwide study and a 7-question screening scale. Transl. Neurodegener.9(1), 29 
+(2020).
+	29.	Rusz, J. et al. Speech Biomarkers in Rapid Eye Movement Sleep Behavior Disorder and Parkinson Disease. Ann. 
+Neurol.90(1), 62–75 (2021).
+	30.	Skodda, S., Grönheit, W., Mancinelli, N. & Schlegel, U. Progression of Voice and Speech Impairment in the Course of 
+Parkinson′s Disease: A Longitudinal Study. Parkinson’s Disease.2013(1), 389195 (2013).
+	31.	Šimek, M. et al. Speech Biomarkers From Smartphone Calls Track Progression in REM Sleep Behavior Disorder and 
+Parkinson’s Disease. Ann. Neurol.99(4), 935–948 (2026).
+	32.	Vila, M. H., Perez, R., Mollinedo, I. & Cancela, J. M. Analysis of gait for disease stage in patients with Parkinson’s 
+disease. Int. J. Environ. Res. Public Healthhttps://doi.org/10.3390/ijerph18020720 (2021).
+	33.	Malek, N. et al. L-dopa responsiveness in early Parkinson’s disease is associated with the rate of motor progression. 
+Parkinsonism Relat Disord.65, 55–61 (2019).
+	34.	Pauwels, A., Phan, A. L. G., Ding, C., Phan, T. G. & Kempster, P. A. Rate of motor progression in Parkinson’s disease: a 
+systematic review and meta-analysis. Front. Neurol.15, 1452741 (2024).
+	35.	Wilson, J. et al. Gait Progression Over 6 Years in Parkinson’s Disease: Effects of Age, Medication, and Pathology. Front. 
+Aging Neurosci.12, 577435 (2020).
+	36.	Packer, E. et al. Systematic review of wearables assessing medication effect on motor function and symptoms in 
+Parkinson’s disease. NPJ Parkinsons Dis.11(1), 135 (2025).
+	37.	Bakker, J. P. et al. V3+ extends the V3 framework to ensure user-centricity and scalability of sensor-based digital health 
+technologies. NPJ Digit. Med.8(1), 51 (2025).
+	38.	Tracey, B. et al. Towards interpretable speech biomarkers: exploring MFCCs. Sci. Rep.13(1), 22787 (2023).
+	39.	Postuma, R. B. et al. MDS clinical diagnostic criteria for Parkinson’s disease. Mov. Disord.30(12), 1591–1601 (2015).
+	40.	Larsen, T. A., Calne, S. & Calne, D. B. Assessment of Parkinson’s disease. Clin. Neuropharmacol.7(2), 165–169 (1984).
+	41.	Kohonen, T. The self-organizing map. Proc. IEEE78(9), 1464–1480 (1990).
+	42.	Warlaumont, A. S., Oller, D. K., Buder, E. H., Dale, R. & Kozma, R. Data-driven automated acoustic analysis of human 
+infant vocalizations using neural network tools. J. Acoust. Soc. Am.127(4), 2563–2577 (2010).
+	43.	Willetts, M., Hollowell, S., Aslett, L., Holmes, C. & Doherty, A. Statistical machine learning of sleep and physical 
+activity phenotypes from sensor data in 96,220 UK Biobank participants. Sci. Rep.8(1), 7961 (2018).
+	44.	Walmsley, R. et al. Reallocation of time between device-measured movement behaviours and risk of incident 
+cardiovascular disease. Br. J. Sports Med.56(18), 1008–1017 (2021).
+	45.	Stocchi, F., Coletti, C., Bonassi, S., Radicati, F. G. & Vacca, L. Early-morning OFF and levodopa dose failures in patients 
+with Parkinson’s disease attending a routine clinical appointment using Time-to-ON Questionnaire. Eur. J. Neurol.26(5), 
+821–826 (2019).
+
+--- PAGE 19 ---
+Article in Press
+Scientific Reports
+https://doi.org/10.1038/s41598-026-77808-8
+	46.	Martin, E. S, V. Bajcsy R., editor Determination of a Patient’s Speed and Stride Length Minimizing Hardware 
+Requirements. 2011 International Conference on Body Sensor Networks; 23–25 May; Dallas, TX, USA. (2011).
+	47.	Stamate, C., Saez Pons, J., Weston, D. & Roussos, G. PDKit: A data science toolkit for the digital assessment of 
+Parkinson’s disease. PLoS Comput. Biol.17(3), e1008833 (2021).
+	48.	Eichhorn, J. T., Kent, R. D., Austin, D. & Vorperian, H. K. Effects of aging on vocal fundamental frequency and vowel 
+formants in men and women. J. Voice32(5), 644.e1 (2018).
+	49.	Portney, L. G. & Watkins, M. P. Foundations of Clinical Research: Applications to Practice. (Pearson/Prentice Hall, 
+2009).
+Publisher's note  Springer Nature remains neutral with regard to jurisdictional claims in published maps and institutional 
+affiliations.
+Authors and Affiliations
+Siju Chacko1 · Luis Garcia-Gancedo2 · Lucia Batzu3,4 · Silvia Rota3,4 · 
+Daniel van  Wamelen3,4 · Pavlos Zinzalias4 · Nazneen Barwick2 · Alastair D. Reith5,6 · 
+Steven Williams3 · Valentin Hamy7
+	 Valentin Hamy
+valentin.x.hamy@gsk.com
+1	
+Digital Biomarkers, GSK, Bengaluru, India
+2	
+Digital Medicine, GSK, Stevenage, UK
+3	
+Institute of Psychiatry, Psychology & Neuroscience, King’s College London, London, UK
+4	
+Parkinson’s Foundation Centre of Excellence, King’s College Hospital, London, UK
+5	
+Novel Human Genetics Research Unit, GSK, Stevenage, UK
+6	
+Breckenfield Consulting Ltd, London, UK
+7	
+Digital Biomarkers, GSK HQ, 79 New Oxford Street, London WC1A 1DG, UK

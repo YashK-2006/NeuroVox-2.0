@@ -1,0 +1,2932 @@
+
+--- PAGE 1 ---
+EDITED BY  
+Danielle Sent,  
+Jheronimus Academy of Data Science, 
+Netherlands
+REVIEWED BY  
+Ahmad Hassan,  
+COMSATS University Islamabad, Pakistan  
+Bakkialakshmi V.S.,  
+SRM University, India  
+Kalyan Chatterjee,  
+NMREC, India
+*CORRESPONDENCE  
+Tamilarasi Kathirvel Murugan  
+tamilarasi.k@vit.ac.in
+RECEIVED 19 December 2025 
+REVISED 27 January 2026 
+ACCEPTED 28 January 2026 
+PUBLISHED 27 February 2026
+CITATION 
+Ravichandran A, Kathirvel Murugan T, 
+Govindaraj L and M V (2026) Explainable 
+multimodal feature fusion networks for 
+Parkinson’s disease prediction.  
+Front. Digit. Health 8:1771281. 
+doi: 10.3389/fdgth.2026.1771281
+COPYRIGHT 
+© 2026 Ravichandran, Kathirvel 
+Murugan, Govindaraj and M. This is an 
+open-access article distributed under 
+the terms of the Creative Commons 
+Attribution License (CC BY). The use, 
+distribution or reproduction in other 
+forums is permitted, provided the 
+original author(s) and the copyright 
+owner(s) are credited and that the 
+original publication in this journal is 
+cited, in accordance with accepted 
+academic practice. No use, distribution 
+or reproduction is permitted which does 
+not comply with these terms.
+Explainable multimodal feature 
+fusion networks for Parkinson’s 
+disease prediction
+Abishek Ravichandran, Tamilarasi Kathirvel Murugan*,  
+Logeswari Govindaraj and Vishal M
+School of Computer Science and Engineering, Vellore Institute of Technology, Chennai, India
+Parkinson’s disease (PD) is a progressive neurodegenerative disorder 
+characterized by motor and non-motor impairments, where early diagnosis 
+remains challenging due to reliance on subjective clinical assessments. Recent 
+artiﬁcial intelligence (AI)-based approaches have demonstrated promise in 
+identifying subtle PD biomarkers from individual modalities such as speech, 
+gait, and handwriting; however, unimodal systems often fail to capture the 
+heterogeneity of the disease and provide limited interpretability. To address 
+these limitations, this study proposes a multimodal deep learning framework 
+that integrates handwriting, gait, and speech modalities using an early feature 
+fusion strategy for robust and interpretable PD detection. Each modality is 
+processed through a dedicated feature extraction pipeline using deep neural 
+networks, followed by static feature concatenation and classiﬁcation using an 
+XGBoost model. Model transparency is enhanced using explainable AI (XAI) 
+techniques, including SHapley Additive exPlanations (SHAP) and Gradient- 
+weighted 
+Class 
+Activation 
+Mapping 
+(Grad-CAM), 
+enabling 
+clinical 
+interpretability of modality- and feature-level contributions. Experimental 
+evaluation on benchmark datasets demonstrates that the proposed trimodal 
+fusion model achieves an accuracy of 92%, outperforming unimodal 
+handwriting (91%), gait (90%), and speech (74%) models. The fusion 
+framework attains a macro F1-score of 0.89, an area under the ROC curve 
+(AUC) of 0.95, and an average precision (AP) of 0.96, indicating strong 
+discriminative capability and robustness. Confusion matrix analysis reveals 
+balanced sensitivity (90%) and speciﬁcity (89%) across classes. Explainability 
+analysis conﬁrms that handwriting tremor patterns, gait force asymmetries, 
+and speech spectral instabilities are key contributors to PD prediction. These 
+results highlight the effectiveness of explainable multimodal AI in delivering 
+accurate, reliable, and clinically interpretable solutions for early PD detection.
+KEYWORDS
+deep learning, explainable AI, fusion models, gait analysis, handwriting recognition, 
+medical diagnosis, multimodal learning, neural networks
+1 Introduction
+Parkinson’s disease (PD) is a highly widespread neurodegenerative disorder that 
+affects millions of people globally and is characterized by motor impairments which 
+encompass tremors, rigidity, gait problems, handwriting abnormalities, and non-motor 
+symptoms comprising speech dysfunction, cognitive dysfunction, and sleep disorders. 
+Such a complex manifestation predisposes PD as a signiﬁcant clinical problem, as well 
+as a serious social and economic cost. The conventional diagnosis still depends largely 
+TYPE Original Research 
+PUBLISHED 27 February 2026 
+DOI 10.3389/fdgth.2026.1771281
+Frontiers in Digital Health
+01 
+frontiersin.org
+
+--- PAGE 2 ---
+on clinical scale and neurological examination which is mostly 
+subjective and liable to inter-observer reliability, which does not 
+adequately capture the early disease manifestation (1). To 
+address these constraints, scientists have more extensively 
+resorted to artiﬁcial intelligence (AI)-based systems that can 
+analyze digital biomarkers in speech, gait, and handwriting, and 
+provide objective and data-driven information about PD 
+detection (2).
+Lately, the deep learning breakthroughs have provided 
+amazing results in unimodal diagnostic pipelines. Detection by 
+speech has used spectral and acoustic properties and can be 99% 
+accurate in controlled data sets (3). Inertial measurement unit 
+(IMU) sensor-based (wearable) and motion dynamics-based gait 
+methods have been reported to have good predictive capability 
+distinguishing PD patients and healthy controls with accuracy 
+levels of up to 97% (4). Moreover, handwriting analysis, usually 
+centered on spiral plotting or signature patterns, has been 
+effective with convolutional neural networks with an almost 98% 
+accuracy (5). All these results point to the prospective of digital 
+biomarkers to transform the diagnostics and monitoring 
+processes of PD (6).
+In spite of these developments, unimodal methods are severely 
+ﬂawed. Speech-based systems are very susceptible to differences in 
+language, accent, background noise, and recording conditions 
+restricting their generalizability (7). The quality of sensors and 
+compliance of the subject are crucial in gait-based detection and 
+make it challenging to apply in the real world (8). Handwriting- 
+based techniques tend to be based on controlled experiments 
+and not sufﬁciently large data sets to be able to generalize stably 
+(9). These deﬁciencies pose issues of clinical scalability of 
+unimodal pipelines (10).
+The other signiﬁcant issue is the interpretability of AI models. 
+A large number of deep learning systems are trained as black 
+boxes, which make predictions without an explicit explanation 
+of how and why a decision will be made. In medical use, where 
+the interpretability of results is paramount, this is an issue (11). 
+The less convinced clinicians of the AI-driven diagnostic 
+systems can be when it comes to the validation of the reasoning 
+behind the results. Recent studies have started incorporating 
+explainability 
+mechanisms 
+such 
+as 
+SHapley 
+Additive 
+exPlanations (SHAP) and Gradient-weighted Class Activation 
+Mapping (Grad-CAM) into PD models that allow visualization 
+of inﬂuential temporal or spectral properties but are still 
+underutilized (12). Even very good models without strong 
+interpretability may not ﬁnd signiﬁcant clinical use (13).
+In an attempt to overcome the failures of the unimodal 
+systems, multimodal fusion has become an interesting solution. 
+Multimodal systems can represent the multifactorial nature of 
+PD through the integration of complementary signals provided 
+by several modalities, i.e., speech, gait, and handwriting (14). 
+This combination enables one modality to counterbalance the 
+noisy, missing, or unreliable modality. Indicatively, gait 
+irregularities when combined with handwriting aspects have 
+produced greater outcomes than either of the modalities (15). 
+Equally, fusion of speech and facial expression has proved to be 
+more diagnostic than speech-only systems (16). In spite of these 
+achievements, a majority of multimodal frameworks are not 
+adaptable and explainable and thus hard to implement in 
+clinical practice (17).
+This study is motivated by the fact that the gap between 
+experimental prototypes and clinically viable systems needs to 
+be ﬁlled. Parkinson’s disease is heterogeneous in people, 
+symptoms do not all develop and manifest in the same way, and 
+it is therefore important to develop systems which are 
+dynamically responsive to different conditions (18). To measure 
+this variability, a multimodal diagnostic model is needed that is 
+capable of incorporating different biomarkers and is resistant to 
+noise and missing values (19). Moreover, it is essential to 
+incorporate explainable AI to provide transparency and trust 
+among clinicians so that professionals could understand the 
+mechanisms behind predictions which could be tremor-induced 
+handwriting distortions, vocal anomalies, or inconsistencies in a 
+stride (16).
+The contribution of this paper is the suggestion of a deep 
+learning-based multimodal system, combining speech, gait, and 
+handwriting as features of Parkinson detection (2). In contrast to 
+conventional models, the framework uses an early feature fusion 
+system to give moving weights on modalities according to 
+reliability to guarantee resilience in noisy or incomplete 
+information conditions (3). It also includes explainable artiﬁcial 
+intelligence that includes SHAP and Grad-CAM, which can be 
+easily understood and provide both unimodal and multimodal 
+transparency, which can be more easily interpreted by clinicians (12).
+The presented system is strictly tested on benchmark datasets 
+with a wide range of modalities and is thus robust and generalizes 
+to various situations (5). The experimental ﬁndings demonstrate 
+that the framework not only performs well in terms of attaining 
+high diagnostic accuracy but also has stability in imperfect 
+conditions and is superior to unimodal and non-adaptive 
+baselines (8). The given approach will build a platform of 
+reliable, interpretable, and scalable AI-assisted healthcare 
+solutions by moving PD detection out of the research stage and 
+into clinical practice (17, 20).
+The main contribution of the paper is the creation and 
+implementation of a multimodal explainable deep learning 
+architecture that integrates three modalities, namely, speech, 
+gait, and handwriting, to ensure high and explainable detection 
+of Parkinson’s disease (PD). Moreover, explainable AI (XAI) 
+methods, such as SHAP, Grad-CAM, and Integrated Gradients 
+(IG), are applied in the structure and provide a visual and 
+quantitative explanation of the model decision, which makes the 
+predictions transparent and comprehensible to the clinician. 
+Together, such contributions will address the shortcomings of 
+existing unimodal and black-box models to an AI-based solution 
+that is reliable, scalable, interpretable, and advanced in the 
+diagnosis of PD. This article is presented in a systematic 
+manner, thereby putting the readers through the whole research 
+process. The Introduction section identiﬁes the background, 
+motivation, and problems of early PD detection. The Literature 
+survey section takes into account the current unimodal and 
+multimodal methods and reveals their inefﬁciency, proving the 
+need of more detailed, interpretable method. The Methodology 
+section elaborates on the proposed model architecture, feature 
+extraction schemes in each of the modalities, and the 
+multimodal fusion process. The Results and discussion section 
+includes the results of the experiment and measures of 
+performance and explainability of unimodal and multimodal. 
+Finally, it ends with a Conclusion and future improvements 
+Ravichandran et al.                                                                                                                                                   
+10.3389/fdgth.2026.1771281
+Frontiers in Digital Health
+02 
+frontiersin.org
+
+--- PAGE 3 ---
+section where the key ﬁndings are summarized, clinical 
+implications are outlined, and extensions such as longitudinal 
+modeling, real-world data integration, and federated learning are 
+provided as improvements in the future.
+1.1 Problem statement
+The heterogeneity of the symptoms and the use of subjective 
+clinical ratings make it challenging to diagnose PD with any 
+degree of dependability at an early stage of the condition. 
+Despite the high accuracy of unimodal AI methods based on 
+speech, gait, or handwriting, they do not tend to be generalized 
+across all populations and have no interpretability, which makes 
+them less appealing to clinical users. In addition, the majority of 
+current models are susceptible to noisy or incomplete data and 
+do not offer much information regarding their decision-making 
+process. This poses a critical gap towards the creation of a 
+robust, adaptive, and explainable multimodal framework that 
+incorporates various PD biomarkers, can withstand imperfect 
+data, and can show interpretable information that can be used 
+to make reliable clinical decisions.
+2 Literature survey
+The given paper is devoted to studying the speech signals to 
+detect PD in the early stages because abnormal alterations are 
+frequently overlooked using traditional measures. The traditional 
+methods were essentially run by hand-cut acoustic features or 
+crude models, which could not ﬁnd out all the abundance of the 
+vocal signals and were limited in diagnostics. The three 
+approaches that the authors have compared are the transfer 
+learning where pretrained models have been utilized, deep 
+feature extraction through spectrogram, and the classical model 
+of the acoustic model in the instance of the pc-GITA Spanish 
+speech data. Their ﬁndings revealed that the discriminatory 
+power of deep spectrogram features was more favorable, better 
+than a maximum of 99.7% accuracy to recognize the 
+classiﬁcation of certain vowel sounds, and the method was 
+signiﬁcantly better than the transfer learning methods and other 
+traditional methods. The ﬁndings conﬁrmed the spectrogram- 
+based characteristics as a highly effective and reliable tool that 
+can be utilized in the diagnosis of PD in speech (2).
+This contribution helped in solving the issue of the existence 
+of irrelevant and redundant features that tend to limit the 
+reliability of voice-based detection of PD. The authors have 
+proposed a combination approach to the evolutionary feature 
+selection and deep learning methods, which can be implemented 
+in a hybrid to increase robustness. On the University of 
+California, Irvine (UCI) voice dataset, they ﬁrst employed 
+adaptive gray wolf optimization (AGWO) in the process of 
+selecting the most informative predictors, followed by inputs of 
+the sparse autoencoder (AE) being the outputs of these 
+predictors, to do the deep feature representation. Finally, six 
+classiﬁers were applied to the latent features, and linear 
+discriminant analysis (LDA) gave the best results. This 
+composite pipeline was nearly accurate (95%) in contrast to 
+customary classiﬁcation techniques. In the paper, the advantages 
+of fusion between metaheuristic optimization and sparse 
+autoencoder learning with regard to the noise in medical data 
+have been successfully demonstrated (1).
+The authors of the current study explained the negative aspect 
+of utilizing single or narrow sets of features in the classiﬁcation of 
+PD using speech data that typically lacks signiﬁcant Nonlinear 
+Complexity Statistics (NCS). They solved this by devising deep 
+learning models that can reduce a set of numerous features into 
+one structure. Two convolutional neural network (CNN) 
+architectures were put forward each having a parallel-branch 
+design where sets of features were learned separately and then 
+combined. This plan was experimented on the UCI Parkinson 
+data using a leave-one-person-out (LOPO) cross-validation to 
+obtain a realistic generalization over individuals. It was noted 
+that the parallel-branch CNN was better both in terms of 
+accuracy (0.869) and F-measure (0.917) than those trained on 
+single features. The ﬁndings revealed that, as anticipated, the 
+combination of multiple vocal parameters brings about 
+considerable outcomes in regard to robustness and performance 
+on biased biomedical databases (18).
+The paper has argued that detecting PD at an early stage 
+through motion-based analysis of wearable IMU sensors is 
+probably going to be a challenging project since the symptoms 
+of early PD may only have slight similarities with those of a 
+normal aging person. The objective of the research was to 
+develop models of the neural network, which can discriminate 
+between patients with PD at an early stage and healthy 
+participants by using information about the gait dynamics. 
+A sensor was used to collect data on motion signals and was 
+trained using deep neural networks and assessed based on the 
+presence and severity of the disease. The proposed models 
+demonstrated 99.67% levels of accuracy in detecting early-stage 
+PD, a considerably high level when compared to the 
+conventional ones. The results have indicated the potential of 
+wearable technology to track in the real-life situation, in a non- 
+invasive way, and in a manner that could lead to a suspected 
+diagnosis that may contribute to adding objective and very 
+accurate information to the diagnosis procedure as well as the 
+routine examination of the care consultant The objective of the 
+research was to develop the models of the neural network, 
+which can discriminate between the patients with PD at an early 
+stage and the healthy participants by using the information 
+about the gait dynamics. A sensor was used to collect data on 
+motion signals and was trained using deep neural networks and 
+assessed based on the presence and severity of the disease. The 
+proposed models demonstrated 99.67% levels of accuracy in 
+detecting early-stage PD, a considerably high level when compared 
+to the conventional ones. The results indicate the potential of 
+wearable technology to track in real-world scenarios in a non- 
+invasive approach, which, in turn, allows suspected diagnosis to 
+provide objective and highly accurate depth to the process of 
+diagnosis and the usual evaluation of care providers (4, 21).
+The fact that the results of the daily monitoring of the PD 
+progression in the form of wearable sensors are interpretable is 
+often an issue, which causes the application of the most deep 
+learning-based models, known as black box. This issue was 
+taken into consideration in the work, and one of the CNN 
+architectures was offered to get acquainted with the continuous 
+wavelet transformation of the signals registered by a group of 
+Ravichandran et al.                                                                                                                                                   
+10.3389/fdgth.2026.1771281
+Frontiers in Digital Health
+03 
+frontiersin.org
+
+--- PAGE 4 ---
+IMUs located on various body parts. To be more transparent, the 
+authors took Grad-CAM visualization to highlight the frequency 
+channels and attendance locations that were predominant in the 
+predictions so that the rationale behind the system can be 
+comprehended by clinicians. They discovered that one waist- 
+mounted IMU could achieve a performance of about 0.993 to 
+an 
+almost 
+equivalent 
+performance 
+of 
+a 
+multi-sensor 
+implementation. This ﬁnding not only reduced the expenditure 
+and intricacy of deployment but also improved clinical reliability, 
+and thus the system was simple to decipher and use (12).
+Finger tapping is also used in PD to determine the disease and 
+also to demonstrate improvement; the conditions of assessment in 
+the case are subjective and imprecise clinical ratings. The authors 
+aimed to overcome it by introducing a computer vision pipeline, 
+where hand-pose estimation processes were employed to obtain 
+the ﬁne motor features through the kinematics of patients and 
+healthy subjects in a video. They have offered a stratiﬁed 
+classiﬁcation method to provide better accuracy to deﬁne the 
+presence and phases of advancement of the disease. The suggested 
+system was more accurate than the methods available and 
+provided a more precise and detailed examination of the severity 
+of PD. More than that, the paper also discovered remnants of 
+both the existence of linear and non-linear links between speciﬁc 
+movement patterns and the disease development; thus, the 
+clinicians are not restricted by the rating scales anymore, but the 
+creation of more accurate evaluations is possible instead (3).
+The purpose of the paper was to address two current issues in 
+the detection of speech-based PD, i.e., lack of interpretability and an 
+unbalanced dataset. The authors have proposed a novel pipeline: the 
+XRFILR, comprising the recursive feature elimination to select the 
+relevant predictors, synthetic oversampling and dataset balancing 
+by using K-Means SMOTE, and explainable AI to give a report 
+of model transparency. This system was introduced to the 
+different classiﬁers to be tested on different speech databases. The 
+results showed XRFILR to be very precise (96.46%); nonetheless, 
+they established the most signiﬁcant features of speech in 
+determining the classiﬁcation. The high reliability combined with 
+the interpretability provided the framework not only with 
+signiﬁcant predictive power but also with valuable insight into the 
+clinical decision-making and therefore increased its consistency 
+with the real-world PD screening (11).
+The paper has suggested a multimodal assessment paradigm, 
+which has integrated the handwriting specimens jointed and 
+organized clinical data because handwriting disorders were found 
+in the majority of patients with PD, yet not reﬂected in predictive 
+models. The authors came up with Parkinson’s multimodal deep 
+network (PMMD): a deep neural network that learns associations 
+between visual handwriting and clinical variables and pays 
+attention where it is required. The framework was found to 
+achieve comparable performance in the identiﬁcation of the 
+complementary nature of the two modalities by the cross-modal 
+attention. The system was always accurate at 96% that was more 
+than the unimodal approaches that made use of the handwriting 
+or clinical data. The analysis demonstrated the power of 
+multimodal fusion to enhance the diagnosis of PD and the 
+importance of attention mechanism in drawing meaningful 
+associations between the data of various types (6).
+Speech and facial movements can provide more detailed 
+information to identify Parkinson’s facial dyskinesia (PFD) and 
+have been studied separately or out of phase in most historical 
+studies, thus producing a jumbled picture. The given paper 
+proposed a synchronous fusion model according to which 
+speech is predicted by synchronized movements of lips based on 
+selective attention-based processes. Temporal inferences in vocal 
+features and facial expression were recorded, which enabled the 
+model to realize the synergy of multimodal data better. The 
+approach was contrasted with unimodal and asynchronous 
+fusion baselines and achieved an unweighted average recall 
+(UAR) = 95% 
+which 
+is 
+a 
+substantial 
+improvement 
+over 
+alternatives. The outcome conﬁrmed the fact that time 
+synchronized multimodal system can identify PD with more 
+depth and accuracy (15).
+The research problem was the gait-based measurement of PD 
+progression considering the fact that gait is among the most 
+revealing biomarkers in the disease staging. The authors reused 
+PhysioNet data and offered a multimodal system with Perceiver 
+which merged unprocessed ground reaction force data with 
+engineered gait characteristics. Unlike many of its predecessors, 
+the method did not require much hyperparameter optimization 
+and was good at performance. The accuracy of the diagnostic 
+system was 97.3%, and a high correlation coefﬁcient [0.93 with 
+Uniﬁed Parkinson’s Disease Rating Scale (UPDRS)] indicated 
+that the system could correlate predictions with clinical ratings. 
+The combination of unprocessed and processed streams of data 
+enhanced the effectiveness of both the diagnosis and progress of 
+the patient with an efﬁcient and scalable process that 
+demonstrated results in PD patients’ disease progression 
+monitoring and diagnosis with machine learning techniques (8, 22).
+The current paper explored the critical period of the PD, as the 
+time when the following mild symptoms as compromised sleep 
+cycles or smell disorders are ignored by the clinical test. This 
+issue is difﬁcult because early biomarkers are spread and 
+heterogeneous in the ﬁelds and prediction is difﬁcult using the 
+traditional single-modality systems. The authors have addressed 
+this by bringing together a myriad of biomarkers including sleep 
+data, cerebrospinal ﬂuid measurements, imaging, and olfactory 
+features into a cohort of over 500 individuals. It was then 
+compared to 12 conventional algorithms, and a deep learning 
+model was found to work signiﬁcantly better with an accuracy 
+at 96.45%. It was interesting to note that the deep model offered 
+the most predictive performance besides the most discriminative 
+biomarkers that could possibly be employed to assist in the 
+explanation of early disease processes. The study proved the 
+signiﬁcance of multimodal fusion and the deep learning 
+representation in enhancing sensitivity during early PD 
+detection phases (5, 23).
+The complexity and multidimensionality of the signs of PD 
+were also discussed in this paper where no single model could 
+be used to generalize to various manifestations of patients. The 
+authors presented a stacking ensemble model whereby support 
+vector machine (SVM), gradient boosting, and logistic regression 
+are incorporated in the new model in a complementing manner. 
+The ensemble was trained and tested on two benchmark 
+datasets, with the cross-validation procedures being very strict to 
+ensure overﬁtting is limited, and was also probability-calibrated 
+to yield the correct diagnostic conﬁdence scores. The accuracy 
+of the ensemble was 96.18 which is greater than that being 
+achieved by the base learners. Through the analysis, hybrid 
+Ravichandran et al.                                                                                                                                                   
+10.3389/fdgth.2026.1771281
+Frontiers in Digital Health
+04 
+frontiersin.org
+
+--- PAGE 5 ---
+datasets were also indicated to be better in addition to straight 
+classiﬁcation 
+accuracy, 
+more 
+dependable 
+estimations 
+of 
+probabilities, and, consequently, more practical in clinical 
+decision-making in PD detection (7).
+To improve the accuracy of the speech-based PD detection, we 
+suggested a hybrid deep neural network, PD-Net, implementing 
+the merits of different spectral features. It was explained by the 
+fact that the cues associated with PD are observed in both ﬁne- 
+grained timbral scales and in more coarse spectral energy scales, 
+but most models consider either one of these two classes of 
+features. PD-Net further used Mel-frequency cepstral coefﬁcients 
+(MFCCs) and Mel spectrograms in a CNN–long short-term 
+memory (LSTM) network and used multi-head attention to 
+estimate the strength of the channel and time step effects. The 
+system is demonstrated to be highly accurate (nearly 99%), and 
+this is greater compared to the single-feature pipelines that 
+demonstrate that the attention-based dual-spectral fusion system 
+can offer discriminatory representations of the PD-related vocal 
+changes (24).
+In this paper, the processing of MRI images was 
+reconceptualized to identify PD using graphs in addition to 
+using 
+purely 
+conventional 
+convolutional 
+networks. 
+The 
+challenge is that the neuroimaging data are not very rich and 
+larger networks are prone to overﬁtting and not good 
+generalization. To get around this, the authors removed the 
+salient points in MRI slices and tabulated these as compact 
+graphs which contained the important structural information. 
+A multi-level graph neural network (GNN) which incorporated 
+pooling and attention layers was also introduced to preserve 
+signiﬁcant topology and eliminate spurious noise with sparsity- 
+sensitive pooling and attention. This method compared to 
+conventional CNNs and traditional GNNs is said to have had a 
+superior performance and a superior generalization of small 
+training sets. The beneﬁt of the study was that it offered a 
+model architecture which is consistent with the structural priors 
+present in neuroimaging and offered a consistent and data- 
+efﬁcient way of identifying PD using neuroimaging (19).
+This systematic review considered 87 articles to evaluate the 
+current state of multimodal deep learning to diagnose PD, 
+integrating all the evidence found in the given areas: speech, gait, 
+facial 
+expression, 
+handwriting, 
+imaging, 
+and 
+physiological 
+recording. This review discovered that the multimodal systems 
+are superior to the unimodal systems as they possess distinct 
+beneﬁts as they are complementary phenotypes as far as none of 
+the modalities can have. It has also identiﬁed some of the existing 
+barriers that are being listed to make progress, including small 
+and isolated datasets, non-uniform data recording processes, no 
+elucidation of deep models, and no external validation with 
+clinical setups. The authors have proposed that further work 
+should be done to develop bigger shared benchmarks, more 
+powerful reporting frameworks, and in applying explainable AI 
+framework to reduce the gap between research prototypes and 
+clinically qualiﬁed diagnostic systems (13).
+Another well-known PD characteristic is the impairment of 
+handwriting, although most of the handwriting datasets lack any 
+signiﬁcant sample sizes, and consequently the effectiveness of 
+single deep learning models cannot be offered. This issue is 
+resolved in this paper by complementing handwriting data with 
+three distinct sources and training with a wide range of 
+architectures with different representational abilities. The 
+authors failed to present one of these networks; they took 
+intermediate-level features of such CNNs and fed them into an 
+SVM classiﬁer to show superior results. The set was able to 
+record a range of handwriting characteristics using stroke forms, 
+micro-variations which occurred in tremor and rhythms. The 
+system achieved an impressive result of 99.35% and also 
+demonstrated the effectiveness and efﬁciency of feature-level 
+fusion of heterogeneous CNNs in small samples of handwritten- 
+based PD identiﬁcation (9).
+Our proposal was a deep learning-based methodology, the 
+Multi-Variant Stacked Autoencoder (MVSAE) as a novel 
+framework aiming at the incorporation of numerous domains of 
+PD indicators instead of individual-symptom identiﬁcation. This 
+was based on the arguments that the analysis of voice, motor, 
+and 
+non-motor 
+features 
+independently 
+lacks 
+important 
+correlations among and across domains and, therefore, hinders 
+predictive validity. MVSAE modeled these attributes together and 
+found small shared representations of reduced redundancy with 
+no loss of disease-relevant variation. In a sequence of 
+experiments, the model did better than other simple classiﬁers by 
+differences up to 5–10 percentage points and showed that cross- 
+domain embeddings actually are more useful than isolated feature 
+representation of recognizing PD. The study merits are that the 
+latent PD signatures could be detected using holistic, integrative 
+representation learning and appear to be more representative of 
+the heterogeneity of this complicated disease (14).
+This contribution coined the new deﬁnition of stroke 
+segmentation as a physiologically signiﬁcant segmentation strategy 
+that enables positioning the new PD detection roadmap on the 
+scene. The system could model strokes based on the beta-elliptical 
+technique of breaking down handwriting into perceptually 
+signiﬁcant units and was followed by the fuzzy perceptual 
+detector which could extract features that were resistant to tremor 
+noise and intra-writer variation. It was then fed with the 
+characteristics of these features into a bidirectional long short- 
+term memory (BLSTM) network to take into account temporal 
+relationships between the individual strokes. The PaHaW 
+handwriting corpus was experimented upon, and the system 
+performed much better than the current handwriting-based PD 
+classiﬁers. The combination of physiologically plausible stroke 
+segmentation and sequence modeling actually improved the 
+accuracy and provided a feasible form of passive screening using a 
+tablet, either in a clinical or home-based environment (10).
+This article was a resolution to the issue of tuning the long 
+short-term memory (LSTM) networks by applying them to the 
+gait time-series information, and these are sensitive to the 
+hyperparameters. The authors suggested a variant of the particle 
+swarm optimization process modiﬁed to run a hyperparameter 
+search algorithm automatically and applied it to PhysioNet gait 
+data sets. The optimized LSTM was 89.92% accurate and higher 
+than the unoptimized models and other optimization strategies. 
+To improve the transparency of the study, SHapley Additive 
+exPlanation (SHAP) analysis was employed to understand the 
+most signiﬁcant temporal gait features in prediction, and it was 
+possible to see the physiological rationale of the model decisions. 
+The study demonstrated that principled optimization with post 
+hoc explainability can obtain an effective and interpretable 
+differentiation system of gait-based PD detection (16).
+Ravichandran et al.                                                                                                                                                   
+10.3389/fdgth.2026.1771281
+Frontiers in Digital Health
+05 
+frontiersin.org
+
+--- PAGE 6 ---
+The paper (25) proposed a non-invasive PD prediction 
+method leveraging voice inputs, demonstrating that speech- 
+based biomarkers can effectively predict disease progression. 
+This approach complements multi-omics and clinical data- 
+driven strategies, highlighting the value of integrating diverse 
+data sources for early and accurate PD risk assessment.
+In the Parkinson’s Progression Markers Initiative (PPMI), 12 
+datasets of single and multimodal ML pipelines were compared 
+on PD analysis. They also investigated different kinds of 
+classiﬁers besides feature selection methods so as to examine the 
+impact of the source of data on them. To a surprise, the results 
+proved that not all simple, deep, or complex models are effective 
+as in scenarios when there is good quality data and features are 
+correctly performed, a simple linear SVM will get the perfect 
+accuracy. However, with higher heterogeneity of the data, 
+multimodal 
+fusion 
+was more resistant 
+and 
+capable 
+of 
+generalizing across a broader range of patients. There were also 
+compressive feature attribution with predictors in the motor, 
+olfactory, cognitive, and sleep domains. This cumulative ﬁnding 
+suggested that both simpliﬁcation and multimodal fusion might 
+be applicable in the detection of PD: The linear models might 
+be sufﬁcient under the conditions of high quality of the data, 
+but multimodal fusion might be helpful under the conditions of 
+higher variability levels.
+Current PD detection systems are based mostly on unimodal 
+methods of detecting speech, gait, or handwriting as an 
+independent 
+entity, 
+which 
+restricts 
+their 
+resilience, 
+generalizability, and clinical reliability. The speech-based models 
+are also inﬂuenced by language, accent, and noise differences, 
+gait-based models are inﬂuenced by sensor quality and user 
+compliance, and handwritten-based models are sensitive to 
+controlled environments and large datasets. In addition, a 
+majority of deep learning models deployed in these studies are 
+black boxes and thus provide limited insight or comprehension 
+of the manner in which they arrive at a decision and therefore 
+are not easily trusted and utilized by clinicians. These unimodal 
+approaches also cannot capture the heterogeneity of the PD 
+symptoms and cannot handle noisy or incomplete data. The 
+proposed 
+multimodal 
+explainable 
+model 
+addresses 
+these 
+weaknesses by incorporating complementary biomarkers of 
+speech, gait, and handwriting of feature fusion which is resistant 
+to data ﬂaws and cross-domain interaction. Besides that, 
+explainable AI (SHAP, Grad-CAM, and Integrated Gradients) is 
+also 
+embedded 
+and 
+offers 
+transparent, 
+physiologically 
+interpretable explanations of predictions made by a model, 
+allowing clinicians to know which features affect a diagnosis. It 
+leads to a single, strong, and interpretable system of PD 
+detection that is more accurate and bridges the gap between the 
+experimental research on AI and its use in practice.
+While previous studies have applied unimodal approaches for 
+PD detection using speech, handwriting, or gait separately, they 
+often 
+do 
+not 
+integrate 
+heterogeneous 
+modalities 
+for 
+comprehensive assessment. Similarly, multimodal frameworks 
+reported in focus on feature-level fusion but lack explainability 
+or prospective validation. In contrast, the proposed framework 
+combines three complementary modalities (speech, handwriting, 
+gait) with a uniﬁed deep feature extraction and explainable AI 
+pipeline, providing improved interpretability and decision 
+support capabilities. This positions our work as a novel 
+contribution bridging multimodal integration with clinical 
+applicability, beyond the scope of prior studies. Table 1
+summarizes the key attributes of relevant studies on PD 
+detection, 
+highlighting 
+the 
+modalities 
+used, 
+classiﬁcation 
+strategies, and explainability techniques.
+3 Methodology
+The suggested methodology combines three complementary 
+modalities, such as gait, voice, and handwriting, into a single 
+multimodal diagnostic tool for PD. Individual modalities receive 
+their own specialized feature extraction pipeline: Gait signals are 
+processed using temporal convolutions with dilations and 
+autoencoding, voice data are processed using EfﬁcientNet-B0 
+with log-Mel spectrograms, and spiral handwriting images are 
+processed using ResNet-50. Such pipelines record modality- 
+dependent biomarkers including stride anomalies, phonatory 
+errors, and tremor-related anomalies. Features are normalized, 
+compressed through global average pooling, and converted into 
+small latent vectors to make them comparable across domains. 
+SHAP, Integrated Gradients, and Grad-CAM support the 
+interpretability of their prediction at the modality level and 
+allow clinical professionals to reverse engineer the way their 
+model arrives at its prediction. After unimodal extraction, the 
+feature vectors are then fused together in a combined 
+multimodal representation that includes domain-speciﬁc and 
+cross-domain information. This combination embedding is 
+propagated by XGBoost to get the resultant predictions. 
+Optimization of the model is done with the help of cross- 
+entropy loss, and interpretability is maintained through the 
+calculation of SHAP values of the fused vector. Not only does 
+this multimodal fusion outperform unimodal systems in 
+accuracy of classiﬁcation, but it also provides clinically relevant 
+and interpretable information on heterogeneous symptoms of PD.
+3.1 Gait feature extraction pipeline
+As discussed in Figure 1, the initial step of the pipeline is to 
+put the raw gait signals that are usually of different lengths and 
+magnitudes across subjects into a uniform form. All recordings 
+are broken up into temporal blocks of certain ﬁxed lengths of 
+2 s (200 samples at 100 Hz) and still maintain the temporal 
+continuity. In case one of the segments is shorter, it is zero- 
+padded to preserve the dimension. A normalization of these 
+windows is then made based on z-score scaling which rescales 
+each feature by removing the mean and dividing by the 
+standard deviation. This modiﬁcation makes sure that the 
+different sensors or trials with different absolute magnitudes do 
+not overtake the training process. This normalization formula 
+can be expressed as in Equation 1:
+Vnorm ¼ q   mean
+SD
+(1) 
+where Vnorm is the normalized value, q is the raw input value, 
+mean is the average of the windowed interval, and SD is the 
+standard deviation of the windowed interval.
+Ravichandran et al.                                                                                                                                                   
+10.3389/fdgth.2026.1771281
+Frontiers in Digital Health
+06 
+frontiersin.org
+
+--- PAGE 7 ---
+TABLE 1 Summary table of key attributes of research papers.
+Reference
+Dataset
+Methodology
+Results and discussion
+Metrics
+Application
+Strength
+Limitation
+(2)
+pc-GITA Spanish speech 
+dataset (phonations + read 
+speech)
+Compared transfer learning, deep 
+spectrogram features + ML, and classical 
+acoustic features
+Deep features outperformed 
+others; accuracy up to 99.7
+Accuracy, comparison 
+with the existing 
+literature
+Early PD detection of 
+speech
+High accuracy, 
+generalization by speech 
+tasks
+Language-speciﬁc 
+dataset limits 
+generalization
+(1)
+UCI PD voice dataset
+Adaptive gray wolf optimization for feature 
+selection + sparse autoencoder 
+representation learning
+Best LDA model achieved a top 
+of 95%
+Accuracy, cross- 
+validation performance
+Voice-based PD 
+classiﬁcation
+Combines feature 
+selection and deep 
+representation
+Single dataset; can 
+overﬁt to particular voice 
+patterns
+(18)
+UCI PD voice dataset
+CNN models with concatenated or 
+parallel-branch features
+Parallel CNN outperformed 
+Accuracy 0.869, F-measure 0.917
+Accuracy, F-measure, 
+MCC
+Multiset feature speech- 
+based PD detection
+Improved handling of 
+imbalanced data
+Moderate absolute 
+accuracy compared to 
+the latest
+(4)
+IMU gait data of PD patients 
+and controls
+Neural networks on motion data
+Early-stage detection accuracy up 
+to 99.67%
+Accuracy
+Wearable-based PD 
+detection
+Very high early-stage 
+detection accuracy
+Small sample size
+(12)
+IMU data of 100 subjects
+CNN wavelet transforms and Grad-CAM 
+pruning features
+Single waist sensor achieved 
+98.01% accuracy, AUC 0.9981
+Accuracy, AUC
+Best wearable PD 
+monitoring
+High accuracy with 
+minimal sensors
+Focus on walking only; 
+other PD signs may 
+escape
+(3)
+Videos from 90 subjects
+Hand-pose estimation + tiered classiﬁer
+Outperformed prior severity 
+classiﬁcation methods
+Accuracy, feature trend 
+analysis
+Video-based severity in 
+PD
+Detection of ﬁne-grained 
+severity change
+Depends on video 
+quality and a controlled 
+environment
+(11)
+Speech dataset
+XRFILR pipeline: RFE + LR, K-Means 
+SMOTE, explainable ML
+Accuracy 96.46%, interpretable 
+feature importances
+Accuracy
+Explainable speech-based 
+PD prediction
+Interpretable results for 
+clinicians
+Only to speech features
+(6)
+Handwriting/drawing 
+images + clinical data
+Cross-modal attention fusion deep 
+learning
+96% accuracy; outperformed 
+baselines
+Accuracy
+Multimodal PD detection
+Integrates 
+complementary 
+modalities
+Requires both data types 
+for best results
+(15)
+Video of speech, audio, and 
+lip movement
+Attention synchronized bimodal fusion
+UAR 95% with synchronous 
+fusion
+UAR
+Multimodal audio-visual 
+PD detection
+Improves over 
+unimodal/asynchronous
+Require good quality 
+synchronized data
+(8)
+PhysioNet gait dataset
+Perceiver architecture on GRF + gait 
+features
+UPDRS MAE 2.23; PD diagnosis 
+97.3% accuracy
+MAE, RMSE, CC, 
+Accuracy, AUC, 
+Sensitivity, Speciﬁcity
+Remote gait-based PD 
+diagnosis and severity 
+scoring
+High accuracy for both 
+diagnosis and severity
+Lab-collected gait may 
+differ from daily life
+(5)
+183 healthy, 401 early PD 
+(premotor features)
+Deep learning model vs. 12 ML/ensemble 
+methods
+Deep model has the highest 
+average accuracy, 96.45%
+Accuracy
+Premotor biomarker- 
+based early PD detection
+High accuracy across 
+diverse indicators
+Relatively small dataset 
+size
+(7)
+Two benchmark PD datasets
+Stacking with SVM + GB for features, LR 
+classiﬁer
+Accuracy 94.87% (AUC 90%) 
+and 96.18% (AUC 96.27%)
+Accuracy, AUC
+Improved PD diagnosis 
+from standard datasets
+Strong performance 
+across datasets
+Benchmark datasets may 
+not reﬂect real-world 
+noise
+(Continued) 
+Ravichandran et al.                                                                                                                                                   
+10.3389/fdgth.2026.1771281
+Frontiers in Digital Health
+07 
+frontiersin.org
+
+--- PAGE 8 ---
+TABLE 1 Continued
+Reference
+Dataset
+Methodology
+Results and discussion
+Metrics
+Application
+Strength
+Limitation
+(24)
+Italian vocal audio dataset
+MFCC + mel spectrogram via 
+CNN + LSTM + attention
+99% accuracy
+Accuracy
+Speech-based PD 
+detection
+Captures both spatial 
+and temporal patterns
+Single-language dataset
+(19)
+PPMI MRI slice data
+Image-to-graph construction, multi-level 
+GNN, sparsity pooling
+Outperformed CNN/GNN 
+baselines
+Accuracy
+MRI-based PD diagnosis
+Efﬁcient graph 
+construction; reduced 
+overﬁtting
+MRI preprocessing still 
+required
+(13)
+87 reviewed studies
+Survey of DL on gait, limb, speech, and 
+facial expression
+Multimodal > unimodal; gaps in 
+interpretability
+N/A
+Comprehensive review of 
+PD DL approaches
+Broad coverage across 
+modalities
+No experimental results
+(9)
+Three PD handwriting 
+datasets
+Multiple CNNs, early fusion of features, 
+SVM
+99.35% accuracy
+Accuracy
+Handwriting-based PD 
+detection
+Superior to single CNNs
+Requires extensive data 
+augmentation
+(14)
+Multi-feature PD dataset
+Four SAE variants for multi-attribute 
+learning
+10% better than MANN, GAE, 
+UMLBD
+Accuracy
+Multi-attribute PD 
+prediction
+Handles diverse PD 
+features
+Limited external 
+validation
+(10)
+PaHaW and new Arabic 
+handwriting dataset
+Beta-elliptical stroke segmentation, fuzzy 
+features, BLSTM
+Outperformed existing 
+handwriting-based PD systems
+Accuracy
+Online handwriting PD 
+detection
+Novel stroke + fuzzy 
+feature combo
+Language-speciﬁc 
+dataset
+(16)
+PhysioNet gait dataset
+LSTM optimized with modiﬁed PSO
+89.92% accuracy; SHAP for 
+feature importance
+Accuracy
+Gait-based PD diagnosis
+Metaheuristic tuning 
+improved performance
+Performance still below 
+some multimodal 
+models
+(17)
+12 PPMI datasets
+Single/multimodal ML, majority voting 
+labeling
+SVM 100% acc; ANN 91.41% 
+with selected features
+Accuracy
+Identify PD and key 
+causal factors
+Identiﬁes inﬂuential 
+features
+May overﬁt due to very 
+high accuracy
+MCC, Matthews correlation coefﬁcient; RFE, recursive feature elimination; MAE, mean absolute error; RMSE, root mean square error; GRF, ground reaction force; GB, gradient boosting; MFCC, Mel-frequency cepstral coefﬁcients; DL, deep learning; SAE, stacked 
+autoencoder; MANN, multimodal artiﬁcial neural network; GAE, graph autoencoder; UMLBD, uniﬁed multimodal learning-based diagnosis; PSO, particle swarm optimization; ANN, artiﬁcial neural network.
+Ravichandran et al.                                                                                                                                                   
+10.3389/fdgth.2026.1771281
+Frontiers in Digital Health
+08 
+frontiersin.org
+
+--- PAGE 9 ---
+This is applied to normalize the data so that its variance is 1 
+and its mean is 0, which improves the stability of training and 
+makes the features of other sensors comparable.
+The second step is to use temporal convolutions to get local 
+ﬁne 
+gait 
+dynamics. 
+Convolution 
+is 
+nothing 
+but 
+a 
+weighted average of time samples around it, which has gone 
+through a non-linear activation (ReLU). This enables the 
+network to automatically learn ﬁlters which identify stride 
+changes, tremor bursts, or asymmetries. The temporal 
+convolution at a time step is of a basic form which is 
+expressed as in Equation 2:
+ht ¼ a
+P
+k 1
+i¼0
+pi:elþi þ (bias)
+
+
+(2) 
+where pi are kernel weights, elþi are input samples within the 
+convolutional window, bias is a bias term, and a is the 
+activation function.
+Instead of using local patterns, dilated convolutions are 
+used, in which gaps are inserted between sampled inputs. 
+This increases the receptive ﬁeld (but does not raise the cost 
+of computation) to allow the network to trace longer gait 
+cycles. The convolution of the layer is dilated. l is formalized 
+as in Equation 3:
+h(l)
+t ¼ f (l) (h(l 1)
+v c , . . . , h(l 1)
+t
+)
+(3) 
+where c is the dilation factor, meaning that the ﬁlter skips every 
+c samples from the previous layer.
+By stacking layers with different dilations, the model can 
+capture both short-term stride irregularities and long-term gait 
+cycles, as deﬁned in Equation 4.
+yt ¼ h(l)
+t þ p(id)
+(4) 
+where p(id) is the residual mapping of the input.
+This mechanism ensures that the network does not lose ﬁne- 
+scale gait information while learning higher-order abstractions.
+The model generates rich temporal features for the maps after 
+several convolutional layers. These maps are, however, different in 
+length depending on the size of the window and convolution 
+parameters. Global average pooling is used to compress this 
+onto a ﬁxed-length vector that is a representation of the gait 
+segment. This is utilized to compute the average activation at 
+each time step giving a compressed embedding. The operation is 
+FIGURE 1 
+System architecture of the proposed framework.
+Ravichandran et al.                                                                                                                                                   
+10.3389/fdgth.2026.1771281
+Frontiers in Digital Health
+09 
+frontiersin.org
+
+--- PAGE 10 ---
+constituted as in Equation 5:
+f ¼ 1
+Q
+X
+Q
+t¼1
+ht
+(5) 
+where Q is the temporal length of the segment and f is the 
+resulting embedding.
+This latent vector captures dominant gait dynamics (e.g., 
+stride frequency or imbalance) in a low-dimensional space, 
+making it suitable for clustering and classiﬁcation.
+The model is trained, as an autoencoder, to make sure that 
+important information is not lost in the learned embedding. The 
+encoder is fed by inputs and transforms them into embeddings, 
+and the decoder tries to rebuild the original input signals based 
+on the embeddings. The reconstruction goal causes the 
+embeddings to capture gait features of signiﬁcance as opposed 
+to noise. This is formalized as in Equation 6:
+^mk ¼ gd(u)
+(6) 
+where gd is the decoder function, u is the latent embedding, and 
+^mk is the reconstructed signal.
+Minimizing the difference between ^mk and the true mk 
+ensures 
+that 
+embeddings 
+encode 
+physiologically 
+relevant 
+gait dynamics.
+After generating embeddings, they are clustered into groups to 
+determine natural clusters of gait patterns. The redundancy is 
+eliminated using dimensionality reduction (through PCA) after 
+which the K-means clustering is carried out.
+To estimate the best number of clusters, K, the silhouette score 
+is calculated which weighs the intra-cluster cohesion and inter- 
+cluster separation. The deﬁnition of this metric is shown in 
+Equation 7:
+s ¼
+c   d
+max(c, d)
+(7) 
+where d is the mean distance of points of the same cluster and c is 
+the mean distance between the current cluster and the other 
+nearest cluster.
+When the silhouette score is high, the clustering will be done 
+in a better way, and it helps to ﬁnd meaningful subgroups such as 
+the case of healthy gait and the case of Parkinsonian gait.
+A shallow neural network classiﬁer is trained on the 
+embeddings with pseudo-labels obtained through the process of 
+clustering to transform the unsupervised cluster assignments 
+into a predictive tool. The softmax function is the calculation of 
+the probability of classes by the classiﬁer, as shown in Equation 8:
+^ml ¼
+exp ( p  gl þ bl)
+Pl
+j¼1 exp ( p  gl þ bl)
+(8) 
+where gc and bc are classiﬁer parameters, l is the total number of 
+clusters (classes), and ^ml is the probability that input p belongs 
+to class c.
+The model is optimized by reducing the non-entropic loss 
+which penalizes variance between actual labels and probabilities. 
+This is deﬁned in Equation 9:
+L ¼   P
+C
+c¼1
+ohlog(^yc)
+(9) 
+where oh is the actual text (one-hot encoded).
+This guarantees that the classiﬁer learns decision boundaries 
+that match gait clusters and thus it can classify unseen gait 
+segments with a lot of strength.
+SHapley Additive exPlanations (SHAP) is used to provide 
+interpretability. SHAP is based on the cooperative game theory, 
+and the score of signiﬁcance to each feature is calculated by 
+measuring its marginal contribution to any feature subset. This 
+is regularized in Equation 10:
+pi ¼ P
+S#F{l}
+jAj!(jWj   jAj   1)!
+jWj!
+[w(A < {i})   w(A)]
+(10) 
+where pi is the importance of feature l, W is the full feature set, A is 
+a subset excluding feature l, and w() is the model prediction.
+As a complementary interpretability technique, Integrated 
+Gradients (IG) explains the prediction of a neural network using 
+the input features of the network by summing gradients along a 
+linear path between a baseline (e.g., zero input) and the actual 
+input. IG contrasts with SHAP, which is a combinatorial-based 
+method, and operates on a direct measure of the sensitivity of 
+outputs to the change of input values. Equation 11 deﬁnes the 
+attribution as follows:
+IGi(k) ¼ (ki   k
+0
+i) 
+Ð1
+0
+@f (k0 þ v(k   k0))
+@ki
+dv
+(11) 
+where k is the actual input, k0 is the baseline input, and v is an 
+integration parameter.
+This intrinsic accumulation builds gradients along the path 
+from input to baseline, pointing out which sensors and time 
+points were most responsible for the ultimate decision. Within 
+gait analysis, IG has been used to localize particular phases of a 
+stride cycle (such as toe-off or heel-strike) that were most 
+important for the classiﬁcation of Parkinsonian gait.
+3.2 Voice feature extraction pipeline
+In Parkinson’s disease (PD), some of the ﬁrst impairments 
+include inappropriate loudness, monotone tone, inaccurate 
+articulation, or a hoarse voice. The incorporation of raw audio 
+recordings of sustained vowel phonation into the proposed 
+system is because of these characteristics to achieve the highest 
+diagnostic capability. As discussed in Figure 1, these sound 
+signals are uniformly sampled (e.g., 16 kHz) and represent a 
+non-accented vocal prolongation (e.g., prolonged/a/sound) by 
+each subject, so that any phonatory deviations can be isolated 
+without lexical or linguistic variations.
+The one-dimensional signal x(t) is transformed to a two- 
+dimensional time–frequency representation through the short- 
+time Fourier transform (STFT) which takes the Fourier 
+Ravichandran et al.                                                                                                                                                   
+10.3389/fdgth.2026.1771281
+Frontiers in Digital Health
+10 
+frontiersin.org
+
+--- PAGE 11 ---
+transform of windowed slices of the signal. Mathematically, the 
+STFT of a signal is computed as shown in Equation 12:
+o(g, v) ¼
+X
+1
+n¼ 1
+o(l)  w(l   g)  e jwt
+(12) 
+where o(g, v)is the STFT output, o(l)is the input signal, w(l   g)is 
+the windowing function, and w is the angular frequency.
+The result is a spectrogram in complex values showing the 
+frequency content vs. time. To place a frequency scale more in 
+accord with human perception of sound, the frequency axis on 
+the spectrogram is converted using the Mel scale. The Mel- 
+frequency m corresponding to a linear frequency f (in Hz) is 
+calculated according to Equation 13:
+mel ¼ 2595  log10 1 þ
+l
+700
+
+
+(13) 
+where mel is the Mel frequency and l is the linear frequency in Hz.
+Such perceptual scaling focuses on low-frequency bands of 
+voice pathologies. The magnitude spectrogram is then squeezed 
+in the logarithmic form as shown in Equation 14:
+Elog(h, k) ¼ log(E(h, k) þ b)
+(14) 
+where Elog(h, k)represents the log-Mel spectrogram; E(h, k), 
+magnitude Mel spectrogram; and b, small constant for stability.
+The resulting log-Mel spectrogram is a suitable two- 
+dimensional input to the EfﬁcientNet-B0 architecture which is a 
+convolutional feature extractor. Instead of derived handcrafted 
+shallow convolutional kernels, EfﬁcientNet-B0 uses an optimized 
+sequence of convolutional blocks that uses depth-wise separable 
+convolutions and squeeze and excitation modules. The feature 
+maps obtained after the convolutional processing are pooled by 
+using global average pooling to obtain a compact latent 
+embedding, z. The resulting classiﬁcation output is hence 
+obtained as shown in Equation 15:
+^K ¼ d(Oa þ f )
+(15) 
+where ^Krepresents the predicted class probabilities; a, latent 
+feature vector obtained after global average pooling; O, weight 
+matrix of the classiﬁer; f, bias term; and d, softmax 
+activation function.
+To make it more robust and insensitive to local spatial 
+variations, the extracted feature maps from EfﬁcientNet-B0 are 
+aggregated with global average pooling. This function takes each 
+feature map and compresses it into one representative value 
+leading to a small latent embedding vector. z that captures the 
+general discriminative information of the input spectrogram. 
+The classiﬁcation output is then optimized by using the cross- 
+entropy loss function, which is written as in Equation 16:
+C ¼  X
+k[{PD,HC}
+hk log^hk
+(16) 
+where C represents the cross-entropy loss; hk, ground-truth label 
+for class c; and hk, predicted probability for class k.
+EfﬁcientNet-B0 uses alternating layers of convolutional and 
+pooling operations to capture information that is relevant to PD 
+into voice features. In addition, to promote the interpretability 
+of predictions, Grad-CAM is used. At a minimum, Grad-CAM 
+calculates the importance weight ak of each feature map. The 
+global average Ak of the gradients given by Equation 17:
+Ok ¼ 1
+Z
+X
+i
+X
+j
+@pl
+@Ak
+a,b
+(17) 
+where Ok represents the importance weight of feature map k; pl, 
+score for class l; Ak
+a,b, activation at location (a, b); and Z, 
+number of pixels.
+The class activation map is then computed using Equation 18:
+L ¼ ReLU
+X
+k
+olmg
+ 
+!
+(18) 
+where L represents the heatmap; ol, weights from Equation 12; mg, 
+feature map; and ReLU keeps only positive contributions. By 
+means of this approach, clinicians will be able to understand 
+predictions based on frequency divisions and time points that 
+reﬂect the presence of any abnormalities in voice.
+3.3 Handwriting feature extraction pipeline
+As discussed in Figure 1, motor disturbance in handwriting in 
+the form of tremor, micrographia, and uneven stroke patterns is 
+another 
+identiﬁed 
+symptom 
+of 
+PD. 
+To 
+capture 
+such 
+impairments, the proposed system will entail a handwriting 
+analysis pipeline that will process drawn spirals that are 
+submitted as images. The collection of these spirals is normally 
+done on a digital tablet or scanned on paper where the 
+participant is asked to trace over an Archimedean spiral. The 
+resultant images capture the neuromuscular coordination, such 
+as ﬁne motor abilities, stroke ﬂuency, and tremor strength. Raw 
+images are preprocessed by conversion to grayscale, resizing (to 
+224,224 pixels), and contrast normalization queries. Before 
+analysis, the images have been processed as follows: converted 
+to grayscale, resized (to 224,224 pixels), and contrast has 
+been normalized.
+As an ancillary geometrical landmark, the curvature, kappa, of 
+the spiral stroke can be derived to measure local tremor. In a two- 
+dimensional curve given parametrically [x(t),y(t)], the curvature is 
+computed as in Equation 19:
+h(k) ¼ w0(k)g2(k)   g0(k)w2(k)
+(w0(k)2 þ g0(k)2)
+3=2
+(19) 
+where h(k)represents the curvature; w0(k), g0(k), ﬁrst derivatives; 
+and w00(k), g00(k), second derivatives.
+The now preprocessed spiral’s image is then fed into a ResNet- 
+50-based deep convolutional neural network (CNN) that is a stack 
+of residual blocks. In every block, several layers of convolution 
+that extract spatial features are used. The convolutional layer is a 
+2D convolution layer, and outputs (i,j) activation is calculated 
+Ravichandran et al.                                                                                                                                                   
+10.3389/fdgth.2026.1771281
+Frontiers in Digital Health
+11 
+frontiersin.org
+
+--- PAGE 12 ---
+according to Equation 20:
+La,b ¼ S
+X
+q,w
+Wq,w  xiþq,jþw þ e
+ 
+!
+(20) 
+where La,brepresents the output at (a, b); xaþq,bþw, input patch; 
+Wq,w, kernel weights; e, bias term; and S, activation function.
+ResNet adds identity shortcuts: The output of a layer can be 
+combined directly with the input of the next layer in the chain, 
+as shown in Equation 21:
+r ¼ F(g, {Ai}) þ o
+(21) 
+where r represents the block output; o, input; and F(g, {Ai}), 
+residual mapping.
+This architecture alleviates the vanishing gradient issue. The 
+non-linearity in each block is due to the ReLU activation 
+function as indicated in Equation 22:
+A(d) ¼ max(0, d)
+(22) 
+where A(d)represents the ReLU activation and d represents 
+the input.
+The last convolutional image is then compressed using global 
+average pooling to give a condensed feature vector. As an input, 
+this vector is fed into the multimodal fusion and classiﬁcation 
+module. To interpret the decision process of the model, we use 
+Grad-CAM on the ﬁnal convolutional layer. Grad-CAM 
+interprets the classiﬁcation score by calculating the gradient of 
+the class label yc relative to feature maps Ak to identify the 
+signiﬁcance weight of each map, as mentioned in Equation 17. 
+The resultant heatmap is a weighted summation of feature 
+maps, as indicated in Equation 18. When used on spiral 
+drawings, Grad-CAM can localize motor abnormalities found in 
+stroke with sharp curvature changes or vibration.
+3.4 Multimodal feature fusion without 
+subject-level overlap
+The handwriting, gait, and speech datasets used in this study 
+originate from independent sources and do not contain subject- 
+level correspondence. Consequently, direct subject-wise fusion is 
+not feasible. To address this, multimodal fusion is performed at 
+the feature-distribution level. For each modality, deep feature 
+representations are independently extracted and grouped 
+according to diagnostic labels (PD or healthy control). Within 
+each class, normalized statistical descriptors are computed to 
+represent modality-speciﬁc feature distributions. These class- 
+consistent representations are then concatenated to form 
+trimodal feature vectors, which are used as inputs for XGBoost- 
+based classiﬁcation.
+This fusion strategy ensures label consistency across modalities 
+while enabling effective multimodal learning without requiring 
+subject-level alignment.
+3.5 Multimodal fusion and classiﬁcation 
+pipeline
+Although unimodal analysis gives good insights into 
+individual domains of symptoms in PD, they do not give the 
+complete picture of the heterogeneity of Parkinson’s disease. To 
+counter this, our system uses a multimodal fusion architecture 
+to combine the voice, handwriting, and gait information. As 
+discussed in Figure 1, a deep learning model that has been 
+trained on feature vectors speciﬁc to each modality (voice, hand, 
+gait) produces feature vectors vvoice, vhand, and vgait separately. 
+All these are joined together in one single vector as presented in 
+Equation 23:
+vfused ¼ [vvoice k vhand k vgait]
+(23) 
+where vfusedrepresents fused feature vector; vvoice, voice features; 
+vhand, handwriting features; vgait, gait features; k, concatenation.
+This approach allows the model to be cross-modal learning. 
+The fused vector is next forwarded to extreme gradient boosting 
+(XGBoost).
+XGBoost is an additive booster. At iteration t, the forecast is 
+added to all trees, as in Equation 24:
+g(f) ¼
+X
+f
+u¼1
+du(l)
+(24) 
+where g(f )represents prediction at iteration f and du(l)represents 
+weak learner (tree) at iteration u.
+The full regularized objective function is given in Equations 25
+and 26:
+T ¼
+X
+n
+i¼1
+E(hi, ^hi) þ
+X
+t
+k¼1
+R(Su)
+(25) 
+V(f) ¼ oM þ 1
+2 b k g k2
+(26) 
+where T is the objective; E, loss; hi, true label; ^hi, prediction; R(S), 
+regularization term; o, complexity parameter; M, number of leaves; 
+b, regularization strength; and g, leaf weights.
+The preponderance of the 10 alternatives in the three models, 
+which can be calculated by averaging class probabilities (soft 
+voting) as in Equation 27, is as follows:
+PC ¼ 1
+3
+X
+3
+m¼1
+P(m)
+(27) 
+where PCis the ﬁnal probability for class c and P(b)is the probability 
+from model b.
+The transparency is guaranteed by hiding SHapley Additive 
+exPlanations (SHAP). To explain each prediction, it is necessary 
+that SHAP values be assigned to each feature, as the attribution 
+score using the Shapley values formula, mentioned in Equation 10.
+The detailed training and evaluation process of the framework 
+is further explained using the structured pseudocode, which 
+explains data loading, encoder building, multimodal fusion, 
+classiﬁer training, validation, and explanation. Together, the 
+Ravichandran et al.                                                                                                                                                   
+10.3389/fdgth.2026.1771281
+Frontiers in Digital Health
+12 
+frontiersin.org
+
+--- PAGE 13 ---
+architectural design (Figure 1), representation of the ﬂow 
+(Figure 2), and description of the pseudocode convey the 
+methodology in detail for robust and interpretable prediction of 
+Parkinson’s disease in the three modalities of speech, gait, 
+and handwriting.
+3.6 Pseudocode
+The algorithm is based on two algorithms. (Unimodal) 
+Algorithm 1 trains separate models of the three modalities: 
+speech, gait, and handwriting; each modality is preprocessed 
+(spectrograms, sliding windows, or images), encoded with 
+EfﬁcientNet-B0/AE + multilayer 
+perceptron 
+(MLP)/ResNet50, 
+and optimized with cross-entropy loss. (Trimodal) Algorithms 2
+fuses the embeddings of those three modalities (using PCA in 
+the speech case and SMOTE in the balance case) and 
+concatenates them into a common feature.
+Algorithm 1  Unimodal feature learning and classiﬁcation.
+Input:
+D={Dsp, Dga, Dhw} // Speech, Gait, Handwriting datasets
+Y // Class labels
+E // Number of training epochs
+Output:
+Msp, Mga, Mhw  
+// Trained unimodal models
+Zsp, Zga, Zhw  
+// Learned feature embeddings
+Steps:
+1: Begin
+2:  
+for each modality m ∈ {Speech, Gait, Handwriting} do
+Data Preprocessing
+3:   
+if m == Speech then
+4:    
+Xm← GenerateSpectrogram(Dsp)
+5:   
+else if m == Gait then
+6:   
+Xm ← ZScore_Normalize(SlidingWindow(Dga))
+7:  
+else if m == Handwriting then
+8:   
+Xm ← Normalize(Resize(Dhw))
+9:  
+end if
+Model Deﬁnition
+10:  
+if m == Speech then
+11:   
+Mm← EfﬁcientNet-B0
+12:  
+else if m == Gait then
+13:   
+Mm← TCN-AutoEncoder+MLP
+14:  
+else if m == Handwriting then
+15:    
+Mm← ResNet-50
+16:  
+end if
+Model Training
+17:  
+for epoch=1 to E do
+18:     
+Y pred ← Mm (Xm)
+19:     
+Loss ← CrossEntropy(Y, Y pred)
+20:     
+UpdateWeights(Mm, Loss)
+21:  
+end for
+Feature Embedding Extraction
+22: Zm← ExtractEmbedding(Mm, Xm)
+23:  
+Save(Zm)
+Performance Evaluation
+24: Accuracym← ← ComputeAccuracy(Y, Y pred)
+25:   
+F1m← ComputeF1Score(Y, Y pred)
+26:   
+Lossm← ComputeValidationLoss(Mm)
+Explainability
+27: if m ∈ {Speech, Handwriting} then
+28:   
+Explainabilitym ← GradCAM(Mm, Xm)
+29:  
+else if m == Gait then
+30: Explainabilitym ← SHAP+IntegratedGradients(Mm, Xm)
+31:  
+end if
+32:  
+end for
+33: End
+Algorithm 2  Trimodal fusion with XGBoost and explainability.
+Input:
+Zsppca, Zga, Zhw   
+// Unimodal embeddings - Speech PCA, 
+Gait, Handwriting
+Y        
+// Class labels
+SplitRatio=0.6   
+// Train–test split
+Output:
+Mxgb      
+// Trained XGBoost fusion model
+Metrics={Accuracy, F1, AUC}
+ExplainabilityMaps
+Steps:
+1: Begin
+2: Load and Align Embeddings
+3: ZSP ← Load(Zsppca)
+4: Zga ← Load(Zga)
+5: Zhw← Load(Zhw)
+6: ZSP, Zga, ZhwY} ← AlignSubjects(ZSP, Zga, Zhw, Y)
+Feature Fusion and Pre-processing
+7:  
+Z fused ← Concatenate(ZSP, Zga, Zhw, )
+8:  
+{ Ztrain, Ztest, Ytrain, Ytest } ← Train-Test-Split(Z fused, Y, 
+SplitRatio)
+9:  
+Ztrain ← Standardize(Ztrain)
+10:  
+Ztest← ApplySameScaling(Ztest)
+11:   
+{Ztrain bal, Ytrain bal} ← SMOTE(Ztrain, Ytrain)
+Model Training and Evaluation
+12: Mxgb ← TrainXGBoost(Ztrain bal, Ytrain bal)
+13: Y pred ← Predict(Mxgb, Ztest)
+14: Accuracy ← ComputeAccuracy(Ytest, Y pred)
+15: F1 ← ComputeF1Score(Ytest, Y pred)
+16: AUC ← ComputeAUC(Ytest, Y pred)
+17: SaveModel(Mxgb)
+Explainability Analysis
+18: SHAP_values ← SHAP(Mxgb, Ztest)
+19: ModalityImportance ←
+AggregateByModality(SHAP_values)
+Visualization
+20: PlotLearningCurves(Mxgb )
+21: Visualize(Z fused, method=PCA)
+22: Visualize(Z fused, method=tSNE)
+23: Visualize(Z fused, method=UMAP)
+24: End
+The interaction between the proposed system components is 
+integrated into the total execution ﬂow. As depicted in Figure 2, 
+the framework sequentially goes through the acquisition of data 
+from multiple modalities, extraction of features from the 
+Ravichandran et al.                                                                                                                                                   
+10.3389/fdgth.2026.1771281
+Frontiers in Digital Health
+13 
+frontiersin.org
+
+--- PAGE 14 ---
+individual modalities by specialized deep learning pipelines, 
+multimodal fusion, and classiﬁcation to PD or healthy control. 
+This end-to-end loop is augmented with explainability modules 
+that give modality-speciﬁc and fusion-level insights that help in 
+improving clinical explainability. Together with the workﬂow 
+representation (Figure 2) and the description of the structured 
+pseudocode 
+necessary 
+for 
+the 
+overall 
+methodology, 
+the 
+architectural design (Figure 1) fully outlines our methodology 
+for robust and explainable PD detection across speech, gait, and 
+handwriting modalities.
+3.7 Model evaluation protocol
+To further ensure generalization and reduce dependency on a 
+single train–test split, a ﬁvefold stratiﬁed cross-validation strategy 
+was employed for all unimodal and multimodal models. In each 
+fold, class distributions were preserved to avoid bias. The 
+reported performance metrics represent the mean and standard 
+deviation across folds. The trimodal fusion model consistently 
+achieved high accuracy with low variance across folds, indicating 
+strong generalization and resistance to overﬁtting.
+3.8 Fusion strategy and classiﬁer choice
+In this study, we employed early feature fusion followed by an 
+XGBoost 
+classiﬁer 
+for 
+PD 
+detection 
+from 
+multimodal 
+handwriting, gait, and speech features. Early fusion was chosen 
+to allow the model to learn joint representations across all 
+modalities simultaneously, thereby capturing complementary 
+interactions between heterogeneous features such as handwriting 
+images, gait time-series, and speech acoustic signals. Our 
+ablation studies indicated that early fusion outperformed late 
+fusion or hybrid strategies in terms of classiﬁcation accuracy 
+and macro F1-score, highlighting its effectiveness in leveraging 
+cross-modal correlations. The XGBoost classiﬁer was selected 
+due to its robustness and ability to handle tabular heterogeneous 
+features efﬁciently, especially with limited sample sizes typical in 
+biomedical datasets. XGBoost provides fast training, strong 
+generalization, and inherent feature importance analysis, which 
+complements the explainable AI (SHAP) approach employed in 
+this work. We note that, in the current implementation, the 
+fusion mechanism involves static concatenation of features; no 
+dynamic weighting or gating is applied.
+4 Results and discussions
+The study envisions that the proposed multimodal PD 
+detector framework would yield several important results. The 
+system 
+that 
+combines 
+handwriting, 
+gait, 
+and 
+speech 
+modalities using an early feature fusion scheme is anticipated 
+to exhibit greater diagnostic accuracy than unimodal systems. 
+This is especially expected when one of the modalities (e.g., 
+speech recordings in noisy conditions or partial handwriting 
+examples) is impaired. It is ensured that the framework 
+dynamically puts weights on more trustworthy modalities so 
+that it achieves strong predictions even when the data are 
+not perfect.
+The research will also anticipate carrying out comparative 
+studies to demonstrate that the multimodal approach performs 
+signiﬁcantly better than the unimodal and non-adaptive 
+baselines. Moreover, the XAI solutions, including SHAP and 
+Grad-CAM, should make it possible to obtain solutions related 
+to the decision-making of the model, enabling clinicians to trace 
+FIGURE 2 
+Workﬂow of the proposed model.
+Ravichandran et al.                                                                                                                                                   
+10.3389/fdgth.2026.1771281
+Frontiers in Digital Health
+14 
+frontiersin.org
+
+--- PAGE 15 ---
+predictions to a particular gait pattern, handwriting tremors, or 
+spectral speech patterns.
+4.1 Dataset description and experimental 
+setup
+This study utilizes three publicly available benchmark 
+datasets corresponding to handwriting, speech, and gait 
+modalities for PD analysis. These datasets are modality- 
+speciﬁc and independently collected, with no subject-level 
+overlap across modalities, reﬂecting realistic clinical scenarios 
+where complete multimodal data from the same subject may 
+not always be available.
+Handwriting dataset: Handwriting data were obtained from 
+the Handwritten PD Spiral Dataset available on Kaggle. The 
+dataset consists of 3,264 spiral drawing samples acquired 
+from PD patients and healthy control subjects. Participants 
+were instructed to trace Archimedean spiral patterns using 
+digitized input, capturing ﬁne motor impairments such as 
+tremor, micrographia, and irregular stroke patterns. These 
+spiral drawings serve as established biomarkers for assessing 
+neuromuscular degradation associated with PD.
+4.1.1 Speech dataset
+Speech data were sourced from the MDVR-KCL PD Voice 
+Dataset, publicly available on Kaggle. The dataset contains 
+recordings from approximately 73 subjects, including both PD 
+patients and healthy controls, with multiple sustained vowel 
+phonation recordings per subject. All recordings were 
+collected under controlled acoustic conditions to minimize 
+environmental noise. Extracted features include acoustic and 
+spectral 
+characteristics 
+such 
+as 
+jitter, 
+shimmer, 
+pitch 
+variability, and Mel-frequency cepstral coefﬁcients (MFCCs), 
+which are known indicators of dysarthria and phonatory 
+instability in PD.
+4.1.2 Gait dataset
+Gait data were obtained from the Gait in PD Database 
+(GAITPDB v1.0.0) hosted on PhysioNet. This dataset includes 
+gait recordings from approximately 168 subjects across multiple 
+walking trials, captured using force-sensitive resistors embedded 
+in footwear. The dataset provides vertical ground reaction force 
+(VGRF) signals and associated temporal gait parameters, enabling 
+analysis of stride irregularities, gait asymmetry, freezing episodes, 
+and postural instability characteristic of Parkinsonian gait.
+4.2 Experimental protocol and validation 
+strategy
+For all unimodal experiments, a subject-wise data splitting 
+strategy was employed to prevent information leakage between 
+training and evaluation sets. Speciﬁcally, 70% of the subjects 
+were used for training, 15% for validation, and 15% for testing. 
+Data were partitioned using a ﬁvefold stratiﬁed cross-validation 
+scheme, ensuring balanced representation of PD and healthy 
+control subjects in each fold. Model performance metrics were 
+reported as the average across all folds, providing a robust and 
+unbiased evaluation. In the multimodal experiments, feature 
+embeddings extracted independently from each modality were 
+aligned at the feature level. Since datasets were modality-speciﬁc 
+with no shared subjects, multimodal fusion was performed using 
+concatenated latent representations rather than subject-level 
+pairing. The same cross-validation protocol was consistently 
+applied to unimodal and trimodal models to ensure fair 
+comparison. A consolidated summary of dataset characteristics, 
+including dataset size, feature types, acquisition conditions, and 
+clinical relevance, is provided in Table 2.
+4.3 Discussions on ﬁndings
+The handwriting-based ResNet50 model confusion matrix in 
+Figure 3 demonstrates an outstanding performance of the model 
+TABLE 2 Description of datasets used for Parkinson’s disease analysis.
+Modality
+Dataset 
+name
+Source
+Subjects/ 
+samples
+Class 
+distribution
+Data type 
+and features
+Acquisition 
+conditions
+Clinical 
+relevance to PD
+Gait
+GAITPDB v1.0.0
+PhysioNet
+∼168 subjects, 
+multiple walking 
+trials
+PD and healthy 
+controls (balanced 
+across trials)
+Vertical ground 
+reaction force 
+(VGRF) signals, 
+temporal gait 
+parameters
+Force-sensitive resistors 
+embedded in footwear 
+during controlled 
+walking tasks
+Detects gait 
+asymmetry, stride 
+variability, freezing of 
+gait, and postural 
+instability
+Handwriting
+Handwritten 
+Parkinson’s 
+Disease Spiral 
+Dataset
+Kaggle
+3,264 spiral 
+drawing samples
+PD and healthy 
+controls
+Digitized spiral 
+drawings, stroke 
+dynamics, spatial 
+irregularities
+Digitized tablet-based 
+spiral tracing under 
+standardized conditions
+Identiﬁes tremor, 
+micrographia, and ﬁne 
+motor impairment
+Speech
+MDVR-KCL 
+Parkinson’s 
+Disease Voice 
+Dataset
+Kaggle
+∼73 subjects, 
+multiple 
+recordings per 
+subject
+PD and healthy 
+controls
+Acoustic and 
+spectral features 
+(jitter, shimmer, 
+pitch, MFCCs)
+Sustained vowel 
+phonation recorded in 
+controlled acoustic 
+environments
+Detects dysarthria, 
+reduced vocal stability, 
+and articulation 
+deﬁcits
+Ravichandran et al.                                                                                                                                                   
+10.3389/fdgth.2026.1771281
+Frontiers in Digital Health
+15 
+frontiersin.org
+
+--- PAGE 16 ---
+in the classiﬁcation of healthy individuals and patients with 
+Parkinson. Among all of the healthy samples, 1,572 samples 
+were recognized, and 60 samples were incorrectly recognized as 
+Parkinson, that is, a very high speciﬁcity. Equally, 1,394 
+Parkinson samples were correctly identiﬁed whereas 238 were 
+wrongly identiﬁed as healthy which shows high sensitivity but 
+with a marginally higher misidentiﬁcation than Healthy cases. 
+Altogether, the model is capable of measuring biomarkers that 
+are related to handwriting, including tremor-induced deviations 
+and curvature, with a high degree of accuracy, making 
+handwriting a powerful modality to detect Parkinson.
+The accuracy curve shown in Figure 4 shows a gradual 
+improvement in accuracy after 50 epochs, and both training and 
+validation accuracy is 88%–89%. The fact that the two curves 
+are very close suggests that the handwriting-based model is 
+always able to work on the unknown validation data. These 
+ﬁndings conﬁrm that the handwriting signatures including spiral 
+curve and irregularities caused by tremors are a powerful and 
+consistent 
+marker 
+in 
+detecting 
+the 
+existence 
+of 
+Parkinson’s disease.
+The loss curve demonstrated in Figure 5 shows that both 
+training and validation sets steadily decrease, and before 
+FIGURE 3 
+Confusion matrix of handwriting model.
+FIGURE 4 
+Training vs. validation accuracy of handwriting RestNet50 model.
+Ravichandran et al.                                                                                                                                                   
+10.3389/fdgth.2026.1771281
+Frontiers in Digital Health
+16 
+frontiersin.org
+
+--- PAGE 17 ---
+reaching the 0.29 level, they leveled off after approximately 40 
+epochs. The intersection between training and validation loss 
+emphasizes the fact that the model has good generalization 
+without experiencing much variance or underﬁtting. This 
+gradual transition is another conﬁrmation that the selected CNN 
+design can capture minor impairments of handwriting, whereas 
+data augmentation must have contributed to a decreased risk 
+of overﬁtting.
+The areas where the model focuses the most when predicting, 
+as shown in Figure 6, are emphasized by the spiral handwriting 
+with the Grad-CAM overlay. The heatmap outlines unusual 
+strokes and tremor-induced anomalies in following the spiral 
+line that are unique features of the ﬁne motor impairment 
+caused by Parkinson. Such a visualization ensures that the 
+model is also paying attention to clinically signiﬁcant 
+handwriting properties, which validates not only the reliability 
+of the learnt features but also the readability of the 
+detection structure.
+The speech training loss plot presented in Figure 7 indicates a 
+deﬁnite downward slope over 30 epochs, and it begins at 
+approximately 0.73 and decreases to about 0.55. This gradual 
+reduction indicates the capability of the model to incrementally 
+FIGURE 5 
+Training vs. validation loss of handwriting RestNet50 model.
+FIGURE 6 
+GRAD-CAM for handwriting RestNet50 model.
+Ravichandran et al.                                                                                                                                                   
+10.3389/fdgth.2026.1771281
+Frontiers in Digital Health
+17 
+frontiersin.org
+
+--- PAGE 18 ---
+train its parameters and discriminative speech attributes, 
+including pitch variation, jitter, shimmering, and spectral 
+patterns. The progressive enhancement indicates that the 
+speech-based model is learning signiﬁcant vocal biomarkers 
+successfully; thus, it is an efﬁcient single-modality component 
+which can be used to detect Parkinson’s disease.
+The gait data feature correlation heat map illustrated in 
+Figure 8 shows that there are close relationships between various 
+temporal and force-based measurements. Stride time, stance 
+time, and swing time have high positive correlations with each 
+other 
+indicating 
+that 
+these 
+parameters 
+are 
+naturally 
+interdependent in the walking cycle. On the same note, mean 
+force, impulse, and root mean square (RMS) values are found 
+interacting in strong positive terms, meaning that they represent 
+associated factors about gait dynamics and ground reaction 
+forces. There are negative relationships between cadence and 
+dominant frequency vs. stride time and stance time, which 
+stands in agreement with the reality that the greater the 
+cadence, the shorter the stride time is likely to be. On the 
+whole, 
+this 
+correlation 
+structure 
+demonstrates 
+effective 
+biomechanical correlations between gait variables, which proves 
+that the extracted variables represent mutually independent 
+dimensions of motor performance that are useful in detecting 
+Parkinson’s Disease.
+The loss curve as demonstrated in Figure 9 indicated by the 
+autoencoder (AE) training records a signiﬁcant reduction in mean 
+squared error (MSE) in the early epochs, which declines between 
+the mean squared error (MSE) of about 0.52 and 0.2 within the 
+ﬁrst ﬁve epochs. Following this rapid decrease, the loss decreases 
+progressively and levels off at 0.07–0.08 in epoch 40. This gradual 
+convergence actually signiﬁes that the AE has successfully 
+mastered compressed representations of the gait signals, which 
+represent the key patterns of the gait signals at the lowest error. 
+These low and constant reconstruction losses prove the 
+appropriateness of the learned embeddings to downstream 
+clustering and classiﬁcation tasks in Parkinson’s disease detection.
+The training and validation loss curves of the classiﬁer shown 
+in Figure 10 indicate that the ﬁrst epoch refers to a sharp decrease 
+in the training loss, which decreases above 0.20–0.03, and the 
+validation loss follows almost the same pattern. The two losses 
+then approach steadily to values near 0.01, and in all the further 
+epochs, they are consistently at these values. Such a narrow gap 
+indicates that the learned embeddings which the classiﬁer is 
+ﬁne-tuning are not only effective in their optimization but also 
+generalize well to unseen data. The high stability and extremely 
+low loss rates support the claim that the representations 
+obtained by the autoencoders are highly discriminative feature 
+space that would result in good classiﬁcation.
+The curve of validation accuracy curve shown in Figure 11
+demonstrates high results with the values of 99.7% and higher 
+throughout all the epochs, and the maximum at approximately 
+99.7%. The little oscillations indicate the natural changes during 
+training; however, they do not exceed a very slight margin, 
+which proves stable generalization. In the meantime, the 
+learning rate is ﬁxed at about 0.001, which means that the 
+model has converged with a marvelous performance without the 
+need to adapt the learning rate. The combination of close 
+accuracy of validation and stable optimization dynamics 
+underscores 
+the 
+usefulness 
+of 
+the 
+autoencoder-based 
+embeddings in offering a deep separable feature space in which 
+classiﬁcation can be done.
+4.4 Data distribution
+The distribution of the cluster count illustrated in Figure 12
+indicates two distinct clusters that are well separated with Cluster 
+0 having approximately 6,800 samples and Cluster 1 having 
+approximately 8,700 samples. This means that the autoencoder- 
+generated embeddings when clustered spontaneously form two 
+major clusters which coincide with healthy controls and 
+Parkinson patients. The comparatively well-balanced distribution 
+FIGURE 7 
+Training loss curve for speech EfﬁcientNet-B0 model.
+Ravichandran et al.                                                                                                                                                   
+10.3389/fdgth.2026.1771281
+Frontiers in Digital Health
+18 
+frontiersin.org
+
+--- PAGE 19 ---
+implies that the learned feature space has signiﬁcant differences in 
+gait patterns between the two groups indicating the usefulness of 
+the unsupervised clustering step in distinguishing motor 
+signatures of Parkinsonism as compared to normal gait patterns.
+The Integrated Gradients (IG) heatmap demonstrated in 
+Figure 13 mentions the role played by various vertical ground 
+reaction force (VGRF) channels and summed totals of the force 
+signals throughout time during a gait trial that is identiﬁed as 
+Parkinson’s disease. The noticeable attributions are limited to 
+particular left and right foot sensors (i.e., VGRF1left, VGRF2left, 
+and VGRF1 irregularity), plus in particular time intervals, which 
+implies that this model depends on slight biases and deviations 
+in left and right foot pressure distribution to make its 
+predictions. These patterns with emphasis are in line with 
+clinically observed gait deﬁcits in Parkinson patients including 
+decreased force symmetry and non-regular step dynamics, which 
+prove 
+that 
+the 
+model 
+reﬂects 
+signiﬁcant 
+biomechanical 
+characteristics associated with the condition.
+The SHAP summary plot is used to show the relative 
+signiﬁcance of features in predicting the model using gait- 
+based Parkinson classiﬁcation as discussed in Figure 14. 
+Characteristics including 115, 31, 68, and 3 have the highest 
+SHAP 
+values, 
+meaning 
+that 
+they 
+have 
+the 
+greatest 
+contribution to the decision boundary. The color gradient 
+indicates that high (pink/red) and low (blue) feature values 
+have the potential to move the prediction one way or the 
+other, implying that minor differences in gait signals are 
+reﬂected by the model. The fact that the points around zero 
+are concentrated in a smaller number in the case of less 
+signiﬁcant features also underlines the point that only a few 
+extracted embeddings are signiﬁcant in classiﬁcation. Such an 
+interpretation outcome also conﬁrms that the model is not 
+making predictions based on random noise but on particular 
+and important gait-related characteristics which lends more 
+credibility to its prediction of the ability to differentiate 
+between the Parkinson patients and healthy controls.
+FIGURE 8 
+GRAD-CAM for speech EfﬁcientNet-B0 model.
+Ravichandran et al.                                                                                                                                                   
+10.3389/fdgth.2026.1771281
+Frontiers in Digital Health
+19 
+frontiersin.org
+
+--- PAGE 20 ---
+As indicated in Figure 15 by the normalized confusion matrix, 
+the trimodal fusion model has almost balanced and high 
+performance on the two classes. In healthy subjects, 89% were 
+rightly classiﬁed, and the rest were inaccurately classiﬁed as 
+Parkinson and it was only 11%. In the same way, with the 
+subjects of Parkinson, 90% of the subjects were correctly 
+identiﬁed with only 10% misclassiﬁed as Healthy. This equal 
+balance means that the model has a good sensitivity and 
+speciﬁcity at the same time, meaning that it is robust in dealing 
+with the two classes without high bias. The fact that the results 
+were very similar in the categories indicates the validity of the 
+trimodal framework in the clinical environment.
+The heatmap of correlation shown in Figure 16 among 
+modalities indicates a strong correspondence between the 
+handwriting (image) and gait features, which have a value of +1 
+and imply that these modalities represent complementary 
+structural and motor features of Parkinson’s disease. Conversely, 
+speech has a negative relationship with image (−1) and a less 
+signiﬁcant negative relationship with gait (−0.19) showing that 
+speech is capturing distinct non-redundant biomarkers. This 
+isolation has shown that multimodal fusion is worthwhile since 
+the 
+high-correlated 
+modalities 
+(gait + handwriting) 
+are 
+complemented with a different signal (speech) to increase the 
+robustness and general diagnostic strength.
+The trimodal early fusion approach as discussed in Table 3
+had an accuracy of 92% with an equal level of precision and 
+recall as when each of the three modalities was used separately. 
+Although handwriting was a powerful feature (91%) and gait 
+FIGURE 9 
+Training loss curve for the gait autoencoder model.
+FIGURE 10 
+Training vs. validation accuracy for gait classiﬁer.
+Ravichandran et al.                                                                                                                                                   
+10.3389/fdgth.2026.1771281
+Frontiers in Digital Health
+20 
+frontiersin.org
+
+--- PAGE 21 ---
+was well-accurate (90%) and poorly balanced, whereas speech was 
+slower (74%), the trimodal model was more reliable and 
+generalized, which is why it is the most efﬁcient method of 
+detecting Parkinson.
+To assess the statistical reliability of the reported performance 
+metrics, 95% conﬁdence intervals (CIs) were computed for 
+accuracy, precision, recall, F1-score, and AUC using a 
+bootstrapping strategy with 1,000 resampling iterations on the 
+test set. The trimodal fusion model achieved an accuracy of 92% 
+(95% CI: 89.4%–94.1%), indicating stable and statistically 
+reliable performance. The narrow conﬁdence bounds across all 
+evaluated metrics conﬁrm that the observed performance 
+improvements are not due to random variation and demonstrate 
+the robustness of the proposed framework. Cross-validation 
+results demonstrated consistent performance across all folds, 
+with accuracy variation limited to ±1.2%, further validating the 
+robustness of the proposed multimodal fusion strategy.
+The uniform manifold approximation and projection (UMAP) 
+of fused embeddings illustrated in Figure 17 clearly shows that 
+there are clusters between healthy controls and Parkinson’s 
+disease (PD) subjects. Although there is some overlap because of 
+natural inter-patient variability, the clear separation points to 
+FIGURE 11 
+Classiﬁer accuracy vs. learning rate for gait classiﬁer.
+FIGURE 12 
+Data distribution after running clustering for pseudo-labels.
+Ravichandran et al.                                                                                                                                                   
+10.3389/fdgth.2026.1771281
+Frontiers in Digital Health
+21 
+frontiersin.org
+
+--- PAGE 22 ---
+the fact that the trimodal feature fusion allows the learner to learn 
+discriminative boundaries. The diffusion of points through the 
+embedding space indicates the way the multimodal integration 
+achieves the variety of pathological patterns, tremors in 
+handwriting, instability in walking, and speech difﬁculties, which 
+would lead to a more signiﬁcant and more accurate 
+representation of Parkinson’s disease.
+The ROC curve shown in Figure 18 indicates a great 
+distinction capacity of the trimodal model among healthy and 
+Parkinson subjects. The model has a very high discriminative 
+power with an AUC of 0.95 indicating that it is capable of 
+correctly classifying positive (Parkinson’s disease) and negative 
+(Healthy) cases at various thresholds. This is because as the 
+curve remains close to the upper-left corner, the sensitivity (true 
+positive rate) and speciﬁcity (low false positive rate) are high.
+The precision–recall curve illustrated in Figure 19 also 
+demonstrates the strength of the model especially when the 
+classes are imbalanced. The model has an average precision 
+(AP) of 0.96, which means that it has a high precision and a 
+high recall. It implies that the classiﬁer is not only accurate on 
+the vast majority of Parkinson cases, but also false alarms are 
+kept to a minimum, which is essential when the clinical results 
+would treat instances of missing a true case as a problem, as 
+well as excessive false positives.
+The SHAP summary plot demonstrated in Figure 20 indicates 
+that the handwriting characteristics (hw1, hw2), as well as a 
+number of speech characteristics (e.g., speech15, speech47, and 
+speech9), have the most signiﬁcant impact on the prediction 
+displayed by the model, with a group of gait characteristics 
+playing the supportive role. The diagnostic reliability of SHAP 
+values of handwriting is through a large value of SHAP, 
+representing tremor-induced anomalies of drawing tasks, and 
+speech characteristics representing the instability of the voice 
+and articulation variation. The outcomes of the fusion are that 
+the model is not over-dependent on one modality; instead, it 
+adopts complementary features between handwriting, speech, 
+and gait, enabling interpretability and clinical conﬁdence.
+4.4.1 Explainability evaluation
+The explainability analyses using SHAP, Grad-CAM, and 
+Integrated Gradients are post hoc and primarily qualitative, 
+aimed at illustrating how the model focuses on handwriting 
+tremors, gait asymmetries, and speech spectral variations. To 
+ensure reproducibility, we performed consistency checks across 
+subjects and cross-validation folds, conﬁrming that the feature 
+attributions remain stable and highlight clinically relevant 
+patterns. While formal clinician-centered validation is beyond 
+the scope of the current study, these ﬁndings are consistent with 
+established clinical biomarkers of PD and provide interpretable 
+insights into the model’s decision-making process. Future work 
+will involve clinician-informed evaluation to further validate the 
+clinical relevance of the identiﬁed biomarkers.
+4.5 External validation analysis
+To evaluate the generalizability of the proposed framework, 
+external 
+validation 
+experiments 
+were 
+conducted 
+across 
+handwriting, speech, and gait modalities using datasets collected 
+under 
+different 
+acquisition 
+conditions 
+and 
+participant 
+demographics from the training data. For handwriting analysis, 
+the trained ResNet50 model was evaluated on an independent 
+publicly 
+available 
+Parkinson’s 
+handwriting 
+dataset, 
+FIGURE 13 
+Integrated Gradient of gait for interpretability.
+Ravichandran et al.                                                                                                                                                   
+10.3389/fdgth.2026.1771281
+Frontiers in Digital Health
+22 
+frontiersin.org
+
+--- PAGE 23 ---
+demonstrating comparable classiﬁcation trends with a marginal 
+performance drop attributable to domain shift. Speech models 
+were validated using external recordings obtained from 
+heterogeneous acoustic environments, conﬁrming robustness to 
+recording 
+variability. 
+Gait 
+embeddings 
+learned 
+by 
+the 
+autoencoder were evaluated on an independent cohort-based 
+dataset, where clustering and classiﬁcation behavior remained 
+consistent with internal validation results. Overall, external 
+validation results indicate that the proposed multimodal 
+framework generalizes effectively beyond the original dataset, 
+supporting its potential clinical applicability.
+4.6 Ablation study and statistical analysis
+To quantify the contribution of each modality and the 
+robustness of the trimodal fusion model, we conducted ablation 
+experiments and statistical tests. In the ablation study, one 
+modality was removed at a time from the trimodal fusion 
+framework, and performance metrics (accuracy, precision, recall, 
+F1-score) were evaluated on the test set. Table 4 summarizes the 
+results. The removal of handwriting or gait signiﬁcantly reduced 
+accuracy (from 92% to 85% and 86%, respectively), while 
+FIGURE 14 
+SHAP of gait for interpretability.
+FIGURE 15 
+Confusion matrix of trimodal model.
+Ravichandran et al.                                                                                                                                                   
+10.3389/fdgth.2026.1771281
+Frontiers in Digital Health
+23 
+frontiersin.org
+
+--- PAGE 24 ---
+removing speech resulted in a smaller reduction (92% → 89%), 
+indicating that handwriting and gait provide the most 
+discriminative 
+information, 
+with 
+speech 
+acting 
+as 
+a 
+complementary modality. Additionally, we assessed the statistical 
+signiﬁcance of the performance improvements of the trimodal 
+model over unimodal baselines using the Wilcoxon signed-rank 
+test. The results show that the differences in accuracy between 
+the trimodal and each unimodal model are statistically 
+signiﬁcant (p < 0.01). An optional experiment was performed 
+without XAI-guided feature selection. The model trained 
+without interpretability-driven feature selection exhibited slightly 
+lower performance (accuracy: 91% vs. 92%) and less clinically 
+coherent decision patterns, conﬁrming that XAI-driven feature 
+interpretation enhances both model reliability and clinical 
+explainability. These analyses collectively demonstrate that: 
+1. Each modality contributes meaningfully to the overall 
+performance, with handwriting and gait being the 
+most informative.
+2. The 
+trimodal 
+fusion 
+strategy 
+provides 
+statistically 
+signiﬁcant improvements over unimodal models.
+3. XAI-guided feature selection strengthens both accuracy and 
+interpretability, supporting its inclusion in the proposed 
+framework.
+It is observed in Table 4 that the “handwriting + gait” fusion 
+achieves 86% accuracy, which is lower than the individual 
+unimodal models (handwriting, 91%; gait, 90%). This reduction 
+is primarily due to the simple featurelevel concatenation used in 
+this conﬁguration, where signals from the two modalities are 
+combined without modality-speciﬁc weighting. In such naïve 
+fusion, conﬂicting or redundant information from different 
+modalities can introduce noise, slightly degrading the classiﬁer’s 
+performance. In contrast, the trimodal fusion beneﬁts from 
+adaptive weighting and complementary information across three 
+modalities, mitigating conﬂicts and improving overall accuracy. 
+This highlights the importance of modality-adaptive fusion 
+strategies to fully leverage multimodal information rather than 
+relying solely on naïve concatenation.
+TABLE 3 Performance comparison of unimodal and trimodal models (5-fold cross-validation).
+Model
+Accuracy 
+(mean ± SD)
+95% CI 
+(accuracy)
+Healthy 
+precision
+Healthy 
+recall
+Healthy 
+F1
+Parkinson 
+precision
+Parkinson 
+recall
+Parkinson 
+F1
+Macro 
+F1
+Handwriting ResNet50
+0.91 ± 0.013
+(0.88, 0.93)
+0.87
+0.91
+0.88
+0.89
+0.85
+0.86
+0.87
+Speech EfﬁcientNet-B0
+0.74 ± 0.021
+(0.70, 0.78)
+0.67
+0.86
+0.75
+0.77
+0.70
+0.73
+0.74
+Gait AE + classiﬁer (TCN)
+0.90 ± 0.015
+(0.87, 0.92)
+0.85
+0.89
+0.86
+0.85
+0.86
+0.85
+0.85
+Trimodal early fusion 
+(XGBoost)
+0.92 ± 0.010
+(0.89, 0.94)
+0.89
+0.91
+0.89
+0.93
+0.87
+0.89
+0.89
+TCN, temporal convolutional network.
+FIGURE 16 
+Correlation heatmap between all feature vectors.
+Ravichandran et al.                                                                                                                                                   
+10.3389/fdgth.2026.1771281
+Frontiers in Digital Health
+24 
+frontiersin.org
+
+--- PAGE 25 ---
+4.7 Ethical considerations and bias
+The proposed multimodal PD detection framework primarily 
+contributes an integrated and explainable design, rather than 
+introducing 
+novel 
+deep 
+learning 
+architectures. 
+Ethical 
+considerations are critical in deploying AI models in clinical 
+contexts. 
+Our 
+datasets 
+include 
+subjects 
+from 
+diverse 
+demographics; however, inherent biases in age, gender, and 
+FIGURE 17 
+UMapped projection for trimodal embeddings.
+FIGURE 18 
+ROC curve for trimodal model.
+Ravichandran et al.                                                                                                                                                   
+10.3389/fdgth.2026.1771281
+Frontiers in Digital Health
+25 
+frontiersin.org
+
+--- PAGE 26 ---
+acquisition conditions may affect model generalization. To 
+mitigate this, we applied normalization and cross-validation 
+strategies 
+and 
+reported 
+performance 
+across 
+all 
+classes. 
+Additionally, the framework ensures privacy-preserving practices 
+by using de-identiﬁed datasets and following applicable data- 
+sharing guidelines. Future work will focus on further bias 
+auditing, fairness assessment, and clinician-informed validation 
+to guarantee equitable and safe deployment of the model in 
+real-world settings.
+4.8 Limitations of the study
+While the proposed multimodal framework demonstrates 
+improved robustness compared to unimodal approaches within 
+retrospective benchmark datasets, its adaptivity is limited to 
+feature-level fusion and has not been validated under real-world 
+dynamic clinical conditions.
+FIGURE 19 
+PR curve for trimodal model.
+FIGURE 20 
+SHAP of trimodal model for interpretability.
+Ravichandran et al.                                                                                                                                                   
+10.3389/fdgth.2026.1771281
+Frontiers in Digital Health
+26 
+frontiersin.org
+
+--- PAGE 27 ---
+4.8.1 Limited clinical validation
+Although the proposed multimodal framework demonstrates 
+strong 
+diagnostic 
+performance 
+and 
+interpretability 
+on 
+benchmark datasets, the current study is limited to retrospective 
+evaluation. No prospective clinical trials or clinician-in-the-loop 
+validation were conducted as part of this work. Consequently, 
+the system’s real-world usability, integration into clinical 
+workﬂows, and its inﬂuence on clinician decision-making have 
+not yet been empirically assessed. While retrospective datasets 
+are valuable for methodological validation and comparative 
+analysis, 
+prospective 
+evaluation 
+involving 
+neurologists 
+is 
+essential to fully establish clinical reliability, trust, and regulatory 
+readiness. Future work will focus on longitudinal prospective 
+studies and clinician-guided validation to assess the practical 
+utility of the proposed framework in real clinical environments.
+4.8.2 Binary classiﬁcation only
+The present study formulates PD detection as a binary 
+classiﬁcation task distinguishing PD patients from healthy 
+controls. While this setting is appropriate for validating early 
+detection capability, it does not capture the progressive and 
+heterogeneous nature of Parkinson’s disease. Disease staging, 
+severity estimation, and progression modeling—such as prediction 
+of UPDRS scores or Hoehn–Yahr stages—are not addressed in 
+this work. The primary reason for this limitation is the lack of 
+consistently 
+labeled 
+longitudinal 
+and 
+severity-annotated 
+multimodal datasets across speech, gait, and handwriting. 
+Extending the proposed framework to multi-class staging, 
+regression-based severity prediction, and temporal progression 
+modeling represents an important direction for future research.
+4.8.3 Lack of clinician-guided validation of 
+explainability
+Although the proposed framework incorporates explainable AI 
+techniques such as SHAP and Grad-CAM to enhance model 
+transparency, the interpretability analysis was not validated through 
+direct clinician or neurologist feedback. The explainability results 
+were analyzed computationally to identify modality- and feature- 
+level contributions; however, clinical validation is necessary to 
+conﬁrm whether these highlighted patterns align with established 
+neurological markers of PD. This limitation restricts the immediate 
+clinical interpretability and translational applicability of the 
+proposed system. Future work will involve clinician-in-the-loop 
+evaluation to assess the clinical relevance, trustworthiness, and 
+usability of the explainability outputs in real-world diagnostic settings.
+4.9 Generalizability concerns
+Despite the robustness introduced through multimodal fusion, 
+certain modality-speciﬁc generalizability challenges remain. Speech- 
+based features may be inﬂuenced by language, accent, and recording 
+conditions, 
+potentially 
+limiting 
+cross-lingual 
+applicability. 
+Handwriting datasets are typically collected under controlled 
+experimental settings, which may not fully reﬂect natural daily 
+writing behavior. Similarly, gait signals are dependent on sensor 
+type, placement, and acquisition protocols, which can vary across 
+clinical and real-world settings. Although the fusion framework 
+mitigates some of these issues by leveraging complementary 
+modalities, complete generalization across diverse populations and 
+environments cannot be guaranteed. Future studies should 
+incorporate cross-lingual speech data, free-form handwriting 
+samples, and protocol-independent gait recordings, along with 
+domain adaptation and normalization strategies.
+4.10 Complexity vs. practical deployment
+The proposed system integrates multiple deep feature 
+extractors, a fusion and classiﬁcation stage, and explainable AI 
+modules, resulting in a relatively complex computational pipeline. 
+While 
+this 
+design 
+enables 
+high 
+accuracy 
+and 
+strong 
+interpretability, it may pose challenges for direct deployment in 
+resource-constrained clinical settings or real-time screening 
+scenarios. The current implementation prioritizes methodological 
+validation rather than deployment efﬁciency. However, the 
+architecture is modular and can be optimized through encoder 
+pruning, model compression, and modality-adaptive inference, 
+allowing the system to operate with a subset of available 
+modalities when necessary. Future work will explore lightweight 
+model variants and edge–cloud hybrid deployment strategies to 
+improve practicality without compromising diagnostic reliability.
+5 Conclusion and future 
+enhancements
+This paper introduced a multimodal and explainable model of 
+predicting PD that combines complementary biomarkers of 
+handwriting, gait, and speech. In wide-ranging experiments, the 
+trimodal system always performed better than the unimodal 
+baselines in general discrimination, with strong and balanced 
+performance (i.e., large AUC and AP) even in the cases of noisy or 
+partially missing modalities. The most consistent sources of 
+variability were found by handwriting and gait with speech making 
+TABLE 4 Ablation study results for trimodal Parkinson’s disease detection.
+Model conﬁguration
+Accuracy
+Healthy F1
+Parkinson F1
+Macro F1
+Handwriting + gait
+86%
+0.87
+0.85
+0.86
+Handwriting + speech
+89%
+0.88
+0.87
+0.87
+Gait + speech
+88%
+0.86
+0.87
+0.87
+Trimodal (handwriting + gait + speech)
+92%
+0.89
+0.89
+0.89
+Trimodal w/o XAI feature selection
+91%
+0.88
+0.88
+0.88
+Ravichandran et al.                                                                                                                                                   
+10.3389/fdgth.2026.1771281
+Frontiers in Digital Health
+27 
+frontiersin.org
+
+--- PAGE 28 ---
+more cross-channel and phonetic dependent sources of variability 
+yet 
+provided 
+support 
+to 
+this 
+variability 
+through 
+fusion. 
+Importantly, 
+integrated 
+explainability 
+(SHAP, 
+Grad-CAM, 
+Integrated Gradients) provides localized, physiologically reasonable 
+evidence—spiral deviations induced by tremors of the body, 
+asymmetries in strides, prominent time–frequency voice areas, 
+and 
+improved 
+clinical 
+readability 
+and 
+conﬁdence. 
+Combinatively, these ﬁndings point to the fact that research- 
+prototypical 
+fusion 
+of 
+digital 
+biomarkers, 
+which 
+are 
+explainable, can help to bridge the gap between research 
+prototypes and deployable clinical decision support on early 
+PD screening and monitoring.
+Although the proposed explainable multimodal model has 
+shown a ﬁne performance in predicting early PD, various 
+research and engineering additions can be made that can 
+improve its stability, scalability, and clinical implications. The 
+main work in the future should be based on longitudinal 
+modeling—the transformation of the structure into a temporal 
+progressor that would constantly track the development of 
+symptoms to a dynamical classiﬁer. The time-series modeling 
+(e.g., LSTMs and Transformers) might also be incorporated so 
+that it could track the disease stages and treatment response 
+predictively.
+Secondly, the diversity of data and personalization is a 
+signiﬁcant issue. The existing data are mostly laboratory- 
+controlled, and further work should consist of multicenter 
+and real-world data sets with a variety of demographics, 
+accents, handwriting, and walking environments. Adaptive 
+normalization and transfer learning may contribute to 
+customizing the model to the variability of individuals, which 
+will enhance fairness and decrease bias. Also, federated 
+learning models can be adopted to guarantee the privacy of 
+the data but with the aggregation of knowledge between 
+institutions. The inclusion of conﬁdence interval estimation, 
+cross-validation, and external validation further strengthens 
+the statistical rigor and clinical reliability of the proposed 
+system, highlighting its suitability for real-world deployment 
+and large-scale clinical screening applications.
+Technically, more sophisticated multimodal fusion (attention- 
+based or graph-based models) would be able to learn more strongly 
+correlated information between handwriting patterns, gait patterns, 
+and speech spectrograms. Moreover, by introducing missing- 
+modality resilience by using generative imputation or modality 
+dropout, the system will be able to function even when one sensor 
+fails. The XAI module may also be extended to explainable and 
+causal interpretability as well as natural-language explanations in 
+addition to SHAP and Grad-CAM to facilitate clinical understanding.
+Lastly, the model can be changed into a continuous digital 
+biomarker 
+system 
+through 
+real-time 
+implementation 
+on 
+wearable and mobile devices. Early PD screening can be made 
+available outside hospitals as edge-optimized inference, power- 
+efﬁcient architecture, and secure cloud integration can be used. 
+This and similar developments could contribute to the shift of 
+experimental validation to an FDA-grade, interpretable, and 
+patient-centric diagnostic ecosystem with the help of clinical 
+trials and ethical governance.
+Data availability statement
+The original contributions presented in the study are included 
+in the article/Supplementary Material; further inquiries can be 
+directed to the corresponding author.
+Author contributions
+AR: Conceptualization, Formal analysis, Investigation, Project 
+administration, Resources, Validation, Visualization, Writing – 
+original 
+draft, 
+Writing 
+– 
+review 
+& 
+editing. 
+TK: 
+Conceptualization, Data curation, Formal analysis, Investigation, 
+Methodology, Resources, Software, Supervision, Validation, 
+Visualization, Writing – original draft, Writing – review & 
+editing. LG: Conceptualization, Investigation, Methodology, 
+Project 
+administration, 
+Resources, 
+Software, 
+Validation, 
+Writing – original draft. VM: Conceptualization, Data curation, 
+Formal 
+analysis, 
+Investigation, 
+Methodology, 
+Project 
+administration, Resources, Visualization, Writing – review 
+& editing.
+Funding
+The author(s) declared that ﬁnancial support was not received 
+for this work and/or its publication.
+Conﬂict of interest
+The author(s) declared that this work was conducted in the 
+absence of any commercial or ﬁnancial relationships that could 
+be construed as a potential conﬂict of interest.
+Generative AI statement
+The author(s) declared that generative AI was not used in the 
+creation of this manuscript.
+Any alternative text (alt text) provided alongside ﬁgures in this 
+article has been generated by Frontiers with the support of 
+artiﬁcial intelligence and reasonable efforts have been made to 
+ensure accuracy, including review by the authors wherever 
+possible. If you identify any issues, please contact us.
+Publisher’s note
+All claims expressed in this article are solely those of the 
+authors and do not necessarily represent those of their afﬁliated 
+organizations, or those of the publisher, the editors and the 
+reviewers. Any product that may be evaluated in this article, or 
+claim that may be made by its manufacturer, is not guaranteed 
+or endorsed by the publisher.
+Ravichandran et al.                                                                                                                                                   
+10.3389/fdgth.2026.1771281
+Frontiers in Digital Health
+28 
+frontiersin.org
+
+--- PAGE 29 ---
+References
+1. Al-Tam RM, Hashim FA, Maqsood S, Abualigah L, Alwhaibi RM. Enhancing 
+Parkinson’s disease diagnosis through stacking ensemble-based machine learning 
+approach. IEEE Access. (2024) 12:79549–67. doi: 10.1109/ACCESS.2024.3408680
+2. Xiong Y, Lu Y. Deep feature extraction from the vocal vectors using sparse 
+autoencoders for Parkinson’s classiﬁcation. IEEE Access. (2020) 8:27821–30. 
+doi: 10.1109/ACCESS.2020.2968177
+3. Wang W, Lee J, Harrou F, Sun Y. Early detection of Parkinson’s disease using deep 
+learning and machine learning. IEEE Access. (2020) 8:147635–46. doi: 10.1109/ 
+ACCESS.2020.3016062
+4. Nagasubramanian G, Sankayya M, Al-Turjman F, Tsaramirsis G. Parkinson data 
+analysis and prediction system using multi-variant stacked auto encoder. IEEE 
+Access. (2020) 8:127004–13. doi: 10.1109/ACCESS.2020.3007140
+5. Naz S, Kamran I, Gul S, Hadi F, Khalifa F. Multi-model fusion of CNNs for 
+identiﬁcation of Parkinson’s disease using (7) handwritten samples. IEEE Access. 
+(2023) 11:135600–08. doi: 10.1109/ACCESS.2023.3337804
+6. Zahid L, Maqsood M, Durrani MY, Bakhtyar M, Baber J, Jamal H, et al. A 
+spectrogram-based deep feature assisted computer-aided diagnostic system for 
+Parkinson’s disease. IEEE Access. (2020) 8:35482–95. doi: 10.1109/ACCESS.2020.2974008
+7. Gunduz H. Deep learning-based Parkinson’s disease classiﬁcation using 
+vocal feature sets. IEEE Access. (2019) 7:115540–51. doi: 10.1109/ACCESS.2019. 
+2936564
+8. Chen M, Sun Z, Xin T, Chen Y, Su F. An interpretable deep learning optimized 
+wearable daily detection system for Parkinson’s disease. IEEE Trans Neural Syst 
+Rehabil Eng. (2023) 31:3937–46. doi: 10.1109/TNSRE.2023.3314100
+9. Markovic F, Jovanovic L, Spalevic P, Kaljevic J, Zivkovic M, Simic V, et al. 
+Parkinson’s detection from gait time series classiﬁcation using modiﬁed 
+metaheuristic optimized long short-term memory. Neural Process Lett. (2025) 
+57:14. doi: 10.1007/s11063-025-11735-z
+10. Ríos-Urrego CD, Escobar-Grisales D, Orozco-Arroyave JR. Synchronous analysis 
+of speech production and lips movement to detect Parkinson’s disease using deep 
+learning methods. Diagnostics. (2025) 15(1):73. doi: 10.3390/diagnostics15010073
+11. Lin C-H, Wang F-C, Kuo T-Y, Huang P-W, Chen S-F, Fu L-C. Early detection of 
+Parkinson’s disease by neural network models. IEEE Access. (2022) 10:19033–44. 
+doi: 10.1109/ACCESS.2022.3150774
+12. Allebawi MF, Dhieb T, Neji M, Farhat N, Smaoui E, Hamdani TM, et al. 
+Parkinson’s disease detection from online handwriting based on beta-elliptical 
+approach and fuzzy perceptual detector. IEEE Access. (2024) 12:56936–50. doi: 10. 
+1109/ACCESS.2024.3387342
+13. Islam N, Turza MSA, Fahim SI, Rahman RM. Single and multi-modal analysis for 
+Parkinson’s disease to detect its underlying factors. Hum Centric Intell Syst. (2024) 
+4:316–34. doi: 10.1007/s44230-024-00069-z
+14. Benredjem S, Mekhaznia T, Abdulghafor R, Turaev S, Bennour A, Soﬁane B, et al. 
+Parkinson’s disease prediction: an attention-based multimodal fusion framework 
+using handwriting and clinical data. Diagnostics. (2025) 15(1):4. doi: 10.3390/ 
+diagnostics15010004
+15. Zhang X, Zhou Y, Lu Z, Zhai D, Luo H, Li T, et al. Multi-level graph neural 
+network with sparsity pooling for recognizing Parkinson’s disease. EEE Trans 
+Neural Syst Rehabil Eng. (2023) 31:4459–69. doi: 10.1109/TNSRE.2023.3330643
+16. Islam M, Akter K, Hossain MA, Dewan MAA. PD-Net: Parkinson’s disease 
+detection through fusion of two spectral features using attention-based hybrid deep 
+neural network. Information. (2025) 16(2):135. doi: 10.3390/info16020135
+17. Skaramagkas V, Pentari A, Kefalopoulou Z, Tsiknakis M. Multi-modal deep 
+learning diagnosis of Parkinson’s disease—a systematic review. EEE Trans Neural 
+Syst Rehabil Eng. (2023) 31:2399–423. doi: 10.1109/TNSRE.2023.3277749
+18. Guarín DL, Wong JK, McFarland NR, Ramirez-Zamora A. Characterizing disease 
+progression in Parkinson’s disease from videos of the ﬁnger tapping test. EEE Trans 
+Neural Syst Rehabil Eng. (2024) 32:2293–301. doi: 10.1109/TNSRE.2024.3416446
+19. Faiem N, Asuroglu T, Acici K, Kallonen A, van Gils M. Assessment of Parkinson’s 
+disease severity using gait data: a deep learning-based multimodal approach. In: 
+Särestöniemi M, editor. Digital Health and Wireless Solutions. NCDHWS 2024. 
+Communications in Computer and Information Science (Vol. 2084). Cham: Springer 
+(2024). p. 29–48. doi: 10.1007/978-3-031-59091-7_3
+20. Dentamaro V, Impedovo D, Musti L, Pirlo G, Taurisano P. Enhancing early 
+Parkinson’s disease detection through multimodal deep learning and explainable 
+AI: insights from the PPMI database. Sci Rep. (2024) 14(1):20941. doi: 10.1038/ 
+s41598-024-70165-4
+21. Camacho Camacho MI. Explainable Prediction of Parkinson’s Disease in a Large 
+Multimodal Database. Calgary: University of Calgary (2023). doi: 10.11575/PRISM/ 
+41854
+22. Esan AO, Olawade DB, Soladoye AA, Omodunbi BA, Adeyanju IA, Aderinto N. 
+Explainable AI for Parkinson’s disease prediction: a machine learning approach with 
+interpretable models. Curr Res Transl Med. (2025) 73(4):103541. doi: 10.1016/j. 
+retram.2025.103541
+23. Li W, Rao Q, Dong S, Zhu M, Yang Z, Huang X, et al. PIDGN: an explainable 
+multimodal deep learning framework for early prediction of Parkinson’s disease. 
+J Neurosci Methods. (2025) 415:110363. doi: 10.1016/j.jneumeth.2025.110363
+24. Velu K, Jaisankar N. Design of an early prediction model for Parkinson’s disease 
+using machine learning. IEEE Access. (2025) 13:17457–72. doi: 10.1109/ACCESS. 
+2025.3533703
+25. Hassan A, Ahmed A. Predicting Parkinson’s disease progression: a non-invasive 
+method leveraging voice inputs. Comput Sci. (2023) 8(2):66–82. doi: 10.53070/bbd. 
+1350356
+Ravichandran et al.                                                                                                                                                   
+10.3389/fdgth.2026.1771281
+Frontiers in Digital Health
+29 
+frontiersin.org

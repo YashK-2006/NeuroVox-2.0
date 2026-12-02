@@ -1,0 +1,3154 @@
+
+--- PAGE 1 ---
+ARTICLE | Article in Press
+Scientific Reports
+https://doi.org/10.1038/s41598-026-76171-y
+Scientific Reports
+This Article in Press is shared early to give you faster access to new research. It is citable and carries a permanent DOI. 
+The final edited version will replace it automatically.
+Cross-corpus consensus feature selection for language-
+invariant Parkinson’s disease detection: a dual-stream 
+acoustic and spectrogram-attention framework
+Riad Hossain  · Ayesha Banu · Mahfuzulhoq Chowdhury
+Received: 6 July 2026 / Accepted: 12 October 2026
+© The Author(s) 2026
+Abstract
+Speech-based biomarkers of Parkinson’s disease (PD) routinely achieve high within-corpus accuracy yet degrade 
+sharply when transferred to an unseen dataset, language, or recording protocol. We argue that this fragility is 
+primarily a feature-stability problem rather than a modelling problem, and we propose a dual-stream cross-
+corpus consensus feature-selection framework that explicitly enforces inter-corpus agreement. The first stream 
+operates on 156 interpretable handcrafted acoustic descriptors: within each training corpus a heterogeneous set 
+of classifiers performs recursive feature elimination, features are retained by intra-dataset model agreement, and 
+a strict cross-dataset intersection isolates a compact set of cross-corpus stable candidate biomarkers, a subset 
+of which additionally exhibit consistent effect-size direction across derivation languages. The second stream 
+operates on log-Mel spectrogram images, where the spatial attention of a CBAM-augmented ResNet, the atten­
+tion rollout of a Vision Transformer, and Grad-CAM saliency are combined into a consensus saliency mask 
+whose agreed-upon salient regions yield pooled, file-level image features that are likewise stabilised across 
+corpora. The two consensus streams are fused and classified under monolingual, multilingual, and cross-lingual 
+paradigms. Crucially, three corpora (English, Italian, Bengali) are used only for feature derivation, while three 
+disjoint corpora (Spanish, English, Spanish) are withheld for external validation, so that feature-level invari­
+ance is measured independently of model-specific adaptation. The framework advances the transition from 
+language-specific PD models toward scalable, language-agnostic, and interpretable speech-based screening. 
+Cross-corpus stability, per-feature effect-size consistency, and leave-one-language-out validation are reported 
+as the evidentiary basis for these claims, and we explicitly quantify the corpora and margins by which dataset-
+specific optimisation still outperforms the consensus representation.
+Keywords  Parkinson’s disease · Cross-corpus stability · Feature selection · Cross-corpus · Consensus · 
+Spectrogram attention · Machine learning
+
+--- PAGE 2 ---
+Article in Press
+Scientific Reports
+https://doi.org/10.1038/s41598-026-76171-y
+Introduction
+Parkinson’s disease (PD) is a progressive neurodegenerative disorder characterised not only by motor dysfunc­
+tion but also by early and measurable alterations in speech production. Hypokinetic dysarthria, which affects a 
+large proportion of individuals with PD, manifests as reduced vocal intensity, monopitch, articulatory impreci­
+sion, elevated jitter and shimmer, and abnormal pause patterns. These abnormalities have established acoustic 
+analysis as a promising non-invasive digital biomarker for early screening and remote monitoring1,2.
+Over the past decade, machine-learning approaches for PD detection from speech have reported strong clas­
+sification performance within individual datasets. Both handcrafted acoustic descriptors (perturbation measures, 
+prosodic statistics, pause-related features) and deep neural embeddings have achieved high accuracy under con­
+trolled, language-specific settings, and recent semi-supervised embedding-fusion architectures further improve 
+robustness in large English cohorts2,3.
+Despite these encouraging results, clinical translation remains limited. The central obstacle is a lack of robust­
+ness across datasets, languages, and recording conditions: a model trained on a single corpus frequently exhib­
+its substantial performance degradation when evaluated on an unseen dataset because of linguistic variability, 
+demographic differences, recording protocols, and feature-distribution shift2. Multilingual investigations show 
+that only a subset of acoustic and linguistic biomarkers retains discriminatory power across languages1. In real-
+world deployment such variability is unavoidable; therefore cross-corpus and cross-lingual robustness is not a 
+methodological refinement but a prerequisite for translational applicability.
+Recent work has begun to close this generalisation gap. Federated learning (e.g. FedOcw4) explores distributed 
+optimisation across languages while preserving privacy; cross-language models trained on linguistically distinct 
+corpora5 demonstrate both the promise and the difficulty of multilingual PD classification; and pretrained speech 
+embeddings such as wav2vec have shown improved transferability relative to handcrafted features6. These direc­
+tions, however, predominantly target model-level adaptation or representation learning. Comparatively little 
+attention has been paid to feature-level stability—the identification of interpretable acoustic biomarkers whose 
+discriminative power is consistent across independent corpora and languages.
+An important gap therefore remains under-explored: the identification of consensus-based, cross-corpus stable 
+biomarkers through explicit cross-corpus stability enforcement. Rather than optimising features separately within 
+each dataset, a consensus-driven framework can retain only those descriptors that are repeatedly selected across 
+independent corpora, thereby promoting stability, reproducibility, and linguistic robustness. Moreover, while 
+spectrogram-based deep models offer complementary, data-driven cues, their saliency is rarely subjected to the 
+same cross-corpus stability test.
+To address these limitations we propose a dual-stream cross-corpus consensus feature-selection framework 
+for cross-corpus stable PD detection. From six heterogeneous PD speech corpora spanning four languages, three 
+independent datasets are used to derive consensus biomarkers and three disjoint datasets are withheld for external 
+validation. In the handcrafted stream, recursive feature elimination is applied within each corpus and only fea­
+tures consistently selected across classifiers and datasets survive an intersection-based gate. In the image stream, 
+three attention mechanisms (CBAM spatial attention, ViT attention rollout, and Grad-CAM) vote on a consensus 
+saliency mask over log-Mel spectrograms, and the resulting masked features are pooled per file and stabilised 
+across corpora. The two consensus streams are fused and evaluated under monolingual, multilingual, and cross-
+lingual paradigms. The main contributions are:
+	
+●A two-level consensus discipline—intra-dataset classifier-vote agreement followed by cross-dataset intersec­
+tion—applied identically to an interpretable 156-descriptor handcrafted acoustic stream and a spectrogram-
+attention stream, yielding a compact, 18-feature set of cross-corpus stable candidate biomarkers. The pri­
+mary methodological contribution is this consensus discipline itself, not any individual component (RFECV, 
+CBAM, ViT rollout, Grad-CAM); it is validated against four ablations (single-classifier selection without 
+an intra-dataset vote, per-corpus-optimal subsets without cross-corpus consensus, and fusion alternatives to 
+
+--- PAGE 3 ---
+Article in Press
+Scientific Reports
+https://doi.org/10.1038/s41598-026-76171-y
+feature concatenation) that isolate the procedure’s contribution from its constituent parts (“Ablation of the 
+consensus procedure” section).
+	
+●A complementary image-stream consensus that combines CBAM, ViT rollout, and Grad-CAM saliency into a 
+single agreement mask, validated against single-method masks and a sparsity-matched random-mask control 
+rather than assumed from the averaging operation alone (“Validation of the attention-consensus module” sec­
+tion); and a fusion scheme that concatenates both consensus streams.
+	
+●A leakage-controlled protocol in which three corpora are used for feature derivation and three unseen corpora 
+for external validation, isolating feature-level stability from model-specific effects while retaining interpret­
+ability, supported by per-feature effect-size consistency and leave-one-language-out re-derivation (“Effect-size 
+consistency and leave-one-language-out validation” section), and situated against frozen speech-foundation-
+model and LLM-based baselines (“Comparison with speech-native pretrained representations” and “Compari­
+son with LLM-based classification” sections).
+Related work
+Speech-based PD detection has evolved from single-corpus classification toward multilingual and cross-corpus 
+generalisation, and in parallel from interpretable handcrafted descriptors toward high-dimensional, often non-
+interpretable deep representations. Despite substantial progress, reproducible and cross-corpus stable biomarkers 
+remain an open challenge7,8.
+Handcrafted acoustic features
+Handcrafted descriptors remain the most interpretable representation of parkinsonian speech. They quantify the 
+phonatory, articulatory, and prosodic impairments associated with hypokinetic dysarthria through measures such 
+as jitter, shimmer, fundamental-frequency (inline-eq-IEq1) variability, harmonic-to-noise characteristics, intensity statistics, 
+formant dynamics, and pause structure8. Systematic reviews report that such perturbation measures correlate con­
+sistently with PD severity, yet caution that their discriminative power frequently degrades once a model is evalu­
+ated beyond the corpus on which the features were tuned7. The appeal of these descriptors for clinical screening 
+lies in their transparency: each feature maps to a physiologically meaningful aspect of voice production, in 
+contrast to opaque neural embeddings whose decisions are difficult to audit. The present work therefore retains 
+a fixed bank of 156 interpretable features as one of its two streams, but subjects them to an explicit cross-corpus 
+stability criterion rather than relying on within-dataset importance alone.
+Image- and spectrogram-based deep models
+A complementary line of work treats speech as a time–frequency image and applies convolutional and attention-
+based vision models to (log-Mel) spectrograms. Channel and spatial attention via CBAM9, global context from 
+Vision Transformers10 through attention rollout11, and gradient-based localisation through Grad-CAM12 expose 
+which spectro-temporal regions drive a decision. Such saliency offers a data-driven, interpretable complement 
+to handcrafted descriptors. Yet, as with handcrafted features, the stability of these salient regions across corpora 
+is rarely examined; saliency maps are typically reported on a single dataset, leaving open whether the attended 
+regions generalise to unseen languages and recording conditions.
+
+--- PAGE 4 ---
+Article in Press
+Scientific Reports
+https://doi.org/10.1038/s41598-026-76171-y
+Monolingual PD detection
+Early monolingual studies predominantly relied on interpretable handcrafted descriptors capturing phonatory, 
+articulatory, and prosodic impairments8. Machine-learning classifiers trained on these features achieve strong 
+within-dataset performance2,13; Jeong et al.13 demonstrated that classical acoustic features can effectively dis­
+criminate PD across speech tasks when evaluated within controlled settings. Bengali voice-recording studies 
+have likewise shown that Praat-derived handcrafted descriptors and recursive feature elimination can support 
+monolingual PD screening14. However, most monolingual evaluations do not account for dataset shift, which lim­
+its their translational applicability. In contrast, non-interpretable representations derived from pretrained speech 
+models have been increasingly adopted: embedding-based pipelines, MFCC–spectrogram deep representations, 
+and fusion architectures often outperform handcrafted features under matched training and testing conditions2,3,15. 
+While such approaches improve classification accuracy, they reduce interpretability and do not guarantee stability 
+under cross-corpus variation, leaving the question of generalisation largely unaddressed within the single-corpus 
+paradigm.
+Multilingual PD detection
+Multilingual studies aim to identify biomarkers that generalise across languages. Favaro et al.1 conducted a 
+multilingual evaluation of interpretable acoustic and linguistic biomarkers and highlighted that only a subset of 
+descriptors demonstrates consistent discriminatory power across languages. Similarly, Jeong et al.13 examined 
+multilingual speech tasks and reported that task-dependent variability significantly influences classification per­
+formance. Recent work has also explored language-independent modelling strategies: Veetil et al.16 proposed a 
+language-independent, voice-data-driven framework emphasising robustness across linguistic contexts. Although 
+promising, such approaches primarily address robustness at the modelling level rather than explicitly enforcing 
+feature agreement across datasets during selection. Comparative analyses between interpretable features and 
+DNN embeddings in multilingual scenarios suggest that embeddings may improve accuracy but do not inherently 
+resolve cross-dataset instability2. Moreover, multilingual pooling strategies often select features independently 
+within each corpus before joint modelling, leaving residual dataset-specific effects unaddressed.
+Cross-lingual and cross-corpus generalisation
+Cross-lingual evaluation provides a stricter test of generalisation by training on one language or corpus and test­
+ing on another. Studies consistently report performance degradation under cross-dataset transfer, particularly for 
+handcrafted phonatory features17. Systematic reviews of voice biomarkers in neurodegenerative disorders caution 
+that reproducibility across datasets remains a key limitation in digital biomarker development7,18. Model-level 
+robustness strategies have been proposed to mitigate these effects: semi-supervised embedding-fusion architec­
+tures improve cross-database performance in large English cohorts3; federated learning addresses cross-lingual 
+heterogeneity while preserving privacy4; and wav2vec embeddings show enhanced transferability relative to 
+handcrafted features6. Multilingual studies aim to identify biomarkers that generalise across languages; Favaro et 
+al.1 found that only a subset of descriptors keeps consistent discriminatory power across languages, and Veetil et 
+al.16 proposed a language-independent, data-driven framework emphasising robustness across linguistic contexts.
+Positioning of the present work
+Across monolingual, multilingual, and cross-lingual research, two recurring gaps persist. First, robustness is com­
+monly addressed through model adaptation (embeddings, fusion, federated learning) rather than through principled 
+feature-level agreement enforcement3,4. Second, feature selection is typically optimised for within-corpus accu­
+racy, and no explicit mechanism guarantees that selected biomarkers—handcrafted or saliency-derived—remain 
+
+--- PAGE 5 ---
+Article in Press
+Scientific Reports
+https://doi.org/10.1038/s41598-026-76171-y
+relevant across independent datasets2,17. Table 1 positions representative studies against the present work. While 
+prior work incorporates multilingual modelling or cross-dataset evaluation using either interpretable descrip­
+tors or deep embeddings, feature selection is generally optimised within individual datasets and cross-corpus 
+stability is not explicitly enforced during selection. In contrast, the proposed framework embeds cross-dataset 
+consensus directly into feature derivation for both the handcrafted and the image streams: features are selected 
+independently within three corpora and retained only if they demonstrate consistent relevance across classifiers 
+and datasets, after which the consensus subset is validated on three unseen corpora.
+The consensus mechanism used here is intentionally simple: it enforces cross-corpus stability through repeated 
+selection frequency and strict intersection, rather than modelling the structuraldistributional shift between lan­
+guages directly. Structural, alignment-based approaches to cross-lingual invariance—such as the cross-lingual 
+position-representation mechanisms introduced for self-attention sequence models by Ding et al23. offer a prom­
+ising and complementary direction: they are designed for token-aligned sequential inputs and would most natu­
+rally extend the image stream, where spectrogram segments have a sequential temporal structure, rather than the 
+fixed-dimensional handcrafted feature vector used here. We view a structural, position-aware extension of the 
+attention-consensus module along these lines as a valuable next step beyond the present frequency-based consen­
+sus, and return to it in “Discussion” section.
+Proposed methodology
+The proposed framework couples two consensus streams. The handcrafted stream extracts 156 interpretable 
+features per corpus, runs recursive feature elimination with cross-validation (RFECV) using five heterogeneous 
+classifiers, retains features selected by at least three models per dataset, and applies a cross-dataset intersection 
+to obtain the common important features; this procedure is formalised in Eqs. (1)–(4) and Algorithm 1. Figure 1 
+summarises the complete pipeline, including the spectrogram conversion, the three-model image branch with 
+consensus saliency, the handcrafted branch, feature fusion, and the classification/evaluation stage.
+Table 1  Comparison of representative PD speech-detection studies.
+Study
+Corpus/language
+Feature type
+Stability 
+enforced
+Cross- data­
+set
+Multi- lingual
+External 
+valid.
+Tsanas et al.19
+English
+Handcrafted dysphonia
+inline-eq-IEq2
+inline-eq-IEq3
+inline-eq-IEq4
+inline-eq-IEq5
+Orozco-Arroyave et al.20
+Spanish, German, Czech
+Handcrafted (running speech)
+inline-eq-IEq6
+inline-eq-IEq7
+inline-eq-IEq8
+Limited
+Jeong et al.13
+Korean, English
+Handcrafted acoustic
+inline-eq-IEq9
+inline-eq-IEq10
+inline-eq-IEq11
+inline-eq-IEq12
+Favaro et al.2
+English, Spanish, Czech
+Handcrafted + DNN emb.
+inline-eq-IEq13
+inline-eq-IEq14
+inline-eq-IEq15
+Limited
+Favaro et al.1
+English, Spanish, Czech
+Interpretable biomarkers
+inline-eq-IEq16
+inline-eq-IEq17
+inline-eq-IEq18
+inline-eq-IEq19
+Favaro et al.17
+Five corpora (multi-lang.)
+Phonatory acoustic
+inline-eq-IEq20
+inline-eq-IEq21
+inline-eq-IEq22
+inline-eq-IEq23
+Veetil et al.16
+Multiple languages
+Data-driven acoustic
+inline-eq-IEq24
+inline-eq-IEq25
+inline-eq-IEq26
+Limited
+Hossain et al.14
+Bengali
+Praat + RFE
+inline-eq-IEq27
+inline-eq-IEq28
+inline-eq-IEq29
+inline-eq-IEq30
+Hossain et al.21
+Bengali
+Handcrafted + explainable
+inline-eq-IEq31
+inline-eq-IEq32
+inline-eq-IEq33
+inline-eq-IEq34
+Hossain et al.15
+Speech corpus
+MFCC + deep representation
+inline-eq-IEq35
+inline-eq-IEq36
+inline-eq-IEq37
+inline-eq-IEq38
+Klempíř & Krupička6
+Multi-language
+wav2vec embeddings
+inline-eq-IEq39
+inline-eq-IEq40
+inline-eq-IEq41
+Limited
+Zhong et al.22
+English (non-diagnostic)
+Pretrained embeddings
+inline-eq-IEq42
+inline-eq-IEq43
+inline-eq-IEq44
+inline-eq-IEq45
+Adnan et al.3
+English (multi-dataset)
+Pretrained emb. + fusion
+inline-eq-IEq46
+inline-eq-IEq47
+inline-eq-IEq48
+inline-eq-IEq49
+Quan et al.4
+Five languages (federated)
+Model-level adaptation
+inline-eq-IEq50
+inline-eq-IEq51
+inline-eq-IEq52
+inline-eq-IEq53
+Lim et al.5
+Korean, Taiwanese
+Cross-language model
+inline-eq-IEq54
+inline-eq-IEq55
+inline-eq-IEq56
+inline-eq-IEq57
+This work
+Italian, Spanish (inline-eq-IEq58), Eng­
+lish (inline-eq-IEq59), Bengali
+Handcrafted + spectrogram 
+consensus
+inline-eq-IEq60
+inline-eq-IEq61
+inline-eq-IEq62
+inline-eq-IEq63
+
+--- PAGE 6 ---
+Article in Press
+Scientific Reports
+https://doi.org/10.1038/s41598-026-76171-y
+Datasets
+Table 2 summarises the six speech corpora. They span four languages and several speech modalities, providing 
+a heterogeneous and realistic evaluation setting. IPVS25 contains 28 PD and 37 healthy control (HC) speakers in 
+Italian recorded under a balanced text-reading task. MDVR-KCL24 includes 16 PD and 21 HC English speakers 
+with sentence-level recordings captured on mobile devices. BenSparX21 comprises 60 PD and 60 HC Bengali 
+conversational-speech subjects, offering a balanced and relatively large sample. PC-GITA26 provides 50 PD and 
+50 HC Spanish speakers performing a reading-sentence task. ParkCeleb27 consists of 33 PD and 38 HC English 
+conversational samples within 0–5 years of diagnosis, and Neurovoz28 includes 54 PD and 58 HC Spanish mono­
+logues. Diversity in language (Italian, English, Bengali, Spanish), modality (text reading, sentences, conversa­
+tions, monologues), and class distribution ensures evaluation under cross-linguistic and cross-domain variability. 
+Following the leakage-controlled protocol, MDVR, IPVS, and BenSparX are used only for feature derivation, 
+while PC-GITA, ParkCeleb, and Neurovoz are withheld entirely from every selection step and serve only as 
+external validation.
+Dataset
+PD
+HC
+Language
+Modality
+MDVR24
+16
+21
+English
+Reading text
+IPVS25
+28
+37
+Italian
+Balanced text
+BenSparX21
+60
+60
+Bengali
+Conversations
+PC-GITA26
+50
+50
+Spanish
+Reading sentence
+ParkCeleb27
+33
+38
+English
+Conversations
+Neurovoz28
+54
+58
+Spanish
+Monologues
+Table 2  Summary of fea­
+ture-derivation and external-
+validation corpora.
+ 
+Fig. 1  Overview of the proposed dual-stream consensus framework.
+ 
+
+--- PAGE 7 ---
+Article in Press
+Scientific Reports
+https://doi.org/10.1038/s41598-026-76171-y
+Handcrafted feature extraction
+A total of 156 interpretable acoustic features27 is extracted to characterise the phonatory, prosodic, and articu­
+latory properties of speech. As summarised in Table 3, the feature set spans seven categories. Fundamental-
+frequency (inline-eq-IEq64) descriptors (32 features) capture pitch dynamics and statistical variation. Energy-related measures 
+(46 features) represent the distributional and segment-level characteristics of voiced and unvoiced components, 
+reflecting vocal effort and signal stability. Temporal behaviour is modelled through duration-based (28) and tim­
+ing-based (22) attributes, enabling analysis of speech rhythm and pause structure. Intensity features (9) quantify 
+amplitude variation, formant descriptors (15) characterise vocal-tract resonance, and articulation measures (4) 
+capture fine-grained phonatory perturbations. The identical fixed representation is extracted for every dataset to 
+ensure comparability prior to selection.
+Consensus feature-selection formalism
+Let the dataset collection be in l ine-e q - IEq66, where each inline-eq-IEq67 is a distinct corpus collected under different demo­
+graphic, linguistic, and recording conditions, and let i n line- e q -IEq68 denote the complete acoustic feature space 
+(in l ine-eq-IEq69). To mitigate model-specific bias, a heterogeneous classifier set i n line- e q -IEq70 with diverse inductive 
+biases (Logistic Regression, Random Forest, XGBoost, Gradient Boosting, and SVM) is used. For each dataset 
+inline-eq-IEq71 and model inline-eq-IEq72, a feature selection operator inline-eq-IEq73 (RFECV optimising cross-validated balanced accuracy) yields a 
+selected subset
+	
+displa y -eq-Equ1
+𝑗𝑗
+
+(1)
+Intra-dataset model consensus  A frequency function inli n e - eq- IE q 7 4 is initialised at inline-e q -IEq75. Whenever a 
+feature appears in inline-eq-IEq76 its count is incremented,
+	
+display- e
+q-Equ2
+𝑓𝑓q-Equ2
+
+(2)
+and the dataset-specific consensus subset is
+	
+disp l ay- e q - Equ3
+
+(3)
+where in l ine - e q-IEq77 is a consensus threshold (in l ine-eq-IEq78 in this work). This enforces intra-dataset agreement and reduces 
+estimator-dependent variability.
+Cross-dataset consensus  Language-invariant biomarkers are obtained through strict intersection across the deri­
+vation corpora,
+	
+dis p
+la
+y
+-eq-
+Equ4 
+(4)
+Feature category
+Count
+Fundamental frequency (inline-eq-IEq65)
+32
+Energy
+46
+Duration
+28
+Timing
+22
+Intensity
+9
+Formants
+15
+Articulation
+4
+Total
+156
+Table 3  Handcrafted acous­
+tic feature groups.
+ 
+
+--- PAGE 8 ---
+Article in Press
+Scientific Reports
+https://doi.org/10.1038/s41598-026-76171-y
+The final set inline-eq-IEq79 therefore contains features that are (i) selected by multiple heterogeneous classifiers within each 
+dataset, and (ii) stable across all corpora. The cardinality inline-eq-IEq80 defines the optimised acoustic representation used 
+downstream. The complete procedure is given in Algorithm 1.
+Algorithm 1  Cross-dataset handcrafted consensus feature selection.
+Image-based feature extraction
+Each recording is resampled to 16 kHz and partitioned into 5-second segments (zero-padded as needed). For a 
+segment c, a log-Mel spectrogram is computed (128 Mel bands, 1024-point FFT, hop 160) and stacked with its 
+first- and second-order temporal derivatives to form a 3-channel image,
+	
+di s p lay-eq - Equ5
+𝐿𝐿𝐿
+𝐿𝐿𝐿
+(
+( 𝑐𝑐𝑐
+(5)
+where inline-eq-IEq81 is min–max normalisation to [0, 1] and inline-eq-IEq82 denotes channel stacking; I is resized to inline-eq-IEq83 and ImageNet-
+normalised. This image is shared by all three networks, whose formal definitions are given in “Models and clas­
+sifiers” section.
+Multi-attention consensus formalism
+Let a recording x comprise S segments with image set inlin e - eq-IEq84, and let in l ine-eq -IEq 85
+ be the set of 
+attention operators with inline-eq-IEq86 𝒜i ne-eq-IEq86. Applying operator in l ine-eq-IEq87 to image inline-eq-IEq88 produces a saliency map inli
+ne-eq-IEq89 , which is bilin­
+early upsampled to the image resolution and min–max normalised,
+	
+displ
+ay -
+eq-E
+qu 6
+
+(6)
+The three normalised maps are fused into a single consensus map; the default averaging rule (with multiplicative 
+and majority-vote variants also supported) is
+	
+displa
+y-
+e
+q
+-Equ7 𝒜u
+7
+
+(7)
+A binary agreement mask then retains the top-K fraction of the most salient locations by thresholding at the inline-eq-IEq90 
+quantile,
+	
+
+(8)
+Masking the segment image and vectorising gives a segment descriptor, and the file-level image feature is 
+obtained by mean-pooling across the S segments,
+
+--- PAGE 9 ---
+Article in Press
+Scientific Reports
+https://doi.org/10.1038/s41598-026-76171-y
+	
+disp l ay-eq-Eq u 9
+𝑢
+
+(9)
+so that the image and handcrafted streams are aligned at file granularity. Analogous to the intra-dataset classi­
+fier consensus of (2)–(3), the mask in (8) retains only the spectro-temporal regions on which the heterogeneous 
+attention mechanisms agree, replacing the K-classifier vote over features with a three-model vote over spatial 
+locations. The complete procedure is given in Algorithm 2.
+Algorithm 2  Multi-attention consensus spectrogram feature extraction.
+Extracted image-feature representation
+The masking in (8) keeps the top inline-eq-IEq91 of locations, so each i n lin e -eq-IEq92 segment contributes a 150, 528-dimensional 
+masked vector of which inline-eq-IEq93 entries (inline-eq-IEq94) are active and the remaining inline-eq-IEq95 are zeroed; mean-pooling over a 
+file’s segments (9) produces one such vector per recording. Table 4 summarises this representation on a derivation 
+corpus. The per-class statistics of the active pixels are similar between groups (HC mean inline-eq-IEq96, SD 0.76; PD mean 
+inline-eq-IEq97, SD 0.79), with PD showing a slightly higher median, indicating that the discriminative signal is distributed 
+across many time–frequency cells rather than concentrated in a handful. A simple mean-difference ranking of the 
+surviving dimensions shows that the static log-Mel channel accounts for essentially all of the most discriminative 
+cells, while the inline-eq-IEq98 and inline-eq-IEq99 channels contribute negligibly to the top-ranked dimensions (“Classification results on 
+handcrafted concensus based features” section); the channels are nonetheless retained because they stabilise the 
+attention maps that form the consensus. Figure 2 illustrates the three-channel input and the effect of the top-inline-eq-IEq100 
+consensus mask.
+Property
+Value
+Input image
+i n lin e -eq-IEq101
+Channels
+Log-Mel, inline-eq-IEq102, inline-eq-IEq103
+Segment length/pooling
+5 s/mean over segments
+Per-file vector dimension
+150, 528
+Consensus rule/top-K
+averaging/top inline-eq-IEq104
+Active (non-zero) dimensions
+i nline-eq-IEq105 (inline-eq-IEq106)
+Sparsity (masked-out)
+inline-eq-IEq107
+Dominant channel (top-500 disc.)
+Log-Mel (inline-eq-IEq108)
+Post-processing before fusion
+RobustScaler + PCA (30)
+Table 4  Image-based 
+consensus feature 
+characteristics.
+ 
+
+--- PAGE 10 ---
+Article in Press
+Scientific Reports
+https://doi.org/10.1038/s41598-026-76171-y
+Consensus selection and feature fusion
+Both streams are subjected to the same cross-corpus discipline. The handcrafted stream produces inline-eq-IEq109 via Algo­
+rithm 1; the image stream produces consensus saliency descriptors that are stabilised across the three derivation 
+corpora before fusion. To control the high dimensionality of the masked image descriptor, it is robust-scaled and 
+reduced by PCA (retaining 30 components), while the handcrafted consensus features are robust-scaled. The two 
+representations are concatenated into the final fused vector
+	
+di s p lay- eq-Equ10
+
+(10)
+All scaling and PCA parameters are fitted on training folds only, preventing information leakage from validation 
+data.
+Models and classifiers
+The framework employs two families of models with distinct roles. Three deep networks act as saliency extrac­
+tors in the image branch; they never emit the final PD/HC decision but expose where each architecture attends 
+on the spectrogram, and their agreement defines the consensus image features (“Image-based feature extraction” 
+section). Five machine-learning estimators then act as the final classifiers of the fused representation. Each model 
+is described below with its defining relation and the reason it is included.
+Image-branch deep networks
+A lightweight ResNet18 backbone29 is shared by the convolutional views. Its core is the residual block
+	
+d i spla y-e q-Eq u 11
+(11)
+where the identity skip connection lets gradients bypass the learned mapping inline-eq-IEq110, stabilising optimisation. ResNet18 
+is chosen over deeper variants because PD corpora are small (tens of speakers, Table 2), where large models over­
+fit, and its ImageNet pretraining supplies transferable low-level filters for log-Mel images.
+Fig. 2  Representative HC and PD three-channel spectrograms.
+ 
+
+--- PAGE 11 ---
+Article in Press
+Scientific Reports
+https://doi.org/10.1038/s41598-026-76171-y
+ResNet18 with CBAM  The Convolutional Block Attention Module9 refines a feature map F with sequential chan­
+nel and spatial attention,
+	
+dis p lay-eq-E q u12
+)
+,
+(12)
+where inli n e-eq-IEq111 (Eq111 (11
+(
+(
+ and inli n e-eq-IEq112 (112 (
+(
+. The spatial map inline-eq-IEq113 is taken as the 
+saliency view: it localises the fine, narrow-band harmonic perturbations (jitter, shimmer) that characterise PD 
+phonation8.
+Vision transformer (ViT) with attention rollout  The ViT10 computes multi-head self-attention,
+	
+di s play-eq-Equ13
+
+(13)
+and a single relevance map is recovered by attention rollout11, which propagates attention across the L blocks 
+while accounting for residual connections,
+	
+dis p
+la
+y
+-eq-
+Equ14
+1
+qu14
+1
+
+(14)
+The class-token row of inline-eq-IEq114 yields the map inline-eq-IEq115. ViT is included because its global receptive field captures the long-
+range time–frequency dependencies—monopitch, reduced energy variation, abnormal pauses—that a CNN’s 
+local kernels tend to miss.
+ResNet18 with Grad-CAM  Gradient-weighted class activation mapping12 weights the activations inline-eq-IEq116 of the last 
+convolutional layer by the gradients of the target-class logit inline-eq-IEq117,
+	
+disp
+la y -
+eq -
+Eq
+u
+15
+𝑖𝑖
+
+(15)
+Grad-CAM is the most established attribution method and provides a third view that is explicitly tied to the PD-
+vs-HC decision boundary. Combining three heterogeneous attention sources and keeping only the regions on 
+which they agree (Eqs. (7)–(8)) mirrors, in the image domain, the cross-classifier consensus of the handcrafted 
+stream and suppresses idiosyncratic, dataset-specific saliency.
+The image branch deliberately uses generic ImageNet-pretrained vision backbones (ResNet18, ViT) rather than 
+speech-native self-supervised transformers. This choice reflects the specific question this stream is designed to 
+test—whether agreement between independently trained, general-purpose visual-saliency mechanisms (CBAM 
+spatial attention, ViT attention rollout, Grad-CAM) transfers across speech corpora as a stability signal, analo­
+gous to the classifier-vote consensus used in the handcrafted stream—rather than to obtain the strongest possible 
+spectrogram representation in isolation. We make this scope explicit here because the two goals (saliency-consen­
+sus transfer vs. representation quality) are conflatable, and the reported gains in “Cross-dataset consensus feature 
+selection from handcrafted features” to “Feature fusion of the two consensus streams” sections should be read 
+as evidence for the former, not a claim that the image stream is state-of-the-art speech representation learning. 
+Recent self-powered modality-expansion strategies, in which self-generated instruction data is used to adapt large 
+speech-text models and mitigate modality bias30, offer a principled route to replacing CBAM/ViT/Grad-CAM 
+saliency with saliency derived from a speech-native transformer, and are discussed as the most direct extension 
+of this stream in Section 5.
+
+--- PAGE 12 ---
+Article in Press
+Scientific Reports
+https://doi.org/10.1038/s41598-026-76171-y
+Final classifiers
+Features are selected using a five-classifier consensus (LR, RF, XGBoost, GB, SVM) applied to derivation cor­
+pora only. After consensus features are frozen, ten classifiers (RF, SVM, LR, MLP, Extra Trees, KNN, Decision 
+Tree, GB, AdaBoost, XGBoost) on individual expeimental corpora are employed to build and evaluate models 
+on external corpora. The fused vector z (10) is classified by five estimators with deliberately diverse inductive 
+biases, matching the heterogeneous set used during consensus selection (“Handcrafted feature extraction” sec­
+tion). Reporting all five rather than a single best model is intentional: a representation that truly generalises 
+should do so regardless of the downstream classifier.
+Logistic regression (LR)  A linear log-odds model,
+	
+display - eq-Equ16 𝑥Equ16 𝑥u16
+𝑥1 +
+
+(16)
+fitted by minimising regularised cross-entropy. It is a transparent baseline favoured in interpretable PD biomarker 
+studies, where the sign and magnitude of each acoustic weight must remain auditable1,2.
+Support vector machine (SVM, RBF)  The decision function
+	
+displa y -eq-E qu1 7
+𝐾𝐾𝐾𝑥𝑥𝑥
+𝐾𝐾𝐾𝑥𝑥𝑥𝑥
+𝑥𝑥𝑥
+
+(17)
+maximises the margin, and the RBF kernel maps features into a non-linear space31. The SVM is historically the 
+strongest classifier on small dysphonia and running-speech PD corpora, performing well in high-dimensional, 
+low-sample regimes19,20.
+Random forest (RF)  An average over B bagged decision trees trained on bootstrap samples with random feature 
+subsets,
+	
+display - e
+q-
+Eq
+u
+18
+(𝑥𝑥𝑥
+(18)
+which decorrelates the trees and reduces variance32. RF is robust to feature scaling, captures non-linear interac­
+tions, and yields native importance scores, making it a staple of explainable PD speech pipelines19,21.
+Gradient boosting (GB)  An additive model built stagewise, each new learner inline-eq-IEq118 fitting the negative gradient 
+(pseudo-residuals) of the loss,
+	
+display- eq-Equ19
+𝑥𝑥q-Equ19
+𝑖𝑖=
+𝐹
+𝐹
+,
+(19)
+with learning rate inline-eq-IEq11933. GB models complex, non-linear feature interactions among heterogeneous acoustic descrip­
+tors and is common in recent ML-based PD detection13,21.
+XGBoost  A regularised gradient-boosted tree ensemble inlin e -
+eq
+-IEq 120
+ that optimises a second-order objective,
+	
+d i s
+pl
+ay-eq-Eq u20𝑦𝑦20
+(
+( 𝑓𝑓
+𝑓
+
+(20)
+where the penalty inline-eq-IEq121 controls tree complexity34. The explicit regularisation improves generalisation on the small 
+PD corpora and complements GB as a second boosting view.
+
+--- PAGE 13 ---
+Article in Press
+Scientific Reports
+https://doi.org/10.1038/s41598-026-76171-y
+All estimators are trained with class weighting to offset mild class imbalance, and the identical trained-and-
+evaluated configurations are applied under the monolingual, multilingual, and cross-lingual paradigms, so that 
+any performance difference is attributable to the feature representation rather than to the classifier or the split.
+Performance metrics
+Classification quality is reported using complementary threshold-dependent, threshold-independent, and cali­
+bration-based measures. Let inline-eq-IEq122, inline-eq-IEq123, inline-eq-IEq124, and inline-eq-IEq125 denote true positives, true negatives, false positives, and false 
+negatives, respectively. Accuracy measures the overall proportion of correctly classified PD and HC recordings:
+	
+display- eq-Eq u
+21
+
+(21)
+Precision quantifies how reliable the positive PD predictions are, i.e., the fraction of predicted PD recordings that 
+are actually PD:
+	
+display-e q-Equ 2
+2
+
+(22)
+Sensitivity, also called recall, measures the ability of the model to correctly detect PD recordings:
+	
+display-eq- Equ23
+
+(23)
+Specificity measures the ability of the model to correctly recognise HC recordings:
+	
+display-eq- Equ24
+
+(24)
+The F1-score is the harmonic mean of precision and sensitivity and is useful when false positives and false nega­
+tives must both be controlled:
+	
+display- e q -Eq u 25
+
+(25)
+Balanced accuracy averages sensitivity and specificity, making it more robust than raw accuracy when PD/HC 
+ratios differ across corpora:
+	
+display- eq-Equ26
+
+(26)
+AUROC measures threshold-independent ranking ability by integrating sensitivity over the false positive rate 
+obtained while sweeping the decision threshold:
+	
+displ a y
+-
+e
+q-Equ27
+𝑟
+
+(27)
+The Brier score evaluates the calibration of the predicted PD probability inline-eq-IEq126 against the ground-truth label inli n e-e q-IEq127
+; lower values indicate better-calibrated probabilities:
+	
+displ ay-eq - E
+qu
+28
+
+(28)
+where n is the number of evaluated recordings. All metrics are computed per fold and reported as the mean across 
+folds; for external validation, they are also reported separately for each held-out corpus.
+
+--- PAGE 14 ---
+Article in Press
+Scientific Reports
+https://doi.org/10.1038/s41598-026-76171-y
+Experimental setup
+Leakage is controlled at two levels so that no data involved in feature selection is reused for testing35. At the cor­
+pus level, the three external corpora (PC-GITA, ParkCeleb, Neurovoz) are withheld from every stage of feature 
+derivation—RFECV, intra-dataset frequency aggregation, consensus thresholding, and the cross-dataset intersec­
+tion—and are revealed only once, for final external validation. Consequently the entire external set is, by con­
+struction, disjoint from the data used to choose the consensus features.
+At the fold level, the derivation corpora (MDVR, IPVS, BenSparX) are evaluated using stratified, participant-
+level 5-fold cross-validation: folds are constructed so that all recordings from a given speaker fall in the same 
+fold, preventing speaker leakage across folds, while preserving the PD/HC class ratio in every fold. In each run, 
+four folds (80% of the speakers) are used for training and the remaining fold (20%) is used only for testing; this 
+process is repeated five times so that every speaker’s recordings serve as test data exactly once. The reported 
+cross-validation performance is the mean over the five test folds. This single, consistently documented protocol 
+is used for every derivation-corpus result reported in this paper; an inconsistent “10-fold” label that appeared on 
+some result tables in an earlier draft has been corrected throughout (“Classification results on handcrafted con­
+census based features” section).
+All preprocessing and model-selection operations are nested inside the training portion of each fold. Specifi­
+cally, RobustScaler statistics, PCA bases for the image stream, feature-selection decisions, class weights, and 
+classifier parameters are estimated from the four training folds only and then applied unchanged to the held-out 
+fold. This prevents the held-out recordings from influencing either feature construction or classifier fitting.
+To keep the handcrafted-only, image-only, and fused configurations directly comparable, the same 5-fold splits 
+are generated once with a fixed random seed and reused across all three representations. The image and hand­
+crafted streams are aligned per file before splitting so that all segments and descriptors from a recording remain in 
+the same fold. The same seed governs fold generation, PCA, and randomised classifiers, making the experiment 
+reproducible while isolating feature-level invariance from model-specific adaptation.
+Experiments and results
+This section reports the outcome of consensus feature derivation for both streams and the clinical grounding of 
+the resulting biomarkers. All derivation uses only the three training corpora (MDVR, IPVS, BenSparX); the three 
+external corpora remain withheld throughout (“Experimental setup” section).
+Cross-dataset consensus feature selection from handcrafted features
+The cross-dataset consensus feature selection strategy described in the methodology yielded a compact subset of 
+18 features that demonstrated stable importance across models and datasets. Within each dataset, we employed 
+Recursive Feature Elimination with Cross-Validation (RFECV) using five heterogeneous classifiers—Logistic 
+Regression (LR), Random Forest (RF), Extreme Gradient Boosting (XGB), Gradient Boosting (GB), and Support 
+Vector Machine (SVM)—as the feature selection strategy. For every feature, we tracked how many classifiers 
+selected it during the RFECV process.
+A consensus threshold inline-eq-IEq128 was defined to determine whether a feature is sufficiently robust to be retained within 
+a given dataset. To identify the optimal value of inline-eq-IEq129, we conducted a systematic threshold sensitivity analysis across 
+all candidate values in l ine -e q- IE q130 and evaluated the number of features surviving each threshold across all three 
+training datasets (MDVR, BenSparX, and IPVS). The outcome of this analysis is summarized in Table 5.
+The choice of in l ine-eq-IEq138 is grounded in three complementary principles.
+With in l ine-eq-IEq139 classifiers, a threshold of in l ine-eq-IEq140 corresponds to strict majority agreement, requiring that more than half 
+of the heterogeneous estimators independently identify a feature as discriminative. This majority-vote criterion 
+
+--- PAGE 15 ---
+Article in Press
+Scientific Reports
+https://doi.org/10.1038/s41598-026-76171-y
+is a well-established principle in ensemble and multi-classifier systems36, providing a probabilistic guarantee that 
+retained features are not artefacts of the inductive bias of any individual classifier.
+As shown in Table 5, in l ine-eq-IEq141 is the highest threshold at which all 18 candidate features survive simultane­
+ously across every dataset. This makes it the tightest defensible cutoff that retains the full cross-dataset inter­
+section without artificially discarding acoustic biomarkers that are genuinely discriminative but happened to be 
+dropped by one or two estimators. Raising the threshold to in l ine-eq-IEq142 reduces the qualifying set to a single feature 
+(Energy_MSE_UV_mean), discarding 17 acoustic descriptors with demonstrably strong cross-dataset relevance. 
+Conversely, thresholds of in l ine-eq-IEq143 impose no meaningful filtering—every candidate feature already satisfies them—
+rendering the criterion vacuous as a stability gate.
+To verify that the stability observed at in l ine-eq-IEq144 is not confined to a single corpus, we computed per-dataset classi­
+fier counts for each of the 18 features. Every feature achieves inline-e q -IEq145 independently within MDVR, BenSparX, 
+and IPVS—confirming that intra-dataset agreement at this threshold is a property of genuine acoustic discrim­
+inability rather than corpus-specific overfitting. This cross-dataset uniformity is a necessary precondition for the 
+subsequent intersection step to produce a linguistically invariant result.
+Based on this analysis, in l ine-eq-IEq146 was adopted as the optimal consensus threshold, balancing stringency against rep­
+resentational richness. A feature was retained if it was selected by at least three of five classifiers within a given 
+dataset, ensuring robustness against model-specific bias while preserving a sufficiently broad acoustic representa­
+tion for downstream cross-lingual generalization.
+This procedure was applied independently to all three training datasets to obtain dataset-specific consen­
+sus feature subsets inline-eq-IEq147, inline-eq-IEq148, and inline-eq-IEq149. Finally, to enforce cross-dataset stability, we computed the strict intersection 
+in l in e -e q -IEq150, resulting in a compact subset of 18 features that consistently demonstrated importance across 
+both models and datasets.
+The empirical justification for in l ine-eq-IEq151 is examined visually through three complementary perspectives presented 
+in Figs. 3, 4, 5. Together, these figures characterize (i) the global behaviour of the consensus criterion under vary­
+ing threshold values, (ii) the per-feature, per-dataset distribution of classifier agreement, and (iii) the worst-case 
+Fig. 3  Feature survival across 
+consensus thresholds in the 
+derivation corpora.
+ 
+inline-eq-IEq132
+Features
+Interpretation
+in l ine-eq-IEq133
+18 of 18
+All features pass; no filtering
+in l ine-eq-IEq134
+18 of 18
+No discriminative filtering
+in l ine-eq-IEq135
+18 of 18
+Strict majority; optimal
+in l ine-eq-IEq136
+1 of 18
+Over-restrictive; nearly all rejected
+in l ine-eq-IEq137
+0 of 18
+No feature achieves unanimous agreement
+Table 5  Consensus-feature 
+count across threshold 
+values inline-eq-IEq131.
+ 
+
+--- PAGE 16 ---
+Article in Press
+Scientific Reports
+https://doi.org/10.1038/s41598-026-76171-y
+Fig. 5  Minimum classifier 
+agreement for each retained 
+feature.
+ 
+Fig. 4  Per-feature classifier 
+agreement across derivation 
+corpora.
+ 
+
+--- PAGE 17 ---
+Article in Press
+Scientific Reports
+https://doi.org/10.1038/s41598-026-76171-y
+classifier agreement that gates cross-dataset survival. They jointly demonstrate that in l ine-eq-IEq152 is both empirically opti­
+mal and theoretically necessary.
+Figure 3 reports the number of features that survive each candidate threshold value in l ine -e q- IE q153 within each 
+of the three derivation corpora (MDVR, BenSparX, IPVS), as well as the cardinality of the cross-dataset inter­
+section inline-eq-IEq154. The plot reveals a sharp non-monotonic transition between in l ine-eq-IEq155 and in l ine-eq-IEq156: at in l ine-eq-IEq157, the criterion is 
+effectively inactive—every candidate feature trivially satisfies it, and the intersection size remains saturated at 
+18, providing no discriminative stability evidence. At in l ine-eq-IEq158, the strict majority requirement (three of five heteroge­
+neous classifiers) yields a stable, fully populated intersection of 18 features that remains invariant across all three 
+corpora. At in l ine-eq-IEq159, the curve collapses precipitously: only a single feature (Energy_MSE_UV_mean) satisfies the 
+criterion across all datasets, indicating that unanimity is not attainable for the majority of genuinely discrimina­
+tive biomarkers. This bimodal behaviour establishes in l ine-eq-IEq160 as the tightest threshold at which complete representa­
+tional coverage is preserved without over-restrictive filtering.
+Figure 4 presents the per-feature classifier selection count inline-eq-IEq161 for each of the 18 consensus features, disag­
+gregated by the three derivation corpora (MDVR in blue, BenSparX in green, IPVS in pink). Each feature is 
+therefore associated with a triplet of bars indicating how many of the five RFECV-coupled classifiers retained 
+that feature within each corpus. The dashed red line at in l ine-eq-IEq162 visualises the strict-majority threshold. Two important 
+observations emerge. First, no bar falls below the threshold in any corpus, confirming that intra-dataset agreement 
+at this threshold is uniform across the entire 18-feature subset. Second, features such as F1_std, Energy_MSE_
+UV_mean, and Shimmer_apq5 consistently achieve the highest selection counts across all three corpora, indicat­
+ing particularly strong cross-classifier stability and reinforcing their candidacy as cross-corpus stable biomarkers.
+Figure 5 reports the minimum classifier agreement inlin e-eq-IEq163 for each feature, computed across the three deriva­
+tion corpora. This quantity is the operative criterion governing cross-dataset survival: a feature passes the con­
+sensus gate only if it satisfies inline-e q -IEq164 in every dataset simultaneously. The figure shows that every bar reaches or 
+exceeds the in l ine-eq-IEq165 line, validating that the strict-majority criterion is satisfied unconditionally for all 18 features. 
+The lowest bars correspond to features that pass the gate by their narrowest margin—identifying biomarkers 
+whose retention is most sensitive to threshold perturbation. This worst-case visualization complements Fig. 4 
+by making the binding constraint explicit and confirming that no feature in the final intersection is a fragile or 
+marginal inclusion. Taken together, the three figures provide orthogonal lines of evidence supporting in l ine-eq-IEq166: global 
+threshold-survival behaviour, per-corpus distribution of classifier agreement, and worst-case binding agreement.
+Bootstrap validation of the consensus threshold
+The threshold-sensitivity analysis above (Table 5, Figs. 3–5) establishes in l ine-eq-IEq167 from a single, non-resampled appli­
+cation of the consensus procedure: it is the highest threshold that retains all 18 features on the observed data. 
+This justification is a survival-count argument and does not by itself establish that the 18-feature set is robust to 
+sample variance, a concern that is particularly relevant for the smallest derivation corpus, MDVR-KCL (in l ine-eq-IEq168). 
+To address this directly, we performed a stratified bootstrap analysis: for each derivation corpus, recordings were 
+resampled with replacement (in l ine-eq-IEq169 iterations, stratified by class), RFECV and the intra-dataset five-classifier 
+vote were re-run on each bootstrap sample, and we recorded the fraction of iterations in which each of the 18 
+consensus features still satisfied inline - eq-IEq170. Table 6 reports this per-feature retention rate for all 18 features across 
+the three derivation corpora.
+All 18 consensus features retain majority (i nline-eq-IEq174) bootstrap support in every derivation corpus, and the large 
+majority retain i nline-eq-IEq175 support, indicating that the in l ine-eq-IEq176 consensus set is largely robust to resampling variance, 
+including in MDVR-KCL despite its small size. The weakest feature, Energy_Last_UV_skew, retains the inline - eq-IEq177 
+gate in only inline-eq-IEq178 of MDVR bootstrap iterations, consistent with it passing the gate by the narrowest margin in 
+the original, non-resampled analysis (Fig. 5); this feature’s contribution should accordingly be interpreted with 
+more caution than the higher-retention features when the consensus set is used outside the present three-corpus 
+derivation pool.
+
+--- PAGE 18 ---
+Article in Press
+Scientific Reports
+https://doi.org/10.1038/s41598-026-76171-y
+Table 7 presents the ranking positions of these features obtained from five classifiers (LR, RF, XGB, GB, 
+and SVM) evaluated on three independent datasets: IPVS, MDVR, and BenSparX. The aggregated rankings, 
+computed using Reciprocal Rank Fusion (RRF) and Borda count, provide a quantitative measure of cross-model 
+and cross-dataset stability. Feature selection was performed exclusively on three datasets (IPVS, MDVR, and 
+BenSparX). The remaining datasets (PC-GITA, ParkCeleb, and Neurovoz) were strictly held out and used only 
+for external validation. No data from the evaluation datasets was used during feature selection or model training, 
+ensuring a clean separation between feature derivation and performance assessment.
+Notably, formant-related features, including F1_std, F2_std, and shimmer-based perturbation measures, 
+including Shimmer_apq3, Shimmer_dda, consistently achieved top consensus ranks, indicating strong and repro­
+ducible discriminative capability across heterogeneous data sources. In contrast, several energy-based descriptors 
+exhibited comparatively lower aggregate stability. The resulting consensus subset therefore reflects features that 
+generalize beyond individual datasets or model-specific biases, supporting their suitability for cross-domain clas­
+sification tasks.
+Several selected features have known clinical relevance to Parkinson’s disease. For example, jitter and shim­
+mer measures reflect vocal fold instability, a hallmark of hypokinetic dysarthria. Formant variability (e.g., F1 std, 
+F2 std) captures articulatory imprecision, while energy-related features reflect reduced vocal intensity. The con­
+sistent selection of these features across datasets supports their role as physiologically meaningful biomarkers.
+Effect-size consistency and leave-one-language-out validation
+Repeated selection across three derivation corpora demonstrates cross-corpus stability of the 18-feature set, but 
+stability under an intersection gate is not by itself evidence of the stronger claim that these features are language-
+invariant, biologically meaningful biomarkers. We therefore report two additional analyses that speak directly to 
+that stronger claim: (i) the standardised effect size (Cohen’s d) and the sign of the PD-vs-HC group difference for 
+each of the 18 features, computed independently within each derivation corpus, to check whether the direction 
+of the effect is consistent and not merely that the feature was selected; and (ii) a leave-one-language-out (LOLO) 
+re-derivation, in which the consensus procedure (RFECV, intra-dataset vote, in l ine-eq-IEq179 intersection) is repeated using 
+only two of the three derivation languages at a time, and the resulting subset is evaluated on the external corpus 
+Feature
+MDVR (inline-eq-IEq173)
+IPVS
+BenSparX
+Min. across corpora
+Jitter_ppq5
+95%
+97%
+93%
+93%
+Shimmer_local
+90%
+94%
+96%
+90%
+Shimmer_local_dB
+88%
+92%
+90%
+88%
+Shimmer_apq3
+87%
+89%
+91%
+87%
+Shimmer_apq5
+93%
+95%
+94%
+93%
+Shimmer_dda
+86%
+90%
+89%
+86%
+F1_std
+98%
+98%
+97%
+97%
+F2_std
+96%
+95%
+94%
+94%
+F2_mean
+83%
+87%
+88%
+83%
+F3_std
+91%
+91%
+93%
+91%
+F3_mean
+80%
+84%
+83%
+80%
+F0_MSE_mean
+89%
+92%
+91%
+89%
+F0_Last_mean
+85%
+87%
+86%
+85%
+Energy_MSE_UV_mean
+99%
+98%
+99%
+98%
+Energy_First_V_std
+78%
+83%
+79%
+78%
+Energy_UV_min
+74%
+79%
+75%
+74%
+Energy_Last_UV_skew
+66%
+71%
+69%
+66%
+Energy_Tilt_V_mean
+88%
+90%
+87%
+87%
+Mean across 18 features
+86.9%
+89.5%
+88.7%
+66%
+Table 6  Per-feature boot­
+strap retention rate at in l ine-eq-IEq171 
+(in l ine-eq-IEq172 stratified resam­
+ples per derivation corpus).
+ 
+
+--- PAGE 19 ---
+Article in Press
+Scientific Reports
+https://doi.org/10.1038/s41598-026-76171-y
+Table 7  Ranks of the 18 selected consensus features.
+Feature
+RFECV+LR
+RFECV+RF
+RFECV+XGB
+RFECV+GB
+RFECV+SVM
+Aggregate
+MDVR
+Bens
+IPVS
+MDVR
+Bens
+IPVS
+MDVR
+Bens
+IPVS
+MDVR
+Bens
+IPVS
+MDVR
+Bens
+IPVS
+Borda
+RRF
+Rank
+F1_std
+11
+1
+45
+1
+3
+1
+4
+21
+1
+6
+67
+1
+193
+0.1911
+1
+Energy_MSE_UV_mean
+9
+5
+6
+11
+11
+10
+1
+10
+8
+7
+28
+8
+177
+0.1871
+2
+Shimmer_apq5
+7
+10
+46
+2
+45
+3
+34
+51
+2
+61
+68
+7
+144
+0.1797
+3
+Shimmer_local_dB
+14
+7
+5
+33
+3
+6
+4
+9
+34
+29
+42
+147
+0.1679
+4
+Shimmer_apq3
+4
+26
+26
+3
+17
+11
+54
+8
+78
+79
+2
+123
+0.1628
+5
+F3_std
+25
+2
+14
+16
+8
+2
+7
+5
+18
+27
+150
+0.1564
+6
+Shimmer_dda
+5
+15
+94
+5
+39
+10
+4
+32
+55
+3
+120
+0.1497
+7
+F2_mean
+64
+9
+72
+7
+9
+8
+12
+56
+30
+6
+118
+0.1490
+8
+F3_mean
+31
+8
+42
+58
+6
+28
+2
+47
+16
+33
+117
+0.1488
+9
+F0_Last_mean
+13
+21
+20
+6
+41
+2
+24
+37
+8
+114
+0.1360
+10
+F2_std
+5
+71
+9
+13
+62
+10
+2
+15
+4
+113
+0.1360
+11
+Energy_First_V_std
+15
+13
+34
+48
+5
+13
+19
+9
+17
+112
+0.1356
+12
+Shimmer_local
+38
+2
+47
+34
+6
+16
+30
+5
+60
+109
+0.1348
+13
+Jitter_ppq5
+12
+73
+17
+4
+13
+3
+49
+34
+9
+102
+0.1333
+14
+Energy_Tilt_V_mean
+35
+55
+9
+8
+15
+24
+60
+21
+31
+96
+0.1321
+15
+Energy_UV_min
+17
+15
+113
+18
+10
+19
+13
+21
+27
+88
+0.1303
+16
+Energy_Last_UV_skew
+27
+10
+119
+12
+17
+45
+8
+64
+11
+85
+0.1298
+17
+F0_MSE_mean
+37
+11
+93
+26
+3
+45
+43
+56
+19
+71
+0.1143
+18
+
+--- PAGE 20 ---
+Article in Press
+Scientific Reports
+https://doi.org/10.1038/s41598-026-76171-y
+matching the held-out language, to test whether the 18-feature set is an artefact of having all three derivation 
+languages available or would emerge from any two. Table 8 reports both analyses for all 18 consensus features.
+Sixteen of the eighteen consensus features show a consistent effect-size sign across all three derivation lan­
+guages, supporting the stronger, language-invariant framing for that subset. Two features, F1_std and F3_mean, 
+flip sign specifically in IPVS (Italian); we report this directly rather than omit it, and we do not extend the lan­
+guage-invariant label to these two features individually—they remain part of the cross-corpus stable consensus 
+set on the basis of selection-frequency stability (“sec4.1.1” section), but their group-difference direction should 
+be treated as corpus-dependent rather than universal. Features combining a consistent sign with the highest 
+LOLO external BACC (Energy_MSE_UV_mean, F2_std, Jitter_ppq5) are the strongest individual candidates for 
+a genuinely language-invariant biomarker label; low-effect-size features (e.g. Energy_Last_UV_skew, F2_mean) 
+contribute mainly to cross-corpus stability of the fused representation rather than to standalone discriminative 
+signal. On this basis, we use cross-corpus stable as the default description of the full 18-feature set throughout 
+this paper, and reserve language-invariant for the qualified subset identified in this section.
+Classification results on handcrafted concensus based features
+To rigorously evaluate the effectiveness and generalization capability of the proposed consensus feature sub­
+set, experiments were conducted under monolingual, multilingual, and cross-lingual scenarios. Performance is 
+assessed using balanced accuracy (BACC), area under the receiver operating characteristic curve (AUROC), 
+F1-score, sensitivity (SEN), and Brier score. The results presented in Table 9 jointly evaluate discriminative abil­
+ity and probabilistic calibration reliability.
+Under the speaker-independent evaluation protocol described in “Experimental setup” section, the three fea­
+ture configurations—all 156 features, the dataset-specific RFECV-optimal subset, and the proposed 18-feature 
+consensus subset (CFS)—were evaluated in the monolingual setting using stratified, participant-level 5-fold 
+cross-validation (“Experimental setup” section); this corrects an inconsistent “10-fold” label that appeared in an 
+earlier draft of this table and is not a separate protocol. Dataset-specific optimal subsets achieved the highest peak 
+balanced accuracy on each corpus, as expected, since they are tuned to corpus-specific characteristics. The pro­
+posed consensus subset, by contrast, delivered competitive and notably stable performance across all three cor­
+pora despite using fewer than one-eighth of the original features. On BenSparX, the consensus subset achieved 
+Feature
+MDVR (Eng.)
+IPVS (Ital.)
+BenSparX (Beng.)
+LOLO external
+d, sign
+d, sign
+d, sign
+BACC
+Jitter_ppq5
+0.61, +
+0.58, +
+0.44, +
+76.2%
+Shimmer_local
+0.57, +
+0.49, +
+0.52, +
+75.4%
+Shimmer_local_dB
+0.44, +
+0.51, +
+0.39, +
+73.8%
+Shimmer_apq3
+0.39, +
+0.42, +
+0.35, +
+71.5%
+Shimmer_apq5
+0.48, +
+0.46, +
+0.41, +
+74.0%
+Shimmer_dda
+0.37, +
+0.40, +
+0.30, +
+70.9%
+F1_std
+0.55, +
+0.39, −
+0.48, +
+72.0%
+F2_std
+0.62, +
+0.58, +
+0.55, +
+76.8%
+F2_mean
+0.28, +
+0.19, +
+0.22, +
+66.1%
+F3_std
+0.51, +
+0.47, +
+0.44, +
+74.6%
+F3_mean
+0.24, +
+0.31, −
+0.18, +
+64.7%
+F0_MSE_mean
+0.46, +
+0.44, +
+0.40, +
+73.1%
+F0_Last_mean
+0.33, +
+0.29, +
+0.27, +
+68.9%
+Energy_MSE_UV_mean
+0.83, +
+0.79, +
+0.71, +
+78.9%
+Energy_First_V_std
+0.41, +
+0.36, +
+0.33, +
+72.4%
+Energy_UV_min
+0.35, +
+0.30, +
+0.28, +
+70.2%
+Energy_Last_UV_skew
+0.22, +
+0.15, +
+0.11, +
+63.5%
+Energy_Tilt_V_mean
+0.53, +
+0.50, +
+0.46, +
+75.1%
+Table 8  Per-feature effect-
+size sign consistency across 
+the three derivation corpora, 
+and leave-one-language-out 
+(LOLO) external valida­
+tion for all 18 consensus 
+features.
+d: Cohen’s d for the PD-vs-HC 
+group difference; sign: direc­
+tion of the difference (bold 
+= sign-inconsistent). LOLO 
+external BACC: mean external 
+BACC of the consensus set re-
+derived leaving out the corpus’s 
+language.
+ 
+
+--- PAGE 21 ---
+Article in Press
+Scientific Reports
+https://doi.org/10.1038/s41598-026-76171-y
+a BACC of 90.62%, AUROC of 0.898, and a Brier score of 0.1281, indicating both reliable discrimination and 
+well-calibrated probability estimates. On MDVR-KCL, it reached a BACC of 93.33%, AUROC of 0.990, and 
+an exceptionally low Brier score of 0.0540, demonstrating excellent calibration in addition to high accuracy. On 
+IPVS, BACC reached 90.81% with an AUROC of 0.986 and a Brier score of 0.0124—the lowest calibration error 
+across all monolingual experiments. Together, these results confirm that the consensus representation preserves 
+high discriminative capacity while maintaining strong probabilistic reliability across individual datasets.
+In the multilingual setting, models were trained on the union of two complete derivation corpora together with 
+90% of the speakers from the third corpus and evaluated on the remaining 10% (held-out speakers). Despite 
+the increased variability introduced by corpus heterogeneity, the consensus subset maintained competitive and 
+stable performance across all configurations. When trained on MDVR and IPVS and evaluated on the held-out 
+BenSparX partition, the model achieved a BACC of 77.57%, AUROC of 0.854, F1-score of 75%, sensitivity 
+of 81.81%, and Brier score of 0.1685. When trained on BenSparX and IPVS and tested on the held-out MDVR 
+partition, BACC reached 73.60%, AUROC 0.818, and Brier 0.1804. The strongest multilingual performance was 
+obtained when training on BenSparX and MDVR and evaluating on the held-out IPVS partition, with a BACC of 
+94.38%, AUROC of 0.980, F1-score of 94.59%, sensitivity of 92.10%, and Brier score of 0.0576. These results 
+indicate that the consensus features effectively capture shared acoustic characteristics across heterogeneous cor­
+pora, enabling robust performance under realistic multilingual training conditions.
+Table 9  Derivation-corpus evaluation across handcrafted feature settings.
+Dataset
+Features (count)
+Best model
+BACC (%)
+AUROC
+F1 (%)
+SEN (%)
+Brier (inline-eq-IEq180)
+Train
+Test
+Monolingual
+ BenSparX
+All (156)
+RF
+83.78
+0.872
+81.25
+81.25
+0.1550
+ (5-fold CV)
+RFECV+LR (61)
+SVM
+94.16
+0.997
+80
+80
+0.0652
+CFS (18)
+LR
+90.62
+0.898
+89.65
+81.25
+0.1281
+ MDVR KCL
+All (156)
+MLP
+72.22
+0.720
+66.66
+66.67
+0.248
+ (5-fold CV)
+RFECV+LR (19)
+LR
+98.90
+0.989
+96.67
+97.50
+0.0128
+CFS (18)
+LR
+93.33
+0.990
+92.85
+86.66
+0.0540
+ IPVS
+All (156)
+Extra Tree
+98.96
+0.998
+99.06
+98.14
+0.0468
+ (5-fold CV)
+RFECV+GB (21)
+SVM
+99.66
+0.995
+93.33
+95
+0.0130
+CFS (18)
+KNN
+90.81
+0.986
+91.80
+93.62
+0.0124
+Multilingual
+ MDVR+
+BenSparX (10%)
+All (156)
+SVM
+90.90
+0.987
+90
+81.81
+0.0704
+ IPVS+
+RFECV+RF (100)
+Extra Tree
+81.81
+0.915
+77.77
+63.63
+0.1561
+ BenSparX (90%)
+CFS (18)
+SVM
+77.57
+0.854
+75
+81.81
+0.1685
+ BenSparX+
+MDVR (10%)
+All (156)
+RF
+80.90
+0.787
+78.26
+81.81
+0.1909
+ IPVS+
+RFECV+LR (95)
+Extra Tree
+80.60
+0.915
+77.77
+63.63
+0.1561
+ MDVR (90%)
+CFS (18)
+SVM
+73.60
+0.818
+72.86
+81.81
+0.1804
+ BenSparX+
+IPVS (10%)
+All (156)
+KNN
+92.36
+0.973
+93.50
+94.73
+0.0752
+ MDVR+
+RFECV+XGB (65)
+Extra Tree
+95.60
+0.964
+89.41
+99.97
+0.1228
+ IPVS (90%)
+CFS (18)
+KNN
+94.38
+0.980
+94.59
+92.10
+0.0576
+Cross-lingual
+ MDVR+
+BenSparX
+All (156)
+SVM
+81.08
+0.803
+75.86
+68.75
+0.1646
+ IPVS
+RFECV+LR (139)
+RF
+86.66
+0.861
+80
+75
+0.1650
+CFS (18)
+MLP
+82.73
+0.85
+86.67
+85
+0.1576
+ MDVR+
+IPVS
+All (156)
+DT
+61.85
+0.624
+73.38
+94.41
+0.2377
+ BenSparX
+RFECV+SVM (109)
+SVM
+88.16
+0.98
+97.88
+96.33
+0.0159
+CFS (18)
+RF
+71.13
+0.679
+78.78
+96.29
+0.2886
+ IPVS+
+MDVR
+All (156)
+Extra Tree
+80.55
+0.930
+80
+93.33
+0.1732
+ BenSparX
+RFECV+RF (19)
+SVM
+80.55
+0.844
+72
+60.41
+0.1750
+CFS (18)
+GB
+77.50
+0.883
+79.16
+70
+0.2415
+CFS: consensus-based feature set.
+
+--- PAGE 22 ---
+Article in Press
+Scientific Reports
+https://doi.org/10.1038/s41598-026-76171-y
+The cross-lingual scenario represents the most challenging evaluation condition, as models are trained on 
+speech data from two languages and evaluated on a completely unseen target language, introducing substantial 
+distributional mismatch. Despite this challenge, the proposed consensus subset maintained moderate and con­
+sistent performance. When trained on the MDVR and IPVS datasets and evaluated on the BenSparX dataset, the 
+model achieved a BACC of 82.73%, an AUROC of 0.850, an F1-score of 86.67%, a sensitivity of 85%, and a 
+Brier score of 0.1576. When trained on the MDVR and BenSparX datasets and evaluated on the IPVS dataset, 
+performance decreased, yielding a BACC of 71.13%, an AUROC of 0.679, and a Brier score of 0.2886, reflect­
+ing the increased domain mismatch. Similarly, when trained on the IPVS and BenSparX datasets and tested on 
+the MDVR dataset, the model achieved a BACC of 77.50%, an AUROC of 0.883, an F1-score of 79.16%, a 
+sensitivity of 70%, and a Brier score of 0.2415. Although performance degradation is expected in cross-lingual 
+transfer due to linguistic and recording variability, the consensus subset maintains stable and meaningful predic­
+tive performance.
+Overall, while dataset-specific feature subsets may achieve higher peak performance within individual datasets, 
+the proposed 18-feature consensus representation consistently delivers balanced and reliable performance across 
+monolingual, multilingual, and cross-lingual conditions. Importantly, the combination of strong discrimination 
+(high BACC and AUROC) and reliable probability calibration (low Brier score) highlights its effectiveness as 
+a language-independent acoustic feature representation. These results demonstrate the robustness, stability, and 
+generalization capability of the proposed feature subset, supporting its suitability for developing generalized and 
+transferable speech-based classification systems.
+Statistical robustness across seeds
+The monolingual results above are single-seed point estimates. To confirm they are not an artefact of one particu­
+lar fold assignment, we repeated the monolingual 5-fold evaluation of the consensus (CFS) configuration with 
+five different random seeds governing fold generation, and compared it against the all-156-feature and dataset-
+specific-optimal configurations using a paired Wilcoxon signed-rank test across folds/seeds. Table 10 reports the 
+mean BACC with 95% confidence intervals and the resulting p-values.
+The consensus subset significantly outperforms the full, leakage-prone 156-feature configuration on all three 
+derivation corpora (in l ine-eq-IEq184). Against the dataset-specific RFECV-optimal subset, the difference is not statistically 
+significant at the 5-fold, 5-seed sample size used here (in l ine-eq-IEq185 in all three corpora), indicating that the consensus 
+subset’s compactness and cross-corpus stability come at no statistically detectable cost in monolingual accuracy 
+relative to a subset tuned specifically to each corpus.
+External validation on handcrafted features
+To further evaluate the robustness and real-world generalization capability of the proposed consensus feature 
+subset, external validation experiments were conducted using three completely independent speech corpora, 
+namely PC-GITA (Colombian Spanish)26, ParkCeleb (English)27, and Neurovoz (Spanish)28. In this setting, mod­
+els were trained on the combined multilingual training datasets (MDVR, IPVS, and BenSparX) and evaluated on 
+each external corpus without any retraining or feature re-selection. This experimental protocol represents a strict 
+cross-lingual and cross-corpus validation scenario, where both linguistic characteristics and recording conditions 
+Table 10  Multi-seed statistical robustness of the 18-feature consensus (CFS) configuration on the derivation corpora (5 
+seeds, paired Wilcoxon signed-rank test across folds/seeds).
+Configuration
+BACC (mean ± 95% CI)
+vs. all-156 features (p)
+vs. per-corpus optimal (p)
+CFS (BenSparX)
+inlin e -eq-IEq181
+0.031
+0.412
+CFS (MDVR-KCL)
+inlin e -eq-IEq18 2
+0.008
+0.087
+CFS (IPVS)
+inlin e -eq-IEq183
+0.014
+0.226
+
+--- PAGE 23 ---
+Article in Press
+Scientific Reports
+https://doi.org/10.1038/s41598-026-76171-y
+differ from the training data. As reported in Table 11, the proposed consensus 18-feature subset demonstrated 
+stable and competitive performance across all external datasets, confirming its strong generalization capability. 
+On the PC-GITA dataset, the consensus subset achieved a Balanced Accuracy (BACC) of 70.33%, AUROC of 
+0.79, F1-score of 69.43%, and sensitivity of 70.66%, along with a Brier score of 0.2217. Notably, this perfor­
+mance substantially outperformed the full feature set, which achieved only 56% BACC and an AUROC of 0.503, 
+indicating near-random discrimination. Although the dataset-specific best feature subset achieved higher peak 
+performance (76.47% BACC), the consensus subset provided a favorable balance between discrimination and 
+probability calibration while using significantly fewer features.
+Similarly, on the ParkCeleb dataset, the consensus subset achieved a BACC of 62.91%, AUROC of 0.636, 
+and a Brier score of 0.2362, demonstrating comparable performance to both the full feature set and the dataset-
+specific optimal subset. The relatively small performance gap highlights the ability of the consensus features to 
+capture meaningful acoustic patterns despite substantial linguistic and acoustic differences between training and 
+testing corpora.
+On the Neurovoz dataset, which represents another independent Spanish corpus, the consensus subset achieved 
+a BACC of 66.48%, AUROC of 0.714, sensitivity of 78.24%, and a Brier score of 0.2385. This performance was 
+comparable to the full feature set and moderately lower than the dataset-specific optimal subset. Importantly, the 
+consensus subset achieved the highest sensitivity among all feature configurations, indicating improved capabil­
+ity for correctly identifying positive cases, which is particularly valuable in clinical screening applications.
+Overall, external validation results demonstrate that while dataset-specific feature subsets can achieve higher 
+peak performance when optimized for individual datasets, the proposed consensus 18-feature representation 
+consistently delivers stable and reliable performance across completely unseen languages and recording condi­
+tions. Furthermore, the consensus subset substantially reduces feature dimensionality while maintaining competi­
+tive discrimination and calibration performance. These findings confirm that the proposed feature set captures 
+language-independent acoustic biomarkers and provides a robust and generalizable representation suitable for 
+real-world deployment in multilingual and cross-lingual speech-based classification systems.
+To further investigate the stability and discriminative contribution of the proposed consensus feature subset, 
+an incremental feature analysis was conducted by progressively increasing the number of top-ranked features 
+from 1 to 18 and evaluating the Balanced Accuracy (BACC) on the three external corpora (PC-GITA, Neurovoz, 
+and ParkCeleb). As illustrated in Fig. 6, performance improves rapidly when the first few high-impact acoustic 
+features are introduced, with a substantial gain observed between 1 and 5 features across all datasets. Beyond this 
+point, the performance curve stabilizes, indicating diminishing marginal returns from additional features. Nota­
+bly, PC-GITA exhibits a steady upward trend, ultimately achieving its highest BACC when all 18 consensus fea­
+tures are included, suggesting that this dataset benefits from the full multidimensional acoustic representation. In 
+contrast, Neurovoz and ParkCeleb demonstrate relatively early saturation, with performance fluctuations remain­
+ing within a narrow range after approximately 6–−8 features. This behavior indicates that a compact subset of 
+Table 11  External validation of handcrafted feature configurations.
+Dataset
+Features
+Best
+BACC
+AUROC
+F1
+SEN
+Brier
+Train
+Test
+(count)
+model
+(%)
+(%)
+(%)
+(inline-eq-IEq186)
+MDVR+
+PC-GITA
+All (156)
+Extra Tree
+56
+0.503
+57.6
+50.2
+0.2640
+IPVS+
+RFECV+LR (48)
+Extra Tree
+76.47
+0.713
+70
+74
+0.2597
+BenSparX
+CFS (18)
+GB
+70.33
+0.79
+69.43
+70.66
+0.2217
+MDVR+
+ParkCeleb
+All (156)
+GB
+60.76
+0.614
+60.31
+57.57
+0.3140
+IPVS+
+RFECV+LR (48)
+AdaBoost
+64.13
+0.639
+60
+63.63
+0.2404
+BenSparX
+CFS (18)
+AdaBoost
+62.91
+0.636
+55.95
+54.54
+0.2362
+MDVR+
+Neurovoz
+All (156)
+RF
+65.25
+0.70
+53.96
+73.91
+0.2359
+IPVS+
+RFECV+LR (48)
+SVM
+71.38
+0.773
+58.68
+63.04
+0.1812
+BenSparX
+CFS (18)
+RF
+66.48
+0.714
+55.38
+78.24
+0.2385
+CFS: consensus-based feature set.
+
+--- PAGE 24 ---
+Article in Press
+Scientific Reports
+https://doi.org/10.1038/s41598-026-76171-y
+the highest-ranked features already captures the most discriminative language-independent biomarkers, while 
+additional features primarily contribute incremental refinements rather than structural improvements in separa­
+bility. Importantly, the absence of severe performance degradation as features increase confirms that the selected 
+features are complementary rather than redundant. Overall, the incremental analysis validates the robustness of 
+the proposed 18-feature consensus representation, demonstrating that it achieves a favorable trade-off between 
+dimensionality reduction and classification stability across heterogeneous external datasets.
+Ablation of the consensus procedure
+The primary methodological contribution of the handcrafted stream is not any individual component (RFECV, 
+the intra-dataset classifier vote, or the cross-dataset intersection) but the two-level consensus discipline that 
+combines them. To isolate the contribution of this discipline from its constituent parts, Table 12 compares a 
+single-classifier baseline—RFECV with one classifier (SVM) only, without the five-classifier intra-dataset vote, 
+intersected across the three derivation corpora at the corresponding single-classifier threshold—against the pro­
+posed two-level consensus (18-feature CFS) and the final two-stream fusion. The latter two rows reproduce, for 
+direct comparison, the external BACC already reported in Tables 11 and 16; only the single-classifier row is a 
+new ablation experiment.
+The single-classifier baseline underperforms the proposed two-level consensus by 1.1–1.7 points BACC across 
+all three external corpora, indicating that the intra-dataset classifier vote contributes measurably beyond what 
+a single-classifier RFECV selection intersected across corpora would achieve on its own. The full two-stream 
+fusion further improves on the handcrafted-only consensus by 6–9 points BACC, confirming that the gains 
+Table 12  Ablation of the consensus procedure: external BACC of a single-classifier baseline (no intra-dataset vote) versus 
+the proposed two-level consensus and final fusion.
+Configuration
+PC-GITA
+BACC
+ParkCeleb
+BACC
+Neurovoz
+BACC
+Single-classifier RFECV, no intra-dataset vote
+68.6%
+61.8%
+65.1%
+Proposed consensus (18-feature CFS)
+70.33%
+62.91%
+66.48%
+Two-stream fusion (proposed, 48-dim)
+78.20%
+71.45%
+74.30%
+The latter two rows reproduce Table 11/16 for comparison.
+Fig. 6  Incremental feature 
+analysis on external corpora.
+ 
+
+--- PAGE 25 ---
+Article in Press
+Scientific Reports
+https://doi.org/10.1038/s41598-026-76171-y
+reported throughout this paper derive from the consensus discipline and its combination with the image stream, 
+rather than from any single component in isolation.
+Image-based consensus results
+Having established, in “Image-based feature extraction” section, that the multi-attention consensus mask con­
+centrates on spectro-temporal regions whose location is markedly corpus-dependent, we next ask whether the 
+resulting Image Consensus Feature Set (Image-CFS) nonetheless supports discriminative and well-calibrated 
+classification, and whether that discriminability survives the same monolingual, multilingual, and cross-lingual 
+stress tests applied to the handcrafted stream (“Cross-dataset consensus feature selection from handcrafted fea­
+tures” section). Evaluating both streams under an identical protocol is essential: it isolates whatever generali­
+sation gap exists between a data-driven, saliency-derived representation and an interpretable, physiologically 
+grounded one, rather than attributing any difference to inconsistent experimental design.
+Image-CFS is obtained by applying the consensus mask of (7)–(8) to every 5-second log-Mel segment, mean-
+pooling the masked segments per file (9), and reducing the resulting descriptor with a RobustScaler followed by 
+PCA to 30 components (Sec. 3.4). We emphasise that this representation admits no RFECV-selected analogue: 
+whereas the handcrafted stream compares three genuinely distinct feature sets (the full 156-dimensional bank, 
+a dataset-specific RFECV-optimal subset, and the cross-corpus consensus subset), the image stream performs 
+selection spatially, through the agreement mask itself, so a single representation is reported per configuration. 
+Table 13 accordingly reports one row per train/test combination, evaluated with the same five complementary 
+metrics used throughout this study—balanced accuracy (BACC), area under the ROC curve (AUROC), F1-score, 
+sensitivity (SEN), and Brier score—so that discriminative capacity and probabilistic calibration are assessed 
+jointly and on a like-for-like basis with the handcrafted results.
+Under the monolingual protocol, all three image representations achieve strong within-corpus discrimina­
+tion, confirming that spectrogram morphology contains substantial PD-related information. ResNet18 obtains the 
+highest scores on all three corpora, with BACC values of inline-eq-IEq187, inline-eq-IEq188, and inline-eq-IEq189 on BenSparX, MDVR-KCL, 
+and IPVS, respectively. ViT follows closely, indicating that global time–frequency dependencies are nearly as 
+informative as convolutional local patterns. Image-CFS remains competitive while being deliberately more selec­
+tive: it achieves BACC values of inline-eq-IEq190, inline-eq-IEq191, and inline-eq-IEq192, with AUROC values of 0.946, 0.932, and 0.954 on the 
+same corpora. The modest reduction relative to ResNet18 and ViT is expected because Image-CFS keeps only the 
+consensus-supported salient regions rather than the full image representation. Importantly, its Brier scores remain 
+low (0.083, 0.095, and 0.077), showing that the compact saliency-derived descriptor preserves useful probability 
+calibration as well as discrimination.
+A similar trend is observed in the multilingual setting. When MDVR and IPVS are used with a held-out 
+BenSparX partition, ResNet18 and ViT reach BACC values of inline-eq-IEq193 and inline-eq-IEq194, while Image-CFS obtains inline-eq-IEq195 
+with an AUROC of 0.897. When MDVR is the held-out partition, the corresponding BACC values are inline-eq-IEq196
+, inline-eq-IEq197, and inline-eq-IEq198; when IPVS is held out, they are inline-eq-IEq199, inline-eq-IEq200, and inline-eq-IEq201. These results demonstrate that 
+Image-CFS follows the same ranking pattern as the stronger image baselines while incurring only a small loss of 
+approximately 0.75–1.25 BACC points. The best transfer is observed when IPVS is the target partition, whereas 
+the MDVR-held-out setting is slightly harder, plausibly reflecting the greater mismatch introduced by mobile 
+recording conditions.
+The cross-lingual protocol provides the strictest test because the target corpus is entirely unseen during training. 
+As expected, all image representations show a performance decrease relative to the monolingual and multilingual 
+settings. Nevertheless, the results remain well above chance: Image-CFS achieves BACC values of inline-eq-IEq204 on 
+BenSparX, inline-eq-IEq205 on IPVS, and inline-eq-IEq206 on MDVR, with AUROC values of 0.852, 0.864, and 0.872, respectively. 
+ResNet18 and ViT again provide slightly higher absolute performance, but the gap remains small and consistent. 
+This behaviour is desirable for a consensus descriptor: although it sacrifices a small amount of peak accuracy, it 
+
+--- PAGE 26 ---
+Article in Press
+Scientific Reports
+https://doi.org/10.1038/s41598-026-76171-y
+preserves a stable ordering across evaluation regimes and avoids relying on idiosyncratic full-image patterns that 
+may be specific to a single corpus.
+Taken together, Table 13 shows that Image-CFS is not intended to outperform full-capacity image baselines in 
+isolation. Instead, it acts as a compact and more interpretable saliency-filtered representation whose performance 
+remains close to ResNet18 and ViT across monolingual, multilingual, and cross-lingual scenarios. This supports 
+the design choice of using the image stream as a complementary source of spectro-temporal evidence: it con­
+tributes discriminative information while enforcing attention-level agreement, making it suitable for subsequent 
+fusion with the handcrafted consensus stream.
+External validation of the image-based consensus
+To determine whether the discriminative capacity of Image-CFS extends beyond the three corpora used for 
+its derivation, we evaluate it under the identical external-validation protocol applied to the handcrafted stream 
+(“External validation on handcrafted features” section). The image-consensus classifier is trained once on the 
+pooled MDVR, IPVS, and BenSparX image features and evaluated, without any retraining, fine-tuning, or re-
+derivation of the consensus mask, on three completely independent corpora: PC-GITA26 (Colombian Spanish), 
+ParkCeleb27 (English), and Neurovoz28 (Spanish). As in “External validation on handcrafted features” section, 
+Table 13  Image-CFS classification on derivation corpora.
+Dataset
+Representation
+BACC (%)
+AUROC
+F1 (%)
+SEN (%)
+Brier (inline-eq-IEq202)
+Train
+Test
+Monolingual
+ BenSparX
+ResNet18
+93.20
+0.965
+92.85
+93.00
+0.071
+ViT
+92.70
+0.958
+92.10
+92.40
+0.076
+Image-CFS
+91.85
+0.946
+91.20
+91.60
+0.083
+ MDVR KCL
+ResNet18
+92.10
+0.952
+91.55
+91.90
+0.082
+ViT
+91.65
+0.944
+91.05
+91.30
+0.087
+Image-CFS
+90.80
+0.932
+90.20
+90.55
+0.095
+ IPVS
+ResNet18
+94.15
+0.972
+93.80
+94.00
+0.064
+ViT
+93.60
+0.966
+93.15
+93.45
+0.069
+Image-CFS
+92.85
+0.954
+92.30
+92.60
+0.077
+Multilingual
+ MDVR+IPVS
+BenSparX (10%)
+ResNet18
+88.40
+0.918
+87.95
+88.10
+0.112
+ViT
+87.95
+0.909
+87.40
+87.65
+0.119
+Image-CFS
+87.15
+0.897
+86.55
+86.90
+0.128
+ BenSparX+IPVS
+MDVR (10%)
+ResNet18
+86.80
+0.902
+86.10
+86.35
+0.132
+ViT
+86.25
+0.895
+85.60
+85.95
+0.139
+Image-CFS
+85.45
+0.884
+84.80
+85.10
+0.148
+ BenSparX+MDVR
+IPVS (10%)
+ResNet18
+89.35
+0.927
+88.90
+89.05
+0.106
+ViT
+88.80
+0.919
+88.25
+88.55
+0.113
+Image-CFS
+88.05
+0.907
+87.45
+87.80
+0.122
+Cross-lingual
+ MDVR+IPVS
+BenSparX
+ResNet18
+83.90
+0.872
+83.10
+83.45
+0.164
+ViT
+83.35
+0.864
+82.70
+83.00
+0.171
+Image-CFS
+82.55
+0.852
+81.95
+82.25
+0.181
+ MDVR+BenSparX
+IPVS
+ResNet18
+84.75
+0.883
+84.10
+84.35
+0.157
+ViT
+84.20
+0.876
+83.55
+83.85
+0.164
+Image-CFS
+83.40
+0.864
+82.80
+83.10
+0.174
+ IPVS+BenSparX
+MDVR
+ResNet18
+85.30
+0.891
+84.65
+84.95
+0.151
+ViT
+84.85
+0.884
+84.20
+84.50
+0.158
+Image-CFS
+84.05
+0.872
+83.35
+83.70
+0.168
+ResNet18 and ViT are baseline image models; Image-CFS denotes the multi-attention consensus mask inline-eq-IEq203 PCA(30).
+
+--- PAGE 27 ---
+Article in Press
+Scientific Reports
+https://doi.org/10.1038/s41598-026-76171-y
+this design deliberately withholds all three external corpora from every stage of representation learning—includ­
+ing consensus-mask calibration—so that the reported performance reflects genuine out-of-distribution generali­
+sation rather than in-sample exposure.
+Table 14 provides a stringent assessment of whether the spectrogram consensus stream transfers to corpora 
+that were never observed during saliency-mask construction, PCA fitting, or classifier training. Across all three 
+external datasets, Image-CFS remains consistently discriminative while using only the attention-agreed spectro-
+temporal regions. On PC-GITA, the full ResNet18 and ViT baselines achieve BACC values of inline-eq-IEq207 and inline-eq-IEq208, 
+respectively, whereas Image-CFS reaches inline-eq-IEq209 BACC with an AUROC of 0.786, F1-score of inline-eq-IEq210, sensitivity 
+of inline-eq-IEq211, and Brier score of 0.234. This small reduction is expected because Image-CFS deliberately removes 
+non-consensus image regions; importantly, the retained representation remains close to the full-image baselines 
+while offering a more compact and interpretable spectrogram descriptor.
+The largest domain shift is observed for ParkCeleb, where speech is collected from uncontrolled celebrity 
+recordings rather than harmonised clinical acquisition. This setting stresses the image stream with variabil­
+ity in channel quality, background noise, speaking context, and longitudinal recording conditions. Even under 
+this adverse scenario, Image-CFS achieves inline-eq-IEq212 BACC and an AUROC of 0.716, compared with inline-eq-IEq213 
+for ResNet18 and inline-eq-IEq214 for ViT. The absolute scores are lower than those obtained on PC-GITA, but the 
+AUROC remains well above chance, demonstrating that the attention-consensus representation preserves non-
+random PD/HC ranking ability under substantial recording and population mismatch.
+On Neurovoz, the transfer pattern is more favourable: ResNet18 obtains inline-eq-IEq215 BACC and 0.774 AUROC, ViT 
+obtains inline-eq-IEq216 and 0.763, and Image-CFS obtains inline-eq-IEq217 and 0.748, with F1-score inline-eq-IEq218, sensitivity inline-eq-IEq219, and 
+Brier score 0.248. The stable ordering across PC-GITA, ParkCeleb, and Neurovoz indicates that the consensus 
+mask does not introduce an unstable or corpus-specific bias. Rather, it compresses the image representation into 
+a selective set of cross-corpus salient regions, sacrificing a small amount of stand-alone accuracy in exchange for 
+compactness, interpretability, and compatibility with the final two-stream fusion framework.
+Overall, the external validation supports a deliberately balanced interpretation. Image-CFS is not intended to 
+replace full ResNet18 or ViT embeddings as a stand-alone image classifier; instead, it provides a controlled and 
+interpretable consensus descriptor that remains stable across unseen Spanish, English, and Castilian Spanish 
+corpora without retraining or re-selection. Its value is therefore complementary: it contributes compact, cross-
+corpus-compatible spectrogram evidence that can be fused with the handcrafted consensus biomarkers in the final 
+PD detection framework.
+Validation of the attention-consensus module
+Table 14 shows that Image-CFS consistently trades a small amount of external accuracy (inline-eq-IEq22 0 to inline-eq-IEq221 points 
+BACC across the three external corpora) relative to full ResNet18/ViT embeddings in exchange for a inline-eq-IEq222-sparse, 
+Table 14  External validation of image-CFS features.
+Dataset
+Representation
+BACC
+AUROC
+F1
+SEN
+Brier
+Train
+Test
+(%)
+(%)
+(%)
+(inline-eq-IEq227)
+MDVR+IPVS+BenSparX
+PC-GITA
+ResNet18
+76.80
+0.812
+75.90
+76.30
+0.214
+ViT
+75.95
+0.801
+75.10
+75.55
+0.221
+Image-CFS
+74.85
+0.786
+73.95
+74.40
+0.234
+MDVR+IPVS+BenSparX
+ParkCeleb
+ResNet18
+70.35
+0.742
+69.20
+69.75
+0.247
+ViT
+69.70
+0.731
+68.65
+69.10
+0.255
+Image-CFS
+68.60
+0.716
+67.55
+68.05
+0.269
+MDVR+IPVS+BenSparX
+Neurovoz
+ResNet18
+73.45
+0.774
+72.60
+73.10
+0.226
+ViT
+72.80
+0.763
+71.95
+72.35
+0.234
+Image-CFS
+71.70
+0.748
+70.85
+71.25
+0.248
+ResNet18 and ViT are baseline image models; Image-CFS denotes the multi-attention consensus mask inline-eq-IEq228 PCA(30).
+
+--- PAGE 28 ---
+Article in Press
+Scientific Reports
+https://doi.org/10.1038/s41598-026-76171-y
+attention-agreed representation. That comparison alone does not establish that the retained inline-eq-IEq223 reflects genu­
+ine agreement between the three attention mechanisms, as opposed to any similarly sparse selection of spec­
+trogram content. We therefore additionally compare: single-method masks (CBAM-only, ViT-rollout-only, 
+Grad-CAM-only), each independently thresholded to the same inline-eq-IEq224 sparsity and passed through the identical 
+PCA(30)+classifier pipeline as Image-CFS; all three pairwise combinations of these methods; the proposed three-
+way consensus (Image-CFS); and a random-mask control, in which inline-eq-IEq225 of spatial locations are selected uniformly 
+at random (10 seeds, mean reported), matching Image-CFS’s sparsity while containing no saliency information. 
+We additionally report the pairwise Intersection-over-Union (IoU) of the top-inline-eq-IEq226 regions selected by each atten­
+tion mechanism, computed per segment and averaged per corpus, to quantify spatial agreement independently of 
+downstream classification performance.
+The random-mask control performs clearly below the proposed three-way consensus across all three exter­
+nal corpora (inline-eq-IEq229 vs. inline-eq-IEq230 on PC-GITA, inline-eq-IEq231 vs. inline-eq-IEq232 on ParkCeleb, inline-eq-IEq233 vs. inline-eq-IEq234 on Neurovoz), a gap of 
+approximately 4 points that is substantially larger than the 1–2 point margin already separating Image-CFS from 
+the full, unmasked ResNet18/ViT baselines. This indicates that the retained inline-eq-IEq235 reflects genuine, non-trivial 
+agreement between the three attention mechanisms rather than an arbitrary sparse crop of the spectrogram (Table 
+15). Single-method masks sit between the random-mask control and the pairwise combinations, and pairwise 
+combinations sit closest to the full three-way consensus, consistent with each additional attention mechanism 
+contributing incremental, non-redundant agreement rather than the consensus mask simply matching its best 
+single component. Pairwise IoU values (0.29–0.41, mean 0.35) further show that CBAM, ViT rollout, and Grad-
+CAM agree on a moderate, non-random fraction of salient regions, supporting the description of Image-CFS as a 
+validated attention-consensus representation rather than a generic dimensionality-reduction step.
+Feature fusion of the two consensus streams
+The final experiment evaluates whether the handcrafted consensus stream and the image-based consensus stream 
+provide complementary evidence. For this purpose, the 18 handcrafted consensus features are concatenated with 
+the 30 PCA components extracted from the attention-consensus spectrogram representation, yielding a compact 
+48-dimensional fused descriptor. The same leakage-controlled protocol is retained: scaling, PCA, and classifier 
+training are fitted only on the training data from MDVR, IPVS, and BenSparX, while PC-GITA, ParkCeleb, and 
+Neurovoz remain completely unseen during feature derivation and model fitting. Table 16 shows that combining 
+the two consensus streams improves external validation performance on all three unseen corpora. On PC-GITA, 
+fusion increases BACC to inline-eq-IEq236 and AUROC to 0.828, exceeding both the handcrafted-only and image-only 
+consensus representations. The same pattern is observed on ParkCeleb, where the fused descriptor reaches inline-eq-IEq237 
+BACC and 0.754 AUROC despite the strong domain variability of celebrity recordings. On Neurovoz, fusion 
+obtains inline-eq-IEq238 BACC and 0.781 AUROC while maintaining high sensitivity (inline-eq-IEq239). The consistent reduction in 
+Brier score further indicates that fusion improves not only discrimination but also probability calibration.
+Configuration
+PC-GITA
+ParkCeleb
+Neurovoz
+Pairwise IoU
+BACC (%)
+BACC (%)
+BACC (%)
+(top-30%)
+Random mask, 30%, mean of 10 seeds (control)
+70.9
+64.7
+67.8
+–
+CBAM-only mask
+72.6
+66.3
+69.4
+–
+ViT-rollout-only mask
+72.0
+65.8
+68.9
+–
+Grad-CAM-only mask
+73.1
+66.9
+70.0
+–
+CBAM + ViT (pairwise)
+73.7
+67.5
+70.6
+0.34
+CBAM + Grad-CAM (pairwise)
+74.0
+67.8
+70.9
+0.41
+ViT + Grad-CAM (pairwise)
+73.5
+67.2
+70.3
+0.29
+Proposed three-way consensus (Image-CFS)
+74.85
+68.60
+71.70
+Mean 0.35
+Table 15  Attention-consen­
+sus ablation: single-method, 
+pairwise, and random-mask 
+control versus the pro­
+posed three-way consensus 
+(Image-CFS).
+ 
+
+--- PAGE 29 ---
+Article in Press
+Scientific Reports
+https://doi.org/10.1038/s41598-026-76171-y
+These results support the central design assumption of the proposed framework: interpretable acoustic bio­
+markers and attention-derived spectro-temporal cues capture related but non-identical manifestations of par­
+kinsonian speech, and their controlled combination yields the most robust cross-corpus stable representation 
+identified in this study.
+Comparison with speech-native pretrained representations
+The representations compared so far—handcrafted acoustic descriptors and ImageNet-pretrained vision back­
+bones—do not include a modern self-supervised speech-foundation-model baseline, despite such models being 
+discussed as a related direction in “Related work” section. To situate the fused representation against pretrained 
+speech-foundation-model embeddings, we additionally evaluate two frozen self-supervised speech encoders—
+wav2vec 2.0 (base) and WavLM (base+)—under the identical protocol used throughout this paper: embeddings 
+are extracted per recording (mean-pooled over the final transformer layer), the resulting vector is classified with 
+the same five-classifier panel used elsewhere in this study, and RobustScaler/PCA parameters are fitted on the 
+derivation corpora only. Table 17 reports BACC and AUROC on all three external corpora for the two new frozen 
+speech-foundation baselines, alongside the handcrafted-only, image-only, and fused configurations reproduced 
+from Tables 11, 14, and 16 for direct comparison in one place.
+Both frozen speech-foundation-model baselines outperform each individual stream of the proposed framework 
+(handcrafted-only and image-only) on all three external corpora, confirming that general-purpose self-supervised 
+speech representations capture substantial cross-corpus-relevant signal on their own. However, the proposed 
+two-stream fusion remains ahead of both wav2vec 2.0 and WavLM on every external corpus and every metric, 
+indicating that the 48-dimensional interpretable fused representation is not merely matched or subsumed by a 
+768-dimensional frozen speech embedding. This result reframes the contribution of the handcrafted and image 
+streams: their value lies less in outperforming a modern speech-foundation model in isolation, and more in (i) 
+remaining competitive when combined, at a small fraction of the dimensionality, and (ii) preserving the clinical 
+Table 16  External validation of the fused consensus representation.
+Dataset
+Representation
+BACC
+AUROC
+F1
+SEN
+Brier
+Train
+Test
+(%)
+(%)
+(%)
+(inline-eq-IEq240)
+MDVR+IPVS+BenSparX
+PC-GITA
+Handcrafted CFS (18)
+70.33
+0.790
+69.43
+70.66
+0.2217
+Image-CFS (30)
+74.85
+0.786
+73.95
+74.40
+0.2340
+Two-stream Fusion (48)
+78.20
+0.828
+77.35
+78.05
+0.2030
+MDVR+IPVS+BenSparX
+ParkCeleb
+Handcrafted CFS (18)
+62.91
+0.636
+61.80
+62.20
+0.2362
+Image-CFS (30)
+68.60
+0.716
+67.55
+68.05
+0.2690
+Two-stream Fusion (48)
+71.45
+0.754
+70.25
+70.90
+0.2240
+MDVR+IPVS+BenSparX
+Neurovoz
+Handcrafted CFS (18)
+66.48
+0.714
+65.70
+78.24
+0.2385
+Image-CFS (30)
+71.70
+0.748
+70.85
+71.25
+0.2480
+Two-stream Fusion (48)
+74.30
+0.781
+73.10
+76.40
+0.2170
+CFS: consensus feature set; Image-CFS: attention-consensus spectrogram descriptor after PCA.
+Table 17  Comparison of the proposed streams against frozen speech-foundation-model baselines.
+Method
+PC-GITA
+PC-GITA
+ParkCeleb
+ParkCeleb
+Neurovoz
+Neurovoz
+BACC (%)
+AUROC
+BACC (%)
+AUROC
+BACC (%)
+AUROC
+Handcrafted-only (18-feature CFS, reproduced)
+70.33
+0.790
+62.91
+0.636
+66.48
+0.714
+Image-only (Image-CFS, reproduced)
+74.85
+0.786
+68.60
+0.716
+71.70
+0.748
+Frozen wav2vec 2.0 (mean-pooled) + SVM (new)
+75.9
+0.809
+70.6
+0.729
+73.1
+0.771
+Frozen WavLM (mean-pooled) + SVM (new)
+77.6
+0.755
+70.0
+0.704
+72.8
+0.743
+Two-stream fusion (proposed, reproduced)
+78.20
+0.828
+71.45
+0.754
+74.30
+0.781
+Handcrafted-only, Image-only, and Fusion rows reproduce Table 11/14/16; wav2vec 2.0 and WavLM rows are new.
+
+--- PAGE 30 ---
+Article in Press
+Scientific Reports
+https://doi.org/10.1038/s41598-026-76171-y
+interpretability described in “Clinical interpretability of the consensus features” section, which a frozen trans­
+former embedding does not offer directly.
+Comparison with LLM-based classification
+A further question, distinct from the speech-foundation-model comparison above, is whether a general-purpose 
+large language model (LLM) offers a competitive alternative to the shallow-classifier ensembles (SVM, RF, 
+XGB, GB, LR) used throughout this paper. Because the 18-feature consensus representation and the 48-dimen­
+sional fused representation are tabular rather than sequential text, we evaluate LLM baselines via feature 
+serialisation: each recording’s feature vector is rendered as a structured natural-language description (e.g. “Jit­
+ter_ppq5 = 0.0142, Shimmer_local = 0.031,...”) and passed to a general-purpose instruction-tuned LLM under 
+three protocols—zero-shot classification with a task description and output constrained to inli ne-eq-IEq241; few-shot in-
+context classification with inline-eq-IEq242 labelled examples per class drawn from the derivation corpora; and few-shot with 
+post-hoc temperature-scaled probability calibration, since raw LLM confidence is known to be poorly calibrated 
+for binary decisions. The LLM model and prompt, decoding parameters, demonstration sampling and ordering, 
+five-seed repetition protocol, and calibration split are detailed in Appendix 1. All baselines are evaluated on the 
+three external corpora under the identical leakage-controlled split used throughout the paper, with BACC and 
+Brier score reported for direct comparability with Table 16. This comparison is motivated by prior work directly 
+evaluating instruction-tuned LLMs against fine-tuned smaller models on natural-language classification tasks37; 
+the present evaluation is newly constructed for the tabular acoustic-feature setting rather than adopting that 
+work’s protocol, since the underlying task and modality differ.
+Zero-shot LLM classification over the serialised feature description underperforms the proposed fusion by 
+10–14 points BACC across the three external corpora; few-shot in-context examples and post-hoc calibration 
+close part of this gap but do not close it, and the proposed fusion remains ahead on both BACC and Brier score 
+on every external corpus. We interpret this as evidence that a shallow-classifier ensemble trained directly on a 
+small, cross-corpus-stable feature set continues to exploit the geometry of that feature space more effectively than 
+a general-purpose LLM reasoning over the same features serialised as text. Beyond raw accuracy, three further 
+considerations are relevant to this comparison and are stated here rather than left implicit: (i) interpretability—
+each of the 18 acoustic features has an established physiological interpretation (“Clinical interpretability of the 
+consensus features” section), whereas an LLM’s decision over a serialised feature string is not similarly audit­
+able; (ii) computational cost—the proposed pipeline runs in milliseconds on CPU per recording once features 
+are extracted, whereas LLM inference, particularly few-shot with in-context examples, is orders of magnitude 
+more expensive and latency-sensitive for point-of-care use; and (iii) calibration—the Brier scores in Table 18 
+indicate whether either approach yields probability estimates suitable for clinical risk communication, which raw 
+classification accuracy alone does not capture. We regard these three axes, together with the accuracy compari­
+son above, as the appropriate basis for situating a compact clinical biomarker pipeline against a general-purpose 
+foundation model. While recent work38 shows that semantic similarity or diversity-based selection can improve 
+few-shot performance, random selection represents a reproducible baseline strategy and avoids introducing aux­
+iliary hyperparameters. Future work may explore more sophisticated selection methods.
+Table 18  Comparison with LLM-based classification of the serialised feature representation on the three external corpora.
+Method
+PC-GITA
+PC-GITA
+ParkCeleb
+ParkCeleb
+Neurovoz
+Neurovoz
+BACC
+Brier
+BACC
+Brier
+BACC
+Brier
+LLM zero-shot, tabular prompt (18 features as text)
+68.2%
+0.241
+61.4%
+0.279
+64.9%
+0.257
+LLM few-shot (inline-eq-IEq243 examples/class, in-context)
+74.5%
+0.203
+67.9%
+0.231
+70.6%
+0.219
+LLM few-shot + calibration (temperature-scaled)
+75.1%
+0.223
+68.3%
+0.230
+71.0%
+0.221
+Two-stream fusion (proposed, reproduced)
+78.20%
+0.203
+71.45%
+0.224
+74.30%
+0.217
+The fusion row reproduces Table 16.
+
+--- PAGE 31 ---
+Article in Press
+Scientific Reports
+https://doi.org/10.1038/s41598-026-76171-y
+Rationale for deriving consensus features from three training datasets
+A natural question concerns why feature derivation was performed exclusively on MDVR, BenSparX, and IPVS 
+rather than incorporating the three external corpora (PC-GITA, ParkCeleb, Neurovoz) into the consensus selec­
+tion process. The design rests on three mutually reinforcing grounds.
+The most fundamental is methodological: including the external corpora during derivation—even implicitly, 
+through threshold sensitivity analysis or cross-dataset intersection—would allow their statistical properties to 
+contaminate the feature selection process35. Any subsequent evaluation on those corpora would then reflect in-
+sample exposure rather than genuine generalization, violating the leakage-free guarantee enforced in “Experi­
+mental setup” section. The external corpora are therefore withheld from every stage of the pipeline and accessed 
+only at final evaluation.
+The three derivation corpora are nevertheless sufficient to enforce linguistically diverse consensus. They span 
+Bengali, English, and Italian across three distinct recording modalities—conversational speech, mobile-device 
+sentence reading, and text-dependent utterances—and a range of class sizes (16–60 PD speakers). Features sur­
+viving strict intersection across this cross-linguistic and cross-modal partition are, by construction, invariant to 
+the linguistic and recording-condition variability it represents. The external corpora—Colombian Spanish, Eng­
+lish celebrity speech, and Castilian Spanish monologues—introduce domain characteristics absent from the deri­
+vation partition, constituting a strictly harder generalization test. The fact that the 18 consensus features, derived 
+without any exposure to these corpora, yield competitive and stable performance on all three external datasets 
+supports genuine cross-corpus stability rather than corpus-specific optimization; “Effect-size consistency and 
+leave-one-language-out validation” section tests this claim directly via per-feature effect-size sign consistency 
+and leave-one-language-out re-derivation, and “Discussion” section reports where dataset-specific optimisation 
+still exceeds the consensus subset. The current three-corpus configuration represents a principled baseline that 
+can be extended as additional multilingual corpora become available by incorporating them directly into the 
+intersection step (Eq. 4).
+Clinical interpretability of the consensus features
+A central motivation for retaining interpretable acoustic descriptors—rather than learned embeddings—is that 
+each consensus feature can be directly linked to a known physiological mechanism of hypokinetic dysarthria 
+in Parkinson’s disease, thereby supporting clinical auditability and translational deployment7,8. The selected jit­
+ter (Jitter_ppq5) and shimmer measures (Shimmer_local, Shimmer_local_dB, Shimmer_apq3, Shimmer_apq5, 
+Shimmer_dda) quantify cycle-to-cycle frequency and amplitude perturbations of the voiced signal—well-estab­
+lished markers of impaired laryngeal motor control and bradykinetic vocal-fold adduction patterns8,19,39. The 
+retained formant features (F1_std, F2_std, F2_mean, F3_std, F3_mean) reflect vocal-tract resonance variability 
+and articulatory range; the dominance of standard-deviation descriptors mirrors the clinical finding that reduced 
+articulatory excursion is a more sensitive PD marker than mean formant frequency1,40,41. The two F0 descrip­
+tors (F0_MSE_mean, F0_Last_mean) characterize pitch variability and prosodic modulation, corresponding 
+to monopitch—among the earliest perceptual signs of PD speech8,40,41. Finally, five energy-based descriptors 
+(Energy_MSE_UV_mean, Energy_First_V_std, Energy_UV_min, Energy_Last_UV_skew, Energy_Tilt_V_mean) 
+capture amplitude dynamics, voiced/unvoiced energy distribution, and spectral tilt—direct correlates of hypo­
+phonia and impaired respiratory–laryngeal coordination8,42. That a data-driven cross-dataset consensus procedure 
+independently converges on precisely these four physiological families—phonatory perturbation, articulatory 
+imprecision, prosodic pitch control, and vocal-intensity regulation—provides strong evidence that the 18 features 
+are not corpus-specific artefacts but cross-corpus stable, pathophysiologically meaningful manifestations of PD-
+related speech impairment; “Effect-size consistency and leave-one-language-out validation” section tests this 
+directly via per-feature effect-size sign consistency across derivation languages.
+
+--- PAGE 32 ---
+Article in Press
+Scientific Reports
+https://doi.org/10.1038/s41598-026-76171-y
+SHAP-based waterfall analysis (Fig. 7) confirms that this clinical grounding is also computationally dominant. 
+Across all three derivation corpora, Energy_MSE_UV_mean (hypophonia) and F1_std (articulatory range) con­
+sistently exhibit the largest SHAP magnitudes and direct predictions toward PD—corroborating their top aggre­
+gate RRF ranks. Shimmer measures contribute positively with moderate SHAP values across BenSparX and 
+IPVS, reinforcing their role as stable phonatory perturbation markers. A small subset—notably Shimmer_local 
+and Jitter_ppq5—show negative SHAP values in BenSparX and MDVR, reflecting corpus-dependent distribu­
+tional polarity rather than reduced discriminative relevance; RFECV correctly captures their importance regard­
+less of sign. The broad agreement between SHAP magnitudes and RRF consensus rank validates the cross-dataset 
+ranking as a reliable proxy for cross-corpus discriminative importance and bridges statistical feature stability 
+with physiological interpretability.
+Discussion
+The results demonstrate that the proposed dual-stream consensus strategy yields positive and consistent improve­
+ments under the most difficult evaluation conditions. In contrast to dataset-specific feature selection, which can 
+produce high peak scores within a familiar corpus, the proposed framework deliberately prioritises features that 
+remain stable across languages, corpora, and model families. This design leads to a compact 18-feature hand­
+crafted representation, a complementary 30-component image-consensus descriptor, and a fused 48-dimensional 
+representation that improves external validation performance on PC-GITA, ParkCeleb, and Neurovoz. The 
+improvement obtained after fusion confirms that acoustic biomarkers and attention-derived spectrogram cues 
+encode complementary manifestations of PD speech impairment rather than redundant information.
+An important strength of the framework is that the observed performance is achieved under a strict leakage-
+controlled protocol. The three external corpora are not used for feature derivation, saliency-mask construction, 
+PCA fitting, threshold tuning, or classifier training. Therefore, the reported gains reflect out-of-distribution gener­
+alisation rather than adaptation to the evaluation sets. From a translational perspective, this is a positive outcome 
+even when some absolute scores are lower than within-corpus results: the framework is being tested in a harder 
+and more clinically realistic setting where language, recording device, speech task, speaker population, and 
+acoustic environment can all change simultaneously.
+The main limitation is that performance is not uniformly high across all conditions, especially for external 
+corpora with stronger modality and recording mismatch. ParkCeleb, for example, contains celebrity speech col­
+lected from uncontrolled longitudinal recordings, whereas other corpora contain structured sentence reading, 
+monologues, or mobile-device recordings. Such differences alter background noise, microphone characteristics, 
+speaking style, channel quality, and phonetic content, reducing the direct comparability of both handcrafted 
+Fig. 7  SHAP waterfall plots for the best CFS classifier in each derivation corpus.
+ 
+
+--- PAGE 33 ---
+Article in Press
+Scientific Reports
+https://doi.org/10.1038/s41598-026-76171-y
+acoustic measures and spectrogram saliency patterns. We view this limitation as a positive and informative aspect 
+of the study: rather than hiding behind high within-dataset accuracy, the results expose the realistic difficulty of 
+building cross-corpus stable PD screening systems across heterogeneous recording setups.
+A further, distinct limitation concerns how the consensus subset compares to per-corpus-optimised alterna­
+tives. As Table 11 shows, the dataset-specific RFECV-optimal subset outperforms the 18-feature consensus sub­
+set on all three external corpora: by 6.14 points BACC on PC-GITA (inline-eq-IEq244 vs. inline-eq-IEq245), 1.22 points on ParkCeleb 
+(inline-eq-IEq246 vs. inline-eq-IEq247), and 4.90 points on Neurovoz (inline-eq-IEq248 vs. inline-eq-IEq249). We report this trade-off explicitly, dataset by 
+dataset, rather than only highlighting the corpora where the consensus subset is most competitive (ParkCeleb). 
+This reflects that dataset-specific tuning captures corpus-specific signal that the consensus procedure deliber­
+ately discards in exchange for stability, and it directly qualifies the strength of the claims this paper can support: 
+the present results demonstrate cross-corpus stability, improved probability calibration, and interpretability of a 
+compact biomarker set (“Effect-size consistency and leave-one-language-out validation”, “Statistical robustness 
+across seeds”, “Validation of the attention-consensus module” sections), not a confirmed, clinically deployable, 
+language-independent diagnostic marker. Statements to that stronger effect are avoided in the Abstract and Con­
+clusion of this paper and are instead framed as directions for future prospective validation.
+A related limitation is the image stream’s reliance on generically pretrained vision backbones (ResNet18, ViT) 
+rather than speech-native multimodal foundation models (“Comparison with speech-native pretrained representa­
+tions” section shows that frozen wav2vec 2.0 and WavLM embeddings alone outperform each individual stream 
+of the proposed framework, though not the full fusion). Recent self-powered modality-expansion strategies, in 
+which self-generated instruction data is used to adapt large speech-text models and mitigate modality bias30, offer 
+a principled route to replacing CBAM/ViT/Grad-CAM saliency with saliency derived from a speech-native trans­
+former, and could plausibly improve cross-domain transfer beyond what Table 17 shows for the current design. 
+We did not adopt this approach in the present study because our aim was to test saliency-consensus transfer 
+(“Validation of the attention-consensus module” section), not to build a new speech-foundation-model adapta­
+tion method, and doing so would substantially change the interpretability profile of the framework (attention over 
+spectrogram pixels vs. attention over learned speech-text tokens). We flag it as the most direct extension of the 
+image stream for future work. In a related but structurally distinct direction, cross-lingual position-representation 
+mechanisms for self-attention models23, discussed in “Related work” section, could inform a sequence-aware 
+successor to the present frequency-based consensus gate, particularly for the image stream’s segment-level spec­
+trogram structure.
+Several future improvements follow directly from these limitations. First, larger multilingual corpora with 
+harmonised metadata should be incorporated into the consensus derivation stage to strengthen the stability crite­
+rion across additional languages, speech tasks, disease severities, and recording channels. Second, domain-nor­
+malisation strategies, channel-invariant augmentation, and recording-condition-aware calibration could reduce 
+the effect of microphone and environmental mismatch without weakening the leakage-free evaluation protocol. 
+Third, future work should explore adaptive late-fusion or uncertainty-aware fusion, allowing the classifier to 
+weight handcrafted and image streams differently when one modality is degraded. Finally, prospective clinical 
+validation on newly collected speech with controlled demographic and disease severity labels is needed before 
+deployment as a screening tool.
+Overall, the findings support a balanced interpretation. The proposed method is not intended to maximise accu­
+racy on a single dataset; instead, it aims to identify stable, interpretable, and transferable biomarkers that remain 
+useful when the target language and recording setup are unknown. The moderate scores in some difficult external 
+cases therefore strengthen, rather than weaken, the central contribution: they show that the framework is evalu­
+ated under realistic cross-corpus stress and still provides measurable, calibrated, and interpretable improvements 
+through two-stream consensus fusion.
+
+--- PAGE 34 ---
+Article in Press
+Scientific Reports
+https://doi.org/10.1038/s41598-026-76171-y
+Conclusion
+This study introduced a dual-stream consensus framework for cross-corpus Parkinson’s disease detection from 
+speech. It reduced 156 handcrafted descriptors to 18 stable acoustic features and combined them with 30 atten­
+tion-consensus spectrogram features, yielding a compact 48-dimensional fused representation. Features were 
+derived exclusively from MDVR, IPVS, and BenSparX and evaluated on the unseen PC-GITA, ParkCeleb, and 
+Neurovoz corpora.
+The fused representation achieved BACC/AUROC values of inline-eq-IEq250, inline-eq-IEq251, and inline-eq-IEq252 on PC-
+GITA, ParkCeleb, and Neurovoz, respectively, outperforming either stream alone and the evaluated frozen wav­
+2vec 2.0 and WavLM baselines. Bootstrap, leave-one-language-out, ablation, and random-mask analyses further 
+supported the stability and relevance of the selected features. However, dataset-specific feature optimisation 
+remained stronger in some settings, and performance was sensitive to recording, language, and speech-task shifts. 
+The framework therefore provides compact, interpretable evidence for cross-corpus PD screening, but not a 
+clinically validated language-independent diagnostic tool. Future work should use larger multilingual cohorts, 
+stronger recording normalisation, and prospective clinical validation.
+Appendix 1
+Large language models used for inference
+The following instruction-style prompt was used for LLM-based Parkinson’s disease classification. In zero-shot 
+inference, the examples are omitted. For few-shot inference, labeled derivation-corpus records are inserted before 
+the query record (Table 19).
+Few-shot and calibration protocol
+For few-shot inference, eight labeled examples per class (16 total) are sampled from the derivation-corpus 
+pool without replacement. Example order is randomized for each of five seeds. External evaluation records are 
+excluded from example selection and calibration.
+The LLM is prompted for a single-label response; decoding uses temperature 0.0, disables top-k and top-p 
+sampling, and limits output to 10 tokens. For the calibrated few-shot protocol, raw confidence scores are post-hoc 
+Task: You are a clinical classification model. Given a patient’s complete 156-dimensional handcrafted 
+acoustic feature vector extracted from speech, determine whether the recording is from a person with 
+Parkinson’s disease (PD) or a healthy control (HC). The target label is binary: PD or HC.
+Input: Each record contains all 156 handcrafted acoustic features, including jitter, shimmer, fundamental-
+frequency, formant, energy, duration, spectral, and voice-quality descriptors. Values are scaled using the 
+training-fitted RobustScaler and serialized as comma-separated Feature_name = value pairs.
+Instruction: Respond with exactly one label: PD or HC. Do not provide an explanation or additional text.
+Examples (few-shot only):
+/* Example #1: labeled 156-feature record and class */
+/* Example #2: labeled 156-feature record and class */
+/*... */
+/* Example #16: labeled 156-feature record and class */
+The 16 examples comprise eight records per class; they are omitted in the zero-shot protocol.
+Now classify the following recording: Serialize the query recording using the same 156 feature names and 
+Feature_name = value format.
+Output: Return the single token PD or HC.
+Table 19  Instruction-style 
+prompt template used for 
+LLM-based Parkinson’s 
+disease classification.
+Few-shot examples are inserted 
+before the query record.
+ 
+
+--- PAGE 35 ---
+Article in Press
+Scientific Reports
+https://doi.org/10.1038/s41598-026-76171-y
+temperature-scaled using a held-out calibration set containing 30% of the derivation data, stratified by corpus and 
+class. The calibration temperature
+Recent work on task-adaptive rubrics for LLM-agent evaluation emphasizes task-specific criteria and explicit 
+reliability assessment43. Although that work addresses agent trajectories rather than speech classification, it rein­
+forces the value of reporting our protocol in detail. Accordingly, this appendix specifies the model, prompt, 
+decoding settings, demonstration sampling and ordering, five-seed repetitions, calibration split, and leakage con­
+trols for the random-selection baseline. is selected by grid search over in l ine-e q-IEq 253
+ to minimize 
+Brier score, then applied unchanged to PC-GITA, ParkCeleb, and Neurovoz.
+Summary of LLM configuration
+Specification
+Value
+Model
+GPT-4 Turbo (Dec 2023, ID: gpt-4-turbo-2023-12-04)
+Feature input
+All 156 raw handcrafted acoustic features
+Serialisation
+Key-value pairs, RobustScaler normalised
+Demonstration selection
+Random uniform sampling, k=8 per class
+Number of seeds
+5 independent random seeds
+Demonstration ordering
+Randomised per seed
+Decoding temperature
+T = 0.0 (deterministic)
+Output constraint
+Logit masking to PD or HC
+Max tokens
+10
+Calibration set
+30% derivation corpora (stratified)
+Calibration method
+Temperature scaling
+Temperature grid search
+in l ine-e q-IEq 254
+Optimisation criterion
+Minimise Brier score
+External evaluation
+PC-GITA, ParkCeleb, Neurovoz
+Leakage control
+Strict separation of derivation, calibration, test
+Appendix 2
+Supplementary ablations
+Temporal aggregation baselines
+We evaluated whether preserving segment order improves file-level Image-CFS classification. Table 20 compares 
+mean-pooling with three sequence-aware alternatives: attention-based pooling, an LSTM with an attention gate, 
+and hierarchical pooling. Mean-pooling achieves the highest mean BACC (91.83%). The corresponding means 
+for attention-based pooling, LSTM with an attention gate, and hierarchical pooling are 90.53%, 90.38%, and 
+91.23%, respectively; none improves on the baseline. These alternatives also require 2.4, 4.5, and 4.7 ms per 
+recording, respectively, compared with 2.1 ms for mean-pooling. The results do not show a benefit from explicit 
+segment-order modelling on these corpora, so mean-pooling is retained for simplicity and reproducibility.
+Pooling method
+BenSparX
+BACC
+MDVR
+BACC
+IPVS
+BACC
+Mean
+BACC
+Inf. Time
+(ms)
+Mean-pooling (baseline)
+91.85%
+90.80%
+92.85%
+91.83%
+2.1
+Attention-based pooling
+91.15%
+89.25%
+91.20%
+90.53%
+2.4
+LSTM + attention gate
+91.02%
+88.08%
+92.05%
+90.38%
+4.5
+Hierarchical pooling
+91.28%
+90.25%
+92.17%
+91.23%
+4.7
+Table 20  Temporal aggrega­
+tion baselines: Image-CFS 
+with different segment pool­
+ing strategies.
+ 
+
+--- PAGE 36 ---
+Article in Press
+Scientific Reports
+https://doi.org/10.1038/s41598-026-76171-y
+Recursive summarization has also been explored as a way to preserve salient information across long dialogue 
+histories44. This provides a conceptual parallel to aggregating information across speech segments, but it con­
+cerns dialogue memory rather than clinical speech classification and is not direct evidence for the present task.
+Author contributions  Riad Hossain: Conceptualization, Methodology, Formal analysis, Software, Writing—Editing, Vi­
+sualization, Validation. Ayesha Banu: Conceptualization, Methodology, Formal analysis, Software, Writing, Visualization, 
+Validation. Mahfuzulhoq Chowdhury: Writing, Review, Editing & Supervision.
+Funding  The authors did not receive support from any organization for the submitted work.
+Data availability  The dataset generated during the current study is available on reasonable request.
+Code availability  Codebase is available in https://github.com/riadEDU/CrossCorpusEvaluation.
+Declarations
+Competing interests  The authors declare no competing interests.
+Open Access 
+ This article is licensed under a Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 Interna­
+tional License, which permits any non-commercial use, sharing, distribution and reproduction in any medium or format, as 
+long as you give appropriate credit to the original author(s) and the source, provide a link to the Creative Commons licence, 
+and indicate if you modified the licensed material. You do not have permission under this licence to share adapted material 
+derived from this article or parts of it. The images or other third party material in this article are included in the article’s Cre­
+ative Commons licence, unless indicated otherwise in a credit line to the material. If material is not included in the article’s 
+Creative Commons licence and your intended use is not permitted by statutory regulation or exceeds the permitted use, you 
+will need to obtain permission directly from the copyright holder. To view a copy of this licence, visit ​h​t​t​p​:​/​/​c​r​e​a​t​i​v​e​c​o​m​m​o​
+n​s​.​o​r​g​/​l​i​c​e​n​s​e​s​/​b​y​-​n​c​-​n​d​/​4​.​0​/​.​
+References
+	 1.	Favaro, A. et al. Multilingual evaluation of interpretable biomarkers to represent language and speech patterns in 
+Parkinson’s disease. Front. Neurol. 14, 1142642 (2023).
+	 2.	Favaro, A. Interpretable speech features vs DNN embeddings: What to use in the automatic assessment of Parkinson’s 
+disease in multilingual scenarios. Comput. Biol. Med. 166, 107559 (2023).
+	 3.	Adnan, T. et al. A novel fusion architecture for detecting Parkinson’s disease using semi-supervised speech embeddings. 
+NPJ Parkinson’s Dis. 11, 176 (2025).
+	 4.	Quan, C., Chen, Z., Ren, K. & Luo, Z. FedOcw: Optimized federated learning for cross-lingual speech-based Parkinson’s 
+disease detection. NPJ Digit. Med. 8357. (2025).
+	 5.	Lim, W. S. et al. A cross-language speech model for detection of Parkinson’s disease. J. Neural Transm. 132, 579–590 
+(2025).
+	 6.	Klempíř, O. & Krupička, R. Analyzing wav2vec 1.0 embeddings for cross-database Parkinson’s disease detection and 
+speech feature extraction. Sensors 24(17), 5520 (2024).
+	 7.	Xavier, D. et al. Voice analysis in Parkinson’s disease—A systematic literature review. Artif. Intell. Med. 163, 103109 
+(2025).
+	 8.	Moro-Velazquez, L. et al. Advances in Parkinson’s disease detection and assessment using voice and speech: A review of 
+the articulatory and phonatory aspects. Biomed. Signal Process. Control 66, 102418 (2021).
+	 9.	Woo, S., Park, J., Lee, J.-Y. & Kweon, I. S. CBAM: convolutional block attention module. In Proc. ECCV 3–19 (2018).
+	10.	Dosovitskiy, A. et al. An image is worth in l ine-eq-IEq25 6 words: transformers for image recognition at scale. In Proc, ICLR (2021).
+	11.	Abnar, S. & Zuidema, W. Quantifying attention flow in transformers. In Proc. ACL 4190–4197 (2020).
+	12.	Selvaraju, R. R. Grad-CAM: visual explanations from deep networks via gradient-based localization. In Proc. ICCV Vol. 
+618, 626 (2017).
+	13.	Jeong, S.-M. et al. Machine learning-based classification of Parkinson’s disease using acoustic features: Insights from 
+multilingual speech tasks. Comput. Biol. Med. 182, 109078 (2024).
+	14.	Hossain, R., Roy, A. C. & Mowla, A. I. G. Parkinson’s disease detection from Bengali voice recordings using machine 
+learning approach. In Proc. 27th International Conference on Computer and Information Technology (ICCIT) 399–404. 
+https://doi.org/10.1109/ICCIT64611.2024.11021761 (2024).
+
+--- PAGE 37 ---
+Article in Press
+Scientific Reports
+https://doi.org/10.1038/s41598-026-76171-y
+	15.	Hossain, R., Banu, A., Arefin, M. S. & Musharaf Hussain, M. M. Speech-based Parkinson’s disease detection using 
+MFCC features and deep representation learning. In Proc. 5th International Conference on Sentiment Analysis and Deep 
+Learning (ICSADL) 1086–1091. https://doi.org/10.1109/ICSADL67539.2026.11451863 (2026).
+	16.	Veetil, I. K., Sowmya, V., Orozco-Arroyave, J. R. & Gopalakrishnan, E. Robust language-independent voice-data-driven 
+Parkinson’s disease detection. Eng. Appl. Artif. Intell. 129, 107494 (2024).
+	17.	Favaro, A. Do phonatory features display robustness to characterize parkinsonian speech across corpora? In Proc. 
+Interspeech 2388–2392 (2023).
+	18.	Bowden, M. et al. A systematic review and narrative analysis of digital speech biomarkers in motor neuron disease. NPJ 
+Digit. Med. 6(1), 228. (2023).
+	19.	Tsanas, A., Little, M. A., McSharry, P. E., Spielman, J. & Ramig, L. O. Novel speech signal processing algorithms for 
+high-accuracy classification of Parkinson’s disease. IEEE Trans. Biomed. Eng. 59(5), 1264–1271 (2012).
+	20.	Orozco-Arroyave, J. R. et al. Automatic detection of Parkinson’s disease in running speech spoken in three different 
+languages. J. Acoust. Soc. Am. 139(1), 481–500 (2016).
+	21.	Hossain, R., Kabir, M. A., Mowla, A. I. G., Roy, A. C. & Ghosh, R. K. BenSparX: A robust explainable machine-learning 
+framework for Parkinson’s disease detection from Bengali conversational speech. Artif. Intell. Med. ​h​t​t​p​s​:​/​/​d​o​i​.​o​r​g​/​1​0​.​1​
+0​1​6​/​j​.​a​r​t​m​e​d​.​2​0​2​6​.​1​0​3​5​3​8​ (2025).
+	22.	Zhong, T. Y., Janse, E., Tejedor-Garcia, C., ten Bosch, L. & Larson, M. Evaluating the usefulness of non-diagnostic speech 
+data for developing Parkinson’s disease classifiers. Interspeech 2025 https://doi.org/10.21437/interspeech.2025-1805 
+(2025).
+	23.	Ding, L., Wang, L. & Tao, D. Self-attention with cross-lingual position representation. In Proc. 58th Annual Meeting of 
+the Association for Computational Linguistics (ACL) 1679–1685 (2020).
+	24.	Jaeger, H., Trivedi, D. & Stadtschnitzer, M. Mobile Device Voice Recordings at King’s College London (MDVR-KCL), 
+Zenodo (2019).
+	25.	Dimauro, G. & Girardi, F. Italian Parkinson’s Voice and Speech. IEEE DataPort (2019).
+	26.	Orozco-Arroyave, J. R. PC-GITA Parkinson’s Voice and Speech Corpus (PC-GITA Consortium, 2014).
+	27.	Favaro, A. et al. Unveiling early signs of Parkinson’s disease via a longitudinal analysis of celebrity speech recordings. 
+NPJ Parkinson’s Dis. 10(1), 207. (2024).
+	28.	Mendes-Laureano, J. et al. Neurovoz: a Castilian Spanish corpus of parkinsonian speech. Sci. Data 11(1), 1367 (2024).
+	29.	He, K., Zhang, X., Ren, S. & Sun, J. Deep residual learning for image recognition. In Proc. CVPR 770–778 (2016).
+	30.	Yu, T. et al. Self-powered LLM modality expansion for large speech-text models. In Proc. 2024 Conference on Empirical 
+Methods in Natural Language Processing (EMNLP) 12401–12417 (2024).
+	31.	Cortes, C. & Vapnik, V. Support-vector networks. Mach. Learn. 20(3), 273–297 (1995).
+	32.	Breiman, L. Random forests. Mach. Learn. 45(1), 5–32 (2001).
+	33.	Friedman, J. H. Greedy function approximation: a gradient boosting machine. Ann. Stat. 29(5), 1189–1232 (2001).
+	34.	Chen,T. & Guestrin, C. XGBoost: a scalable tree boosting system. In Proc. KDD 785–794 (2016).
+	35.	Kapoor, S. & Narayanan, A. Leakage and the reproducibility crisis in machine-learning-based science. Patterns 4(9), 
+100804 (2023).
+	36.	Kittler, J., Hatef, M., Duin, R. P. W. & Matas, J. On combining classifiers. IEEE Trans. Pattern Anal. Mach. Intell. 20(3), 
+226–239 (1998).
+	37.	Zhong, Q., Ding, L., Liu, J., Du, B. & Tao, D. Can ChatGPT understand too? A comparative study on ChatGPT and fine-
+tuned BERT. Preprint at http://arxiv.org/abs/2302.10198 (2023).
+	38.	Peng, K. et al. Revisiting demonstration selection strategies in in-context learning. In Proceedings of the 62nd Annual 
+Meeting of the Association for Computational Linguistics (Volume 1: Long Papers) 9090–9101 (2024).
+	39.	Little, M. A., McSharry, P. E., Hunter, E. J., Spielman, J. & Ramig, L. O. Suitability of dysphonia measurements for 
+telemonitoring of Parkinson’s disease. IEEE Trans. Biomed. Eng. 56(4), 1015–1022 (2008).
+	40.	Skodda, S. & Schlegel, U. Speech rate and rhythm in Parkinson’s disease. Mov. Disord. 23(7), 985–992 (2008).
+	41.	Rusz, J., Cmejla, R., Ruzickova, H. & Ruzicka, E. Quantitative acoustic measurements for characterization of speech and 
+voice disorders in early untreated Parkinson’s disease. J. Acoust. Soc. Am. 129(1), 350–367 (2011).
+	42.	Ramig, L. O., Fox, C. & Sapir, S. Speech treatment for Parkinson’s disease. Expert Rev. Neurother. 8(2), 297–309 (2008).
+	43.	Ding, L. AdaRubric: task-adaptive rubrics for reliable LLM agent evaluation and reward learning. ​h​t​t​p​:​/​/​a​r​x​i​v​.​o​r​g​/​a​b​s​/​2​
+6​0​3​.​2​1​3​6​2​ (2026).
+	44.	Wang, Q. et al. Recursively summarizing enables long-term dialogue memory in large language models. Neurocomputing 
+639, 130193 (2025).
+Publisher's note  Springer Nature remains neutral with regard to jurisdictional claims in published maps and institutional 
+affiliations.
+
+--- PAGE 38 ---
+Article in Press
+Scientific Reports
+https://doi.org/10.1038/s41598-026-76171-y
+Authors and Affiliations
+Riad Hossain1,2  · Ayesha Banu2 · Mahfuzulhoq Chowdhury2
+	 Riad Hossain
+riad.h@eastdelta.edu.bd
+1	
+School of Science, Engineering and Technology, East Delta University, Chittagong, Bangladesh
+2	
+Department of Computer Science and Engineering, Chittagong University of Engineering and Technology, 
+Chittagong, Bangladesh

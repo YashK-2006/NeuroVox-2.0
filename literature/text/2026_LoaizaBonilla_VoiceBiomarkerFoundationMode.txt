@@ -1,0 +1,820 @@
+
+--- PAGE 1 ---
+npj | digital medicine
+Perspective
+Published in partnership with Seoul National University Bundang Hospital
+Article in Press
+https://doi.org/10.1038/s41746-026-03206-z
+A voice-biomarker foundation model for
+ALSmonitoringandParkinson’sscreening
+Check for updates
+Arturo Loaiza-Bonilla
+1,2,3
+, Pranav Arora4, Nathan Hayman4 & Andres Deik5
+Speech production integrates respiratory, laryngeal, articulatory, prosodic, linguistic and executive
+control, so neurodegeneration can leave measurable acoustic traces before conventional clinical
+scales change. Two decades of work have identiﬁed credible candidate speech and voice biomarkers
+for amyotrophic lateral sclerosis (ALS) and Parkinson’s disease (PD), yet the ﬁeld remains fragmented
+into small, single-condition, single-language models, many of which do not reproduce when evaluated
+on speakers entirely unseen during training (all recordings from each participant are conﬁned to one
+data partition, preventing identity leakage between training and testing). In this Perspective we argue
+that a testable next step is a clinically grounded voice-biomarker foundation model (a single self-
+supervised backbone, pretrained on large, diverse, ethically sourced, multi-condition speech and
+adapted to explicit contexts of use), rather than further bespoke classiﬁers. We propose ALS bulbar-
+progression monitoring as a suitable lead context of use because some speech-derived measures
+appear more responsive than the coarse ALSFRS-R speech item; one ALS speech-analytics platform
+has received Breakthrough Device designation, an expedited-review status that is neither marketing
+authorization nor endpoint qualiﬁcation. We use PD screening as a test case carrying the ﬁeld’s central
+cautionary lessons about data leakage, modest real-world operating points, and the potential value of
+articulation-rich over phonation-only tasks. We separate established evidence from inference and
+proposed research, deﬁne what would justify the “foundation model” label, specify minimum
+methodological and governance standards, state the limitations candidly, and outline a prospective-
+validation and regulatory roadmap. To our knowledge, no speech- or voice-derived endpoint for ALS
+or PD was qualiﬁed by FDA or EMA as of the time of this publication; the foundation-model case is
+therefore presented as a research agenda, not an achieved capability.
+A biomarker is a deﬁned characteristic measured as an indicator of normal
+biological processes, pathogenic processes or responses to an exposure or
+intervention; digital and AI-enabled measures extend this deﬁnition to sig-
+nals captured by sensors and software1. In clinical terminology, voice refers
+to the phonatory sound generated at the larynx; speech is the motor process
+that combines respiratory and phonatory control with resonance, articula-
+tion and prosody; and language refers to the lexical, syntactic and discourse
+content conveyed. Because the AI literature often uses “voice biomarker” as
+an umbrella term for measures derived from recorded vocal output, we
+retain that label for the ﬁeld and proposed model but use voice/phonation,
+speech and language in these narrower clinical senses. Recorded speech is an
+unusually information-dense candidate because producing an utterance
+requires coordinated respiratory, laryngeal, articulatory and prosodic con-
+trol, while its content can also reﬂect language and executive sequencing2. It
+is inexpensive to capture, non-invasive, repeatable at high frequency, and
+amenable to remote and longitudinal collection, making it attractive for
+continuous monitoring of progression and early, scalable screening.
+The ﬁeld has nonetheless matured unevenly. Much of the literature
+reports high cross-validated accuracies that rarely survive external validation,
+and a recurring methodological ﬂaw, mixing repeated recordings from the
+samespeakeracrosstrainingandtestfolds,hasinﬂatedheadlineperformance
+foryears3,4.Theresultisaparadox:voicebiomarkersaresimultaneouslyover-
+1Department of Medicine, Division of Hematology and Medical Oncology, St. Luke’s University Health Network, Bethlehem, PA, USA. 2Lewis Katz School of
+Medicine, Temple University, Philadelphia, PA, USA. 3Massive Bio Inc, New York, NY, USA. 4Rivvi AI Inc, New York, NY, USA. 5Department of Neurology,
+Parkinson’s Disease and Movement Disorders Center, Perelman School of Medicine, University of Pennsylvania, Philadelphia, PA, USA.
+e-mail: arturolb@massivebio.com
+npj Digital Medicine
+Article in Press
+1234567890():,;
+1234567890():,;
+
+--- PAGE 2 ---
+claimedinthelaboratoryandunder-deployedintheclinic.ThisPerspectiveis
+an argument, grounded in the current evidence, for a particular way out of
+that paradox; it is not a systematic review, and we ﬂag throughout where
+claims rest on preprints, company reports, or small cohorts.
+We make four arguments. First, that the ﬁeld should move from
+bespoke per-disease classiﬁers toward a clinically grounded voice-
+biomarker foundation model: a single representation-learning backbone
+pretrained on large, diverse, ethically sourced, multi-condition speech and
+adapted to speciﬁc contexts of use. Early instances of this idea now exist: the
+NIH Bridge2AI-Voice consortium has assembled a standardized, multi-
+condition, ethically governed voice dataset5,6, and a recent preprint (Voi-
+ceFM) reports a contrastive Whisper-plus-tabular model trained on it7. We
+are explicit that these do not yet meet the bar we propose for the term
+(Box 2). Second, the evidence reviewed here suggests that articulation-rich
+measures may carry more discriminative information than classical pho-
+natory perturbation alone, with direct consequences for task and model
+design. Third, that without participant-level validation and the other stan-
+dards in Box 1, a foundation model will merely industrialize old errors.
+Fourth, that the appropriate framing is a small set of explicit contexts of use
+(not stand-alone diagnosis) led by ALS bulbar-progression monitoring.
+Two of us (P.A., N.H.) are afﬁliated with a company with commercial
+interests in voice-biomarker models and conversational elicitation agents,
+and the corresponding author (A.L.-B.) reports separate leadership and
+equity interests; we have tried to separate evidence, inference and proposed
+strategy accordingly, and the proposed product elements are presented as
+research hypotheses.
+Why speech, and why now
+Speech-derived biomarkers can be organized by the motor-speech sub-
+system they probe: phonatory measures (jitter, shimmer, harmonics-to-
+noise ratio, cepstral peak prominence, fundamental-frequency stability)
+index laryngeal source control; articulatory measures (diadochokinetic
+[DDK] rate and timing, vowel space area [VSA], formant centralization,
+second-formant[F2]slope)indextheprecisionandspeedofthearticulators;
+and prosodic measures index timing and melody. Language-derived mea-
+sures, by contrast, index lexical retrieval, syntax and discourse2. ALS is
+typically associated with mixed ﬂaccid-spastic dysarthria as upper- and
+lower-motor-neuron involvement accumulates, although predominantly
+ﬂaccid or predominantly spastic features may occur early. PD commonly
+produceshypokineticdysarthria;hypophonia is a frequent,sometimes early
+and prominent phonatory feature within this syndrome, not a separate
+disorder. Articulatory, rate/rhythm and prosodic abnormalities commonly
+emerge across the disease course.
+Two developments make consolidation timely: self-supervised speech
+representations (wav2vec 2.0, HuBERT, WavLM, Whisper) now routinely
+outperform hand-crafted features for dysarthria and PD detection8, and the
+infrastructure for responsible large-scale clinical voice data (including
+standardized protocols, consented and ethically sourced datasets and
+digital-endpoint validation frameworks) has matured enough to make a
+foundation-model approach feasible without repeating the privacy and bias
+failures of opportunistically scraped corpora5,6.
+Contexts of use
+We deliberately avoid a single “diagnose-from-voice” claim and instead
+separate four contexts of use (CoUs) with different evidentiary require-
+ments. (i) The lead ALS CoU is adjunctive remote measurement of within-
+person change in prespeciﬁed bulbar speech function among adults with
+established ALS who can complete the task battery. The output would
+support clinicians and trialists between visits and would not independently
+diagnose ALS or trigger treatment. (ii) An ALS clinical-trial endpoint would
+require a prespeciﬁed concept of interest, estimand and regulatory route.
+(iii) PD prodromal or screening triage would provide a calibrated risk score
+over a prespeciﬁed horizon in anenriched-risk cohort and prompt specialist
+evaluation rather than establish diagnosis. (iv) PD longitudinal conversion
+prediction would be a prognostic claim with the target diagnosis and hor-
+izon deﬁned in advance. In each case, the reference standard, intended user,
+action and consequences of false positive and false negative results must be
+speciﬁed. The diagnostic AUROCs reviewed below are relevant chieﬂy as
+analytical-validity evidence feeding these CoUs, not as ends in themselves
+(Table 1).
+ALS: the lead context of use
+The comparator problem
+Roughly a quarter to a third of people with ALS present with bulbar
+symptoms, and the large majority develop dysarthria over the disease
+course9. Bulbar-onset ALS is associated with poorer prognosis and faster
+progression than many other ALS phenotypes. The standard functional
+measure,the RevisedAmyotrophicLateralSclerosisFunctionalRatingScale
+(ALSFRS-R), captures speech with a single ordinal item scored 0 – 4, which
+is coarse, ceiling-prone and insensitive to gradual change. Other incumbent
+measures include broader clinician- or patient-rated bulbar and dysarthria
+scales and perceptual or quantitative measures of speech intelligibility,
+intelligible speaking rate and communicative participation. These provide
+greater breadth than a single ALSFRS-R item but are less simple to
+administer and have their own sensitivity and standardization limitations.
+Despite these alternatives, a remotely repeatable quantitative measure has
+substantial room to improve granularity and responsiveness.
+Established speech features
+Articulatorytimingis amongthe earliestand mostdiscriminatingcandidate
+signals. In a small, proof-of-concept study of oral DDK in 16 subjects with
+bulbar ALS and 18 controls, cycle-to-cycle temporal variability reached a
+diagnosticaccuracyof0.87(80%sensitivity,94%speciﬁcity),outperforming
+speaking rate10. Reduced VSA and shallower F2 slopes track declining
+Box 1 | Minimum methodological standards for clinical voice-biomarker models
+•
+Participant-level validation. Partition by speaker, never by recording;
+report leave-one-subject-out or grouped cross-validation, and disclose
+any per-recording metrics separately.
+•
+Speaker-identity leakage testing. Test explicitly whether the model
+encodes speaker identity rather than disease biology (e.g., identity-
+confusion and adversarial checks).
+•
+Pre-registeredexternalandtemporalhold-outs.Reserveatleast one
+site and a post-freeze time window untouched until ﬁnal evaluation;
+report cross-site, cross-language and cross-device transfer.
+•
+Confound control. Model and report age, sex, language, dialect,
+education, medication state and comorbid mood disorder; show
+performance above a demographics-only baseline.
+•
+Device and channel robustness. Characterize sensitivity to
+microphone, codec and channel; prefer features and tasks that survive
+consumer-hardware capture.
+•
+Stratiﬁed calibration and realistic operating points. Report
+calibration and predictive values at plausible disease prevalence,
+stratiﬁed by site, device and language, not only balanced case-control
+accuracy.
+•
+Predictive evaluation. For monitoring claims, report test–retest
+reliability in stable patients, responsiveness, and time-to-detect mean-
+ingful change, not diagnostic AUROC alone.
+https://doi.org/10.1038/s41746-026-03206-z
+Perspective
+npj Digital Medicine
+Article in Press
+
+--- PAGE 3 ---
+intelligibility; in a kinematic study of 192 recordings from 64 participants
+with ALS, lip-jaw movement features distinguished presymptomatic from
+symptomatic bulbar stages while speaking rate and intelligibility remained
+within the presymptomatic range11. These measures can now be automated
+on patients’ own devices: an automated DDK-rate algorithm (Wav2DDK)
+developed on 970 assessments and evaluated on 7919 mobile-collected
+assessments from 82 ALS speakers and 26 controls reproduced expert
+annotation closely and correlated with the ALSFRS-R speech subscore12.
+Remote longitudinal monitoring
+The most relevant ALS evidence concerns progression. In a remote, mul-
+timodal study using a dialogue agent, 143 people with ALS and 135 controls
+completed 6816 sessionsovernearlythreeyears;speech-derived biomarkers
+tracked clinically meaningful change and were reported to be more
+responsive than the ALSFRS-R speech item13. Automatic acoustic analysis
+has separately discerned ALS from controls with a mean area under the
+receiver-operating-characteristic curve (AUROC) of approximately 0.85,
+with lower performance for early-impairment detection (≈0.78) and
+severity-group separation (≈0.70)14. We note that the two studies with the
+strongest progression signals were conducted by commercial developers
+whose authors hold equity in the tools described, and that ﬂuid biomarkers
+(such as neuroﬁlament light chain) are a widely used comparator against
+which any speech measure should be benchmarked, rather than positioned
+as a replacement.
+What remains unproven for a foundation model
+Critically, the strongest multi-condition foundation-model evidence to date
+(Bridge2AI-Voice and VoiceFM) provides no ALS-speciﬁc validation: Voi-
+ceFM included two participants with ALS in development and none in the
+later-enrolled holdout6,7. The open public ALS resource VOC-ALS com-
+prises 1224 recordings from 153 Italian speakers (102 ALS, 51 controls)15.
+Thus, while validated ALS speech features and remote-monitoring feasibility
+are reasonably established, prospective foundation-model validation for ALS
+progression is not and remains a major scientiﬁc gap.
+Regulatory status, stated precisely
+ALS combines a well-deﬁned unmet measurement need with an open
+regulatory question, but the status must not be overstated. In March 2023
+theUSFoodandDrugAdministration(FDA)grantedBreakthroughDevice
+designation to a speech-analytics platform intended to help clinicians
+monitor ALS; this is an expedited-review designation, not clearance,
+authorizationorendpointqualiﬁcation,andthedeveloperreportedintentto
+pursue De Novo classiﬁcation, which has not been granted16. The rando-
+mized HEALEY ALS pridopidine regimen was neutral on its primary and
+key secondary outcomes17. Quantitative voice characteristics were pre-
+speciﬁed exploratory endpoints; subsequently reported treatment-related
+speech signals arose from exploratory or subgroup analyses and should be
+regarded as hypothesis-generating, not evidence of efﬁcacy or endpoint
+validation18. Separately, qualiﬁcation of a remotely captured digital measure
+as a primary efﬁcacy endpoint is achievable in principle, as shown by the
+European Medicines Agency qualiﬁcation of stride velocity 95th centile in
+Duchenne muscular dystrophy19. To our knowledge, no speech-derived
+endpoint for ALS or PD was qualiﬁed by FDA or EMA as of the time of this
+publication.
+Parkinson’s disease: the test case
+Prodromal detection and the reproducibility lesson
+Hypophonia and other motor-speech changes in PD can appear early,
+includinginprodromalstatessuchasisolated REM-sleepbehaviordisorder,
+making PD a relevant screening test case. In foundational telemonitoring
+work, dysphonia features extracted from roughly 5875 sustained-phonation
+recordings collected from 42 early-stage, unmedicated patients predicted
+Uniﬁed Parkinson’s Disease Rating Scale scores with a mean absolute error
+of about 7.5 points20. PD is also where the ﬁeld learned its central metho-
+dological lesson. An inﬂuential early study reported 91.4% classiﬁcation
+accuracy from four dysphonia measures on sustained phonations from 31
+participants21; such per-recording accuracies are inﬂated when repeated
+recordings from a speaker leak identity across folds. Participant-level par-
+titioning and external evaluation are therefore necessary to establish
+transportable performance, a general lesson documented across clinical
+machine learning3.
+Realistic operating points and screening utility
+In one large, real-world study of 11,942 telephone-quality sustained-
+phonation recordings from 1078 people with PD and 5453 controls, a
+tuned model achieved 67.4% sensitivity and 67.3% speciﬁcity22. This is an
+Table 1 | Comparative evidence base by context of use (CoU): ALS as lead, Parkinson’s disease as test case
+Dimension
+ALS (lead CoU: progression monitoring/trial endpoint)
+Parkinson’s disease (test-case CoU: screening/
+prodromal)
+Illustrative speech phenotype
+Typically mixed ﬂaccid-spastic dysarthria, although
+predominantly ﬂaccid or spastic features may occur early;
+examples include reduced speaking rate, articulatory
+precision, intelligibility and phonatory duration
+Hypokinetic dysarthria; examples include hypophonia/
+monoloudness, monopitch, altered rate and rhythm, reduced
+stress, imprecise articulation, and breathy or harsh phonation
+Reported candidate features
+DDK timing variability; speaking/articulation rate; F2 slope;
+vowel space area
+Articulatory (formant centralization, MFCC dynamics) and
+prosodic features; classical phonatory perturbation was less
+informative in the cited datasets and was device-sensitive
+Established evidence
+Some speech-derived measures appear more responsive
+than the ALSFRS-R speech item; remote 143-patient/135-
+control, 6,816-session cohort; automated DDK validated on
+mobile capture (82 ALS/26 controls)
+Early/prodromal changes reported, but conversion prediction
+is unproven; UPDRS tracking from 5,875 recordings/42
+patients; large telephone sustained-phonation study
+approximately 67% sensitivity/speciﬁcity
+Incumbent comparators
+ALSFRS-R speech item; broader bulbar/dysarthria ratings;
+perceptual or quantitative speech-intelligibility and speaking-
+rate measures; communicative-participation measures;
+neuroﬁlament light chain as a complementary systemic
+disease-activity benchmark
+MDS-UPDRS speech item; broader dysarthria and
+intelligibility assessments; quantitative speech and
+communicative-participation measures; DaTscan in selected
+diagnostic contexts; wearable motion sensors
+Regulatory status (tiered; no qualiﬁed
+speech-derived endpoint known as of
+the time of this publication)
+One product received Breakthrough Device designation
+(2023), not clearance or endpoint qualiﬁcation; De Novo not
+granted. Trial speech signals were exploratory/subgroup and
+hypothesis-generating.
+No qualiﬁed speech-derived endpoint; digital-measure
+regulatory engagement has focused on motion sensors
+Key open gap
+Prospective foundation-model validation for progression
+forecasting (ALS data negligible in current models)
+Positive predictive value at current sustained-phonation
+operating points; incremental value of articulation-rich and
+connected-speech batteries; prospective prediction of a
+prespeciﬁed conversion outcome
+https://doi.org/10.1038/s41746-026-03206-z
+Perspective
+npj Digital Medicine
+Article in Press
+
+--- PAGE 4 ---
+important benchmark for an isolated-phonation, voice-only task, but it
+shouldnotbeinterpreted asanupperboundformulti-taskspeechsystems
+that include articulation-rich and connected-speech samples. Clinical
+actionability nevertheless depends on prevalence. At the reported oper-
+ating point, use in an unselected population, where PD prevalence is well
+below 1%, would yield a positive predictive value too low for stand-alone
+diagnosis. Current evidence therefore most strongly supports enrichment
+or triage in higher-prevalence or prodromal cohorts, such as isolated
+REM-sleep behavior disorder cohorts or non-manifesting carriers of PD-
+associated variants. Whether broader speech batteries can achieve the
+speciﬁcity required for population-level screening remains a prospective
+question. Competing modalities, including wearable motion sensors and
+established imaging or ﬂuid markers, may outperform speech for some
+PD questions.
+Evidence favoring articulation-rich tasks over phonation alone
+Across the studies reviewed here, articulation-rich measures appear to add
+information beyond phonation-only measures in both diseases. In PD, the
+formant-centralization ratio, an articulatory measure, robustly separated
+dysarthric from healthy speech and, unlike raw VSA, was insensitive to
+speaker sex, improving portability23. A controlled study of 115 patients and
+108 controls reached AUROCsof 0.87 (voweltask) and 0.85 (sentencetask),
+with articulatory and prosodic features prominent24. The VoiceFM analysis
+converges on the same point: the discriminative PD signal was dominated
+by articulatory features, while classical phonatory perturbation measures
+performed near chance and degraded further on consumer microphones7.
+These ﬁndings support prioritizing articulation-rich and connected-speech
+tasks over sustained vowels alone and designing for the device-dependent
+collapse of amplitude-based features.
+From handcrafted features to foundation models
+In recent PD and dysarthria benchmarks, embeddings from self-supervised
+speechmodelshaveoftenoutperformed hand-craftedfeatures.Embeddings
+from models pretrained predominantly on general-purpose speech corpora
+without clinical curation (wav2vec 2.0, HuBERT, WavLM and Whisper)
+transfer to PD and dysarthria detection, with heterogeneous reported cross-
+database AUROCs spanning roughly 0.77–0.98 across non-comparable
+tasks and validation designs and rankings that favor later transformer layers
+forconnectedspeechandearlierlayersforvoweltasks8.Thesebackbonesare
+trained on general speech with no clinical grounding, which both motivates
+and constrainsaclinicalfoundationmodel.Generalhealth-audiomodelsdo
+not ﬁll the gap: HeAR, a masked-autoencoder model pretrained on roughly
+174,000 h of audio, is benchmarked on cough, breathing and spirometry
+tasks and merely ﬂags the presence of speaking, not its pathology25.
+Bridge2AI-Voice provides the substrate: a standardized, multi-task
+elicitation protocol across voice, neurological, mood, respiratory and
+pediatric cohorts, released as versioned, credentialed-access data with
+explicit bioethics governance and derived-feature rather than raw-audio
+sharing by default5,6. The VoiceFM preprint was developed on 846
+Bridge2AI-Voice participants and evaluated on 138 later-enrolled partici-
+pants collected at the same sites under the same protocol. Itreported a mean
+AUROC of 0.952 across ﬁve broad classiﬁcation tasks. Transfer to the
+Spanish NeuroVoz cohort used a supervised probe on frozen representa-
+tions, whereas mPower performance followed target-dataset ﬁne-tuning.
+Only two participants with ALS were included, both in development and
+none in the holdout. Participant-level partitioning preventsdirect recording
+leakage but does not establish disease-speciﬁc representations: the reported
+embeddings retained substantial speaker-identity structure7. These preprint
+results support feasibility but do not constitute external, longitudinal or
+ALS-speciﬁc clinical validation. By the standard proposed next, the model is
+not yet a clinical voice foundation model: the development set is small, task
+and language coverage are limited, longitudinal data are absent, and ALS is
+essentially unrepresented (Table 2).
+The case for a foundation model, and what would justify
+the term
+Three testable hypotheses motivate a shared backbone rather than con-
+tinued per-disease modeling. (i) Transfer and data efﬁciency: a shared
+backbone may let small ALS cohorts borrow statistical strength from larger
+PD, cognitive and voice-disorder corpora. (ii) Robustness: training across
+languages and devices may improve external validity, and that transfer is
+directly testable7. (iii) A shift from diagnosis to prediction: the ﬁeld’s evi-
+dence is overwhelmingly cross-sectional, yet the high-value questions (rate
+ofbulbardecline,treatmentresponse,prodromalconversion)arepredictive,
+and ALS, with progressive but heterogeneous and potentially nonlinear
+bulbar decline and a coarse incumbent speech item, is a promising setting to
+test calibrated time-to-event forecasting (Fig. 1). These advantages should
+not be assumed: prospective comparisons should include disease-speciﬁc
+self-supervised models, hand-crafted-feature models, demographics-only
+baselines and no-pretraining controls because negative transfer and cross-
+condition confounding are plausible. To prevent the label from being used
+persuasively rather than precisely, Box 2 states author-proposed operational
+criteria for minimum scale, diversity, task coverage and external validation
+before a model is called a clinical voice foundation model.
+Active elicitation through conversational, LLM-drivenvoice agents is a
+plausible delivery vehicle for the longitudinal, articulation-rich data such a
+model needs, and is the point at which a backbone and a clinical product
+would meet. We present this as a research hypothesis, not a validated
+Table 2 | Foundation-model and dataset landscape relevant to a clinical voice-biomarker model
+Resource/model
+What it is
+Relevance and limitation
+Bridge2AI-Voice
+NIH multi-condition, standardized, ethically governed voice dataset;
+versioned credentialed access (v3.1.0, 2026; 833 participants in the
+public release)
+Substrate for a clinical voice foundation model; derived features shared
+by default; ALS subset very small
+VoiceFM (preprint)
+Contrastive Whisper + tabular encoder; 846 development participants
+and 138 later-enrolled holdout participants from the same sites/
+protocol; mean AUROC 0.952 across ﬁve broad classiﬁcation tasks
+Early multi-condition clinical voice-model attempt; preprint; only 2 ALS
+participants, both in development and 0 in holdout; not external-site or
+longitudinal validation; embeddings retained speaker-identity structure
+Google HeAR
+Masked-autoencoder health-audio model; ≈174k hours; cough/breath/
+spirometry tasks
+Deﬁnes the gap: ﬂags presence of speech but does not model speech
+disease
+SSL speech
+backbones
+wav2vec 2.0, HuBERT, WavLM, Whisper embeddings
+Often outperform hand-crafted features in cited benchmarks; pretrained
+predominantly on general-purpose speech corpora without clinical
+curation
+VOC-ALS
+1224 recordings; 153 Italian speakers (102 ALS, 51 controls); graded
+severity
+Rare modern public ALS voice dataset; single-language
+Modality.AI ALS
+cohort
+143 people with ALS, 135 controls; 6816 remote multimodal sessions
+Strongest longitudinal ALS speech evidence; commercial, author equity
+mPower/NeuroVoz
+mPower smartphone PD cohort; Spanish NeuroVoz PD cohort
+VoiceFM transfer required target-cohort supervision: a probe on frozen
+representations for NeuroVoz and target-dataset ﬁne-tuning for mPower
+https://doi.org/10.1038/s41746-026-03206-z
+Perspective
+npj Digital Medicine
+Article in Press
+
+--- PAGE 5 ---
+component, and note speciﬁc risks in Box 3: adherence and selection bias;
+practice, rehearsal and compensatory-strategy effects during repeated
+scripted tasks, including deliberate rate or loudness changes, caregiver
+prompting or replay of a prior recording; patient burden; privacy and re-
+identiﬁcation; the danger of hallucinated or unsafe agent instructions;
+software-version drift; and accessibility for the very dysarthric users the
+system is meant to serve. Any conversational agent used for measurement
+would require deterministic, validatedtask delivery and a human-escalation
+pathway.
+Methodological standards
+A foundation model trained or evaluated carelessly will scale the ﬁeld’s
+known errors. Box 1 lists the minimum standards we regard as precondi-
+tions for any clinical claim. The most important is participant-level data
+partitioning; equally necessary are pre-registered external and temporal
+hold-outs, explicit handling of age and sex (powerful confounders in both
+diseases), documentation of device, codec and channel effects (advanced
+acoustic measures and amplitude-based features can vary markedly across
+hardware)26, explicit testing for speaker-identity leakage (a foundation
+model can learn to recognize the person rather than the disease), and site/
+device/language-stratiﬁed calibration.
+Regulatory and translational pathway
+The translational scaffolding is concrete but must be described in tiers and
+branches (Fig. 2). The Digital Medicine Society’s V3 framework—veriﬁca-
+tion,analyticalvalidationandclinicalvalidation—providesaﬁt-for-purpose
+evaluation backbone and has been applied to a cross-disease speech-intel-
+ligibilitymeasureacrossPD,Huntington’sdisease,progressivesupranuclear
+palsy and ALS27,28. The regulatory route then depends on the intended use
+and concept of interest: review by FDA’s Center for Devices and Radi-
+ological Health (CDRH) may apply to clinical monitoring software; quali-
+ﬁcation through the Centerfor Drug Evaluation and Research (CDER) may
+apply to a physiological acoustic characteristic; a clinical outcome assess-
+ment or performance outcome route may apply when the measure reﬂects
+speech function; and trial-speciﬁc acceptance may occur within a particular
+drug-development programwithout formalqualiﬁcation.FDA guidance on
+digital health technologies for remote data acquisition informs these routes
+but does not accept any particular endpoint1,29. Consortia such as Critical
+Path for Parkinson’s have secured regulatory engagement for digital mea-
+sures of PD progression, to date using wearable motion sensors rather than
+speech30. Breakthrough Device designation, De Novo marketing author-
+ization, drug-development-tool qualiﬁcation and acceptance of an
+exploratory or secondary trial endpoint are distinct and should not be
+conﬂated. To our knowledge, no speech-derived endpoint for ALS or PD
+was qualiﬁed by FDA or EMA as of the time of this publication.
+Ethics, equity and governance
+Voice is never “just another sensor stream”: it identiﬁes the speaker, can
+reveal health status and carries the literal content of speech. A clinically
+deployed model therefore requires consent that explicitly covers reuse of
+voice content; safeguards against re-identiﬁcation, membership or attribute
+inference,memorization and modelinversion;and cleargovernance forraw
+audio, embeddings and derived features, all of which may retain identity.
+Governance should also address consent withdrawal, the practical limits of
+removinganindividual’sinﬂuencefromatrainedmodel,spooﬁngorreplay,
+caregiver prompting, software and model-version drift, auditability and
+Fig. 1 | Proposed architecture of a clinically grounded voice-biomarker
+foundation model. A conversational elicitation agent administers an articulation-
+rich task battery; raw audio feeds a self-supervised backbone pretrained on large,
+ethically sourced, multi-condition speech; lightweight context-of-use heads support
+ALS bulbar-progression forecasting (lead) and PD prodromal/screening triage (test
+case). A cross-cutting validation and governance layer applies throughout. ALS,
+amyotrophic lateral sclerosis; CoU, context of use; DDK, diadochokinesis; PD,
+Parkinson’s disease. The conversational elicitation agent is presented as a research
+hypothesis, not a validated component.
+Box 2 | Proposed criteria for calling a model a clinical voice foundation model
+•
+Scale and diversity. Pretraining across thousands of speakers
+spanning multiple languages, recording devices and clinical sites, with
+documented demographic coverage.
+•
+Multi-condition breadth. Coverage of several disease families (not a
+single condition), each with non-trivial representation, explicitly includ-
+ing the lead indication (here, ALS).
+•
+Task breadth. Multiple elicitation tasks (sustained phonation, DDK,
+reading, connected/spontaneous speech), not sustained vowels alone.
+•
+Transferable representations. Evidence that a frozen or lightly
+adapted backbone supports multiple downstream contexts of use with
+limited labeled data.
+•
+External and longitudinal validation. Pre-registered external, cross-
+device and cross-language evaluation, and at least one longitudinal
+cohort supporting within-person change.
+•
+Governance. Ethically sourced, consented data with transparent
+provenance and demographic-performance reporting.
+https://doi.org/10.1038/s41746-026-03206-z
+Perspective
+npj Digital Medicine
+Article in Press
+
+--- PAGE 6 ---
+incident response. Accent, dialect, language, education and recording
+conditions materially affect acoustic features, so models trained on narrow
+populations can encode and amplify disparities; calibration should be
+reported at realistic disease prevalence and stratiﬁed by site, device and
+language. The Bridge2AI-Voice model of consented, IRB-approved, ethi-
+cally sourced data with formal bioethics oversight and derived-feature
+sharing by default offers a useful template5,6.
+A research agenda
+The decisive experiments are practical (Fig. 2). The priority is a prospective,
+multi-site, multilingual ALS cohort that captures an articulation-rich task
+battery on both clinic-grade and consumer devices, repeats measurement
+longitudinally, records mood and medication covariates, pre-registers the
+analysis plan, holds at least one site entirely external until ﬁnal testing, and is
+powered to estimate and externally validate time-to-event performance
+against a prespeciﬁed event, such as crossing an intelligibility threshold or
+transition to augmentative and alternative communication. The ALSFRS-R
+and direct speech-function measures should be prespeciﬁed clinical com-
+parators; neuroﬁlament light chain is a complementary systemic disease-
+activity benchmark rather than a reference standard for speech function.
+The estimand and sensitivity analyses should address informative miss-
+ingness from advanced dysarthria or anarthria, non-invasive ventilation,
+tracheostomy, fatigue, death and dropout. A parallel PD effort should study
+enriched at-risk cohorts and prespecify whether the target is PD or con-
+version to a broader synucleinopathy, because isolated REM-sleep behavior
+disorder may precede PD, dementia with Lewy bodies or multiple-system
+Fig. 2 | Translational roadmap mapping scientiﬁc milestones (participant-wise
+classiﬁcation →external, temporal and cross-device transfer →time-to-event
+forecasting) onto ﬁt-for-purpose evaluation (veriﬁcation →analytical validation
+→clinical validation). The regulatory destination branches by context of use:
+clinical monitoring software may follow device review; physiologic acoustic markers
+may follow biomarker qualiﬁcation; speech-function measures may follow clinical
+outcome assessment/performance outcome pathways; and some measures may be
+accepted for a speciﬁc trial without formal qualiﬁcation. Most current evidence sitsat
+the left of the scientiﬁc and evaluation tracks. To our knowledge, no speech-derived
+endpoint for ALS or PD was qualiﬁed by FDA or EMA as of the time of this
+publication. COA, clinical outcome assessment; CoU, context of use; PerfO, per-
+formance outcome. Formal qualiﬁcation is not required for every trial-speciﬁc use.
+Box 3 | Limitations and risks
+•
+No prospective ALS foundation-model validation. VoiceFM included
+only two participantswith ALS in development and none in holdout; ALS
+progression forecasting by a foundation model is unproven.
+•
+Language and device imbalance. Public ALS/PD corpora are largely
+English or single-language and often lab-recorded, limiting
+generalizability.
+•
+Identity rather than biology. Participant-level partitioning prevents
+direct recording leakage but does not make an embedding disease-
+speciﬁc. Raw audio, embeddings and derived features may retain
+identity, inﬂating performance and creating privacy and fairness
+hazards; identity probing should be reported.
+•
+Ecological validity and task-learning effects. Repeated scripted
+batteries may produce rehearsal, memorization or compensatory rate-
+control effects (for example, learning to slow a familiar passage), so task
+performance may improve without an equivalent change in underlying
+motor function or everyday speech; models may also overﬁt protocol-
+speciﬁc artifacts.
+•
+Voice-agent and protocol-security risks. Conversational agents
+introduce adherence and selection bias, burden, hallucinated-
+instruction risk and accessibility barriers. Rehearsal, deliberate changes
+in loudness or rate, caregiver prompting, spooﬁng or replay can alter
+measurement. Task delivery should be deterministic and validated, with
+human escalation and software-version controls.
+•
+Informative missingness and accessibility. Advanced dysarthria or
+anarthria, non-invasive ventilation, tracheostomy, transition to aug-
+mentative communication, fatigue, death and dropout are related to
+outcome. Longitudinal studies should prespecify estimands, missing-
+not-at-random sensitivity analyses and accessible alternatives for
+participants unable to complete speech tasks.
+•
+Evidence provenance. Several pivotal results are preprints, subgroup
+analyses, or company-reported, with author equity in the tools
+described.
+•
+Low-prevalencescreening.Atcurrentlyreportedsustained-phonation
+speciﬁcity, positive predictive value is poor in unselected populations.
+Broader-population utility would require prospective evidence that
+articulation-rich and connected-speech batteries materially improve
+speciﬁcity.
+https://doi.org/10.1038/s41746-026-03206-z
+Perspective
+npj Digital Medicine
+Article in Press
+
+--- PAGE 7 ---
+atrophy. It should include representative clinical comparators rather than
+healthy controls alone and benchmark against specialist assessment and
+available imaging or biochemical markers. Such prospective follow-up may
+take years, and the clinical utility of speech-based conversion prediction
+remains unproven.
+Three milestones would materially strengthen (or, if unmet, appro-
+priately temper) this Perspective: a peer-reviewed voice foundation model
+with a non-trivial, prospectively validated ALS cohort; an FDA qualiﬁcation
+orDeNovoauthorizationofaspeechmeasureforALS;andademonstration
+that one embedding generalizes, under participant-wise and cross-device
+validation, to both ALS progression and PD screening.
+Conclusion
+Speech- and voice-derived measures in ALS and PD have moved from
+biological plausibility to a credible but uneven evidence base. The ﬁeld’s
+fragmentation into small, leakage-prone, single-condition models is a per-
+sistent limitation. A clinically grounded foundation model is a testable
+research direction—not an achievedor necessarily superior capability—and
+should proceed only if it is pretrained on ethically sourced, multi-condition
+speech, compared with strong disease-speciﬁc baselines, validated to the
+standardsinBox1andshowntomeettheauthor-proposedcriteriainBox 2.
+We believe ALS bulbar-progression monitoring is a promising lead context
+of use because the longitudinal monitoring need is clear and the ALSFRS-R
+speech item is coarse. Regulatory engagement has begun, as illustrated by
+one developer’s Breakthrough Device designation; however, that designa-
+tion is neither clearance nor endpoint qualiﬁcation. PD screening is a useful
+stress test because it shows both the opportunity and the discipline the ﬁeld
+must adopt. Calibrated prediction of trajectory rather than classiﬁcation of
+stateremainstobedemonstratedprospectively.ThisPerspectivesetsoutthe
+evidence and safeguards needed to test that agenda.
+Data availability
+No datasets were generated or analysed during the current study.
+Received: 11 June 2026; Accepted: 27 August 2026;
+References
+1.
+FDA-NIH Biomarker Working Group. BEST (Biomarkers, EndpointS,
+and other Tools) Resource (FDA and NIH, 2016, updated).
+2.
+Fagherazzi, G., Fischer, A., Ismael, M. & Despotovic, V. Voice for
+health: the use of vocal biomarkers from research to clinical practice.
+Digit. Biomark. 5, 78–88 (2021).
+3.
+Saeb, S., Lonini, L., Jayaraman, A., Mohr, D. C. & Kording, K. P. The
+need to approximate the use-case in clinical machine learning.
+GigaScience 6, gix019 (2017).
+4.
+Robin, J. et al. Evaluation of speech-based digital biomarkers: review
+and recommendations. Digit. Biomark. 4, 99–108 (2020).
+5.
+Bensoussan, Y. et al. Developing Multi-Disorder Voice Protocols: A
+team science approach involving clinical expertise, bioethics,
+standards, and DEI. Proc. Interspeech. https://doi.org/10.21437/
+Interspeech.2024-1926 (2024).
+6.
+Bensoussan, Y. et al. Bridge2AI-Voice: an ethically-sourced, diverse
+voice dataset linked to health information (version 3.1.0). PhysioNet
+https://doi.org/10.13026/8xbn-nq66 (2026).
+7.
+Elemento, O. et al. Towards a foundation model for clinical voice
+biomarkers. Preprint at https://doi.org/10.64898/2026.05.28.
+26354346 (2026).
+8.
+Klempíř, O., Skryjová, A., Tichopád, A. & Krupička, R. Ranking pre-
+trained speech embeddings in Parkinson’s disease detection:
+does wav2vec 2.0 outperform its 1.0 version across speech
+modes and languages? Comput. Struct. Biotechnol. J. 27,
+2584–2601 (2025).
+9.
+Masrori, P. & Van Damme, P. Amyotrophic lateral sclerosis: a clinical
+review. Eur. J. Neurol. 27, 1918–1929 (2020).
+10. Rong, P. Automated acoustic analysis of oral diadochokinesis to
+assess bulbar motor involvement in amyotrophic lateral sclerosis. J.
+Speech Lang. Hear. Res. 63, 59–73 (2020).
+11. Bandini, A. et al. Kinematic features of jaw and lips distinguish
+symptomatic from presymptomatic stages of bulbar decline in
+amyotrophic lateral sclerosis. J. Speech Lang. Hear. Res. 61,
+1118–1129, https://doi.org/10.1044/2018_JSLHR-S-17-0262 (2018).
+12. Kadambi, P. et al. Wav2DDK: analytical and clinical validation of an
+automated diadochokinetic rate estimation algorithm on remotely
+collected speech. J. Speech Lang. Hear. Res. 66, 3166–3181 (2023).
+13. Neumann, M. et al. Multimodal speech biomarkers for remote
+monitoring of ALS disease progression. Comput. Biol. Med. 180,
+108949 (2024).
+14. Simmatis, L. E. R. et al. Detecting bulbar amyotrophic lateral sclerosis
+(ALS) using automatic acoustic analysis. Biomed. Eng. Online 23, 15
+(2024).
+15. Dubbioso, R. et al. Voice signals database of ALS patients with
+different dysarthria severity and healthy controls. Sci. Data 11, 800
+(2024).
+16. Aural Analytics. FDA grants Breakthrough Device designation to Aural
+Analytics for speech-analytics software to be used in the treatment of
+ALS. Business Wire. (2023).
+17. Writing Committee for the HEALEY ALS Platform Trial Pridopidine in
+amyotrophic lateral sclerosis: the HEALEY ALS Platform Trial. JAMA
+333, 1128–1137, https://doi.org/10.1001/jama.2024.26429 (2025).
+18. Geva, M. et al. Pridopidine treatment in ALS: subgroup analyses from
+the HEALEY ALS Platform Trial. Amyotroph. Lateral Scler.
+Frontotemporal Degener. https://doi.org/10.1080/21678421.2025.
+2597935 (2025).
+19. Servais, L. et al. Evidentiary basis of the ﬁrst regulatory qualiﬁcation of
+a digital primary efﬁcacy endpoint. Sci. Rep. 14, 29681 (2024).
+20. Tsanas, A., Little, M. A., McSharry, P. E. & Ramig, L. O. Accurate
+telemonitoring of Parkinson’s disease progression by noninvasive
+speech tests. IEEE Trans. Biomed. Eng. 57, 884–893 (2010).
+21. Little, M. A., McSharry, P. E., Hunter, E. J., Spielman, J. & Ramig, L. O.
+Suitability of dysphonia measurements for telemonitoring of
+Parkinson’s disease. IEEE Trans. Biomed. Eng. 56, 1015–1022 (2009).
+22. Arora, S. & Tsanas, A. Assessing Parkinson’s disease at scale using
+telephone-recorded speech: insights from the Parkinson’s voice
+initiative. Diagnostics 11, 1892 (2021).
+23. Sapir,S., Ramig,L. O., Spielman,J. L.& Fox,C. Formantcentralization
+ratio: a proposal for a new acoustic measure of dysarthric speech. J.
+Speech Lang. Hear. Res. 53, 114–125 (2010).
+24. Suppa, A. et al. Voice in Parkinson’s disease: a machine learning
+study. Front. Neurol. 13, 831428 (2022).
+25. Baur, S. et al. HeAR – Health Acoustic Representations. (2024).
+26. Oreskovic, J., Kaufman, J. & Fossat, Y. Impact of audio data
+compression on feature extraction for vocal biomarker detection:
+validation study. JMIR Biomed. Eng. 9, e56246 (2024).
+27. Goldsack, J. C. et al. Veriﬁcation, analytical validation, and clinical
+validation (V3): the foundation of determining ﬁt-for-purpose for
+biometric monitoring technologies. npj Digit. Med. 3, 55 (2020).
+28. Tröger, J. et al. An automatic measure for speech intelligibility in
+dysarthrias—validation across multiple languages and neurological
+disorders (ki:SB-M). Front. Digit. Health 6, 1440986 (2024).
+29. U. S. Food and Drug Administration. Digital Health Technologies for
+Remote Data Acquisition in Clinical Investigations: Guidance for
+Industry, Investigators, and Other Stakeholders (ﬁnal). 22 December
+2023; and Framework for the Use of Digital Health Technologies in
+Drug and Biological Product Development (2023).
+30. Hill, D. L., Carroll, C., Belﬁore-Oshan, R. & Stephenson, D. Aligning
+with regulatory agencies for the use of digital health technologies in
+drug development: a case study from Parkinson’s disease (Critical
+Path for Parkinson’s 3DT initiative). Front. Digit. Health 7, 1415202
+(2025).
+https://doi.org/10.1038/s41746-026-03206-z
+Perspective
+npj Digital Medicine
+Article in Press
+
+--- PAGE 8 ---
+Author contributions
+A.L.-B. conceived the Perspective and its scope, led the synthesis, and
+drafted and revised the manuscript. P.A. contributed the foundation-model
+architecture framing, analysis of self-supervised representations and elici-
+tation agents, and critically revised the manuscript. N.H. contributed to the
+evidence synthesis and the methodological-standards and limitations fra-
+mework, and critically revised the manuscript. A.D. contributed clinical and
+scientiﬁc expertise in neurology, movement disorders, and Parkinson’s
+disease, guided the neurodegeneration and contexts-of-use framing, and
+critically revised the manuscript. A.L.-B., P.A., N.H., and A.D. read and
+approved the ﬁnal manuscript.
+Competing interests
+A.L.-B. reports leadership and equity interests in Massive Bio, Inc. P.A. and
+N.H. are afﬁliatedwith RivviAI, Inc., whichhas commercial interests invoice-
+biomarker foundation models and conversational elicitation agents. The
+other authors do not have a competing interest.
+Additional information
+Correspondence and requests for materials should be addressed to
+Arturo Loaiza-Bonilla.
+Reprints and permissions information is available at
+http://www.nature.com/reprints
+Publisher’s note Springer Nature remains neutral withregardtojurisdictional
+claims in published maps and institutional afﬁliations.
+Open Access This article is licensed under a Creative Commons
+Attribution-NonCommercial-NoDerivatives 4.0 International License,
+which permits any non-commercial use, sharing, distribution and
+reproduction in any medium or format, as long as you give appropriate
+credit to the original author(s) and the source, provide a link to the Creative
+Commons licence, and indicate if you modiﬁed the licensed material. You
+do not have permission under this licence to share adapted material
+derived from this article or parts of it. The images or other third party
+material in this article are included in the article's Creative Commons
+licence, unless indicated otherwise in a credit line to the material. If material
+isnot includedin thearticle's CreativeCommons licenceandyour intended
+use is not permitted by statutory regulation or exceeds the permitted use,
+you will need to obtain permission directly from the copyright holder. To
+view a copy of this licence, visit http://creativecommons.org/licenses/by-
+nc-nd/4.0/.
+© The Author(s) 2026
+This Article in Press is shared early to give you faster access to new research.
+It iscitable and carries a permanent DOI. The ﬁnal edited version will replace it
+automatically.
+https://doi.org/10.1038/s41746-026-03206-z
+Perspective
+npj Digital Medicine
+Article in Press

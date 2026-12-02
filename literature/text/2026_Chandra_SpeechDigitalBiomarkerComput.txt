@@ -1,0 +1,2840 @@
+
+--- PAGE 1 ---
+Speech as a Digital Biomarker: A Comp
+utational Framework for Severity and P
+rogression in Parkinson's Disease and 
+Cerebellar Ataxia
+Citation
+Chandra, Shyam. 2026. Speech as a Digital Biomarker: A Computational Framework for 
+Severity and Progression in Parkinson's Disease and Cerebellar Ataxia. Masters Thesis, 
+Harvard Medical School.
+Link
+https://dash.harvard.edu/handle/1/42738351
+Terms of use
+This article was downloaded from Harvard University’s DASH repository, and is made available 
+under the terms and conditions applicable to Other Posted Material (LAA), as set forth at 
+https://harvardwiki.atlassian.net/wiki/external/NGY5NDE4ZjgzNTc5NDQzMGIzZWZhMGFlOWI2M2EwYTg
+Accessibility
+https://accessibility.huit.harvard.edu/digital-accessibility-policy
+Share Your Story
+The Harvard community has made this article openly available.
+Please share how this access benefits you. Submit a story
+
+--- PAGE 2 ---
+ 
+  
+Speech as a Digital Biomarker: A Computational Framework for Severity and Progression in Parkinson's 
+Disease and Cerebellar Ataxia 
+ 
+Shyam Chandra 
+ 
+A Thesis Submitted to the Faculty of 
+The Harvard Medical School 
+in Partial Fulfillment of the Requirements 
+for the Degree of Master of Medical Sciences in Biomedical Informatics 
+Harvard University 
+Boston, Massachusetts. 
+ May, 2026 
+ 
+  
+​
+​
+​
+​
+​
+ 
+
+--- PAGE 3 ---
+ 
+Thesis Advisor: Dr. Anoopum Gupta​
+​
+                                            ​
+Author: Shyam Chandra 
+Speech as a Digital Biomarker: A Computational Framework for Severity and Progression in Parkinson's 
+Disease and Cerebellar Ataxia 
+Abstract 
+Parkinson's disease and cerebellar ataxia are progressive neurodegenerative conditions monitored 
+through clinician-administered rating scales that cannot support the continuous assessment needed to 
+detect subtle change or serve as sensitive clinical trial endpoints. Speech, non-invasively collectible at 
+scale and disrupted early and prominently in both conditions, offers a path toward objective monitoring. 
+This thesis develops and evaluates a computational framework for speech-based severity assessment 
+using longitudinal data from the Neurobooth platform at Massachusetts General Hospital, where 
+standardized diadochokinetic speech tasks and same-day clinical assessments (MDS-UPDRS Part III; 
+BARS) are collected within a single clinic visit for 163 PD patients, 217 ataxia patients, and 87 healthy 
+controls across 921 sessions. 
+Three modeling approaches are evaluated across seven cross-sectional prediction targets: a 
+handcrafted acoustic feature pipeline with classical machine learning (LASSO, XGBoost, SVM); a deep 
+learning framework based on mel spectrogram gradient representations and ResNet-18; and frozen 
+transformer-based transfer learning using wav2vec2 and WavLM. From diadochokinetic speech tasks 
+alone, both disease cohorts are separable from healthy controls (AUC 0.824 for PD, 0.857 for ataxia) and 
+from each other (AUC 0.863). For ataxia severity, BARS total R² reaches 0.621 (ResNet-18 with strong 
+L2 regularization) and 0.620 (WavLM Transfer), competitive with the published benchmark on a separate 
+cohort, and WavLM achieves the best BARS speech result (R² = 0.601). A cross-disease biomarker 
+analysis identifies 62 shared acoustic features, 66 PD-specific, and 85 ataxia-specific, characterizing the 
+acoustic divergence between hypokinetic and ataxic dysarthria. 
+ 
+ⅱ 
+
+--- PAGE 4 ---
+ 
+Post-hoc sensitivity analyses show that deep learning models trained on cross-sectional severity 
+produce statistically significant upward drift in predictions across patient sessions (Cohen's d = 
+0.249-0.418, all four targets) despite no longitudinal supervision. WavLM Transfer additionally separates 
+pharmacological state at the group level in Mild PD without medication supervision: OFF-state sessions 
+receive significantly higher predicted severity than ON-state sessions (p = 0.003, rank-biserial r = -0.235). 
+Taken together, these findings support the further development of speech-based measurement as a 
+quantitative tool for remote assessment, longitudinal monitoring, and clinical trial outcome measurement 
+in neurodegenerative disease. 
+ 
+ 
+ 
+ⅲ 
+
+--- PAGE 5 ---
+ 
+Table of Contents: 
+Abstract........................................................................................................................................................ ⅱ 
+List of Figures:.............................................................................................................................................ⅴ 
+List of Tables:...............................................................................................................................................ⅵ 
+Acknowledgements......................................................................................................................................ⅶ 
+CHAPTER 1: INTRODUCTION.................................................................................................................. 1 
+CHAPTER 2: DATASET AND PATIENT POPULATION.........................................................................10 
+CHAPTER 3: ACOUSTIC SPEECH FEATURES AND CLASSICAL MACHINE LEARNING............ 16 
+CHAPTER 4: DEEP LEARNING APPROACHES....................................................................................25 
+CHAPTER 5: PROGRESSION SENSITIVITY ANALYSIS..................................................................... 37 
+CHAPTER 6: MEDICATION STATE SENSITIVITY ANALYSIS...........................................................48 
+CHAPTER 7: DISCUSSION AND CONCLUSION.................................................................................. 59 
+References....................................................................................................................................................68 
+Appendix......................................................................................................................................................72 
+ 
+ 
+ⅳ 
+
+--- PAGE 6 ---
+ 
+List of Figures: 
+Figure 1. Speech impairment severity across Braak stages of Parkinson's disease neurodegeneration........ 4 
+Figure 2. The Neurobooth digital phenotyping environment at Massachusetts General Hospital.............. 10 
+Figure 3. Frequency of the ten most common ataxia-related diagnoses in the Neurobooth cohort.............13 
+Figure 4. Session-level severity distributions for the PD (top row) and ataxia (bottom row) cohorts........ 14 
+Figure 5. Cross-task acoustic feature correlations by category....................................................................18 
+Figure 6. Actual vs. predicted severity scores for the best-performing classical ML model per regression 
+target (pooled out-of-fold predictions).........................................................................................................20 
+Figure 7. Feature interpretability for two representative targets..................................................................22 
+Figure 8. Robust feature distribution across acoustic category and speech task, stratified by disease 
+specificity..................................................................................................................................................... 23 
+Figure 9. Speech preprocessing pipeline for a representative ataxia patient (BARS total = 16.5, BARS 
+speech = 2; pancerebellar syndrome; pataka task).......................................................................................27 
+Figure 10. Training and validation loss curves for BARS total regression across three modeling arms 
+(Fold 4).........................................................................................................................................................33 
+Figure 11. Actual vs. predicted BARS total scores for three deep learning arms (pooled out-of-fold 
+predictions, all sessions)...............................................................................................................................34 
+Figure 12. Longitudinal UPDRS III total (left column) and BARS total (right column) trajectories for 
+patients with two or more sessions, colored by estimated LME progression slope (points per year)......... 40 
+Figure 13. Change in predicted BARS total severity (Δpred) versus elapsed days between first and last 
+sessions for longitudinal ataxia patients, by model family...........................................................................44 
+Figure 14. Predicted UPDRS total severity scores stratified by medication state (ON vs. OFF) for the 
+WavLM Transfer Learning arm in the Mild PD subgroup...........................................................................53 
+Figure 15. Paired Wilcoxon ON vs. OFF analysis for UPDRS III Total predictions, WavLM Transfer 
+Learning arm, with the matched clinical ground truth alongside.................................................................54 
+Figure 16. Predicted UPDRS speech severity scores stratified by levodopa treatment status (Levodopa 
+Medicated vs. Not Levodopa Medicated), wav2vec2 Transfer Learning arm.............................................55 
+Figure 17. Predicted UPDRS total severity scores stratified by levodopa treatment status (Levodopa 
+medicated vs. Not Levodopa medicated), Deep Learning arm (Regularized Adaptation).......................... 56 
+Appendix Figure 1: CONSORT Diagram, Excluded Participants at Different Stages of Processing......... 72 
+ 
+ 
+ⅴ 
+
+--- PAGE 7 ---
+ 
+List of Tables:  
+Table 1. Patient population summary........................................................................................................... 13 
+Table 2. Acoustic feature categories, counts, key features, and physiological rationale............................. 18 
+Table 3. Cross-sectional classification results (10-fold patient-stratified cross-validation)........................ 20 
+Table 4. Classical ML severity regression results........................................................................................22 
+Table 5. Deep learning arm design summary............................................................................................... 26 
+Table 6. ResNet-18 arm training configurations.......................................................................................... 31 
+Table 7. Cross-sectional classification performance (AUC; mean across 10 folds).................................... 33 
+Table 8. Severity regression R² by arm and clinical target (fold-mean)...................................................... 33 
+Table 9. Severity regression RMSE by arm and clinical target (fold-mean)............................................... 34 
+Table 10. Best-performing model per regression target and family, selected by pooled test-set R²............39 
+Table 11. Longitudinal subcohort demographics for PD and ataxia patients with two or more eligible 
+sessions.........................................................................................................................................................39 
+Table 12. Progression direction test results (one-sample t-test, H1: mean Δpred > 0)................................ 42 
+Table 13. Levodopa medication cohort demographics, stratified by treatment status................................. 46 
+Table 14. ON vs. OFF state cohort demographics, stratified by time-proxy medication state at the session 
+level..............................................................................................................................................................47 
+Table 15. Medication ON vs. OFF sensitivity results (Mann-Whitney U, one-sided, H1: median OFF > 
+median ON), stratified by PD severity bin...................................................................................................49 
+ 
+ 
+ 
+ⅵ 
+
+--- PAGE 8 ---
+ 
+Acknowledgements 
+This thesis would not have been possible without the support of many people who shaped both the work 
+and the person doing it.  
+ 
+My deepest gratitude goes to my advisor, Dr. Anoopum Gupta, whose mentorship defined this experience. 
+He created a lab environment that champions excellence without losing sight of what grounds the work: 
+the patients and the impact we can make for them. His responsiveness, analytical clarity across an 
+extraordinary range of data modalities, and his levelheaded guidance through every roadblock I 
+encountered gave me both the tools and the confidence to see this through. 
+ 
+Dr. Siddharth Patel and Dr. Ryan de Belen provided consistent, substantive feedback throughout the 
+research process and guided me through the clinical nuances and study design decisions that made this 
+analysis rigorous. Their mentorship at the lab level was invaluable, and this thesis exists because of it.  
+ 
+Thank you to Annika Toivonen for her careful work pulling and reconciling medication data from 
+REDCap, which made the PD medication sensitivity analysis possible. 
+ 
+I would also like to acknowledge Kyriakos Vattis, whose foundational work developing a deep learning 
+framework for speech-based severity assessment in cerebellar ataxia at our lab directly shaped the 
+direction of this thesis. His mel spectrogram gradient representation approach and the benchmarks he 
+established a methodological foundation.  
+ 
+I am grateful to my thesis advisory committee, Dr. Anoopum Gupta, Dr. Theodore Feldman, and Dr. Shan 
+Siddiqi, for their engagement throughout this journey. Their challenges during TAC meetings pushed me 
+to sharpen my research questions, and their suggestion to include the medication analysis meaningfully 
+expanded the scope of this work. 
+ⅶ 
+
+--- PAGE 9 ---
+ 
+ 
+Dr. Aparna Nathan has been a constant source of sound academic and professional guidance throughout 
+my time in this program. Her mentorship has shaped how I think, and I am deeply grateful for her 
+continued investment in my growth. 
+ 
+To my cohort in the MMSc BMI program - thank you. The friendships I have built over the course of this 
+program are ones I will carry forward. I want to particularly thank Valentin Badea, Grant Bell, Sunni Lin, 
+and Rahul Gundamraj, whose conversations and honest feedback on this thesis made it better. 
+ 
+To my parents and my sister Sona, the values you instilled in me, the sacrifices you made without 
+hesitation, and your unwavering belief that education is the foundation of everything have carried me 
+further than I ever could have gone alone. Every step of this journey has been built on what you gave me. 
+ 
+Finally, and most significantly, this thesis is for my grandfather, Gopal Guruswamy (Thatha), who has 
+Parkinson's disease. Caring for him, watching the condition progress up close, and witnessing his 
+resilience through it is what drew me to this field and what kept me motivated throughout. I hope this 
+work, in some way, contributes to something that matters for people like him. 
+ 
+AI use: Claude Sonnet 4.6 was used to improve the flow of writing, grammar, and assist with figure 
+design planning. Anthropic. (2026). Claude Sonnet 4.6 [Large language model]. 
+https://www.anthropic.com/claude/sonnet 
+ 
+ 
+ 
+ 
+ⅷ 
+
+--- PAGE 10 ---
+ 
+CHAPTER 1: INTRODUCTION 
+Claude Sonnet 4.6 was used to improve the flow of writing and assist with figure design planning. 
+ 
+​1.1  Clinical Burden and the Monitoring Challenge 
+Parkinson's disease is the fastest-growing neurological disorder worldwide. Prevalence is estimated at 6.2 
+million and is projected to exceed 12 million by 2040, driven by aging populations and increased 
+longevity (Dorsey et al., 2018). The disease arises from the progressive loss of dopaminergic neurons in 
+the substantia nigra pars compacta, producing motor features like tremor, rigidity, and bradykinesia 
+alongside a broad spectrum of non-motor manifestations, including cognitive decline, autonomic 
+dysfunction, and sleep disturbance (Poewe et al., 2017). Quality of life is substantially reduced relative to 
+age-matched controls, particularly in physical function and mental health (Zhao et al., 2021). Despite 
+decades of research, no disease-modifying therapy has been approved, and the management of 
+Parkinson's disease remains largely symptomatic. 
+ 
+Clinical monitoring of Parkinson's disease severity relies primarily on the Movement Disorder 
+Society-Unified Parkinson's Disease Rating Scale Part III (MDS-UPDRS), the current gold standard for 
+motor assessment. The scale comprises eighteen items scored by a trained clinician across domains 
+including speech, facial expression, rigidity, tremor, and gait. While it remains the most widely used tool, 
+several limitations constrain its utility for tracking disease over time. The scale's reliance on clinician 
+judgment introduces inter-rater variability that can obscure genuine changes in disease state (Perlmutter, 
+2009). Furthermore, its strong responsiveness to dopaminergic medications creates a confound in 
+longitudinal tracking, since improvement in motor scores may reflect pharmacological effects rather than 
+disease trajectory (Visser et al., 2006). Administering the scale requires a clinical visit, which restricts the 
+frequency of assessment to intervals of months or longer in standard care. Taken together, these 
+constraints limit the scale's ability to detect early or subtle changes in disease severity. 
+ 
+1 
+
+--- PAGE 11 ---
+ 
+Cerebellar ataxia encompasses a heterogeneous group of progressive neurodegenerative disorders united 
+by dysfunction of the cerebellum and its pathways. Hereditary forms are estimated at a combined global 
+prevalence of approximately 6 per 100,000, encompassing autosomal dominant spinocerebellar ataxias, 
+autosomal recessive forms including Friedreich ataxia and CANVAS, and a growing catalogue of newly 
+identified genetic subtypes (Klockgether et al., 2019; Ruano et al., 2014). The spinocerebellar ataxias 
+alone include over 40 recognized genetic subtypes, with SCA1, SCA2, SCA3, and SCA6 accounting for 
+the majority of cases in most populations (Coarelli et al., 2024). Clinical progression affects gait, balance, 
+limb coordination, speech, and oculomotor function. As with Parkinson's disease, no approved 
+disease-modifying treatments currently exist. The development of sensitive outcome measures for use in 
+natural history studies and clinical trials is therefore a recognized priority in the field (Coarelli et al., 
+2024). 
+ 
+The primary clinical instruments for ataxia severity include the Brief Ataxia Rating Scale (BARS) and the 
+Scale for the Assessment and Rating of Ataxia (SARA). Both require a trained neurologist and are 
+administered during clinic visits. The BARS assesses gait, stance, sitting, limb kinetics, dysarthria, and 
+oculomotor function across 11 items, with a total range of 0-30 (Schmahmann et al., 2009). These 
+instruments provide reliable cross-sectional snapshots of disease burden but share the same structural 
+limitation as the MDS-UPDRS: they are episodic, clinician-dependent, and unable to support the 
+continuous monitoring needed to characterize short-term fluctuations in disease state. The gap between 
+what these scales measure and what patients and clinicians actually need to know about disease trajectory 
+motivates the search for digital biomarkers that can be collected more frequently, objectively, and at lower 
+burden. 
+ 
+1.2  Digital Biomarkers and the Promise of Speech 
+Digital biomarkers are physiological or behavioral signals collected through digital devices that can be 
+objectively quantified and used to measure health status. Speech has emerged as one of the most 
+2 
+
+--- PAGE 12 ---
+ 
+promising candidates in neurological disease, for several converging reasons. It is entirely non-invasive, 
+requires no specialized equipment beyond a standard microphone, and can be captured remotely using 
+consumer devices in home environments (Robin et al., 2021). Speech analysis is also highly scalable: the 
+same tasks that require under two minutes to complete in a clinic can be administered digitally with no 
+clinician involvement, enabling collection intervals of days or weeks rather than months.  
+ 
+These properties are particularly relevant for monitoring neurodegenerative disease, where the ability to 
+detect subtle change between clinical visits has direct implications for individual patient management and 
+for the statistical power of clinical trials. Remote speech-based digital biomarkers have demonstrated 
+responsiveness to disease progression in amyotrophic lateral sclerosis within sample sizes and time 
+windows not accessible to standard rating scales, suggesting that higher-frequency collection can 
+meaningfully increase measurement sensitivity (Stegmann et al., 2024). For Parkinson's disease, there is 
+evidence that speech changes manifest early in the disease course and track severity reliably enough to 
+support automated monitoring. In cerebellar ataxia, the prominence and clinical significance of dysarthria 
+across subtypes make speech a natural and well-motivated target. The challenge is not whether speech is 
+informative, but how to extract and model that information rigorously. 
+ 
+1.3  Speech-Based Biomarkers in Parkinson's Disease 
+Speech disturbances are among the earliest and most prevalent manifestations of Parkinson's disease, 
+affecting up to 90% of patients over the disease course as demonstrated in Figure 1 (Sapir, 2014). The 
+characteristic motor speech disorder of PD, hypokinetic dysarthria, arises from the combined effects of 
+basal ganglia dysfunction on phonatory, respiratory, and articulatory motor control. Clinically, it presents 
+as reduced vocal loudness, monotone pitch, imprecise articulation, and shortened phrase length driven by 
+respiratory rigidity. These features reflect the general reduction in the amplitude and velocity of motor 
+movements that defines bradykinesia in PD. 
+ 
+3 
+
+--- PAGE 13 ---
+ 
+A substantial body of acoustic research has characterized the features most sensitive to PD-related speech 
+change. Phonatory measures, including fundamental frequency variability, jitter, and shimmer, have 
+demonstrated sensitivity to early PD changes and correlate with disease severity as measured by the 
+MDS-UPDRS (Rusz et al., 2011). Articulatory metrics, particularly vowel space area and the formant 
+centralization ratio, reflect the reduced precision of lip and tongue movements in PD and show 
+progressive degradation across disease stages (Skodda et al., 2011). Temporal features capturing speech 
+rate, pause characteristics, and diadochokinetic rate reflect the bradykinesia and timing deficits central to 
+PD pathophysiology (Rusz et al., 2015). Notably, objective speech measures have demonstrated an ability 
+to track disease progression within one-year windows, a timeframe that exceeds the sensitivity of many 
+traditional clinical scales and raises the prospect of speech as an outcome measure for short-duration trials 
+(Rusz et al., 2024). 
+ 
+ 
+Figure 1. Speech impairment severity across Braak stages of Parkinson's disease neurodegeneration. 
+The early appearance of these features before formal diagnosis, and their continued progression across the disease 
+course, supports the use of speech as a digital biomarker capable of capturing both pre-clinical and longitudinal 
+change. Adapted from Rusz et al., 2024. 
+ 
+The application of machine learning to PD speech has significantly extended these findings. Classical 
+approaches using engineered acoustic features have achieved high discrimination between PD patients 
+4 
+
+--- PAGE 14 ---
+ 
+and healthy controls, with support vector machines and logistic regression models reporting AUC values 
+in the range of 0.80-0.90 in cross-validated cohort studies (Rusz et al., 2024). Deep learning approaches 
+have further improved performance. Rahmatallah et al. 2025 demonstrated that convolutional neural 
+networks trained on spectrogram images of voice recordings can identify Parkinsonian speech through 
+spectral shifts and timing irregularities, with mel-frequency cepstral coefficient variance emerging as a 
+key spectral discriminator. Severity regression from acoustic features has proven more challenging; 
+published R2 values for UPDRS prediction from speech range widely depending on cohort composition 
+and task selection, and the field lacks a consistent benchmark. The Vattis et al. 2024 study is notable for 
+providing a clearly specified deep learning pipeline on a well-characterized ataxia cohort, establishing 
+methodological standards that this thesis adopts and extends to both diseases. 
+ 
+A persistent limitation of prior PD speech research is heterogeneity in methods. Studies vary substantially 
+in the speech tasks used, the recording hardware and environment, the clinical instruments used as ground 
+truth, and the time gap between speech recording and clinical assessment. This variability makes direct 
+comparison across studies difficult and inflates uncertainty about which features are genuinely 
+informative versus task- or cohort-specific artifacts. There is growing consensus that standardized task 
+protocols, same-day clinical rating, and controlled recording environments are prerequisites for a rigorous 
+speech biomarker, but these standards are not yet consistently applied. 
+ 
+1.4  Speech-Based Biomarkers in Cerebellar Ataxia 
+Cerebellar ataxia produces a motor speech disorder that is perceptually and acoustically distinct from 
+hypokinetic dysarthria. Ataxic dysarthria arises from cerebellar dysfunction in the timing and 
+coordination of articulatory movements and is characterized by irregular articulatory breakdown, variable 
+inter-syllable pauses, distorted vowels, and a staccato quality of connected speech known as scanning 
+dysarthria (Kent et al., 2000). The cerebellum's role in internal timing makes DDK tasks, which require 
+rapid and regular syllable repetition, particularly sensitive to dysfunction. Reduced DDK rate and 
+5 
+
+--- PAGE 15 ---
+ 
+prolonged and irregular inter-syllable timing are among the most consistent acoustic markers across ataxia 
+subtypes (Fadel et al., 2025; Kent et al., 2000). 
+ 
+Perceptual studies have established that speech naturalness is more severely impaired in cerebellar ataxia 
+than intelligibility, reflecting the primacy of prosodic and timing disruption over articulation precision 
+(Hilger et al., 2023). This finding has implications for the choice of acoustic features and tasks: features 
+sensitive to temporal variability, rhythm, and rate may capture the most clinically significant dimensions 
+of ataxic dysarthria, while measures of spectral quality that dominate PD biomarker research may be less 
+discriminative. Acoustic analysis of SCA1 patients has confirmed slower speech rate and diadochokinetic 
+rate relative to controls, alongside longer syllable duration, with severity correlating with SARA scores 
+(van Prooije et al., 2024). Dysarthria is progressive in SCA3, with prevalence increasing as a function of 
+disease duration and CAG repeat length (Wang et al., 2025). 
+ 
+The application of machine learning to ataxia speech has advanced considerably in the past five years, 
+though the field remains smaller than its PD counterpart. Automated acoustic classification of cerebellar 
+ataxia versus healthy controls using cepstral and temporal features has achieved AUC approaching 0.97 in 
+recent work on consonant-vowel syllable repetition tasks, with severity estimation achieving mean AUC 
+of 0.74 across severity levels (Joshy & Rajan, 2022). Deep learning models trained on mel spectrogram 
+representations of DDK tasks have demonstrated the ability to detect subclinical speech changes in ataxia 
+patients rated as having no detectable clinical deficits by clinicians, and have tracked disease change over 
+time in longitudinal cohorts with accuracy exceeding that of perceptual assessment (Vattis et al., 2024). 
+These findings establish that the ataxic speech signal contains sufficient information for sensitive 
+automated assessment, and that deep convolutional approaches can extract this information in a clinically 
+useful way. 
+ 
+6 
+
+--- PAGE 16 ---
+ 
+Despite these advances, ataxia speech research faces several unresolved challenges. The heterogeneity of 
+the ataxia population, spanning multiple genetic subtypes with distinct phenotypes, complicates severity 
+benchmarking. Published thresholds for severity stratification on the BARS or SARA vary across 
+subtypes, and studies on mixed-subtype cohorts cannot straightforwardly adopt single-subtype reference 
+values. Most prior studies have used relatively small, genetically homogeneous cohorts, limiting the 
+generalizability of results to the mixed clinical populations seen in tertiary neurology centers. There is 
+also a near-complete absence of work comparing acoustic biomarker profiles across ataxia and other 
+neurodegenerative conditions, which means that the features selected by ataxia-trained models have not 
+been validated as disease-specific or assessed for their relationship to features informative in other 
+conditions. 
+ 
+1.5  Remaining Gaps and the Rationale for a Comparative Approach 
+The bodies of work on PD and ataxia speech biomarkers have largely developed in parallel. Studies are 
+siloed by disease, use different tasks, different acoustic feature sets, and different cohorts, often with 
+clinical assessments collected at a different time from the speech recording. This siloing means that two 
+fundamental scientific questions have not been addressed. First, which acoustic features are specific to a 
+given disease, and which reflect a more general neuromotor signal common to conditions affecting speech 
+motor control? Second, does a model trained to predict severity in one disease capture information 
+relevant to severity in another? These questions cannot be answered by studying either disease in 
+isolation. 
+ 
+Prior work on multi-disease speech classification has examined discrimination across PD, progressive 
+supranuclear palsy, Huntington's disease, and ALS using a common feature set, establishing that 
+disease-specific acoustic profiles are learnable and that speech can discriminate between conditions (Zarei 
+et al., 2026). However, no prior study has applied a unified, consistent feature extraction and supervised 
+modeling pipeline to PD and cerebellar ataxia simultaneously, using the same-day clinical severity ratings 
+7 
+
+--- PAGE 17 ---
+ 
+on a shared longitudinal platform with standardized tasks and recording conditions. This is the gap the 
+present thesis addresses. 
+ 
+The comparative design offers two distinct scientific contributions. At the feature level, characterizing 
+which acoustic features are selectively informative for PD versus ataxia, and which are shared, provides 
+insight into the neuromotor mechanisms that speech reflects in each condition. The hypokinetic profile of 
+PD, dominated by amplitude and voice quality changes, and the temporal-coordination profile of 
+cerebellar ataxia produce different acoustic signatures, but both emerge from DDK tasks that stress the 
+speech motor system. Understanding the overlap and divergence between these signatures is scientifically 
+meaningful beyond the immediate biomarker application. At the modeling level, evaluating the same 
+pipeline under the same experimental conditions enables a fair assessment of what is achievable for each 
+disease, without the confound of methodological differences. 
+ 
+The same-day clinical rating design embedded in the Neurobooth platform directly addresses the temporal 
+decoupling problem that limits many prior studies. When a speech recording and the corresponding 
+UPDRS or BARS score are obtained within the same clinic visit, the clinical label reflects the patient's 
+neurological state at the time of recording. This design choice, though logistically demanding, 
+substantially reduces noise in the ground truth and enables severity regression at a level of precision that 
+is simply not achievable when assessments are separated by days or weeks. 
+ 
+1.6  Research Objectives 
+This thesis uses data from the Neurobooth platform at Massachusetts General Hospital (Nunes et al., 
+2025), a multimodal digital phenotyping infrastructure that embeds standardized speech tasks and 
+same-day clinical assessment within routine neurology clinic visits, to develop and evaluate a 
+computational framework for speech-based severity assessment in Parkinson's disease and cerebellar 
+ataxia. Three primary aims structure the work. 
+8 
+
+--- PAGE 18 ---
+ 
+ 
+Aim 1: Acoustic Feature Extraction and Classical Machine Learning. 
+Evaluate a comprehensive set of handcrafted acoustic features, spanning prosodic, cepstral, spectral, voice 
+quality, and temporal dimensions, with classical machine learning approaches including LASSO, 
+XGBoost, and support vector machines, for cross-sectional disease detection and clinical severity 
+quantification. A secondary objective within this aim is to characterize shared versus disease-specific 
+acoustic biomarker signatures by comparing robust feature sets across PD and ataxia prediction targets. 
+ 
+Aim 2: Multi-Arm Deep Learning Framework. 
+Develop and benchmark a multi-arm deep learning framework extending the Vattis et al. (2024) approach 
+to the full Neurobooth cohort. This includes a direct replication arm to isolate dataset effects, adaptation 
+arms testing hypotheses about preprocessing and task coverage, and pretrained transformer-based transfer 
+learning using wav2vec2 and WavLM applied to raw waveform input. Results from all arms are evaluated 
+against the Vattis benchmark and compared directly to Aim 1 outputs. 
+ 
+Aim 3: Progression and Medication Sensitivity Analysis. 
+Assess whether speech-derived severity models are sensitive to clinically relevant subgroups. For 
+Parkinson's disease, this includes disease progression trajectories identified through data-driven clustering 
+of longitudinal UPDRS slopes, and pharmacological state defined by a time-proxy assignment for 
+dopaminergic ON versus OFF state. These analyses test whether models trained purely on cross-sectional 
+severity capture information relevant to individual clinical trajectories and medication effects. 
+ 
+Together, these aims contribute to a rigorous, within-platform comparison of speech biomarker 
+approaches across two distinct neurodegenerative conditions, evaluated against same-day clinical 
+assessments, and examined for clinical sensitivity beyond cross-sectional performance. 
+ 
+9 
+
+--- PAGE 19 ---
+ 
+CHAPTER 2: DATASET AND PATIENT POPULATION 
+Claude Sonnet 4.6 was used to improve the flow of writing and assist with figure design planning. 
+ 
+2.1  The Neurobooth Platform 
+All data analyzed in this thesis were collected through Neurobooth, a multimodal digital phenotyping 
+platform developed at Massachusetts General Hospital for the longitudinal study of neurological disease 
+(Nunes et al., 2025). The platform integrates standardized behavioral assessments with same-day clinical 
+evaluation within a single outpatient neurology visit. Speech was recorded using a calibrated Blue Yeti 
+USB condenser microphone at 44.1 kHz in a controlled clinical environment, providing recording 
+conditions that are more homogeneous than prior work that leveraged in-clinic and at-home collection 
+across various recording devices (Vattis et al., 2024). All participants provided written informed consent 
+under an MGH IRB-approved protocol (IRB #2021P000257). The clinical data pull used in this analysis 
+was frozen on March 12, 2026, establishing a fixed dataset for all subsequent analyses. 
+ 
+ 
+Figure 2. The Neurobooth digital phenotyping environment at Massachusetts General Hospital.  
+The enclosed recording booth provides acoustic isolation and standardized microphone placement for all 
+speech data collected in this study (Nunes et al., 2025). 
+10 
+
+--- PAGE 20 ---
+ 
+ 
+2.2 Clinical Rating Instruments 
+Two validated instruments served as the primary severity ground truth. The MDS-Unified Parkinson's 
+Disease Rating Scale Part III (MDS-UPDRS Part III) is the standard clinician-administered motor 
+assessment for PD, with total scores ranging from 0 to 132 (Goetz et al., 2008). A dedicated speech 
+sub-item scores dysarthria severity from 0 (normal) to 4 (unintelligible). The Brief Ataxia Rating Scale 
+(BARS) assesses cerebellar ataxia severity with a total score range of 0 to 30, and includes a 0-4 speech 
+sub-item capturing the presence and severity of ataxic dysarthria (Schmahmann et al., 2009). Both 
+instruments were administered by trained neurologists. 
+ 
+A same-day assessment requirement was enforced for both cohorts: only sessions where the clinical rating 
+scale was administered on the same calendar day as the Neurobooth recording were retained. Motor state 
+in PD fluctuates substantially over days and is confounded by medication timing; a UPDRS score 
+collected even one day from the speech recording cannot serve as a valid label for features extracted at 
+that session. The same principle applies in ataxia, where day-to-day variation in fatigue and motor state 
+shifts BARS scores meaningfully. Temporal co-registration of recording and assessment is a core design 
+feature that distinguishes this dataset from most prior speech biomarker work. 
+ 
+2.3 Study Population 
+Three mutually exclusive cohorts were constructed: participants with Parkinson's disease (PD), 
+participants with cerebellar ataxia (Ataxia), and neurologically healthy controls (HC). PD participants 
+were identified by primary diagnosis and required a valid same-day MDS-UPDRS Part III score. Ataxia 
+participants were identified through a two-step union of dictionary-based phenotype classification and 
+keyword matching on free-text diagnosis fields, required because ataxia subtypes are variably labeled 
+across clinicians and time periods in the database; eligible sessions additionally required a valid same-day 
+11 
+
+--- PAGE 21 ---
+ 
+BARS score. HC participants were identified by control designation; no clinical score criterion was 
+applied. 
+ 
+After applying all inclusion criteria, the final eligible cohort comprised 350 sessions from 163 PD 
+patients, 367 sessions from 217 ataxia patients, and 204 sessions from 87 healthy controls. All 
+non-clinical scale alignment exclusions were due to missing audio files or failure to meet the minimum 
+audio duration threshold of 6 seconds. 
+ 
+Clinical Category 
+PD (n=163) 
+Ataxia (n=217) 
+HC (n=87) 
+Sessions 
+350 
+367 
+204 
+Sessions per Patient (M ± 
+SD) 
+2.2 ± 1.3 
+1.7 ± 0.9 
+2.3 ± 1.9 
+Age, years [M ± SD] 
+68.5 ± 8.6 
+58.0 ± 16.6 
+56.9  ± 17.8 
+Sex (F/M) 
+96/254 
+190/177 
+128/72 
+Clinical score, [M ± SD] 
+UPDRS III Total: 21.2 ± 11.6 
+UPDRS Speech: 0.71 ± 0.70 
+BARS Total: 10.9 ± 6.2  
+BARS Speech: 1.0 ± 0.8 
+N/A 
+Severity (Session-Level): 
+Mild / Moderate / Severe 
+291/59/0 
+120/121/126 
+N/A 
+Table 1. Patient population summary. 
+PD, ataxia, and healthy control cohorts after applying all eligibility criteria. Session counts, demographics, and 
+clinical score distributions reflect same-day assessment sessions only. 
+ 
+12 
+
+--- PAGE 22 ---
+ 
+Figure 3. Frequency of the ten most common ataxia-related diagnoses in the Neurobooth cohort. 
+SCA3 is the most represented subtype (82 patients, 44 sessions), followed by SCA27B, SCA6, and Friedreich 
+ataxia. The distribution reflects the genetic heterogeneity of the cohort. 
+ 
+2.4 Severity Stratification 
+Severity categories were assigned at the session level to support stratified cross-validation and to define 
+classification targets. For PD, severity was binned using published MDS-UPDRS Part III thresholds: Mild 
+(score < 33), Moderate (33-58), and Severe (≥ 59), derived from a large multicenter cohort 
+(Martínez-Martín et al., 2015). For ataxia, no universally adopted BARS cut-points exist across a 
+mixed-subtype population; thresholds calibrated to a single genetic subtype (e.g., Friedreich ataxia or 
+SCA3) are not appropriate for the heterogeneous Neurobooth ataxia cohort. Severity was therefore binned 
+using cohort-derived tertiles of the BARS total score, yielding approximately equal class representation 
+across Mild, Moderate, and Severe categories. Patient-level severity for cross-validation stratification was 
+determined from each patient's most recent eligible session. 
+13 
+
+--- PAGE 23 ---
+ 
+Figure 4. Session-level severity distributions for the PD (top row) and ataxia (bottom row) cohorts.  
+Left panels show session counts per severity category; center panels show clinical score distributions by category 
+(UPDRS III for PD, BARS total for ataxia); right panels show overall score histograms with severity threshold lines. 
+The PD cohort is skewed toward mild severity (291/350 sessions); the ataxia cohort is approximately balanced 
+across tertile-derived severity bins. 
+ 
+2.5 Speech Tasks 
+Four diadochokinetic (DDK) speech tasks were used in all analyses. Three alternating motion rate (AMR) 
+tasks required rapid repetition of a single syllable at maximum speed: gogogo (bilabial stop), lalala 
+(alveolar lateral), and mememe (bilabial nasal). The sequential motion rate (SMR) task, pataka, required 
+rapid repetition of a three-syllable sequence spanning bilabial, alveolar, and velar articulatory positions, 
+which tends to be more demanding than AMR tasks because it requires precise motor sequencing across 
+distinct gestures. All tasks were protocol-fixed at 10 seconds; a 1-second post-onset trim was applied to 
+remove breath artifact and microphone transients at task initiation, yielding approximately 9 seconds of 
+usable audio per task. Sustained phonation (ahh) was considered but ultimately excluded as ablation 
+14 
+
+--- PAGE 24 ---
+ 
+experiments in the acoustic feature pipeline confirmed that including ahh features consistently degraded 
+regression performance across all prediction targets. 
+ 
+2.6 Cross-Validation Architecture 
+Patient-level 10-fold stratified cross-validation was applied uniformly across all models and all prediction 
+targets. Folds were generated once with a fixed random seed and frozen prior to any modeling, ensuring 
+that all methods (classical machine learning and deep learning) operate on identical splits for direct 
+comparison. The core constraint is strict patient-level isolation: all sessions belonging to a given patient 
+are assigned to the same fold, so no patient contributes to both training and test data in any fold. 
+Stratification used severity bin for cross-sectional and medication targets, and progressor cluster label for 
+longitudinal targets. Healthy controls were evenly distributed across folds. Seven independent fold sets 
+were generated to cover the full range of modeling targets (Table 2). For deep learning, a held-out 
+validation set (10% of training patients) was carved from each fold's training set for early stopping and 
+checkpoint selection; this three-way split does not apply to classical models, where fitting is non-iterative. 
+ 
+ 
+15 
+
+--- PAGE 25 ---
+ 
+CHAPTER 3: ACOUSTIC SPEECH FEATURES AND CLASSICAL MACHINE LEARNING 
+Claude Sonnet 4.6 was used to improve the flow of writing and assist with figure design planning. 
+ 
+3.1 Overview 
+This chapter evaluates a handcrafted acoustic feature pipeline paired with classical supervised learning for 
+cross-sectional disease detection and severity quantification in PD and cerebellar ataxia. Three model 
+classes (LASSO, XGBoost, SVM) are trained and compared across a common set of classification and 
+regression targets, and a post-hoc interpretability analysis characterizes which features are 
+disease-specific and which are shared across conditions. 
+ 
+3.2 Audio Preprocessing 
+Audio was loaded from HDF5 files at 44.1 kHz. Task boundaries were extracted using Praat-format 
+markers embedded in the recording, and the first second of each segment was trimmed to remove breath 
+artifacts at task onset. Audio was then downsampled to 8 kHz, consistent with prior work (Vattis et al., 
+2024) and appropriate for the frequency range of clinical speech analysis. Noise reduction via spectral 
+gating was evaluated in an ablation study; the no-noise-reduction condition produced equal or better 
+performance on all targets and was used for all reported experiments. 
+ 
+3.3 Acoustic Feature Extraction 
+A total of 141 features were extracted per task per session, spanning six acoustic categories. Features 
+were computed using Parselmouth (Praat via Python) for fundamental frequency and voice quality 
+measures, and librosa for spectral and cepstral measures. Table 1 summarizes the feature categories. 
+Across four tasks (“gogogo”, “lalala”, “mememe”, and “pataka”), the full feature matrix comprised 564 
+features per session.  
+ 
+ 
+16 
+
+--- PAGE 26 ---
+ 
+Category 
+Count 
+Key Features 
+Physiological Interpretation 
+F0 / Prosodic 
+6 
+Mean, SD, min, max, range, median 
+F0 (Hz) 
+Pitch range and variability are 
+reduced in PD monotone speech, 
+irregular in ataxic scanning 
+dysarthria 
+Voice quality 
+5 
+Jitter (local, RAP), shimmer (local, 
+APQ3), HNR 
+Vocal fold vibration stability; 
+elevated perturbation may reflect 
+rigidity (PD) or cerebellar 
+incoordination (ataxia) 
+MFCCs 
+78 
+13 coefficients x mean/SD x static, 
+delta, delta-delta 
+Spectral envelope shape and its rate 
+of change; delta/delta-delta sensitive 
+to articulatory timing irregularity 
+Spectral 
+22 
+Centroid, rolloff, bandwidth, 
+flatness, contrast (5 bands) 
+Energy distribution across frequency 
+bands; flatness distinguishes tonal 
+from noisy phonation 
+Intensity 
+3 
+RMS mean, RMS SD, crest factor 
+Overall, loudness and dynamic range, 
+hypophonia (soft phonation) are 
+defining features of PD 
+Chroma 
+24 
+12 pitch class bins x mean/SD 
+Tonal energy distribution captures 
+rhythmic periodicity across DDK 
+syllable cycles 
+Temporal / 
+Rhythm 
+5 
+ZCR, speech rate, voicing fraction, 
+pause fraction 
+Articulatory velocity and timing; 
+DDK rate directly indexes 
+bradykinesia (PD) and cerebellar 
+timing deficit (ataxia) 
+Table 2. Acoustic feature categories, counts, key features, and physiological rationale. 
+A total of 141 features are extracted per task; 564 features span all four DDK tasks per session. 
+ 
+3.4 Cross-Task Correlation Analysis 
+To assess redundancy among the three AMR tasks (gogogo, mememe, lalala), pairwise Pearson 
+correlations were computed per feature across all AMR task pairs. Of the 141 features, 8 exceeded a mean 
+correlation threshold of r > 0.75 across all three AMR pairs: spectral flatness mean (r = 0.99), MFCC-1 
+mean (r = 0.90), ZCR mean (r = 0.82), and five additional spectral and prosodic features. Despite this 
+overlap, all four tasks were retained separately. Pooling a small subset of features while retaining 
+task-specific variation in the remaining 133 would create an asymmetric feature structure and obscure 
+17 
+
+--- PAGE 27 ---
+ 
+task-level interpretation. LASSO regularization was relied upon to perform implicit feature selection and 
+identify task-specific contributions per target. 
+Figure 5. Cross-task acoustic feature correlations by category 
+Mean Pearson r across all features within each category, for each task pair. AMR-AMR pairs (gogogo, lalala, 
+mememe) show consistently higher within-category correlations than pairs involving pataka, reflecting the shared 
+articulatory structure of single-syllable repetition versus the more demanding tri-syllabic SMR sequence. The voice 
+quality category shows the strongest cross-task correlation overall (gogogo-lalala, r = 0.74), while cepstral (MFCC) 
+features show the weakest cross-task correlation across all task pairs (r = 0.26-0.38), motivating the decision to 
+retain task-specific MFCC features rather than pool across tasks. 
+ 
+3.5. Supervised Learning Framework 
+Three model classes were trained for every prediction target. LASSO (L1-penalized linear regression or 
+logistic regression) served as both a predictive model and an implicit feature selector. Regularization 
+strength was tuned via nested cross-validation within the training fold using LassoCV or 
+LogisticRegressionCV with 20 log-spaced candidate values, preventing leakage into the outer evaluation 
+loop. XGBoost (gradient-boosted trees; n_estimators=100, max_depth=3, learning_rate=0.1) was 
+included as a flexible nonlinear model capable of capturing interaction effects without explicit feature 
+engineering. An RBF kernel SVM was included as a strong baseline for high-dimensional feature spaces 
+with small-to-moderate sample sizes. Features were standardized within each training fold using a fitted 
+18 
+
+--- PAGE 28 ---
+ 
+StandardScaler applied to both train and test splits, with no information from the test set used in 
+standardization. All three models were evaluated on the same frozen 10-fold patient-level splits described 
+in Chapter 2. 
+ 
+Classification performance was assessed using AUC and macro-averaged F1. Regression performance 
+was assessed using R2, RMSE, and MAE. Metrics were computed on concatenated out-of-fold 
+predictions, whereby each session appeared exactly once in a test set across the ten folds. This provided a 
+single unbiased performance estimate per model and target. 
+ 
+3.6. Results: Disease Classification 
+Table 2 reports classification performance across the three disease detection targets. SVM achieved the 
+best AUC for PD vs. HC (0.824) and Ataxia vs. HC (0.854); XGBoost achieved the highest AUC for PD 
+vs. Ataxia (0.863). PD vs. Ataxia discrimination produced the strongest overall classification result in the 
+pipeline, indicating that the acoustic signatures of hypokinetic and ataxic dysarthria are separable from 
+one another. LASSO and XGBoost performed competitively on all three tasks, with AUC differences 
+within 0.05 of the best model in each case.  
+Target 
+LASSO 
+AUC 
+LASSO 
+F1 
+XGBoost 
+AUC 
+XGBoost 
+F1 
+SVM 
+AUC 
+SVM 
+F1 
+PD vs. HC 
+0.788 
+0.692 
+0.791 
+0.679 
+0.824 
+0.706 
+Ataxia vs. HC 
+0.807 
+0.711 
+0.843 
+0.729 
+0.854 
+0.742 
+PD vs. Ataxia 
+0.849 
+0.778 
+0.863 
+0.772 
+0.856 
+0.788 
+Table 3. Cross-sectional classification results (10-fold patient-stratified cross-validation). 
+AUC is reported as fold-mean; F1 is a pooled point estimate. Bold: highest AUC per target. 
+ 
+3.7 Results: Severity Regression 
+19 
+
+--- PAGE 29 ---
+ 
+Table 4 reports regression performance against the four clinical severity targets. Ataxia severity 
+estimation substantially outperformed PD severity estimation. For the BARS total, LASSO achieved R² = 
+0.508, the strongest result in the classical ML pipeline; BARS speech R² reached 0.461 (SVM). PD 
+UPDRS total regression was more modest, with a best R² of 0.206 (XGBoost), and UPDRS speech R² 
+peaked at 0.197 (SVM). Model agreement was notably higher across the three algorithms for ataxia 
+targets than for PD, as reflected in the tighter spread of R² values. Actual versus predicted scatter plots for 
+the best-performing model per target are shown in Figure 6 below. 
+Figure 6. Actual vs. predicted severity scores for the best-performing classical ML model per regression 
+target (pooled out-of-fold predictions).  
+Top left: PD UPDRS total, XGBoost (R² = 0.238, RMSE = 12.03). Top right: Ataxia BARS total, LASSO (R² = 
+0.514, RMSE = 5.01). Bottom left: PD UPDRS speech, SVM (R² = 0.227, RMSE = 0.574). Bottom right: Ataxia 
+BARS speech, SVM (R² = 0.481, RMSE = 0.578). Reported R² and RMSE are pooled point estimates; fold-mean 
+values are reported in Table 4. 
+20 
+
+--- PAGE 30 ---
+ 
+ 
+Target 
+LASSO 
+R2 
+LASSO 
+RMSE 
+LASSO 
+MAE 
+XGB 
+R2 
+XGB 
+RMSE 
+XGB 
+MAE 
+SVM 
+R2 
+SVM 
+RMSE 
+SVM 
+MAE 
+PD 
+UPDRS 
+total 
+0.171 
+12.230 
+9.740 
+0.206 
+12.030 
+9.490 
+0.083 
+13.060 
+10.460 
+PD 
+UPDRS 
+speech 
+0.155 
+0.579 
+0.453 
+0.098 
+0.602 
+0.460 
+0.197 
+0.574 
+0.451 
+Ataxia 
+BARS 
+total 
+0.508 
+5.010 
+4.040 
+0.469 
+5.230 
+4.130 
+0.372 
+5.660 
+4.430 
+Ataxia 
+BARS 
+speech 
+0.444 
+0.587 
+0.451 
+0.454 
+0.583 
+0.445 
+0.461 
+0.578 
+0.437 
+Table 4. Classical ML severity regression results.  
+R² and MAE are fold-mean ± SD; RMSE is a pooled point estimate. RMSE and MAE are in original clinical scale 
+units (UPDRS III: 0-132; BARS total: 0-30; BARS/UPDRS speech: 0-4). Bold: highest R² per target. 
+ 
+3.8 Feature Interpretability 
+LASSO stability selection identified robust features, defined as those with non-zero coefficients in at least 
+7 of 10 folds, for each prediction target. Robust feature counts ranged from 43 (PD vs. HC) to 74 (Ataxia 
+BARS total), with ataxia regression tasks consistently yielding more stable feature sets than PD tasks. 
+SHAP analysis was applied to XGBoost models on targets where XGBoost was the best-performing 
+algorithm (PD UPDRS total regression). For all other targets, LASSO stability plots provide the primary 
+interpretability output. Representative interpretability outputs for UPDRS total and PD vs. Ataxia 
+classification are shown in Figure 7. 
+ 
+A cross-disease biomarker comparison aggregated robust features across all PD-related and all 
+ataxia-related targets. Of the total robust features identified, 62 were shared across both diseases, 66 were 
+PD-specific, and 85 were ataxia-specific. The largest shared features were speech_rate_estimate (robust 
+on all four tasks for both diseases), spectral_flatness (mean and SD), and jitter_local. PD-specific robust 
+21 
+
+--- PAGE 31 ---
+ 
+features clustered around voice quality and prosody: ZCR, HNR, F0 mean and median, and spectral 
+centroid on the pataka task. Ataxia-specific robust features were dominated by higher-order MFCC delta 
+and delta-delta coefficients, reflecting the temporal dynamics of articulatory acceleration and deceleration 
+that characterize cerebellar dysarthria. The full cross-disease feature overlap is shown in Figure 8. 
+ 
+Figure 7. Feature interpretability for two representative targets.  
+Left: LASSO stability plot for PD vs. Ataxia binary classification, showing fold count (out of 10) for each feature 
+with a non-zero coefficient. Right: SHAP feature importance for the XGBoost UPDRS total regression model (best 
+XGBoost fold), showing mean absolute SHAP values and directional impact on predictions. 
+ 
+22 
+
+--- PAGE 32 ---
+ 
+ 
+Figure 8. Robust feature distribution across acoustic category and speech task, stratified by disease 
+specificity.  
+Left: PD-specific robust features (n=66), concentrated in mememe and pataka tasks. Center: shared robust features 
+(n=62), dominated by MFCC and chroma categories across all four tasks. Right: ataxia-specific robust features 
+(n=85), dominated by MFCC features, particularly on gogogo and lalala tasks. 
+ 
+3.9  Discussion 
+The most notable finding in this chapter is the asymmetry in severity regression performance between the 
+two cohorts. BARS total R² = 0.508 represents a strong cross-validated prediction of a composite clinical 
+score from speech alone, covering gait, limb kinetics, and oculomotor function in addition to dysarthria. 
+That a speech-only model predicts this aggregate score as well as it does suggests that ataxic dysarthria 
+carries substantial covariance with global cerebellar burden, which places speech as one of the most 
+sensitive markers of cerebellar dysfunction (Kent et al., 2000; Vattis et al., 2024). This result is also 
+practically meaningful: BARS total is the primary endpoint in ataxia clinical trials, and a speech-derived 
+surrogate that tracks it with this fidelity could support more frequent, lower-burden monitoring than 
+clinic-based assessment alone. 
+ 
+PD severity regression (UPDRS total R² = 0.206) was substantially weaker, consistent with the more 
+complex relationship between acoustic features and UPDRS scores in this cohort. Two factors likely 
+contribute. First, the MDS-UPDRS Part III covers motor domains (tremor amplitude, rigidity, postural 
+stability, gait) that may not have direct acoustic correlation. Second, levodopa medication state modulates 
+both acoustic output and the UPDRS score in directions that are correlated but not perfectly aligned, 
+introducing noise in the regression target that is not present in the features. The BARS total regression 
+does not face this confound to the same degree, since cerebellar ataxia is not a dopamine-responsive 
+condition. 
+ 
+23 
+
+--- PAGE 33 ---
+ 
+Disease discrimination results were strong across all three classification targets. The highest AUC, 0.863 
+for PD vs. Ataxia (XGBoost), warrants particular attention: classifying two neurological diseases from 
+speech alone, on the same DDK tasks, without any demographic covariates, confirms that hypokinetic and 
+ataxic dysarthria produce sufficiently distinct acoustic signatures to be reliably discriminated. The 
+cross-disease biomarker analysis provides the mechanistic grounding for this result. PD speech is 
+primarily characterized by features of voice quality and steady-state phonation (reduced HNR, monotone 
+F0, lowered ZCR), consistent with the rigid, hypokinetic vocal fold control of basal ganglia disease. 
+Ataxia speech is primarily characterized by higher-order temporal MFCC dynamics and articulatory 
+timing irregularity, reflecting the cerebellar timing deficit. These distinct profiles explain both the high 
+PD-Ataxia discrimination and the fact that the same features cannot perfectly predict severity in both 
+diseases: the signal dimensions most informative for each condition are largely non-overlapping. The 
+substantial shared pool (62 features, including speech rate across all four tasks) reflects that both diseases 
+affect the overall speed and regularity of DDK execution, even if through different neuromotor 
+mechanisms. 
+ 
+Several limitations apply. The PD cohort skews toward mild-to-moderate severity, which likely 
+compresses the signal available for UPDRS regression and may inflate or deflate classification AUC 
+relative to a severity-balanced cohort. The ataxia cohort is genetically heterogeneous; subtype-specific 
+models might outperform the pooled approach used here, though the pooled approach is more 
+generalizable to clinical deployment. LASSO stability selection, while a useful proxy for feature 
+robustness, is sensitive to multicollinearity among highly correlated features and may undercount the 
+contribution of feature groups that compete for selection across folds. These results establish a 
+performance baseline against which the deep learning framework in Chapter 4 is directly evaluated. 
+ 
+24 
+
+--- PAGE 34 ---
+ 
+CHAPTER 4: DEEP LEARNING APPROACHES 
+Claude Sonnet 4.6 was used to improve the flow of writing and assist with figure design planning. 
+ 
+4.1 Overview and Deep Learning Arms 
+This chapter evaluates a five-arm deep learning framework for speech-based disease detection and 
+severity quantification. The arms span two model families and are structured so that each comparison 
+isolates a specific methodological variable. The ResNet-18 family (three arms) tests the contribution of 
+preprocessing strategy and training regularization on a convolutional spectrogram model trained from 
+scratch on the clinical cohort. The transfer learning approach (two arms) tests whether frozen 
+representations from large-scale self-supervised models generalize to pathological speech without any 
+end-to-end clinical training. 
+Arm 
+Key design 
+What it Isolates 
+Vattis Replication 
+Exact Vattis et al. 2024 pipeline on 
+Neurobooth; gogogo/lalala/mememe; 
+non-overlapping windows; noise 
+reduction 
+Dataset effect: Neurobooth cohort 
+vs. original Vattis cohort 
+Overlapping Windows 
+50% overlapping windows; no noise 
+reduction; pataka added; mild AdamW 
+regularization 
+Denser temporal sampling and 
+broader task coverage 
+Regularized 
+Adaptation 
+Same preprocessed windows as 
+Overlapping Windows; training-only 
+changes: L2 weight decay = 0.1, no 
+augmentation, larger batch 
+Regularization strategy vs. 
+augmentation, holding data constant 
+wav2vec2 Transfer 
+Frozen facebook/wav2vec2-base; 
+contrastive pretraining; 768-dim MLP 
+head on mean-pooled embeddings 
+Phonetic-contrastive representations 
+vs. spectrogram learning 
+WavLM Transfer 
+Frozen microsoft/wavlm-base; masked 
+prediction + denoising pretraining; 
+identical MLP head 
+Denoising pretraining vs. 
+contrastive for clinical speech 
+Table 5. Deep learning arm design summary.  
+All five arms use identical 10-fold patient-stratified cross-validation splits. 
+ 
+4.2 Input Representation and Preprocessing 
+25 
+
+--- PAGE 35 ---
+ 
+All arms share a common audio extraction pipeline. Raw audio is read from HDF5 files at 44.1 kHz. Task 
+boundaries are extracted from Praat-format markers, and the first second of each segment is trimmed to 
+remove breath artifacts at task onset. Recordings are capped at 9 seconds before any downsampling. 
+ 
+The Vattis Replication arm applies spectral-gating noise reduction at native 44.1 kHz before 
+downsampling to 8 kHz. The signal is then converted to a 128-bin log-mel spectrogram (n_fft = 1024, hop 
+= 160 samples, Hann window), using a log(mel + 1e-9) transform to prevent numerical instability at zero 
+energy. Crucially, the model operates not on the raw log-mel surface but on its partial derivatives: the 
+time-axis gradient (∂/∂t) and the frequency-axis gradient (∂/∂mel) are computed using numpy.gradient, 
+and both are resized to 100×100 via bilinear interpolation. Stacking the two gradient images produces the 
+two-channel input tensor (time gradient, frequency gradient) that the convolutional network receives. 
+ 
+Using gradient images rather than raw spectrogram energy is a deliberate design choice with a clear 
+justification: the raw log-mel surface is dominated by absolute vocal loudness and microphone proximity, 
+which vary between patients and recording sessions and are clinically uninformative. The partial 
+derivatives are approximately loudness-invariant because they capture the rate of change of spectral 
+energy in time and frequency, encoding articulatory dynamics and spectral shape transitions independent 
+of overall amplitude. For DDK tasks, where the diagnostically relevant signal is timing irregularity and 
+articulatory precision rather than loudness, this representation extracts the right acoustic dimensions. The 
+time gradient is maximally sensitive at syllable onsets and offsets, where rapid consonant-vowel 
+transitions occur. The frequency gradient responds to spectral shape changes across the mel axis, 
+capturing formant movement and voicing quality transitions. The Vattis et al. (2024) framework 
+introduced this representation and demonstrated its sensitivity to subclinical ataxic speech changes; this 
+thesis adopts it directly for the Vattis Replication arm and for the Adaptation arms. 
+ 
+ 
+26 
+
+--- PAGE 36 ---
+ 
+ 
+Figure 9. Speech preprocessing pipeline for a representative ataxia patient (BARS total = 16.5, BARS speech 
+= 2; pancerebellar syndrome; pataka task).  
+(A) Raw waveform at 44.1 kHz (blue) and after downsampling to 8 kHz (orange). The irregular inter-burst spacing 
+of pataka syllables may reflect ataxic timing impairment. (B) Voice activity detection scores across 17 overlapping 
+1-second windows; dashed lines show the three candidate VAD thresholds (0.3, 0.4, 0.6); all 17 windows are 
+retained above the hard floor of VAD > 0.0. (C) Top: full log-mel spectrogram (451 × 128, log(mel + 1e-9) scale). 
+Bottom row: the first retained 100 × 100 window (left), its time-axis gradient ∂/∂t (center), and its frequency-axis 
+gradient ∂/∂mel (right). The two gradient images form the two-channel input tensor to the ResNet-18. 
+ 
+The Overlapping Windows arm skips noise reduction and uses 50% overlapping windows (hop of 25 time 
+bins), producing approximately 17 windows per session compared to 9 in the Vattis Replication arm. The 
+pataka SMR task is added to the three AMR tasks. All spectrogram and gradient parameters are identical. 
+This overlap strategy recovers borderline-voiced segments discarded at window boundaries in the 
+non-overlapping scheme and preserves low-level phonatory instabilities that spectral gating may suppress 
+in the clean Neurobooth recording environment. 
+ 
+The Regularized Adaptation arm uses the identical preprocessed HDF5 files as the Overlapping Windows 
+arm with the same 50% overlapping windows, four-task configuration, and absence of noise reduction. 
+The two arms differ only in training configuration. This design enables a clean separation of the effect of 
+27 
+
+--- PAGE 37 ---
+ 
+data choices from the effect of training methodology, which is the central methodological experiment in 
+this chapter. 
+ 
+The transfer learning arms bypass spectrogram computation entirely. Audio is downsampled to 16 kHz 
+(the sample rate required by both transformer backbones) and stored as a fixed-length raw float32 
+waveform (144,000 samples; zero-padded or truncated to 9 seconds). No VAD filtering is applied; the 
+backbone's attention mechanism processes the full waveform, including low-energy frames. Total 
+windows retained after the VAD hard floor: approximately 20,200 for the Vattis Replication arm across 
+three tasks, and approximately 53,800 for the Overlapping Windows and Regularized Adaptation arms 
+across four tasks. 
+ 
+4.3 Model Architectures 
+The ResNet-18 arms use a custom implementation of the 18-layer deep residual network (He et al., 2016). 
+All convolutional layers apply weight normalization at each forward pass, decoupling weight magnitude 
+from direction to improve gradient stability on small medical datasets. Each residual block uses the 
+standard two-convolution structure with batch normalization, followed by Dropout2d before the residual 
+addition. The architecture processes 100×100 gradient images through four stage groups with progressive 
+spatial downsampling from a 50×50 feature map after the initial convolution and pooling, through 25×25, 
+13×13, and 7×7 spatial representations, to 4×4 at 512 channels. Finally, global average pooling and a fully 
+connected output head are applied. For regression, only the time-derivative channel is used as model input 
+(one input channel); for classification, both gradient channels are stacked (two input channels). This 
+follows the Vattis et al. (2024) finding that the frequency derivative contributes a discriminative signal for 
+classification but not for regression. Dropout probability is 0.15 in residual blocks and the output head for 
+the Vattis Replication and Overlapping Windows arms, and 0.0 for the Regularized Adaptation arm, 
+which relies instead on L2 weight decay. 
+ 
+28 
+
+--- PAGE 38 ---
+ 
+The transfer learning arms use frozen transformer backbones from the Hugging Face model hub. Both 
+facebook/wav2vec2-base and microsoft/wavlm-base share the same architectural blueprint: a seven-layer 
+CNN feature encoder maps the raw 16 kHz waveform to approximately 450 frame-level representations at 
+50 frames per second, which are projected and processed by 12 transformer layers with 768-dimensional 
+hidden states and 12 attention heads. The full 9-second waveform yields approximately 450 frames, 
+providing the attention mechanism with temporal context spanning multiple syllable cycles. All backbone 
+parameters are frozen; gradient computation is disabled throughout training. The backbone functions 
+purely as a fixed feature extractor. 
+ 
+The two backbones differ in pretraining objective. wav2vec2 was trained with a contrastive predictive 
+coding objective on 960 hours of LibriSpeech, learning to predict quantized latent representations from 
+masked context. WavLM extends this with a masked speech prediction and denoising objective where 
+inputs are additionally corrupted by noise injection and overlapping utterance masking, requiring the 
+model to reconstruct clean representations from degraded context. For each session, task embeddings are 
+produced by mean-pooling the 768-dimensional hidden states across all time frames, then averaging 
+across available tasks to yield a single 768-dimensional session vector. A three-layer MLP: 
+Linear(768→256)→ReLU→Dropout(0.3)→Linear(256→64)→ReLU→Dropout(0.3)→Linear(64→1)  is 
+trained on these embeddings. The MLP contains approximately 213,000 trainable parameters, constituting 
+0.23% of the full model parameter count. 
+ 
+4.4 Training Framework 
+ResNet-18 training follows a window/session paradigm: windows are presented as individual samples 
+during training, but evaluation at validation and test time uses session-level median aggregation over all 
+per-window predictions. The best epoch checkpoint is selected on a held-out 10% of training patients 
+carved deterministically per fold. For classification, majority-class undersampling and mixup 
+augmentation (Beta(0.2, 0.2), applied to 50% of batches) are used in the Vattis Replication and 
+29 
+
+--- PAGE 39 ---
+ 
+Overlapping Windows arms; neither is applied in the Regularized Adaptation arm. Time-crop 
+augmentation (random crop to 75-100% of the time axis, resized back to 100 bins) is applied across all 
+augmented arms for both task types. Table 6 summarizes the cross-arm training configurations. A key 
+correction from the preprocessing stage: the Vattis Replication arm uses a VAD threshold of 0.6 at 
+training time, consistent with Vattis et al. (2024) and confirmed from the stored predictions metadata. 
+  
+Parameter 
+Vattis Replication 
+Overlapping 
+Windows 
+Regularized 
+Adaptation 
+Window overlap 
+0% (non-overlapping) 
+50% 
+50% 
+Optimizer 
+Adam 
+AdamW 
+AdamW 
+Weight decay 
+0 
+1e-4 
+0.1 
+Batch size 
+32 
+32 
+128 
+Dropout (block + head) 
+0.15 
+0.15 
+0.0 
+VAD threshold 
+0.6 
+0.3 
+0.6 
+Data augmentation 
+Mixup + time-crop 
+Mixup + time-crop 
+None 
+Early stopping patience 
+15 
+15 
+20 
+Tasks 
+gogogo, lalala, 
+mememe 
+gogogo, lalala, 
+mememe, pataka 
+gogogo, lalala, 
+mememe, pataka 
+Table 6. ResNet-18 arm training configurations. 
+The Regularized Adaptation arm uses identical preprocessed data to the Overlapping Windows arm, and all 
+differences are training-only. 
+ 
+The transfer learning training loop is substantially simpler. Each training sample is a pre-computed 
+768-dimensional embedding; no augmentation, undersampling, or window-mode switching is required. 
+The MLP trains with AdamW (lr = 1e-4, weight decay = 1e-3), 100 maximum epochs, and early stopping 
+patience of 20. 
+ 
+The comparison between Overlapping Windows and Regularized Adaptation is the central 
+methodological experiment in this chapter. Both arms use the same 50% overlapping preprocessed 
+windows from the adaptation1 HDF5 group. The Overlapping Windows arm achieves BARS Total R² = 
+30 
+
+--- PAGE 40 ---
+ 
+-0.028, a substantial reduction from the Vattis Replication baseline (R² = 0.385). The 50% overlap 
+roughly doubles the training window count, but adjacent windows share 50% of their frames. Under a raw 
+MSE loss on unnormalized targets, the model reduces training loss by memorizing session identities 
+through correlated window pairs, triggering early stopping before learning a generalizable severity 
+mapping. The Regularized Adaptation arm resolves this by substituting strong L2 weight decay (0.1) for 
+dropout-based stochasticity, removing augmentation, increasing batch size to 128 to stabilize the gradient 
+signal, and applying a stricter VAD threshold of 0.6. Using the same windows, BARS Total R² recovers to 
+0.614, which is a difference of 0.642 R² points attributable entirely to training methodology. 
+ 
+4.5 Results: Disease Classification 
+Classification AUC across all methods is reported in Table 3. For PD vs. HC, the classical SVM (0.824) is 
+the strongest result overall, with the Regularized Adaptation arm (0.795) as the best deep learning result. 
+For Ataxia vs. HC, the Overlapping Windows arm (0.857) is the highest, marginally exceeding the 
+classical SVM (0.854). For PD vs. Ataxia, the classical XGBoost (0.863) and WavLM Transfer (0.860) 
+are essentially tied at the top, with the Regularized Adaptation arm (0.836) the best ResNet arm. Transfer 
+learning arms trail behind classical ML and ResNet arms for PD vs. HC, with WavLM reaching only 
+0.714. 
+Target 
+Vattis 
+2024 
+Classical 
+ML 
+Vattis 
+Replication 
+Overlapping 
+Windows 
+Regularized 
+Adaptation 
+wav2vec2 
+Transfer 
+WavLM 
+Transfer 
+PD vs. HC 
+— 
+0.824 
+0.742 
+0.787 
+0.795 
+0.746 
+0.714 
+Ataxia vs. 
+HC 
+0.890 
+0.854 
+0.794 
+0.857 
+0.852 
+0.803 
+0.805 
+PD vs. 
+Ataxia 
+— 
+0.863 
+0.784 
+0.805 
+0.836 
+0.825 
+0.860 
+31 
+
+--- PAGE 41 ---
+ 
+Table 7. Cross-sectional classification performance (AUC; mean across 10 folds). All methods reported on the 
+same patient-stratified 10-fold CV splits.  
+Note: Vattis et al. (2024) results are from a separate cohort with mixed in-person/remote recording conditions and 
+are not directly comparable; included for reference only.  Best-performing classical ML model per target (PD vs. 
+HC: SVM; Ataxia vs. HC: SVM; PD vs. Ataxia: XGBoost). Bold: highest AUC per target across all methods. 
+ 
+4.6 Results: Severity Regression 
+Regression performance across all arms is reported as R² in Table 4 and RMSE in Table 5. BARS Total 
+regression shows the widest cross-arm spread: from R² = −0.028 (Overlapping Windows) to R² = 0.614 
+(Regularized Adaptation), with WavLM Transfer (0.603) and wav2vec2 Transfer (0.513) also performing 
+strongly. BARS Speech peaks with WavLM Transfer at R² = 0.572. UPDRS regression remains weak 
+across all approaches, peaking at R² = 0.206 (classical XGBoost) for UPDRS Total and R² = 0.197 
+(classical SVM) for UPDRS Speech. No deep learning arm approaches the classical ML performance 
+ceiling for either UPDRS target. 
+  
+Target 
+Vattis 
+2024 
+Classical 
+ML 
+Vattis 
+Replication 
+Overlapping 
+Windows 
+Regularized 
+Adaptation 
+wav2vec2 
+Transfer 
+WavLM 
+Transfer 
+UPDRS 
+Total 
+— 
+0.206 
+0.052 
+0.139 
+0.165 
+−0.068 
+0.050 
+UPDRS 
+Speech 
+— 
+0.197 
+−0.021 
+0.189 
+0.165 
+0.135 
+0.116 
+BARS 
+Total 
+0.61 
+0.508 
+0.385 
+−0.028 
+0.614 
+0.513 
+0.603 
+BARS 
+Speech 
+0.73 
+0.461 
+0.309 
+0.061 
+0.490 
+0.483 
+0.572 
+Table 8. Severity regression R² by arm and clinical target (fold-mean).  
+Bold: highest R² per target. 
+ 
+Target 
+Vattis 
+2024 
+Classical 
+ML 
+Vattis 
+Replication 
+Overlapping 
+Windows 
+Regularized 
+Adaptation 
+wav2vec2 
+Transfer 
+WavLM 
+Transfer 
+32 
+
+--- PAGE 42 ---
+ 
+UPDRS 
+Total 
+— 
+12.03 
+13.11 
+12.53 
+12.41 
+14.18 
+13.16 
+UPDRS 
+Speech 
+— 
+0.574 
+0.617 
+0.559 
+0.567 
+0.583 
+0.588 
+BARS 
+Total 
+—§ 
+5.01 
+5.51 
+7.16 
+4.39 
+4.89 
+4.37 
+BARS 
+Speech 
+—§ 
+0.578 
+0.645 
+0.757 
+0.545 
+0.554 
+0.506 
+Table 9. Severity regression RMSE by arm and clinical target (fold-mean).  
+Bold: lowest RMSE per target. Classical ML values are pooled point estimates. § Vattis et al. (2024) report MAE 
+rather than RMSE. 
+ 
+ 
+Figure 10. Training and validation loss curves for BARS total regression across three modeling arms (Fold 4).  
+Blue: training loss. Red: validation loss. Green dashed line: best checkpoint epoch. 
+ 
+Figure 10 illustrates the training dynamics for BARS total regression on a representative fold and captures 
+the methodological progression across the three arms. In the Overlapping Windows arm (left), training 
+loss decreases steadily while validation loss is erratic from the first epoch, with the best checkpoint 
+selected at epoch 1. Early stopping triggers almost immediately because the model never finds a 
+validation-improving state after the initial weights. This is a signature of session-level memorization 
+through correlated overlapping windows, where the network reduces training loss without learning a 
+generalizable severity mapping. The Regularized Adaptation arm (center) shows a qualitatively different 
+33 
+
+--- PAGE 43 ---
+ 
+pattern: training loss drops sharply and plateaus near zero, while validation loss is noisy but trends 
+downward over 40 epochs before the best checkpoint is selected. The persistent gap between training and 
+validation loss reflects the difficulty of generalizing from window-level spectrogram patches to 
+session-level severity, but the model does find meaningful structure rather than collapsing immediately. 
+The WavLM Transfer arm (right) shows the cleanest convergence, where training and validation losses 
+descend together from the first epoch, tracking closely throughout and stabilizing around the same level 
+by epoch 79. The MLP head operates on fixed 768-dimensional session embeddings with no 
+window-level stochasticity, so there is no memorization mechanism available. This is the expected 
+behavior for a well-regularized model on a stable feature space. 
+Figure 11. Actual vs. predicted BARS total scores for three deep learning arms (pooled out-of-fold 
+predictions, all sessions).  
+Dashed line: perfect prediction. Left: Overlapping Windows (ResNet-18, R² = 0.002, RMSE = 7.165) where 
+predictions cluster near zero regardless of true score, reflecting session-level memorization. Center: Regularized 
+Adaptation (ResNet-18, R² = 0.621, RMSE = 4.416), where predictions track the diagonal across the full observed 
+score range. Right: WavLM Transfer (R² = 0.620, RMSE = 4.429), which is comparable to tracking through a 
+qualitatively different mechanism. Reported metrics are pooled point estimates and may differ slightly from 
+fold-mean R² values in Tables 8 and 9. 
+ 
+4.7 Discussion 
+The most consequential finding in this chapter is the Overlapping Windows versus Regularized 
+Adaptation comparison. Both arms train on the same 50% overlapping preprocessed data. The 0.642 R² 
+difference on BARS Total between them (−0.028 vs. 0.614) is attributable entirely to training 
+methodology. The mechanism is identifiable: correlated overlapping windows enable session-level 
+memorization under a raw MSE loss, and without strong regularization, the model minimizes training loss 
+34 
+
+--- PAGE 44 ---
+ 
+through this shortcut rather than learning the underlying severity signal. Replacing stochastic Dropout2d 
+with deterministic L2 weight decay (0.1), removing the augmentation that adds noise to an already noisy 
+regression objective, and increasing batch size to stabilize gradients collectively resolve this failure. The 
+resulting BARS Total R² of 0.614 matches the Vattis et al. (2024) published benchmark of 0.61 on a 
+separate cohort, which defends the notion that the model has learned severity-relevant representations 
+rather than cohort-specific patterns. 
+  
+There is a strong BARS-UPDRS asymmetry across all five deep learning arms and all three classical ML 
+models, reflecting the clinical structure of the targets. BARS total aggregates gait, limb kinetics, 
+oculomotor function, and dysarthria; in cerebellar ataxia, dysarthria is both prominent and heavily 
+weighted in the composite score. A speech-only model predicting a score that speech substantially 
+determines has a structurally higher ceiling. The MDS-UPDRS Part III, by contrast, is dominated by limb 
+rigidity, tremor, and postural stability items that have no acoustic correlation. That the best UPDRS Total 
+result (classical XGBoost, R² = 0.206) comes from handcrafted features rather than deep learning is 
+consistent with this: the informative signal is concentrated in specific acoustic dimensions rather than 
+distributed across a spectrogram surface in a way that benefits from learned representations. 
+  
+The transfer learning results reveal an interesting asymmetry between the two backbones. WavLM 
+achieves the best single result across all arms for BARS Speech (R² = 0.572), surpassing both the 
+Regularized Adaptation ResNet (0.490) and the wav2vec2 Transfer arm (0.483). WavLM's denoising 
+pretraining objective trains the model to reconstruct clean speech from noise-corrupted context and 
+appears to confer a specific advantage for fine-grained ataxic speech quantification. Ataxic dysarthria is 
+characterized by irregular articulatory timing that disrupts the temporal envelope of syllable production; 
+representations trained to be robust to temporal degradation and noise may preserve these irregularities 
+more faithfully than representations trained purely on clean speech contrasts. The divergence between 
+WavLM and wav2vec2 on PD vs. HC classification (0.714 vs. 0.746) points in the opposite direction: 
+35 
+
+--- PAGE 45 ---
+ 
+WavLM's noise-robust representations may smooth over the subtle prosodic and loudness cues that 
+characterize hypokinetic dysarthria in PD, while wav2vec2's contrastive objective better preserves them. 
+  
+Across all methods, PD vs. Ataxia separation achieves the highest AUC of any classification target 
+evaluated (classical XGBoost 0.863, WavLM 0.860). This comparison is a probe of acoustic separability 
+between the two disease cohorts rather than a clinical differential-diagnosis evaluation. The 
+near-equivalent performance of the best classical model and the best deep learning model on this 
+comparison suggests that the signal separating hypokinetic from ataxic dysarthria is well-represented in 
+the handcrafted feature space. It also suggests that end-to-end spectrogram learning adds minimal 
+incremental value for cross-disease classification. For ataxia severity regression, the picture is reversed: 
+the Regularized Adaptation arm (R² = 0.614) and WavLM (R² = 0.603) both meaningfully outperform the 
+best classical model (LASSO, R² = 0.508). Learned spectrogram representations capture task-level 
+markers of ataxic severity that the fixed acoustic feature set incompletely represents, which motivates the 
+continued development of deep learning approaches for severity monitoring in this population. 
+ 
+ 
+36 
+
+--- PAGE 46 ---
+ 
+CHAPTER 5: PROGRESSION SENSITIVITY ANALYSIS 
+Claude Sonnet 4.6 was used to improve the flow of writing and assist with figure design planning. 
+ 
+5.1 Overview 
+This chapter evaluates whether the severity regression models developed in Chapters 3 and 4 capture 
+longitudinal signals beyond cross-sectional prediction accuracy. Models are loaded from saved 
+checkpoints and evaluated on held-out test predictions, with subgroup labels applied post-hoc. The 
+analysis addresses two related questions. First, whether model outputs drift in a biologically plausible 
+direction across repeated patient sessions, and whether predicted changes carry information about elapsed 
+time or individual clinical change. Second, whether per-patient progression slopes recovered from model 
+outputs show enough population-level agreement to be considered responsive to disease change. 
+Target 
+Family 
+Best Arm 
+Model 
+Pooled R² 
+UPDRS Total 
+Classical ML 
+Classical ML 
+XGBoost 
+0.238 
+UPDRS Total 
+ResNet-18 
+Regularized 
+Adaptation 
+ResNet-18 
+0.196 
+UPDRS Total 
+Transfer Learning 
+WavLM Transfer 
+Frozen Transformer  
+Backbone + MLP 
+0.102 
+UPDRS Speech 
+Classical ML 
+Classical ML 
+SVM 
+0.227 
+UPDRS Speech 
+ResNet-18 
+Overlapping 
+Windows 
+ResNet-18 
+0.222 
+UPDRS Speech 
+Transfer Learning 
+wav2vec2 Transfer 
+Frozen Transformer  
+Backbone + MLP 
+0.193 
+BARS Total 
+Classical ML 
+Classical ML 
+LASSO 
+0.514 
+BARS Total 
+ResNet-18 
+Regularized 
+Adaptation 
+ResNet-18 
+0.621 
+BARS Total 
+Transfer Learning 
+WavLM Transfer 
+MLP 
+0.620 
+BARS Speech 
+Classical ML 
+Classical ML 
+SVM 
+0.482 
+BARS Speech 
+ResNet-18 
+Regularized 
+Adaptation 
+ResNet-18 
+0.523 
+BARS Speech 
+Transfer Learning 
+WavLM Transfer 
+Frozen Transformer  
+Backbone + MLP 
+0.601 
+37 
+
+--- PAGE 47 ---
+ 
+Table 10. Best-performing model per regression target and family, selected by pooled test-set R².  
+These models are used for all downstream sensitivity analyses in Chapters 5 and 6. Note: pooled R² may differ 
+slightly from fold-mean values reported in Chapters 3 and 4. MLP: Multi-Layer Perceptron. 
+ 
+5.2 Longitudinal Cohort Construction 
+The longitudinal subcohort was drawn from the cross-sectional ground truth by retaining patients with at 
+least two valid same-day sessions. Patients with a single session were excluded; a minimum of two 
+observations is required to estimate a within-patient progression rate. For each retained patient, sessions 
+were sorted chronologically and aligned to a common baseline (first recorded session = day 0). 
+Session-to-session score changes were pre-computed for each consecutive pair: delta scores for UPDRS 
+total, UPDRS speech, BARS total, and BARS speech, and the elapsed days between visits. 
+Clinical Category 
+PD (n=100) 
+Ataxia (n=110) 
+Sessions 
+307 
+292 
+Sessions per Patient [M ± SD] 
+3.1 ± 1.0 
+2.7 ± 0.9 
+Follow-Up Span [M ± SD] 
+1.4 ± 0.7 years 
+1.7 ± 0.9 
+Age at Baseline Session, years [M 
+± SD] 
+68.3 ± 9.0 
+58.4 ± 16.2 
+Sex (F/M), Patient-Level 
+28/72 
+57/53 
+Clinical score, [M ± SD] 
+UPDRS III Total:  21.0 ± 10.9 
+UPDRS Speech: 0.71 ± 0.7 
+BARS Total: 11.3 ± 5.9  
+BARS Speech: 1.1 ± 0.8 
+Severity (Patient-Level, Most 
+Recent Session): Mild / Moderate / 
+Severe 
+85/15/0 
+29/39/42 
+Progression Slope Estimation [M ± 
+SD] 
+ 
+UPDRS III Total Slope: 1.14 ± 
+1.71 
+ 
+BARS Total Slope: 0.56  ± 
+0.74 
+Table 11. Longitudinal subcohort demographics for PD and ataxia patients with two or more eligible sessions. 
+Progression slope estimates (UPDRS III total for PD; BARS total for ataxia) are population-level means from the 
+global LME model. 
+ 
+5.3 Progression Slope Estimation 
+Individual patient progression rates were estimated using linear mixed-effects (LME) models fitted 
+separately for each clinical target. Each patient’s clinical trajectory is treated as a deviation from a 
+38 
+
+--- PAGE 48 ---
+ 
+population-average trajectory. The model fits a single global slope and intercept for each cohort, and then 
+estimates per-patient adjustments to that global fit. Patients with many sessions and consistent trends 
+contribute confidently to their own slope estimates. Patients with few sessions or high session-to-session 
+variance are pulled toward the population mean by the model’s variance components. This is a property of 
+LMEs known as shrinkage. This is more stable than fitting an independent regression for each patient, 
+particularly when some patients have only two visits over a short follow-up. The model structure is: 
+scoreᵢ = β₀ + β₁ · time_yearsᵢ + b₀ᵢ + b₁ᵢ · time_yearsᵢ + εᵢ 
+where b₀ᵢ and b₁ᵢ are patient-level random intercept and random slope, respectively, and time_years 
+denotes years elapsed since each patient's first eligible session. Parameters were estimated using L-BFGS 
+optimization. Individual progression slopes were extracted as Best Linear Unbiased Predictors (BLUPs): 
+ŝᵢ = β̂₁ + b̂₁ᵢ 
+The BLUP estimator pools information across patients through partial shrinkage: patients with sparse 
+longitudinal records are regularized toward the population-mean slope, reducing the influence of noise in 
+short or irregular trajectories. For the rare case of LME non-convergence, an OLS per-patient fallback 
+was implemented. Four slopes were estimated: UPDRS total slope and UPDRS speech slope for PD, and 
+BARS total slope and BARS speech slope for ataxia. All slopes are in units of score points per year; 
+positive values indicate worsening. 
+ 
+Partial pooling toward a population mean assumes that individual patients are exchangeable draws from a 
+common distribution of progression rates, which is an idealization in both cohorts. The ataxia subcohort is 
+genetically heterogeneous and spans subtypes with substantially different expected progression 
+trajectories; in the SCA family, for example, CAG repeat length is a known modifier of both severity and 
+rate of decline (Klockgether et al., 2019), meaning the "population" against which an individual ataxia 
+patient is shrunk is itself a mixture of distinct underlying progression distributions. Subtype-stratified 
+models would be more principled but are not feasible at the per-subtype sample sizes available in this 
+cohort. For PD, levodopa and other symptomatic treatments influence the within-patient signal that the 
+39 
+
+--- PAGE 49 ---
+ 
+LME is trying to estimate, contributing to apparent within-patient noise that the shrinkage step partially 
+absorbs. The population-mean slopes for both cohorts trend in the biologically expected direction 
+(positive, indicating worsening), which is consistent with progressive disease at the cohort level, but 
+individual BLUPs should be read with these limits in mind. 
+ 
+Figure 12. Longitudinal UPDRS III total (left column) and BARS total (right column) trajectories for patients 
+with two or more sessions, colored by estimated LME progression slope (points per year).  
+Top row: raw trajectories connecting consecutive session scores. Bottom row: LME-smoothed individual fits, with 
+the population mean overlaid as a dashed line. Shrinkage visibly attenuates the volatility of the raw view, with 
+several sharp downward excursions in PD flattening to near-zero slopes consistent with measurement noise rather 
+than clinical reversal. Residual negative slopes after smoothing are most plausibly attributable in PD to medication 
+optimization or rater regression-to-the-mean. Substantial slope heterogeneity remains in both cohorts. 
+ 
+5.4 Progressor Cluster Derivation 
+Continuous slope values were discretized into progression phenotypes using k-means clustering, 
+evaluated over k ∈ {2, 3, 4} with the optimal k selected by mean silhouette score. For the PD 
+longitudinal subcohort, three clusters were identified: fast progressors (mean slope +3.52 UPDRS points 
+40 
+
+--- PAGE 50 ---
+ 
+per year, n=19), moderate progressors (+1.40 points per year, n=55), and a group with negative slopes 
+(-0.93 points per year, n=28). A persistently negative UPDRS slope across months to years is inconsistent 
+with Parkinson's known neurodegenerative trajectory and most plausibly reflects confounds including 
+medication optimization, regression to the mean across clinical raters, or changes in assessment 
+conditions rather than genuine disease reversal. For ataxia, two clusters were identified: stable (cluster 0, 
+mean slope +0.30 BARS points per year, n=94) and fast progressors (cluster 1, mean slope +1.75 points 
+per year, n=20). No exclusions were applied for the ataxia clustering. These labels contextualize the 
+progression direction analysis that follows, but are not used as model evaluation targets in this analysis. 
+ 
+5.5 Statistical Analysis Framework 
+Three pair-based tests and one slope-based effect-size analysis were applied to assess longitudinal 
+sensitivity. The pair-based tests use distal pairs only: for each patient, a single pair comprising their first 
+and last eligible session. Clinical scales such as UPDRS and BARS carry test-retest noise on the order of 
+two to three points (Goetz et al., 2008), and short inter-session intervals tend to be dominated by this 
+noise rather than by true progression signal. Distal pairs maximize temporal separation and align with 
+standard practice in longitudinal biomarker validation (Vattis et al., 2024). Each patient with at least two 
+predicted sessions contributes exactly one pair. Test 1 (progression direction): a one-sample t-test on the 
+distal-pair predicted score changes (Δpred = prediction at last session minus prediction at first session), 
+with the one-sided alternative that the mean is positive. A positive mean Δpred indicates systematic 
+upward drift in the direction of worsening. Effect size (d) is computed as mean(Δpred) divided by the 
+SD(Δpred). Test 2 (time correlation): spearman rank correlation between Δpred and elapsed days between 
+the first and last sessions. A positive ρ would indicate that larger predicted changes correspond to longer 
+inter-session intervals, consistent with progressive disease. This test was benchmarked against Vattis et al. 
+(2024), who reported ρ = 0.45 (p = 0.009) for BARS total. Test 3 (delta correlation): spearman rank 
+correlation between Δpred and the true clinical score change (Δtrue) over the same distal pair. This is the 
+41 
+
+--- PAGE 51 ---
+ 
+most demanding task as it asks whether the model tracks individual within-patient clinical change rather 
+than merely time elapsed.  
+ 
+A standardized response mean (SRM) was also computed to assess the sensitivity of the models to disease 
+progression. For this, ordinary least-squares (OLS) regression of predicted scores on elapsed days, fitted 
+independently per patient, produces a vector of per-patient progression slopes. SRM is computed as 
+mean(slopes) / SD(slopes) and is a sample-size-independent effect size for longitudinal change in 
+outcomes measures (Husted et al., 1998). SRM was computed for both model predictions (SRM_pred) 
+and the true corresponding clinical ground truth (SRM_true) enabling direct comparison of model 
+responsiveness against the responsiveness of the underlying clinical scale.  
+ 
+Throughout the statistical analysis, p-values are reported uncorrected for multiple comparisons, consistent 
+with the post-hoc exploratory nature of these analyses and with the precedent set in Vattis et al. (2024). 
+Additionally, across the twelve family-target combinations and three pair-based tests, significant results 
+are interpreted as exploratory rather than confirmatory. 
+ 
+5.6 Results: Progression Direction 
+Table 12 reports direction test results across all target-family combinations. Deep Learning showed the 
+most consistent signal, reaching significance on all four targets, with Cohen's d ranging from 0.249 to 
+0.418. The strongest effect was for UPDRS Total (t=3.985, p<0.001, d =0.418). Transfer Learning 
+reached significance on both PD targets (UPDRS Total: t=2.260, p=0.013, d =0.234; UPDRS Speech: 
+t=3.452, p<0.001, d =0.358) but did not show a direction signal on either ataxia target (BARS Total 
+p=0.236; BARS Speech p=0.516). Classical ML showed no significant progression direction on any 
+target. 
+  
+42 
+
+--- PAGE 52 ---
+ 
+Target 
+Family 
+N Pairs 
+t 
+p 
+(one-sided) 
+d (effect 
+size) 
+Sig 
+UPDRS Total 
+Classical ML 
+93 
+-0.204 
+0.581 
+-0.021 
+ns 
+UPDRS Total 
+ResNet-18 
+91 
+3.985 
+0.000 
+0.418 
+*** 
+UPDRS Total 
+Transfer 
+Learning 
+93 
+2.260 
+0.013 
+0.234 
+* 
+UPDRS 
+Speech 
+Classical ML 
+93 
+-0.697 
+0.756 
+-0.072 
+ns 
+UPDRS 
+Speech 
+ResNet-18 
+91 
+2.683 
+0.004 
+0.281 
+** 
+UPDRS 
+Speech 
+Transfer 
+Learning 
+93 
+3.452 
+0.000 
+0.358 
+*** 
+BARS Total 
+Classical ML 
+97 
+1.352 
+0.090 
+0.137 
+ns 
+BARS Total 
+ResNet-18 
+97 
+2.454 
+0.008 
+0.249 
+** 
+BARS Total 
+Transfer 
+Learning 
+97 
+0.722 
+0.236 
+0.073 
+ns 
+BARS Speech 
+Classical ML 
+97 
+1.355 
+0.089 
+0.138 
+ns 
+BARS Speech 
+ResNet-18 
+97 
+2.657 
+0.005 
+0.270 
+** 
+BARS Speech 
+Transfer 
+Learning 
+97 
+-0.039 
+0.515 
+-0.004 
+ns 
+Table 12. Progression direction test results (one-sample t-test, H1: mean Δpred > 0).  
+Note: p-values are not corrected for multiple comparisons. Bold: significant at α = 0.05. 
+ 
+5.7 Results: Time and Delta Correlation 
+While direction tests probe whether predicted scores trend upward across distal session pairs, Tests 2 and 
+3 ask the more demanding question of whether the magnitude of predicted change carries clinically 
+interpretable information. Test 2 results were non-significant for eleven of twelve family-target 
+combinations (Spearman ρ between −0.013 and +0.144, all p > 0.16), with one exception. The Deep 
+Learning ResNet-18 model (Regularized Adaptation arm) on BARS Total showed a significant positive 
+correlation between predicted change and elapsed time (ρ=0.274, p=0.0067), consistent with progressive 
+cerebellar ataxia where longer follow-up intervals accumulate larger predicted score increases. The same 
+model was non-significant for BARS Speech (ρ=0.105, p=0.31) and for both PD targets (UPDRS Total 
+43 
+
+--- PAGE 53 ---
+ 
+ρ=0.046; UPDRS Speech ρ=0.005), suggesting the time-correlation signal is target-specific rather than 
+uniformly distributed across the model's outputs. 
+ 
+Test 3, the most demanding test as it requires that predicted change track individual clinical change rather 
+than merely elapsed time, was also non-significant for eleven of twelve combinations. The single 
+significant result was Transfer Learning WavLM on BARS Speech (ρ=0.254, p=0.012). Patients whose 
+BARS speech subscore worsened more over their follow-up window also received larger increases in 
+WavLM-derived predictions over the same window. Other ataxia results approached but did not reach 
+significance (Classical BARS Total ρ=0.168, p=0.10; TL BARS Total ρ=0.128, p=0.21) 
+Figure 13. Change in predicted BARS total severity (Δpred) versus elapsed days between first and last 
+sessions for longitudinal ataxia patients, by model family. 
+Each point represents one distal pair (one patient). The Deep Learning ResNet model shows a significant positive 
+Spearman correlation (ρ=0.274, p=0.0067), indicating that predicted score increases scale with elapsed observation 
+time in this cohort. Classical ML and Transfer Learning correlations are non-significant. 
+ 
+5.8 Results: Standardized Response Mean 
+Beyond pair-based tests, the standardized response mean of per-patient progression slopes provides a 
+complementary lens on longitudinal sensitivity. Table 13 summarizes SRM_pred values alongside 
+SRM_true computed from the corresponding clinical scores. 
+ 
+44 
+
+--- PAGE 54 ---
+ 
+Target 
+Family 
+n 
+SRM_pred 
+SRM_true 
+UPDRS Total 
+Classical ML 
+93 
+0.045 
+0.196 
+UPDRS Total 
+ResNet-18 
+91 
+0.301 
+0.152 
+UPDRS Total 
+Transfer Learning 
+93 
+0.202 
+0.196 
+UPDRS Speech 
+Classical ML 
+93 
+-0.110 
+-0.009 
+UPDRS Speech 
+ResNet-18 
+91 
+0.246 
+0.229 
+UPDRS Speech 
+Transfer Learning 
+93 
+0.235 
+-0.009 
+BARS Total 
+Classical ML 
+97 
+0.069 
+0.394 
+BARS Total 
+ResNet-18 
+97 
+0.102 
+0.397 
+BARS Total 
+Transfer Learning 
+97 
+0.105 
+0.394 
+BARS Speech 
+Classical ML 
+97 
+0.064 
+0.251 
+BARS Speech 
+ResNet-18 
+97 
+0.227 
+0.259 
+BARS Speech 
+Transfer Learning 
+97 
+0.023 
+0.251 
+Table 13. Standardized response mean (SRM) for model predictions. 
+SRM_pred) and clinical ground truth (SRM_true) across all family-target combinations. SRM = mean(slopes) / 
+SD(slopes) computed over per-patient OLS slope estimates. 
+ 
+The strongest model-side responsiveness is observed for the Deep Learning ResNet on UPDRS Total 
+(SRM_pred = 0.301), which exceeds the corresponding clinical ground truth (SRM_true = 0.152) by 
+roughly a factor of two. The Transfer Learning models for UPDRS Speech show a similar pattern in more 
+pronounced form: SRM_pred value of 0.235 (TL) compared to a near-zero SRM_true of −0.009 for the 
+underlying single-item clinical subscore. In these PD targets, the speech-based models extract a more 
+consistent population-level progression signal than the clinical scales themselves do over the observation 
+45 
+
+--- PAGE 55 ---
+ 
+windows available in this cohort. The pattern reverses for ataxia: SRM_true reaches 0.39 for BARS Total 
+and 0.25 for BARS Speech, while SRM_pred values across all three modeling families remain at or below 
+0.23, with most well below SRM_true. Classical ML SRM_pred values cluster near zero across both 
+diseases, consistent with the absence of any direction signal for this family in Test 1. 
+ 
+5.9 Discussion  
+The clearest finding from this analysis is the present but bounded progression signal in the Deep Learning 
+models. Significant upward drift in predicted severity across distal session pairs was detected for all four 
+targets, with effect size (d) ranging from 0.249 to 0.418, and Transfer Learning showed comparable 
+direction signal on both PD targets. The models were trained purely on cross-sectional severity. The fact 
+that they nonetheless track the population-level direction of disease progression, in the absence of any 
+longitudinal supervision signal, is suggestive that they have internalized something about disease burden 
+beyond a single-visit snapshot. 
+ 
+Tests 2 and 3 yielded two isolated significant results, both in the ataxia cohort. The Deep Learning ResNet 
+on BARS Total showed a positive Test 2 correlation (ρ=0.274, p=0.0067), suggesting that predicted score 
+increases scale with elapsed observation time for ataxia total severity. The Transfer Learning WavLM on 
+BARS Speech showed a positive Test 3 correlation (ρ=0.254, p=0.012), suggesting that the model's 
+predicted changes correlate with the within-patient clinical changes for ataxia speech severity. Both 
+results are exploratory rather than confirmatory: across thirty-six pair-based comparisons, two reaching 
+α=0.05 is broadly consistent with chance expectation under uncorrected testing. They identify candidate 
+signals worth confirming in independent data, particularly given that both fall on the ataxia side where 
+cross-sectional R² is also higher. 
+ 
+The SRM analysis sharpens the interpretation in two directions. For PD, the speech-based models recover 
+a more consistent population-level progression signal than the underlying clinical scales do over the 
+46 
+
+--- PAGE 56 ---
+ 
+available follow-up window. SRM_pred for DL UPDRS Total is roughly twice SRM_true (0.301 vs. 
+0.152), and the DL and TL UPDRS Speech models register clear positive responsiveness against a 
+near-zero clinical SRM_true (−0.009). For ataxia, the relationship reverses: BARS Total and BARS 
+Speech show SRM_true values of 0.39 and 0.25 respectively, exceeding the corresponding SRM_pred 
+across all three model families. The two patterns together describe models that, on PD, partially 
+compensate for the modest within-patient signal carried by the UPDRS over short follow-up, but on 
+ataxia, do not match the responsiveness of the BARS itself despite higher cross-sectional R² for that 
+target. 
+ 
+Computationally, recovering individual-level longitudinal sensitivity from a cross-sectional model trained 
+on single-session window inputs is a structurally limited goal. The 1-second spectrogram windows that 
+define each training sample have no access to a patient's prior acoustic state. A model that genuinely 
+tracks individual change rates may require either recurrent architecture over session sequences or explicit 
+training supervision on paired sessions. The direction signal, particularly evident for PD targets where 
+SRM_pred exceeds SRM_true, suggests that the learned representations capture slow acoustic drift 
+aligned with neurodegeneration. For ataxia, where the clinical scale itself shows stronger longitudinal 
+responsiveness, the model-side drift is present but does not match what direct clinical assessment 
+provides. In both cases, the granularity is too coarse to resolve fine differences between individual patient 
+progression rates. 
+ 
+47 
+
+--- PAGE 57 ---
+ 
+CHAPTER 6: MEDICATION STATE SENSITIVITY ANALYSIS 
+Claude Sonnet 4.6 was used to improve the flow of writing and assist with figure design planning. 
+ 
+6.1 Overview 
+Levodopa medication is the most effective symptomatic treatment for Parkinson's disease and a major 
+source of within-patient acoustic variability. The same patient may produce substantially different speech 
+depending on whether they are recorded near the peak of a levodopa dose (ON state) or after the 
+medication has worn off (OFF state). This variability is a potential confound for severity models trained 
+on cross-sectional data and an opportunity: a model that genuinely captures motor-speech state should 
+produce higher predicted severity scores in OFF sessions than in ON sessions for the same patient. This 
+chapter evaluates whether the best-performing PD severity models from each family show this sensitivity, 
+using the same no-retraining post-hoc design as Chapter 5. 
+ 
+6.2 Medication Cohort Construction 
+Medication ground truth was assembled by integrating three data sources: the Neurobooth clinical table 
+with session-level information (session identifiers, UPDRS scores), a REDCap clinical form providing 
+boolean fields for four levodopa-class medications among other listed medications (Sinemet, Sinemet CR, 
+Rytary, Stalevo), and a REDCap end-of-visit form recording minutes since last levodopa dose at the time 
+of each Neurobooth session. Sources were joined on a composite key of patient ID and REDCap event 
+name. 
+ 
+Levodopa treatment status was assigned conservatively: a patient was classified as levodopa-positive if 
+any of the four medication booleans was recorded as true, and as levodopa-negative only if all four were 
+present and equal to zero. Sessions with incomplete medication form data were assigned a null status and 
+excluded from all analyses. This conservative handling is important because missing values in clinical 
+48 
+
+--- PAGE 58 ---
+ 
+forms are not missing at random, as incomplete documentation is more common in sessions where 
+medication status is complicated or recently changed. 
+ 
+The ON/OFF state was defined using a 180-minute time-proxy threshold applied to levodopa-positive 
+patients. Sessions recorded within 180 minutes of the most recent levodopa dose were labeled ON; 
+sessions recorded beyond 180 minutes were labeled OFF. The 180-minute boundary reflects the 
+pharmacokinetic profile of immediate-release levodopa formulations, which typically reach peak plasma 
+concentration within 30-60 minutes and have a clinical half-life of approximately 90-120 minutes. Eleven 
+sessions were flagged by clinical research coordinators as having erroneous timing logs (dose time 
+recorded at clinical rating scale administration rather than NeuroBooth session start) and were excluded. 
+The final analysis pools are: Pool A (ON vs. OFF, levodopa-positive patients with valid timing data) and 
+Pool B (levodopa-positive vs. non-prescribed patients, regardless of timing). 
+Levodopa Medicated PD  (N = 457 sessions, 188 patients) 
+ 
+Levodopa Medicated  
+(N = 165 patients) 
+Not on Levodopa  
+(N= 44 patients) 
+Age at session, years  [M ± SD] 
+68.9 ± 8.2 
+68.2 ± 10.4 
+ 
+Sex (F/M), Patient-Level 
+57/108 
+8/36 
+Clinical score, [M ± SD] 
+UPDRS III Total:  20.6 ± 11.3 
+UPDRS III Total: 25.1 ± 13.0 
+Severity (Patient-Level, Most 
+Recent Session): Mild / 
+Moderate / Severe 
+114/33/0 
+26/10/0 
+Table 14. Levodopa medication cohort demographics, stratified by treatment status.  
+Clinical scores and severity bins reflect the most recent eligible session per patient. Treatment status is assigned per 
+session. Patients with sessions in both states appear in both columns, so column counts sum to more than the 188 
+unique patients in the cohort. Clinical scores and severity bins reflect the most recent eligible session per patient 
+within each group. 
+ 
+ 
+ON/OFF PD Summary Table (N = 335 sessions, 147 patients) 
+ 
+ON 
+(N= 239 sessions) 
+OFF 
+(N = 96 sessions) 
+49 
+
+--- PAGE 59 ---
+ 
+Age at session, years  [M ± SD] 
+68.7 ± 8.0 
+69.2 ± 8.4 
+ 
+Sex (F/M), Patient-Level 
+46/73 
+15/49 
+Clinical score, [M ± SD] 
+UPDRS III Total:  19.5 ± 11.3 
+UPDRS III Total: 22.7 ± 10.7 
+Severity (Patient-Level, Most 
+Recent Session): Mild / Moderate / 
+Severe 
+83/22/0 
+48/12/0 
+Table 15. ON vs. OFF state cohort demographics, stratified by time-proxy medication state at the session 
+level.  
+ON: within 180 minutes of the last levodopa dose. OFF: beyond 180 minutes. Medication state is assigned per 
+session: longitudinal patients with both ON and OFF sessions appear in both columns, so column counts sum to 
+more than the 147 unique patients in the cohort. Clinical scores and severity bins reflect the most recent eligible 
+session per patient within each group. 
+ 
+6.3 Statistical Analysis Framework 
+Three statistical analyses were applied. The primary analysis is a one-sided Mann-Whitney U test 
+comparing model-predicted severity between ON and OFF sessions, stratified by clinical severity bin 
+(Mild and Moderate separately). Stratification is critical because moderate patients are likely to have 
+higher UPDRS values, which would create a spurious apparent difference driven by disease burden rather 
+than pharmacological state. The hypothesis is directional: OFF sessions should receive higher predicted 
+severity (H1: median predicted severity in OFF > ON within each bin). Effect size is reported as 
+rank-biserial r. 
+ 
+A paired Wilcoxon signed-rank test was additionally applied as a secondary analysis, matching each 
+patient's closest-to-median ON session with their closest-to-median OFF session, where both were 
+available in the test set. This eliminates between-patient severity variability entirely. The session selection 
+rule (closest to the patient's own median) was chosen to avoid cherry-picking the most extreme session 
+per patient, which would inflate the apparent effect. Only patients with at least one ON and one OFF 
+session in the test set were included; the minimum threshold was 10 paired patients. 
+ 
+50 
+
+--- PAGE 60 ---
+ 
+A two-sided Mann-Whitney U test on levodopa treatment status (prescribed vs. not prescribed) within 
+severity bins was pre-specified as a null hypothesis test. The expectation is that these groups do not differ 
+in model-predicted severity after conditioning on severity bin, because any group-level difference should 
+be attributable to disease severity differences rather than direct medication encoding by the model. 
+6.4 Results: ON vs OFF Sensitivity 
+Table 16 reports the ON/OFF Mann-Whitney U results. WavLM Transfer on UPDRS total, Mild severity 
+is the only clearly significant finding: p=0.003, rank-biserial r=-0.235 (N_ON=152, N_OFF=63). The 
+negative r indicates that OFF sessions received higher predicted UPDRS scores than ON sessions, 
+consistent with the pharmacological expectation that off-state motor symptoms are worse than on-state. 
+The effect size is small-to-medium and directionally consistent with the pharmacological expectation. 
+Deep Learning on UPDRS speech, Mild severity produced a borderline result (p=0.050, r=0.144), which 
+should be interpreted cautiously given that it sits exactly at the significance threshold. No Classical ML 
+model reached significance on any target or bin. 
+ 
+Moderate severity bin results are largely uninterpretable. Sample sizes for OFF sessions are small across 
+all families (N_OFF=14-30 for Moderate), and several models show reversed or extreme rank-biserial r 
+values. These results should not be given interpretive weight. 
+ 
+Target 
+Family 
+Severity 
+N ON 
+N OFF 
+p 
+(one-sided) 
+r 
+Sig 
+UPDRS Total 
+Classical ML Mild 
+304 
+126 
+0.188 
+0.054 
+ns 
+UPDRS Total 
+Classical ML Moderate 
+46 
+30 
+0.311 
+0.068 
+ns 
+UPDRS Total 
+ResNet-18 
+Mild 
+148 
+62 
+0.193 
+0.076 
+ns 
+UPDRS Total 
+ResNet-18 
+Moderate 
+23 
+14 
+0.092 
+0.267 
+ns 
+UPDRS Total 
+Transfer 
+Learning 
+Mild 
+152 
+63 
+0.003 
+-0.235 
+** 
+UPDRS Total 
+Transfer 
+Learning 
+Moderate 
+23 
+15 
+0.316 
+0.096 
+ns 
+51 
+
+--- PAGE 61 ---
+ 
+UPDRS 
+Speech 
+Classical ML Mild 
+304 
+126 
+0.188 
+0.054 
+ns 
+UPDRS 
+Speech 
+Classical ML Moderate 
+46 
+30 
+0.311 
+0.068 
+ns 
+UPDRS 
+Speech 
+ResNet-18 
+Mild 
+148 
+62 
+0.050 
+0.144 
+(†) 
+UPDRS 
+Speech 
+ResNet-18 
+Moderate 
+23 
+14 
+0.740 
+−0.124 
+ns 
+UPDRS 
+Speech 
+Transfer 
+Learning 
+Mild 
+152 
+63 
+0.197 
+0.074 
+ns 
+UPDRS 
+Speech 
+Transfer 
+Learning 
+Moderate 
+23 
+15 
+0.990 
+−0.449 
+ns 
+Table 16. Medication ON vs. OFF sensitivity results (Mann-Whitney U, one-sided, H1: median OFF > median 
+ON), stratified by PD severity bin.  
+Bold: significant at α = 0.05. (†) borderline (p = 0.050). 
+ 
+To confirm that the WavLM ON/OFF finding was not an artifact of session-level QC dropout, the analysis 
+was repeated on a matched sample comprising the identical set of QC-passing sessions used to compute 
+the model predictions (N_ON=152, N_OFF=63). On this matched subset, the clinical ground truth itself 
+showed a significant ON/OFF difference (Mann-Whitney U, one-sided H1: OFF > ON, p=0.0103, 
+rank-biserial r=-0.201), confirming that the QC-passing sessions are a pharmacologically valid subset 
+where the medication effect is real in the clinical data. The WavLM prediction showed a stronger and 
+more significant effect on the same sessions (p=0.0034, r=-0.235), with the model amplifying rather than 
+fabricating the medication signal. This rules out QC dropout bias as an explanation for the original finding 
+and supports interpreting the WavLM ON/OFF result as genuine pharmacological sensitivity rather than 
+selection artifact. 
+ 
+52 
+
+--- PAGE 62 ---
+ 
+ 
+Figure 14. Predicted UPDRS total severity scores stratified by medication state (ON vs. OFF) for the WavLM 
+Transfer Learning arm in the Mild PD subgroup. 
+Left panel: clinical UPDRS III total scores on the matched session set show a significant ON/OFF difference 
+(p=0.0103, rank-biserial r=-0.201; N_ON=152, N_OFF=63). Right panel: WavLM-predicted UPDRS III total on the 
+same sessions shows a significant and stronger difference (p=0.0034, r=-0.235). Negative rank-biserial r values 
+reflect higher OFF than ON scores, consistent with the pharmacological expectation. Each point represents one 
+session-level prediction. 
+ 
+ 
+53 
+
+--- PAGE 63 ---
+ 
+ 
+Figure 15. Paired Wilcoxon ON vs. OFF analysis for UPDRS III Total predictions, WavLM 
+Transfer Learning arm, with the matched clinical ground truth alongside. 
+Both are non-significant and directionally consistent. With N=30 patient pairs, the analysis is 
+underpowered (approximately 30% power for a true effect of r=0.235 at α=0.05). 
+ 
+The paired Wilcoxon test was non-significant across all targets and families (N=29-30 paired patients per 
+model, all p > 0.14). With this sample size, the test has approximately 30% power to detect an effect of 
+r=0.235 at α=0.05, which is substantially underpowered. The directional trend for WavLM on UPDRS 
+total (p=0.140) is consistent with the Mann-Whitney result but cannot be interpreted as confirmatory. A 
+minimum of roughly 80 paired patients would be needed for 80% power at this effect size. 
+ 
+6.5 Results: Levodopa Treatment Status 
+Most levodopa status comparisons were non-significant, as expected from the pre-specified null 
+hypothesis. Two isolated significant results emerged: Deep Learning ResNet on UPDRS Total in the 
+54 
+
+--- PAGE 64 ---
+ 
+Moderate severity bin (p=0.0169, rank-biserial r=-0.453), and Transfer Learning wav2vec2 on UPDRS 
+Speech in the Moderate severity bin (p=0.0113, r=-0.479). In both cases, levodopa-positive patients 
+received higher predicted severity scores than levodopa-negative patients (DL UPDRS Total: median 
+Levo+ = 19.1 vs. Levo- = 14.3; TL UPDRS Speech: median Levo+ = 0.8 vs. Levo− = 0.5). For the 
+Transfer Learning UPDRS Speech finding, the matched-sample clinical ground truth comparison was also 
+significant on the identical session set (p=0.0197, r=-0.417), with median clinical UPDRS Speech of 1.0 
+in the levodopa-positive group versus 0.5 in the levodopa-negative group. The model and clinical signals 
+therefore agree in both direction and significance, with the model effect size (r=-0.479) modestly 
+exceeding the clinical effect size (r=-0.417). 
+ 
+ 
+Figure 16. Predicted UPDRS speech severity scores stratified by levodopa treatment status (Levodopa 
+Medicated vs. Not Levodopa Medicated), wav2vec2 Transfer Learning arm.  
+Left panel: clinical UPDRS speech subscore shows a significant difference (p=0.0197, rank-biserial r=-0.417; 
+n_Levo+ = 47, n_Levo− = 12). Right panel: wav2vec2-predicted UPDRS speech on the same sessions shows a 
+significant difference of comparable magnitude (p=0.0113, r=-0.479). Both panels are consistent in direction and 
+significance, supporting interpretation as a clinically grounded effect rather than a model-only artifact. 
+55 
+
+--- PAGE 65 ---
+ 
+ 
+ 
+Figure 17. Predicted UPDRS total severity scores stratified by levodopa treatment status (Levodopa 
+medicated vs. Not Levodopa medicated), Deep Learning arm (Regularized Adaptation).  
+Left panel: clinical UPDRS III total is non-significant (p=0.2943, r=0.199; n_Levo+ = 46, n_Levo− = 12). Right 
+panel: ResNet-18 predicted UPDRS III total shows a significant difference (p=0.0169, r=-0.453). This finding 
+should be given interpretive caution considering the difference between model and clinical signal on the same 
+sessions and the small levodopa-negative sample (n=12). 
+ 
+ 
+6.6 Discussion 
+Among Mild PD patients, WavLM Transfer assigns higher predicted severity to OFF-state sessions than 
+to ON-state sessions (p=0.003, r=-0.235), without having been trained on any medication-related 
+supervision signal. This is a post-hoc sensitivity finding; the model learned only to predict UPDRS 
+scores, yet its outputs are sensitive to pharmacological state. The finding is best interpreted as the severity 
+model responding to the within-patient acoustic shift that levodopa produces, rather than as the model 
+56 
+
+--- PAGE 66 ---
+ 
+encoding medication status directly. WavLM's 768-dimensional representations were trained to predict 
+UPDRS severity; OFF-state and ON-state recordings from the same patient sit at different points on the 
+acoustic severity manifold the model already represents because levodopa acutely reduces the rigidity and 
+bradykinesia that constrain vocal output in PD. The ON/OFF separation in predictions is therefore likely a 
+consequence of the model tracking severity faithfully enough that it captures within-patient 
+pharmacodynamic fluctuation, not necessarily evidence that the model has learned a separate 
+representation of medication state. 
+ 
+The absence of significant medication sensitivity in Classical ML and Deep Learning models on UPDRS 
+total is worth examining alongside their cross-sectional performance. Classical ML has the lowest 
+UPDRS total R² (0.238) and no medication signal; WavLM has a lower cross-sectional R² (0.102) but 
+detects the ON/OFF effect. This inversion suggests the relevant acoustic dimensions for tracking 
+within-patient pharmacological state are not the same as those most predictive of between-patient severity 
+differences. Handcrafted features optimized for cross-sectional severity ranking may not encode the 
+prosodic and timing changes that medication produces within a patient. The full-sequence transformer 
+representation, which attends across 9 seconds of speech and integrates prosodic rhythm over multiple 
+syllable cycles, may capture these within-patient dynamics more naturally. 
+ 
+Two limitations constrain the scope of these findings. The ON/OFF time proxy is a pharmacokinetic 
+approximation, not a pharmacodynamic measurement. Whether a patient is functionally ON or OFF at the 
+moment of recording depends on dose, formulation, absorption, and individual pharmacokinetics, none of 
+which are captured by a single timing threshold. The 180-minute boundary will misclassify some sessions 
+in both directions, adding noise that biases against detecting a real effect. The results reported here are, 
+therefore, conservative estimates of the true medication sensitivity. Furthermore, given that 
+levodopa-positive patients show higher predicted (and in one case clinical) scores, there might exist a 
+severity-medication confound. Levodopa prescription tracks disease advancement within the Moderate 
+57 
+
+--- PAGE 67 ---
+ 
+bin, and the difference could reflect underlying severity rather than medication encoding by the model. 
+Both results come from a Moderate bin with only twelve levodopa-negative patients, which limits the 
+strength of any claim drawn from them.  
+ 
+This analysis has had a concrete downstream impact on Neurobooth study design. Patient-reported 
+ON/OFF state has been added to the session protocol so that future analyses can compare model 
+predictions against a self-reported pharmacodynamic indicator alongside the time-since-dose proxy used 
+here. Future studies could go further by incorporating a structured washout period prior to a subset of 
+recordings, allowing direct contrast between confirmed-OFF and peak-dose-ON acoustic states within the 
+same patient. Such a design would resolve much of the misclassification noise inherent in the time-proxy 
+approach, enabling a more definitive test of whether speech-based severity models are sensitive to true 
+pharmacodynamic state rather than to time-elapsed-since-dose alone. 
+ 
+ 
+58 
+
+--- PAGE 68 ---
+ 
+CHAPTER 7: DISCUSSION AND CONCLUSION 
+Claude Sonnet 4.6 was used to improve the flow of writing and assist with figure design planning. 
+ 
+7.1 Overview 
+The strongest and most consistent finding is that cerebellar ataxia severity can be quantified from a short 
+DDK speech sample. BARS total scores are predicted from speech alone with R² reaching 0.621 
+(Regularized Adaptation, deep learning) and 0.620 (WavLM Transfer, transfer learning) in cross-validated 
+evaluation. These figures are competitive with the Vattis et al. (2024) published benchmark of R²=0.61 on 
+a separate cohort with different recording hardware, achieved here on a more heterogeneous ataxia 
+population spanning multiple genetic subtypes. For BARS speech specifically, WavLM reaches R²=0.601, 
+the best BARS speech result across all five arms, and one that exceeds the classical ML ceiling by a 
+meaningful margin. The BARS speech sub-score is a 0-4 scale rated by a specialist neurologist from 
+direct clinical observation. These results indicate that a brief recording, processed through a pretrained 
+speech transformer, could possibly serve as a low-burden proxy for a clinical assessment that currently 
+requires a specialized clinic visit, conditional on validation against home-recording conditions and 
+additional cohorts. 
+ 
+The two cohorts can also be separated from each other in acoustic feature space with an AUC of 0.863 
+(classical XGBoost) and 0.860 (WavLM Transfer). This is a comparative separability result, not a 
+differential-diagnosis claim. The AUC quantifies how distinguishable hypokinetic and ataxic dysarthria 
+are as acoustic profiles rather than the performance of a screening tool. Hypokinetic dysarthria in PD is 
+dominated by reduced loudness, restricted pitch range, and monotone prosody; ataxic dysarthria involves 
+temporal irregularity and rhythm disruption. The fact that DDK tasks separate these profiles cleanly 
+supports the comparative biomarker design used here and motivates further work characterizing 
+disease-specific acoustic signatures across neurodegenerative conditions. 
+59 
+
+--- PAGE 69 ---
+ 
+PD severity regression tells a more modest story. UPDRS total R² peaks at 0.238 across all approaches; 
+UPDRS speech R² at 0.227. These are above chance but well below the ataxia results, and the ceiling 
+appears consistent across fundamentally different model architectures. The finding is clinically 
+informative and frames where speech-based UPDRS monitoring could realistically contribute (tracking 
+speech-specific impairment, potentially detecting pharmacological effects) versus where it cannot 
+substitute for a full motor examination. 
+ 
+7.2 Comparing Parkinson’s Disease and Cerebellar Ataxia  
+The within-platform comparative design is the structural contribution of this thesis that enables findings 
+that isolated disease-specific studies cannot. By training the same models on the same tasks under the 
+same conditions for both conditions, it becomes possible to directly ask which acoustic dimensions are 
+disease-specific and which are shared. 
+ 
+The cross-disease biomarker analysis answers this clearly. Of the robust features identified across all 
+modeling targets, 62 were shared across both PD and ataxia, 66 were PD-specific, and 85 were 
+ataxia-specific. The shared pool is substantial and semantically coherent: speech rate across all four DDK 
+tasks, spectral flatness, and jitter emerge as universal markers. These features capture the overall speed, 
+regularity, and voice quality of syllable production through different neuromotor mechanisms but with 
+measurable acoustic overlap. Speech rate on DDK tasks, which appears as a robust feature in every 
+disease-relevant prediction target in the analysis, is arguably the single most broadly informative acoustic 
+biomarker the pipeline identifies. 
+ 
+The disease-specific features are equally interpretable. PD-specific features cluster around voice quality 
+and steady-state phonation: ZCR, HNR, F0 mean and median, and spectral centroid on the pataka task. 
+These reflect hypokinetic motor control through reduced amplitude, monotone pitch, and breathy vocal 
+quality driven by basal ganglia dysfunction. Ataxia-specific features are dominated by higher-order 
+60 
+
+--- PAGE 70 ---
+ 
+MFCC temporal dynamics (delta and delta-delta coefficients), capturing articulatory acceleration and 
+deceleration patterns characteristic of cerebellar timing impairment. The two disease profiles are 
+sufficiently distinct that models trained jointly on both conditions still find them separable to AUC above 
+0.86. 
+ 
+7.3 Beyond Cross-Sectional Analysis 
+The post-hoc sensitivity analyses in Chapters 5 and 6 push beyond the cross-sectional frame and ask 
+whether the models have learned something more than a mapping from acoustic features to current 
+severity scores. 
+ 
+For progression, the findings are mixed and bounded. Deep Learning models trained purely on 
+cross-sectional severity show statistically significant upward drift in predicted scores across distal session 
+pairs, with an effect size between 0.249 and 0.418 across the four severity targets. Transfer Learning 
+shows comparable direction signal on both PD targets (effect size of 0.234 to 0.358). The models were 
+never trained to track longitudinal change, and the fact that their outputs move in the biologically 
+expected direction across time suggests that they have internalized something about disease trajectory 
+beyond cross-sectional ranking. Two more demanding tests yielded one significant result each, both in the 
+ataxia cohort: Deep Learning ResNet on BARS Total showed predicted change scaling with elapsed time 
+(Spearman ρ=0.274, p=0.007), and Transfer Learning WavLM on BARS Speech showed predicted 
+change tracking individual clinical change (Spearman ρ=0.254, p=0.012). Across the thirty-six pair-based 
+comparisons run in this analysis, two reaching α=0.05 is broadly consistent with chance expectation under 
+uncorrected testing. Both significant findings are interpreted as exploratory and as candidate signals for 
+confirmatory analysis on independent data, particularly given that they concentrate in the cohort where 
+cross-sectional R² is also higher. The standardized response mean analysis adds a complementary 
+observation with the highest observed value being 0.301 for DL UPDRS Total. The overall pattern is one 
+of weak but detectable population-level direction effects, with isolated indications of time- or 
+61 
+
+--- PAGE 71 ---
+ 
+delta-correlated sensitivity in ataxia, and no evidence of strong individual-level progression tracking 
+across the panel. 
+ 
+Among Mild PD patients, WavLM Transfer assigns significantly higher predicted UPDRS scores to 
+OFF-state sessions than to ON-state sessions (p=0.0034, rank-biserial r=-0.235), without any 
+pharmacological supervision during training. The matched-sample sensitivity check shows that the 
+clinical ground truth itself produces a concordant effect on the identical session subset (p=0.0103, 
+r=-0.201), ruling out QC dropout as an alternative explanation. The model learned to predict severity from 
+speech acoustics, and as a consequence of doing so, it responds to the within-patient acoustic changes that 
+levodopa acutely produces. The finding indicates that a speech-derived WavLM severity estimate, 
+collected at home and analyzed remotely, could in principle serve as a lightweight signal for tracking 
+acute medication response in a Mild PD patient, although this would require prospective validation in the 
+home-recording setting before any clinical use. The two levodopa-status findings in the Moderate bin are 
+more difficult to interpret: the Transfer Learning wav2vec2 UPDRS Speech result has concordant clinical 
+ground-truth support (p=0.0197 on the same sessions), while the Deep Learning UPDRS Total result is 
+model-only and does not appear in the matched ground truth. Both results come from a Moderate bin with 
+only twelve levodopa-negative patients, and both likely linked to a severity-medication confound rather 
+than direct medication encoding by the model. They are reported because they survive a pre-specified test, 
+not because the underlying mechanism is established. 
+ 
+7.4 Limitations 
+Several limitations constrain the scope of these findings and should be stated clearly. The PD cohort 
+skews toward mild-to-moderate severity, with no Severe patients based on predefined UPDRS-III 
+thresholds. This compression of the severity range limits the regression signal available for UPDRS 
+modeling and means that the reported AUC and R² values may not generalize to more advanced disease 
+states or to patients recruited in different clinical settings. The ataxia cohort is genetically heterogeneous, 
+62 
+
+--- PAGE 72 ---
+ 
+spanning SCA subtypes, Friedreich ataxia, CANVAS, and others; subtype-specific models might 
+outperform the pooled approach used here, and the tertile-based severity binning derived from the cohort 
+distribution may not correspond to clinically meaningful thresholds in each subtype. 
+ 
+The longitudinal follow-up period is short. Most patients in the dataset have two to three sessions 
+spanning one to two years. The LME slopes estimated from such intervals are noisy, and the k-means 
+cluster progressor may not be stable if the follow-up were extended. The direction test finding is robust 
+across multiple targets, but the progression interpretation requires that the cohort is genuinely progressing 
+rather than fluctuating around a stable mean, which cannot be fully verified at this follow-up duration. 
+ 
+The ON/OFF medication analysis uses a 180-minute time proxy, not a pharmacodynamic measurement. 
+Individual pharmacokinetic profiles vary substantially with dose, formulation, food intake, and disease 
+stage; a patient may be clinically OFF at 120 minutes or ON at 240 minutes depending on their 
+circumstances. This approximation adds noise that biases against detecting the true pharmacological 
+effect, so the observed WavLM result is likely a conservative estimate. However, it also means that 
+confident individual-level ON/OFF classification based on this threshold alone is not warranted. 
+ 
+All models in this thesis are trained and evaluated on one platform, one recording device, and one clinical 
+population from a single tertiary neurology center. Generalization to community-recorded speech, 
+different microphones, or different patient populations is untested. The Neurobooth recording 
+environment is clean and consistent by design, which benefits model training but also means the models 
+may be sensitive to recording conditions that vary in real-world deployment. 
+ 
+7.5 Future Directions 
+The most immediate future direction is testing generalization. Both the Regularized Adaptation DL arm 
+and WavLM achieve strong BARS regression in a controlled clinic setting, but whether they maintain 
+63 
+
+--- PAGE 73 ---
+ 
+performance on home-recorded speech or across recording devices is unknown. A prospective study 
+collecting paired clinic and home recordings from the same patients, with same-day BARS or UPDRS 
+assessments, would directly establish whether the ataxia severity model is deployable outside the 
+Neurobooth environment. 
+ 
+It would also be worth exploring an attention-pooling architecture that uses ResNet-18 with learned 
+per-window attention weights, trained on session-level loss. The current ResNet-18 arms aggregate 
+window predictions by post-hoc median; the model has no mechanism for learning which windows within 
+a session are most diagnostically informative. An attention mechanism trained end-to-end on session-level 
+severity labels could, in principle, upweight the windows that carry the most disease-specific signal and 
+suppress spuriously correlated windows, potentially improving both cross-sectional accuracy and 
+longitudinal sensitivity. 
+ 
+Medication sensitivity analysis was limited to PD and levodopa in this work. The equivalent question for 
+cerebellar ataxia, specifically whether speech is sensitive to 4-aminopyridine (an ataxia-relevant treatment 
+with documented effects on cerebellar timing) or to riluzole, is worth pursuing. The Neurobooth 
+platform's design is well-suited to collect this data prospectively in an ataxia drug trial context, where 
+speech could serve as a low-burden acoustic outcome measure alongside or in place of more demanding 
+clinical assessments. 
+ 
+The cross-disease transfer question is unexplored. The 62 shared acoustic features identified in this thesis 
+suggest that a model trained on ataxia patients might provide informative predictions when applied to PD 
+patients, and vice versa. Testing this formally by training on one disease cohort and evaluating on the 
+other would establish whether the shared neuromotor speech signal is sufficient to support zero-shot 
+cross-disease generalization, or whether disease-specific fine-tuning is necessary. The transfer learning 
+framework is particularly natural for this test: a WavLM model trained on ataxia BARS regression could 
+64 
+
+--- PAGE 74 ---
+ 
+be evaluated on PD UPDRS regression with minimal modification, providing a direct measure of 
+cross-disease representation generality. 
+ 
+Finally, the interpretability analyses in this thesis (LASSO stability selection, SHAP for XGBoost) have 
+identified which acoustic features drive predictions. Connecting these findings to specific 
+neurophysiological mechanisms is the next step that requires collaboration with speech-language 
+pathologists and neurologists who can interpret the acoustic signatures in the context of known dysarthria 
+physiology. The finding that high-order MFCC temporal dynamics are ataxia-specific, while voice quality 
+and prosodic features are PD-specific, has a clear neurophysiological interpretation, but one that should 
+be tested against perceptual and physiological ground truth beyond what automated acoustic analysis 
+alone can provide. 
+ 
+7.6 Conclusion 
+The central question of this thesis was whether a brief, standardized diadochokinetic speech task, 
+collected during a routine clinic visit, can provide reliable information about neurological severity in two 
+distinct neurodegenerative conditions. 
+ 
+For cerebellar ataxia, the evidence is consistent. Ataxia severity as measured by the BARS can be 
+quantified from speech alone with accuracy competitive with published benchmarks using matched deep 
+learning approaches, across a genetically heterogeneous outpatient ataxia population. The acoustic signal 
+for ataxia severity is robust enough to be recovered by multiple independent modeling approaches 
+(handcrafted features, end-to-end spectrogram learning, and frozen transformer embeddings) and is 
+meaningfully predictive of the composite clinical rating rather than just its speech component. BARS 
+administration requires a trained neurologist, a clinical visit, and roughly 30 minutes of structured 
+examination. A speech-based proxy that approximates it from a 9-second recording at competitive 
+65 
+
+--- PAGE 75 ---
+ 
+accuracy could extend ataxia monitoring to settings and frequencies that clinical examination cannot 
+reach. 
+ 
+For Parkinson's disease, speech captures disease presence and discriminates PD from ataxia and from 
+healthy controls with high reliability. Severity prediction from UPDRS Part III is more modest but 
+non-trivial, bounded by the structural fact that UPDRS is a multi-domain scale where speech is only one 
+of several evaluations. The medication sensitivity result, that WavLM-derived severity predictions are 
+significantly higher in OFF-state sessions than ON-state sessions without any pharmacological training 
+signal, suggests that speech encodes acute motor-speech state in a way that could be useful for tracking 
+medication response. 
+ 
+The comparative design reveals that the speech signal is neither purely disease-specific nor purely 
+generic. Speech rate, spectral flatness, and phonatory perturbation are shared markers of neuromotor 
+dysfunction across both conditions. Voice quality features index PD's hypokinetic dysarthria; temporal 
+MFCC dynamics index ataxia's timing disorder. Both are recoverable from the same short DDK tasks 
+using the same pipeline. The same-day assessment design at Neurobooth makes these cross-disease 
+comparisons interpretable in a way that prior siloed studies could not achieve. 
+ 
+The methodological lessons are also important takeaways in this analysis. Regularization strategy 
+dominates preprocessing and architecture choices for regression from correlated speech windows. 
+Pretrained denoising representations from WavLM transfer meaningfully to pathological speech without 
+fine-tuning the backbone. Cross-sectional severity models carry weak but detectable longitudinal signals 
+that are worth characterizing even when individual-level tracking is not yet achievable. 
+ 
+In essence, speech is among the most accessible windows into the nervous system and is non-invasive, 
+continuously available, and sensitive to the motor circuitry that neurodegeneration disrupts earliest. This 
+66 
+
+--- PAGE 76 ---
+ 
+thesis has shown that a nine-second DDK recording, under the right experimental conditions and 
+modeling approach, carries sufficient information to approximate composite clinical severity scores that 
+currently require specialist examination, particularly in cerebellar ataxia. This computational framework 
+establishes same-day assessed longitudinal data, rigorous patient-level cross-validation, and multi-arm 
+comparative evaluation. Additionally, this thesis provides validated methods, a characterized 
+cross-disease acoustic biomarker landscape, and concrete hypotheses about regularization, pretraining 
+objectives, and the limits of cross-sectional training that can guide future work. For patients with 
+cerebellar ataxia living far from a specialist center, or with Parkinson's disease managing the daily 
+uncertainty of medication timing, the prospect of a validated acoustic severity proxy is tractable.  
+ 
+ 
+67 
+
+--- PAGE 77 ---
+ 
+References 
+Coarelli, G., Dubec-Fleury, C., Petit, E., Sayah, S., Fischer, C., Nassisi, M., Gatignol, P., Dorgham, K., 
+Daghsen, L., Daye, P., Cunha, P., Kacher, R., Hilab, R., Hurmic, H., Lamazière, A., Lamy, J.-C., 
+Welter, M.-L., Chupin, M., Mangin, J.-F., … Durr, A. (2024). Longitudinal Changes of Clinical, 
+Imaging, and Fluid Biomarkers in Preataxic and Early Ataxic Spinocerebellar Ataxia Type 2 and 
+7 Carriers. Neurology, 103(5), e209749. https://doi.org/10.1212/WNL.0000000000209749  
+Dorsey, E. R., Sherer, T., Okun, M. S., & Bloem, B. R. (2018). The Emerging Evidence of the Parkinson 
+Pandemic. Journal of Parkinson’s Disease, 8(s1), S3–S8. https://doi.org/10.3233/JPD-181474  
+Fadel, Z., Hennessey, C., Lee, H., Parekh, P., Kuo, S., & Kumar, A. (2025). Acoustic Measures Capture 
+Speech Dysfunction in Spinocerebellar Ataxia. Annals of Clinical and Translational Neurology, 
+n/a-n/a. https://doi.org/10.1002/acn3.70264  
+Goetz, C. G., Tilley, B. C., Shaftman, S. R., Stebbins, G. T., Fahn, S., Martinez-Martin, P., Poewe, W., 
+Sampaio, C., Stern, M. B., Dodel, R., Dubois, B., Holloway, R., Jankovic, J., Kulisevsky, J., 
+Lang, A. E., Lees, A., Leurgans, S., LeWitt, P. A., Nyenhuis, D., … LaPelle, N. (2008). 
+Movement Disorder Society-sponsored revision of the Unified Parkinson’s Disease Rating Scale 
+(MDS-UPDRS): Scale presentation and clinimetric testing results. Movement Disorders, 23(15), 
+2129–2170. https://doi.org/10.1002/mds.22340  
+He, K., Zhang, X., Ren, S., & Sun, J. (2016). Deep Residual Learning for Image Recognition. 2016 IEEE 
+Conference on Computer Vision and Pattern Recognition (CVPR), 770–778. 
+https://doi.org/10.1109/CVPR.2016.90  
+Hilger, A., Cloud, C., & Fahey, T. (2023). Speech Impairment in Cerebellar Ataxia Affects Naturalness 
+More Than Intelligibility. Cerebellum, 22(4), 601–612. 
+https://doi.org/10.1007/s12311-022-01427-y  
+Husted, J. A., Gladman, D. D., Cook, R. J., & Farewell, V. T. (1998). Responsiveness of health status 
+instruments to changes in articular status and perceived health in patients with psoriatic arthritis. 
+The Journal of Rheumatology, 25(11), 2146–2155. 
+68 
+
+--- PAGE 78 ---
+ 
+Joshy, A. A., & Rajan, R. (2022). Automated Dysarthria Severity Classification: A Study on Acoustic 
+Features and Deep Learning Techniques. IEEE Transactions on Neural Systems and 
+Rehabilitation Engineering: A Publication of the IEEE Engineering in Medicine and Biology 
+Society, 30, 1147–1157. https://doi.org/10.1109/TNSRE.2022.3169814  
+Kent, R. D., Kent, J. F., Duffy, J. R., Thomas, J. E., Weismer, G., & Stuntebeck, S. (2000). Ataxic 
+dysarthria. Journal of Speech, Language, and Hearing Research: JSLHR, 43(5), 1275–1289. 
+https://doi.org/10.1044/jslhr.4305.1275  
+Klockgether, T., Mariotti, C., & Paulson, H. L. (2019). Spinocerebellar ataxia. Nature Reviews. Disease 
+Primers, 5(1), 24. https://doi.org/10.1038/s41572-019-0074-3  
+Martínez-Martín, P., Rodríguez-Blázquez, C., Mario Alvarez, null, Arakaki, T., Arillo, V. C., Chaná, P., 
+Fernández, W., Garretto, N., Martínez-Castrillo, J. C., Rodríguez-Violante, M., Serrano-Dueñas, 
+M., Ballesteros, D., Rojo-Abuin, J. M., Chaudhuri, K. R., & Merello, M. (2015). Parkinson’s 
+disease severity levels and MDS-Unified Parkinson’s Disease Rating Scale. Parkinsonism & 
+Related Disorders, 21(1), 50–54. https://doi.org/10.1016/j.parkreldis.2014.10.026  
+Nunes, A. S., Patel, S., Oubre, B., Jas, M., Kulkarni, D. D., Luddy, A. C., Eklund, N. M., Yang, F. X., 
+Manohar, R., Soja, N. N., Burke, K. M., Wong, B., Isaev, D., Espinosa, S., Schmahmann, J. D., 
+Stephen, C. D., Wills, A.-M., Hung, A., Dickerson, B. C., … Gupta, A. S. (2025). Multimodal 
+Digital Phenotyping of Behavior in a Neurology Clinic: Development of the Neurobooth Platform 
+and the First Two Years of Data Collection (p. 2024.12.28.24319527). medRxiv. 
+https://doi.org/10.1101/2024.12.28.24319527  
+Perlmutter, J. S. (2009). Assessment of Parkinson Disease Manifestations. Current Protocols in 
+Neuroscience, 49(1), 10.1.1-10.1.14. https://doi.org/10.1002/0471142301.ns1001s49  
+Poewe, W., Seppi, K., Tanner, C. M., Halliday, G. M., Brundin, P., Volkmann, J., Schrag, A.-E., & Lang, 
+A. E. (2017). Parkinson disease. Nature Reviews Disease Primers, 3(1), 17013. 
+https://doi.org/10.1038/nrdp.2017.13  
+69 
+
+--- PAGE 79 ---
+ 
+Rahmatallah, Y., Kemp, A. S., Iyer, A., Pillai, L., Larson-Prior, L. J., Virmani, T., & Prior, F. (2025). 
+Pre-trained convolutional neural networks identify Parkinson’s disease from spectrogram images 
+of voice samples. Scientific Reports, 15(1), 7337. https://doi.org/10.1038/s41598-025-92105-6  
+Robin, J., Xu, M., Kaufman, L. D., & Simpson, W. (2021). Using Digital Speech Assessments to Detect 
+Early Signs of Cognitive Impairment. Frontiers in Digital Health, 3, 749758. 
+https://doi.org/10.3389/fdgth.2021.749758  
+Ruano, L., Melo, C., Silva, M., & Coutinho, P. (2014). The Global Epidemiology of Hereditary Ataxia 
+and Spastic Paraplegia: A Systematic Review of Prevalence Studies. Neuroepidemiology, 42, 
+174–183. https://doi.org/10.1159/000358801  
+Rusz, J., Bonnet, C., Klempíř, J., Tykalová, T., Baborová, E., Novotný, M., Rulseh, A., & Růžička, E. 
+(2015). Speech disorders reflect differing pathophysiology in Parkinson’s disease, progressive 
+supranuclear palsy and multiple system atrophy. Journal of Neurology, 262(4), 992–1001. 
+https://doi.org/10.1007/s00415-015-7671-1  
+Rusz, J., Čmejla, R., Růžičková, H., Klempíř, J., Majerová, V., Picmausová, J., Roth, J., & Růžička, E. 
+(2011). Acoustic assessment of voice and speech disorders in Parkinson’s disease through quick 
+vocal test. Movement Disorders, 26(10), 1951–1952. https://doi.org/10.1002/mds.23680  
+Rusz, J., Krack, P., & Tripoliti, E. (2024). From prodromal stages to clinical trials: The promise of digital 
+speech biomarkers in Parkinson’s disease. Neuroscience & Biobehavioral Reviews, 167, 105922. 
+https://doi.org/10.1016/j.neubiorev.2024.105922  
+Sapir, S. (2014). Multiple Factors Are Involved in the Dysarthria Associated With Parkinson’s Disease: A 
+Review With Implications for Clinical Practice and Research. Journal of Speech, Language, and 
+Hearing Research, 57(4), 1330–1343. https://doi.org/10.1044/2014_JSLHR-S-13-0039  
+Schmahmann, J. D., Gardner, R., MacMore, J., & Vangel, M. G. (2009). Development of a brief ataxia 
+rating scale (BARS) based on a modified form of the ICARS. Movement Disorders: Official 
+Journal of the Movement Disorder Society, 24(12), 1820–1828. 
+https://doi.org/10.1002/mds.22681  
+70 
+
+--- PAGE 80 ---
+ 
+Skodda, S., Visser, W., & Schlegel, U. (2011). Vowel Articulation in Parkinson’s Disease. Journal of 
+Voice, 25(4), 467–472. https://doi.org/10.1016/j.jvoice.2010.01.009  
+Stegmann, G., Krantsevich, C., Liss, J., Charles, S., Bartlett, M., Shefner, J., Rutkove, S., Kawabata, K., 
+Talkar, T., & Berisha, V. (2024). Automated speech analytics in ALS: Higher sensitivity of digital 
+articulatory precision over the ALSFRS-R. Amyotrophic Lateral Sclerosis & Frontotemporal 
+Degeneration, 25(7–8), 767–775. https://doi.org/10.1080/21678421.2024.2371986  
+van Prooije, T., Knuijt, S., Oostveen, J., Kapteijns, K., Vogel, A. P., & van de Warrenburg, B. (2024). 
+Perceptual and Acoustic Analysis of Speech in Spinocerebellar ataxia Type 1. Cerebellum 
+(London, England), 23(1), 112–120. https://doi.org/10.1007/s12311-023-01513-9  
+Vattis, K., Oubre, B., Luddy, A. C., Ouillon, J. S., Eklund, N. M., Stephen, C. D., Schmahmann, J. D., 
+Nunes, A. S., & Gupta, A. S. (2024). Sensitive Quantification of Cerebellar Speech Abnormalities 
+Using Deep Learning Models. IEEE Access, 12, 62328–62340. 
+https://doi.org/10.1109/ACCESS.2024.3393243  
+Visser, M., Marinus, J., Stiggelbout, A. M., & Hilten, J. J. van. (2006). Responsiveness of impairments 
+and disabilities in Parkinson’s disease. Parkinsonism & Related Disorders, 12(5), 314–318. 
+https://doi.org/10.1016/j.parkreldis.2006.01.005  
+Wang, J., Liu, Z., Shi, C., Pan, C., Chen, J., Zhao, Z., Yang, D., & Huang, H. (2025). Familial 
+spinocerebellar ataxia type 3: A case report of multi-generational presentation. Medicine, 
+104(32), e43812. https://doi.org/10.1097/MD.0000000000043812  
+Zarei, O., Talebi moghaddam, M., & Moradi Vastegani, S. (2026). Machine learning and deep learning in 
+clinical practice: Advancing neurodegenerative disease diagnosis with multimodal markers. Brain 
+Research Bulletin, 234, 111667. https://doi.org/10.1016/j.brainresbull.2025.111667  
+Zhao, N., Yang, Y., Zhang, L., Zhang, Q., Balbuena, L., Ungvari, G. S., Zang, Y.-F., & Xiang, Y.-T. 
+(2021). Quality of life in Parkinson’s disease: A systematic review and meta-analysis of 
+comparative studies. CNS Neuroscience & Therapeutics, 27(3), 270–279. 
+https://doi.org/10.1111/cns.13549  
+71 
+
+--- PAGE 81 ---
+ 
+ 
+AI use: Claude Sonnet 4.6 was used to improve the flow of writing, grammar, and assist with figure 
+design planning. Anthropic. (2026). Claude Sonnet 4.6 [Large language model]. 
+https://www.anthropic.com/claude/sonnet 
+ 
+Appendix 
+ 
+Appendix Figure 1: CONSORT Diagram, Excluded Participants at Different Stages of Processing 
+ 
+ 
+ 
+ 
+72 

@@ -1,0 +1,1759 @@
+
+--- PAGE 1 ---
+Applied Intelligence (2025) 55:823
+https://doi.org/10.1007/s10489-025-06708-7
+readings to detect temporal patterns and categorize the oper­
+ating status of equipment.
+The classification of sensor-based time series can 
+encounter several challenges in a production environment. 
+This is due to the typical conditions in such environments; 
+for instance: limited bandwidth, hardware failures, or power 
+interruptions. These factors can disrupt the communication 
+between the sensors and the intended data receivers. As a 
+result, time series may contain distortions that might include 
+spikes with outlier measurements or gaps formed by con­
+secutive missing values. Time series with distortions, no 
+matter how infrequently they occur, may represent out-of-
+distribution (OOD) data that may differ significantly from 
+the (in-distribution) data used to train the underlying time 
+series classifier. This difference arises from the fact that the 
+training set is usually a curated collection of past data, which 
+may not contain OOD data of an unprecedented form. Since 
+such OOD data, resulting from distortions, may occur rather 
+infrequently, their eventual inclusion in the training set may 
+become disregarded as noise during future repetitions of the 
+training process. Moreover, the type of distortions may vary 
+significantly each time, always generating unseen forms of 
+new OOD data.
+1  Introduction
+Time series classification is an area of machine learning that 
+focuses on the categorization of chronologically ordered 
+data. It is used in various application domains, such as 
+finance or healthcare. In the industry domain, in particu­
+lar, time series classification based on sensor data plays a 
+crucial role in applications such as predictive maintenance. 
+In this context, sensors continuously collect data over time 
+and monitor various parameters, like temperature, pressure, 
+etc. Time-series classification algorithms analyze sensor 
+Krisztian Buza contributed equally to this work.
+	
+ Alexandros Nanopoulos
+alexandros.nanopoulos@mosbach.dhbw.de
+Krisztian Buza
+buza@biointelligence.hu
+1	
+Business Informatics, Baden-Wuerttemberg Cooperative 
+State University, Mosbach, Germany
+2	
+Faculty of Finance and Accountancy, Budapest University of 
+Economics and Business, Buzogány utca 10-12, 
+1149 Budapest, Hungary
+Abstract
+We examine the problem of handling uncertainty in the predictions for out-of-distribution data (OOD) when classifying 
+time series with distortions, such as gaps, that can occur due to operating conditions in production environments. This 
+problem can find several application domains, including predictive maintenance. We focus on Conformal Prediction (CP) 
+as a framework for handling the uncertainty in predictions for OOD time series that occurs due to distortions. Our study 
+focuses on the potential impact of OOD time series on the performance of CP, by assessing the size and coverage of the 
+resulting prediction sets. The motivation for this study is that neural networks, which are widely used for time-series clas­
+sification, may suffer from overconfidence. This fact negatively impacts CP when faced with OOD data, because incorrect 
+predictions with high confidence can have catastrophic consequences in high-risk applications. To alleviate this problem, 
+we propose two model-agnostic methods: the use of various forms of label smoothing as well as the use of hybrid clas­
+sifiers. Our experimental findings in the context of prominent time-series classifiers demonstrate that the coverage of CP 
+may be maintained around a desirable level without needlessly expanding the size of the prediction sets.
+Keywords  Conformal prediction · Out-of-distribution data · Time-series classification
+Accepted: 9 June 2025 / Published online: 26 June 2025
+© The Author(s) 2025
+Conformal prediction for out-of-distribution time-series classification
+Alexandros Nanopoulos1
+ · Krisztian Buza2
+1 3
+
+--- PAGE 2 ---
+A. Nanopoulos, K. Buza
+1.1  Motivation
+In real-world industrial applications, a deployed model will 
+inevitably encounter OOD time series due to distortions 
+and unforeseen variations in production data. While mis­
+classifications of OOD data are expected, it is crucial that 
+the classifier not only recognizes these instances but also 
+expresses appropriately low confidence in its predictions. 
+This enables the implementation of mitigation strategies, 
+such as deferring the decision to a human expert, trigger­
+ing a secondary validation process, or adapting mainte­
+nance schedules dynamically. Without this capability, an 
+overconfident model may produce incorrect yet highly 
+certain predictions, leading to undetected errors that can 
+have severe consequences in high-risk environments. This 
+is particularly critical in applications such as predictive 
+maintenance, condition monitoring, fault diagnosis, and 
+quality control, where wrong decisions can result in equip­
+ment failure, safety hazards, or production downtime. By 
+accurately quantifying uncertainty, the system can better 
+handle ambiguous cases, improving reliability and reducing 
+the risk of costly or catastrophic failures. This requirement 
+poses a challenge as most modern time-series classifiers are 
+based on neural network-based architectures [1–3], which 
+tend to make overconfident predictions when forced to pre­
+dict OOD data [4, 5], thus leaving the above-mentioned risk 
+unrecognized.
+Conformal Prediction (CP) [6] is a powerful framework 
+for quantifying uncertainty, offering key advantages over 
+traditional probabilistic methods such as Bayesian infer­
+ence and deep ensembles. One of its main strengths is its 
+distribution-free nature, meaning it does not require strong 
+assumptions about the underlying data distribution, making 
+it particularly useful for complex, real-world applications 
+where such distributions are unknown or difficult to model. 
+Additionally, CP provides valid, finite-sample guarantees 
+on uncertainty estimates, ensuring that the prediction sets or 
+intervals maintain a predefined level of coverage with high 
+reliability. This contrasts with Bayesian methods, which 
+often depend on well-calibrated priors, or deep ensembles, 
+which require extensive computational resources for train­
+ing multiple models. However, CP also has limitations. 
+Standard CP techniques assume exchangeability of data, 
+which may not always hold in time-series settings, requir­
+ing adaptations for sequential data. Moreover, the prediction 
+sets generated by CP can sometimes be overly conservative, 
+which might lead to wide uncertainty intervals, particularly 
+in high-dimensional or highly variable datasets. Despite 
+these challenges, CP remains a compelling choice for uncer­
+tainty quantification, especially in safety-critical applica­
+tions where rigorous coverage guarantees are essential.
+In scenarios of industrial applications, such as those 
+described above, the fundamental assumption of exchange­
+ability, which underlies standard CP, may no longer hold, 
+especially in the case of OOD data. To address this chal­
+lenge, it is required to enhance CP by more effectively cap­
+turing uncertainty in OOD predictions, mitigating the risk 
+of overconfident misclassifications. By ensuring that the 
+prediction sets generated by CP more accurately quantify 
+uncertainty, they can be expanded appropriately for OOD 
+data, signaling uncertainty without causing excessive false 
+alarms. This can enable more reliable decision-making in 
+downstream tasks: in predictive maintenance, uncertain 
+classifications can trigger additional inspections or preven­
+tive actions; in fault diagnosis, ambiguous cases can prompt 
+further data collection or expert review; and in quality 
+control, high-uncertainty predictions can flag products for 
+retesting rather than risking misclassification.
+1.2  Contribution
+The primary contribution of this work is the introduction 
+of two innovative techniques aimed at significantly improv­
+ing the coverage of CP for the classification of OOD time-
+series data. The first technique explores the use of diverse 
+label-smoothing schemes, which can enhance the ability of 
+CP to better quantify and capture uncertainty in predictions, 
+particularly for OOD time series. This adjustment allows 
+CP to generate more reliable prediction sets, improving its 
+robustness and accuracy when dealing with unseen or atypi­
+cal data. The second technique presents a hybrid framework 
+that combines k-nearest neighbors (k-NN) classifiers, which 
+is a well-established and effective method for time series 
+classification, with neural network classifiers. This fusion 
+not only leverages the strengths of both approaches but also 
+broadens the coverage of the prediction sets generated by 
+CP, ensuring more comprehensive uncertainty estimates.
+An extensive experimental evaluation in the context of 
+prominent time series classifiers demonstrates that both 
+techniques substantially improve the coverage of CP, result­
+ing in more accurate and reliable predictions for OOD time 
+series classification. These findings highlight the potential 
+of these techniques in addressing the critical issue of uncer­
+tainty estimation, offering important improvements in the 
+generalization and performance of machine learning models 
+when faced with OOD time-series data.
+The rest of this paper is organized as follows: Sec­
+tion 2 describes the background and the problem statement. 
+Related work is presented in Section 3, whereas Section 4 
+describes the methods examined in this paper. The experi­
+mental evaluation is presented in Section 5 (the experimen­
+tal setup) and Section 6 (the experimental results). The final 
+1 3
+823 
+Page 2 of 23
+
+--- PAGE 3 ---
+Conformal prediction for out-of-distribution time-series classification
+section concludes this paper and provides some options for 
+possible future work.
+2  Background and problem statement
+2.1  Conformal prediction
+CP can be applied to any pre-trained model, ˆf, to generate 
+prediction sets. Therefore, given a classification problem 
+with K classes, for a new instance xi, CP generates a set of 
+(possibly more than one) labels, i.e., ˆf(xi) ⊆{1, . . . , K} 
+that are assured to contain the true values (groundtruth) with 
+a desired probability.
+To achieve this, CP uses a separate calibration set, 
+{(xi, yi)}n
+i=1 with n instances, which is different from the 
+training set of the model ˆf. Then, for each (xi, yi) in the 
+calibration set, the already trained ˆf generates estimated 
+probabilities (typically softmax scores) for each class, i.e.: 
+ˆf(x) ∈[0, 1]K. Let us assume that ˆf(xi)|y∗
+i denotes the 
+estimated probability for the true class y∗
+i . A conformal 
+score, si is calculated as: si = 1 −ˆf(xi)|y∗
+i . Thus, si is a 
+heuristic measure of uncertainty that increases towards 1 the 
+more erroneous the prediction is.
+However, conformal scores may be uncalibrated. Cali­
+bration is performed by considering a certain value of the 
+desired probability mentioned above, say 90%, that a pre­
+diction set contains the true class label. We can accordingly 
+define the corresponding desired error rate α( e.g. 0.1) so 
+that the desired probability is equal to 1 −α. Particularly, ˆq 
+is set to the ⌈(n+1)(1−α)⌉
+n
+ quantile of all calculated confor­
+mal scores {si}n
+i=1 [7].
+Based on ˆq, the prediction set C(xi) is formed for each 
+new instance xi, by including all labels yi for which the 
+estimated probability generated by ˆf is greater than or equal 
+to 1 −ˆq, i.e.: C(xi) = {yi : ˆf(xi)|yi ≥1 −ˆq}. An exam­
+ple is shown in Fig. 1. Assuming that there are 6 classes 
+A, B, . . . , F for a given instance xi, the figure shows the 
+predicted probabilities ˆf(xi) for each class. Assuming 
+that 1 −ˆq = 0.25, the predicted set C(xi) becomes equal 
+to A,  D, since for both yi = A and yi = B it holds that 
+ˆf(xi)|yi ≥1 −ˆq. Note that the length of the prediction set 
+can vary for each xi; the more uncertain the predictions are 
+for an instance xi, the greater the length of the prediction 
+set tends to be.
+Accordingly, if y∗
+i is the true label for a new instance 
+xi, then the prediction set C(xi) is guaranteed to contain y∗
+i 
+with the following probability:
+P (y∗
+i ∈C(xi)) ≥1 −α
+(1)
+Equation (1) expresses a conformal coverage guarantee for 
+all K classes on average, which is why it is called marginal 
+coverage guarantee. It is important to note that this guaran­
+tee is independent of the quality of the underlying model ˆf 
+and the (unknown) distribution of the training (and calibra­
+tion) data.
+Conformal coverage may not be assessed solely based 
+on (1). Any function that increases with the magnitude of 
+the deviation between the estimated probabilities and the 
+true class label can be used as a conformal score to ensure 
+marginal coverage. However, not all conformal scores are 
+equally useful. If a conformal score does not capture uncer­
+tainty well enough, then its prediction sets will tend to be 
+arbitrarily large. In the extreme case (e.g., if the conformal 
+score is just random noise), each prediction set will contain 
+all K possible labels, making such prediction sets useless. 
+Therefore, in addition to conformal coverage, the size of the 
+prediction sets is also important to evaluate the effectiveness 
+of CP. One of the best-known conformal scores is the score 
+used by Adaptive Prediction Sets (APS) approach, which 
+considers the estimated (softmax) probability not only for 
+the true class but also for all K possible class labels. There­
+fore, in addition to the marginal coverage, APS guarantees 
+the so-called conditional coverage guarantee for each of the 
+K classes separately. For more details about APS see [7].
+2.2  Problem statement
+The conformal (marginal) coverage guarantee is based on 
+the assumption that new data to be classified by the pre-
+trained model come from the same distribution as the data 
+used to train the model and calibrate CP. However, this 
+assumption can be violated if new data are outside the 
+distribution, which can be caused by several reasons. The 
+first reason is when the mechanism of data generation is 
+changed, which leads to a so-called drift in the distribution 
+of the new data compared to the original data in the distri­
+bution. A second reason, on which we focus here, is when 
+new data are subject to distortions caused by errors in the 
+production environment in which the classification model 
+Fig. 1  Example of forming a prediction set
+ 
+1 3
+Page 3 of 23 
+823
+
+--- PAGE 4 ---
+A. Nanopoulos, K. Buza
+This is illustrated in Fig. 2. Suppose that each time series 
+belongs to one of the four classes in the set {A, B, C, D}. 
+In the case of the top time series, which contains no gaps, 
+we confidently classify it as class A, and the prediction set 
+has size one. For the middle time series, which contains 
+one gap, the prediction set is {A, B}, i.e., we include two 
+classes in the prediction set to ensure conformal coverage 
+due to increased uncertainty. For the bottom time series, 
+which contains two gaps, the prediction set becomes even 
+larger, {A, B, C}, for the same reason.
+For the reasons discussed in Section 1, it might be inef­
+fective to progressively include in the training set of the 
+underlying classifier OOD time series that infrequently 
+occur due to distortions. Moreover, it may be also unfeasible 
+to enhance the training set by applying various kinds of aug­
+mentation to existing training instances. The reason is that it 
+may not be viable to anticipate in advance any possible type 
+of OOD time series that may occur due to unknown factors 
+and will, thus, generate OOD data that contain distortions of 
+an unprecedented form that cannot be matched in advance 
+by an augmentation scheme.
+Given the challenges mentioned earlier, our primary 
+focus is on how CP can effectively manage the uncertainty 
+introduced by inevitable predictions for OOD data. To bet­
+ter analyze distortions in time series, we concentrate spe­
+cifically on gaps−consecutive missing values−as a key form 
+of distortion. The number and size of these gaps serve as a 
+measure of the intensity of the distortion. However, we note 
+that future work will explore other types of distortions, such 
+as spikes resulting from outliers in the data. Moreover, we 
+assume that the gaps may be “hidden" and thus cannot be 
+detected with certainty, since local controllers in a produc­
+tion environment may apply trivial imputation (e.g., a repeat 
+of the last known value).
+Finally, it is important to clarify the type of uncertainty 
+targeted in this work. In machine learning, uncertainty is 
+commonly divided into two categories: aleatoric uncer­
+tainty, which arises from inherent randomness or noise in 
+the data, and epistemic uncertainty, which results from lim­
+ited knowledge, such as insufficient training data or limita­
+tions in the model’s capacity to generalize [8]. This paper 
+specifically focuses on epistemic uncertainty in applications 
+involving distributional shift in the form of OOD time-
+series data. In such cases, models, especially neural net­
+works, may encounter inputs that differ substantially from 
+the training distribution. This can lead to overconfident but 
+incorrect predictions, as the model fails to recognize that it 
+is operating in unfamiliar territory. These errors are symp­
+tomatic of epistemic uncertainty, which reflects the model’s 
+ignorance about unseen situations. Our approach leverages 
+CP as a model-agnostic method to quantify this uncertainty. 
+CP methods provide valid uncertainty quantification under 
+is operating. Note that in the latter case, the overall data 
+distribution remains unchanged and that the OOD data are 
+only caused by temporary distortions in the underlying data 
+generation mechanism.
+In this paper, we assume that a time-series classifier has 
+already been trained with some training data and that CP 
+has already been calibrated with some calibration data. We 
+also assume that the training and calibration data come from 
+the same distribution and that both contain time series col­
+lected without distortion in the underlying data generation 
+mechanism. This is a plausible assumption for applications 
+of time-series classification in production environments 
+(e.g. predictive maintenance), as such distortions are typi­
+cally rare events that may occur only after the deployment 
+of the classifier and generate unprecedented OOD data.
+We aim to adjust the confidence level of a pre-trained 
+time-series classifier to improve its conformal coverage 
+when it encounters OOD time series that contain distortions. 
+We investigate the extent to which conformal coverage is 
+reduced in such cases and develop methods to increase 
+it. This is crucial in high-risk applications like predictive 
+maintenance, where we need to provide not only more accu­
+rate but also more safe classifications. To achieve this, we 
+require a degree of adaptability in the predictions to account 
+for the increased uncertainty caused by distortions in a new 
+time series that must be classified. Note that the required 
+adaptability is independent of how infrequent distortions in 
+the production environment may be, since in safety-critical 
+applications, failure to detect the uncertainty even in a few 
+cases may prevent the use of mitigation mechanisms (e.g., 
+handover to humans) that could avert possible catastrophic 
+consequences.
+Fig. 2  Example of adaptability in size of prediction sets
+ 
+1 3
+823 
+Page 4 of 23
+
+--- PAGE 5 ---
+Conformal prediction for out-of-distribution time-series classification
+time, Euclidean distance can be calculated orders of magni­
+tudes faster than DTW, especially when the calculations are 
+performed on GPUs.
+In the era of deep learning, neural approaches for time-
+series classification have been developed, see e.g.  [21, 
+27–29]. Among the deep learning-based solution, fully 
+convolutional neural network (FCNN) was found to be a 
+“strong baseline” that outperforms multilayer perceptrons 
+(MLP), residual networks (ResNet) and many other well-
+established time series classifiers, including the aforemen­
+tioned nearest-neighbor classifiers [2].
+More recently, time-series classification based on Ran­
+dom Convolutional Kernel Transform (ROCKET) was 
+proposed  [30]. ROCKET first generates 10,000 random 
+convolutional kernels, i.e., for each of these convolutional 
+kernels, the length of the kernel, its weights, its bias and 
+its dilation are sampled from suitable random distributions. 
+Given a single input time series (either training time series 
+or test time series), it is convoluted with all the 10,000 fil­
+ters, resulting in 10,000 time series. For each of these 10,000 
+time series, ROCKET applies two global pooling opera­
+tions: global max pooling, and global “PPV pooling”. The 
+former refers to the selection of the maximal value, while 
+the later means the calculation of the portion of positive val­
+ues (PPV) in the convoluted time series. Thus, ROCKET 
+transforms a time series into a feature vector containing 
+20,000 real values. Using this representation, ridge regres­
+sion (if the dataset contains less than 20,000 time series) 
+or logistic regression (otherwise) is used to classify time 
+series. Despite its simplicity, ROCKET was found to be 
+surprisingly accurate while it is computationally orders of 
+magnitudes more efficient than deep learning-based time-
+series classifiers.
+The computational efficiency of ROCKET has further 
+been increased by “Minimalistically Random Convolu­
+tional Kernel Transform” or MiniROCKET [3]. In case of 
+MiniROCKET the size of the convolutional filters is fixed 
+to 9, and only convolutional filters containing the weights 
+of {−1, 2} are considered. Dilation and padding are fixed 
+and only “PPV pooling” is performed (instead of both “PPV 
+pooling” and max pooling), thus the number of features 
+is 10,000. While these modifications allowed to speed up 
+ROCKET, they did not have a substantial effect on the accu­
+racy [3], making MiniROCKET one of the most promising 
+approaches for industrial applications due to its simplicity, 
+computational efficiency and high accuracy, for which Mini­
+ROCKET may be deployed in various real-world systems.
+Based on the above discussion, we identify FCNN and 
+MiniROCKET as prominent time-series classifiers. At the 
+same time, we point out that none of the aforementioned 
+methods focused on the classification of time series with 
+the assumption of exchangeability between calibration and 
+test data. However, this assumption is generally violated 
+under distribution shift, which directly impacts the reli­
+ability of standard CP. This paper tackles this limitation by 
+adapting conformal methods to remain informative even 
+in OOD settings (see Section 3.3). In summary, while con­
+formal prediction does not explicitly separate the source of 
+uncertainty, our focus is on using it as a practical tool to 
+capture epistemic uncertainty.
+3  Related work
+Time-series classification is the common theoretical back­
+ground of countless recognition tasks in numerous domains 
+including biology, medicine, healthcare, astronomy, geol­
+ogy, social networks, industry, and finance. These tasks 
+include biometric person identification, signature verifica­
+tion, speech recognition, earthquake prediction, the diagno­
+sis of various diseases and intrusion detection [9–13]. Due 
+to the aforementioned applications, and many others, time-
+series classification is being considered as one of the most 
+prominent application domains of machine learning. There­
+fore, we begin this section with a short review of the most 
+important time-series classifiers, followed by techniques to 
+deal with missing values in time series and the discussion of 
+approaches for conformal prediction.
+3.1  Time series classification
+Various approaches have been introduced for time-series 
+classification, including methods based on neural networks, 
+Bayesian networks, hidden Markov models, genetic algo­
+rithms, support vector machines, decision trees, frequent 
+patterns (known as motifs or shapelets) and hubness-aware 
+classifiers [14–21].
+Next, we point out the most prominent techniques that are 
+more closely related to our work. An early result on time-
+series classification states that the simple k-nearest neighbor 
+classifier is competitive (or superior) to many more complex 
+models. In particular, Xi et al. compared various time series 
+classifiers in the early 2000s, and concluded that 1-nearest 
+neighbor “is an exceptionally competitive classifier” [22], 
+which has been confirmed by many researchers, see 
+e.g. [23, 24] and the references therein. Although the near­
+est neighbor classifier had mostly been used with dynamic 
+time warping (DTW) distance, it was shown that Euclidean 
+distance may lead to similarly accurate results [25]. In par­
+ticular, with increasing dataset size, the difference between 
+the accuracy of nearest neighbor with DTW and Euclidean 
+distance is decreasing, and already in case of moderately 
+large datasets, the difference is negligible [26]. At the same 
+1 3
+Page 5 of 23 
+823
+
+--- PAGE 6 ---
+A. Nanopoulos, K. Buza
+or not, our work focuses on how to attain a decrease in the 
+confidence with which OOD time series are being classi­
+fied. Such OOD time series correspond to a continuous kind 
+of deviation from in-distribution data, which depends on 
+the amount of distortion in the form of gaps. Therefore, we 
+require a gradual reduction in the classification confidence 
+and an according adaption of the prediction sets. In this 
+sense, our approach does not necessitate a separate OOD 
+detection mechanism, it merely attains a flexible adjustment 
+of the confidence in the predictions of a time-series classi­
+fier, to provide as high CP coverage as possible to an under­
+lying time-series classifier, when forced to classify data that 
+vary from the in-distribution data used for its training. Note 
+that a similar point of view has been also followed in other 
+application domains [5].
+A recent investigation within the context of image clas­
+sification suggests that when the underlying model is gen­
+erally underconfident on the calibration set, this can cause 
+unintended consequences such as reduced conformal cov­
+erage for OOD data compared to simple predictive cred­
+ible sets  [47]. Similarly to this work, we also focus on 
+understanding how conformal coverage deteriorates in the 
+presence of OOD data. However, we examine this ques­
+tion within the context of time-series classification and not 
+image classification, thus we investigate different reasons 
+that cause OOD data and also different types of underlying 
+classification models.
+4  Methodology
+As already mentioned, the major reason why OOD data 
+reduce conformal coverage is the overconfidence of the 
+underlying models used for time-series classification. Neu­
+ral networks, despite being among the top-performing mod­
+els for time-series classification [2, 3], are particularly prone 
+to overconfidence. This occurs because they tend to extrap­
+olate with high certainty in regions of the feature space that 
+were not observed during training, often due to weak regu­
+larization [4, 5]. As a result, when confronted with OOD 
+data, they may assign incorrect predictions an artificially 
+high confidence, leading to overly narrow prediction sets in 
+CP. To mitigate this issue, we explore two complementary 
+approaches:
+	
+●
+Label smoothing, which reduces the model’s tendency 
+to assign extreme confidence scores to individual class 
+labels by redistributing a small fraction of the probabil­
+ity mass across all classes. This discourages the network 
+from making overconfident predictions, leading to more 
+calibrated probability estimates, which in turn improves 
+the reliability of uncertainty quantification in CP. By 
+missing values and they do not use any explicit uncertainty 
+quantification framework.
+3.2  Missing values in time series
+Techniques to deal with missing values in time series range 
+from simple (such as linear or quadratic) approximation [31] 
+over imputation schemes [32, 33] to neural approaches [34, 
+35], see also [36] for an overview. While these techniques 
+focus on the imputation of missing values, considering 
+time-series classification, the majority of the works (implic­
+itly) assume the absence of missing values, with [37] being 
+an exception.
+In contrast to the latter works, we focus on the connec­
+tion between the classification of time series with gaps and 
+the resulting confidence in the predictions, with a primary 
+interest in correctly detecting the increase in the uncertainty 
+when forced to predict for time series that contain gaps. 
+Since, as described in Section 2.2, we consider gaps to be 
+“hidden", we address the examination of advanced imputa­
+tion schemes as a point of future work.
+3.3  Conformal prediction
+CP is an uncertainty quantification framework that has 
+recently gained a lot of popularity [6, 7] and finds appli­
+cations in several fields, such as computer vision [38, 39] 
+or medicine [40]. Within the context of time-series classifi­
+cation and regression (forecasting), recent work on CP has 
+focused on how to handle cases when the assumption about 
+data exchangeability is violated 1, which can invalidate the 
+coverage guarantee of CP [41]. Research in this field has 
+developed approaches to address this problem  [41–43], 
+by extending methods that examine CP under distribution 
+drifts (e.g., covariate shift) [44, 45]. In our study, we also 
+focus on the deterioration of CP coverage that, in contrast 
+to the aforementioned works, is caused by OOD time-series 
+data. As mentioned in Section 2.2, such OOD time series 
+are caused by temporary distortions within a production 
+environment, even when the underlying data distribution 
+remains unchanged, i.e., without any form of lasting distri­
+bution drift.
+CP has been examined as a means to provide guarantees 
+on the detection of OOD time-series data, by using devia­
+tion from the in-distribution temporal equivariance as the 
+non-conformity measure in conformal anomaly detection 
+framework  [46]. In contrast to the problem of anomaly 
+detection, which categorizes time series as being anomaly 
+1  N random variables are exchangeable, if for any collection of N val­
+ues, all N! different orderings are equally likely. Note that exchange­
+ability is slightly weaker than the assumption that the N random 
+variables are iid [6].
+1 3
+823 
+Page 6 of 23
+
+--- PAGE 7 ---
+Conformal prediction for out-of-distribution time-series classification
+set and yi,j( 1 ≤j ≤K) represents the j-th element of it. 
+Originally, only one of the elements is equal to one and the 
+rest are zero. Label smoothing transforms each element yi,j 
+to the so-called smooth label ˜yi,j according to the following 
+formula:
+˜yi,j = yi,j(1 −s) + s
+K ,
+(2)
+where s is a parameter called a label-smoothing factor.
+Consider a binary classification problem (K = 2) with 
+labels 1,  2. Suppose the i-th training instance belongs to 
+class 2, so its one-hot encoded label is yi = (0, 1). With 
+label smoothing using s = 0.1, the smoothed label is 
+˜yi = (0.05, 0.95), which can be interpreted as probabilistic 
+labels, reflecting less than 100% certain class assignments.
+The aforementioned label-smoothing technique trans­
+forms all labels of the training-set instances in a uniform 
+way, independent of how much certainty can be attributed 
+to these instances. To account for this, we examined a dif­
+ferent method for label smoothing, which is described in the 
+following steps:
+	
+●
+We use a k-nearest neighbor (k-NN) classifier. Although 
+several distance measures have been proposed for time-
+series classification  [1], for simplicity, we examined 
+only Euclidean distance.
+	
+●
+For each training set instance xi, following Section 2.1, 
+we compute the conformal score si = 1 −ˆf(xi)|y∗
+i . In 
+this case, ˆf(xi)|y∗
+i denotes the probability of the true 
+class y∗
+i as estimated by the k-NN classifier, which is 
+merely the ratio of k nearest neighbors of xi that share 
+the same groundtruth label y∗
+i .
+	
+●
+We truncate si = min(si, 1/K), where K is the number 
+of classes (e.g., for K = 2, we assume that the maximum 
+possible value is 0.5), to reduce the effect of outliers.
+	
+●
+We then apply label smoothing, by using (2) and setting 
+the smoothing factor s = si.
+Therefore, this approach generalizes the standard label 
+smoothing, by utilizing an individual smoothing factor for 
+each training set instance, to account for the uncertainty in 
+the classification of the training instances, as measured by 
+the k-NN classifier. We refer to this method as KNN label 
+smoothing.
+4.2  Conformal prediction with a hybrid model
+As noted earlier, neural networks often produce overconfi­
+dent predictions, particularly on OOD data. When used to 
+generate conformal sets, they may fail to reflect the increased 
+preventing the model from concentrating all confidence 
+on a single class, label smoothing helps ensure that CP-
+generated prediction sets expand more appropriately for 
+OOD data. Additionally to existing label-smoothing ap­
+proaches [48], we will present a novel scheme that is 
+based on smoothing based on the labels of the nearest 
+neighbors.
+	
+●
+Hybrid models for conformal prediction, which 
+combine neural-network predictions with those from 
+a simpler, non-neural method in the form of k-nearest 
+neighbors classifier, which inherently exhibit more con­
+servative confidence estimates. While neural networks 
+often fail to capture high uncertainty in OOD scenarios, 
+a nearest-neighbors classifier is less prone to overconfi­
+dent extrapolations due to their reliance on local deci­
+sion-making. By integrating these models within the CP 
+framework, we can obtain more balanced uncertainty 
+estimates, improving coverage reliability when OOD 
+data appear.
+Figure  3 summarizes the proposed methodology with an 
+illustrative example. The upper part of this figure shows 
+how label smoothing is applied to convert the original 
+labels. The middle part shows how hybridization is applied, 
+by combining the predictions of two models, which in our 
+case are a neural network and a nearest-neighbors classi­
+fier. CP, shown in the bottom of the figure, uses a hold-out 
+dataset (calibration data) to learn how to predict a set of 
+class labels based on the predicted probabilities. It gener­
+ates a prediction set, which in this example captures uncer­
+tainty, by including two predicted labels in the prediction 
+set. The rest of this section provides detailed explanations of 
+these methods and about their implementation. In particular, 
+Section 4.1 describes label smoothing and Section 4.2 the 
+hybridization approach.
+4.1  Label smoothing
+The technique of label smoothing transforms the original 
+(one-hot encoded) labels to a probability distribution [48]. 
+For each instance of the training set in a problem with K 
+classes, label smoothing assigns a non-zero probability to 
+each class, therefore the instance is not considered to belong 
+exclusively to a single class. In this sense, label smooth­
+ing is trying to reduce the amount of confidence that is 
+assigned to the groundtruth labels of the training set. As 
+already shown [48], label smoothing is an effective regu­
+larization technique that can reduce both overfitting and 
+overconfidence.
+Next, we will give a brief explanation of how label 
+smoothing operates. Assume that yi is the originally one-
+hot encoded label vector for the i-th instance of the training 
+1 3
+Page 7 of 23 
+823
+
+--- PAGE 8 ---
+A. Nanopoulos, K. Buza
+classifier, then the final estimation is computed as a linear 
+combination:
+ˆf(xi) = (1 −w) ˆf1(xi) + w ˆf2(xi)
+(3)
+To control the k-nearest neighbor classifier’s influence on 
+conformal sets and maintain high coverage, the weight w 
+can be adjusted. This is especially important for OOD time 
+series data to avoid overconfidence. However, w must be 
+carefully tuned, as larger values can increase conformal set 
+sizes on in-distribution data, due to the k-NN classifier’s 
+uncertainty associated with OOD time series. To address this, 
+we propose a hybrid model that combines a neural network 
+with a simpler, less overconfident classifier. We focus on the 
+k-nearest neighbor (k-NN) classifier, a common benchmark 
+in time series classification [1]. Additionally, since k-NN is 
+also used for label smoothing (see Section 4.1), this choice 
+simplifies the overall implementation.
+The hybridization is performed when estimating the 
+probabilities for each new instance xi. If ˆf1(xi) represents 
+the probabilities estimated by a neural network model and 
+ˆf2(xi) the probabilities estimated by a k-nearest neighbor 
+Fig. 3  An illustrative example that summarizes the proposed methodology
+ 
+1 3
+823 
+Page 8 of 23
+
+--- PAGE 9 ---
+Conformal prediction for out-of-distribution time-series classification
+of length 9 with weights restricted to two values, and 84 
+fixed convolutions with six of the weights being the first 
+weight, and the remaining three weights being the second 
+weight. For simplicity, we use “ROCKET” to refer to Mini­
+ROCKET throughout the description of our experiments.
+Both FCNN and ROCKET use cross-entropy loss and 
+Adam optimizer, and both have been trained for 300 epochs 
+(early stopping was utilized). The learning rate is set to 
+0.001 and the batch size to 8.
+The generation of conformal prediction sets has been 
+implemented based on the Model Agnostic Prediction Inter­
+val Estimator (MAPIE) package.  4 We used the Adaptive 
+Prediction Sets (APS) as prediction (conformal) score (see 
+Section 2.1), which is available in MAPIE.
+For the k-nearest neighbor model, which is used both 
+for label smoothing as well as in the hybrid model, due to 
+the reasons mentioned in Section 3.1, we use the Euclidean 
+distance.
+5.3  Evaluation protocol
+Note that as mentioned above, both FordA and FordB data­
+sets have predefined training and test data and that their test 
+data have been collected by using different procedures (with 
+and without noise). Therefore, it is reasonable to use the 
+predefined splits and not mix the contents of the training 
+and test sets. On the other hand, the coverage of conformal 
+prediction is a random quantity, since it varies with varying 
+calibration sets. To account for these particularities, we use 
+10-Fold Cross-Validation with Test Set Subsampling. In this 
+approach, we perform 10-fold cross-validation on the pre­
+defined training set, where each time the model is trained on 
+9 folds and evaluated on a different subset (of size 1/10th) 
+of the predefined test set. This ensures that the test set is 
+only used for evaluation, without any overlap with the train­
+ing process, while allowing for a more robust performance 
+assessment across different portions of the test set. This 
+approach is essential because, as previously mentioned, 
+the test sets were collected through a different process, and 
+preserving the original train-test split structure is crucial for 
+maintaining the validity of the evaluation. Moreover, each 
+remaining fold of the predefined training set is used each 
+time as the calibration set for CP. The results listed in Sec­
+tion 6 show the mean values of the test folds as a solid line 
+and, additionally, the range of plus/minus one standard devi­
+ation, which is shown as a shaded area around the mean.
+For each iteration of the cross-validation, we created a 
+differently modified version of each test (sub)set, by intro­
+ducing randomly placed gaps to each time series in it. 
+All gaps had equal size (default gap size was equal to 10 
+4  Available at https://mapie.readthedocs.io/
+lower accuracy compared to neural networks. This trade-off 
+is further analyzed in Section 6.
+5  Experimental setup
+5.1  Data
+We examine FordA and FordB 2 which served as datasets 
+for an IEEE World Congress on Computational Intelligence 
+competition. Each time series consists of 500 measurements 
+of engine noise captured by a motor sensor. Both datasets 
+correspond to a binary classification problem, depending on 
+whether a specific issue is detected in a subsystem of the 
+automobile or not. The distribution of the two classes in both 
+datasets is balanced. For both datasets, the train and test data 
+sets are already predefined. The training of FordA contains 
+3601 univariate time series, whereas the test set contains 
+1320. For FordB, the corresponding numbers are 3636 and 
+810, respectively. For both datasets, the training data have 
+been collected in typical operating conditions, with minimal 
+noise contamination. Regarding the test data, in the case of 
+FordA, they have been collected similarly to training data, 
+i.e., with minimal noise contamination, whereas for FordB 
+the test data were collected under noisy conditions. Both 
+datasets contain z-normalized data, i.e., each time series has 
+a mean equal to zero and a standard deviation equal to one.
+5.2  Models
+For time-series classification, we considered Fully Convo­
+lutional Neural Network (FCNN) and MiniROCKET that, 
+as described in Section 3, represent widely used choices for 
+this task.
+FCNN has been implemented in Keras based on the fol­
+lowing architecture:
+	
+●
+Three 1D convolution layers consisting of 64 filters and 
+with kernel size equal to 3. Each convolution layer uses 
+ReLU activation and batch normalization.
+	
+●
+One global average pooling operation for temporal data.
+	
+●
+A dense layer with softmax activation.
+As a representative of time-series classifiers based on 
+random convolutional kernel transform, we used Mini­
+ROCKET [3], which is an almost deterministic and scalable 
+version of ROCKET, as provided in sktime package.3 As 
+mentioned in Section 3, MiniROCKET uses convolutions 
+2  Available at ​h​t​t​p​s​:​/​/​w​w​w​.​t​i​m​e​s​e​r​i​e​s​c​l​a​s​s​i​f​​i​c​a​t​i​o​n​.​c​o​m​/​d​e​s​c​r​i​p​t​i​o​n​.​p​
+h​p​?​D​a​t​a​s​e​t​=​F​o​r​d​A and ​h​t​t​p​s​:​/​/​w​w​w​.​t​i​m​e​s​e​r​i​e​s​c​l​a​s​s​i​f​i​c​a​t​i​o​n​.​c​o​m​/​d​e​s​
+c​r​i​p​t​i​o​n​.​p​h​p​?​D​a​t​a​s​e​t​=​F​o​r​d​B,
+3  https://www.sktime.net/
+1 3
+Page 9 of 23 
+823
+
+--- PAGE 10 ---
+A. Nanopoulos, K. Buza
+5.4  Metrics
+The main metrics to evaluate conformal prediction are:
+	
+●
+The conformal coverage, called CP Coverage; i.e., the 
+fraction of prediction sets that include the groundtruth 
+label.
+	
+●
+The size of a prediction set, called Prediction Set Size; 
+i.e., the number of labels that are included in each pre­
+diction set.
+An additional aspect that we evaluate is adaptivity, as we 
+expect that the sizes of the prediction sets have to increase 
+with the amount of uncertainty, which is reflected by the 
+number of gaps in the test time series.
+6  Experimental results
+6.1  Effect of distortions on accuracy and 
+overconfidence
+Our first experimental result is diagnostic and checks the 
+impact of distortions, measured by the number of gaps, on 
+the accuracy of the underlying classification model. Figure 4 
+subsequent measurements within a time series), but note 
+that gaps may overlap, whereas gaps at the end of each time 
+series were truncated. All gaps have been imputed sim­
+ply by repeating the last known value. For this reason, we 
+avoided adding gaps starting at the very first measurement 
+of each time series.
+Since our study focuses specifically on the impact of 
+distortions (in the form of gaps), we apply distortions to 
+each time series in the test set to ensure statistically valid 
+results for each individual case. In doing so, we treat all 
+time series in the test set as out-of-distribution (OOD) data. 
+This approach is essential because our experimental results 
+(discussed below) mainly focus on these OOD scenarios. 
+Nevertheless, Section 6.8 considers both in-distribution and 
+OOD data, in order to examine the effects of the proposed 
+approach in regard to both these types of data.
+The default value for the number of nearest neighbors, k, 
+was set to 10, since it leads to the best overall performance. 
+The default value for the smoothing factor, s, was selected 
+separately for each dataset and underlying model. The sen­
+sitivity on these two parameters is examined separately in 
+Section 6.7.
+Fig. 4  Classification accuracy vs. 
+number of gaps for FCNN and 
+ROCKET (each gap has size equal 
+to 10 time units). Left: FordA 
+dataset. Right: FordB dataset
+ 
+1 3
+823 
+Page 10 of 23
+
+--- PAGE 11 ---
+Conformal prediction for out-of-distribution time-series classification
+accuracy within a bin is lower than the value expected from 
+the confidence in this bin, this indicates overconfidence.
+Figure  5 depicts the average classification accuracy 
+separately in each bin of predictions, selecting the three 
+bins with the highest confidence values (i.e., (0.7, 0.8] to 
+(0.9, 1.0]), since we focus on overconfidence. We examine 
+separately the case where no distortions exist (solid line) 
+and one case with a number of gaps (dotted line). Addition­
+ally, the expected value per bin is also depicted (dash-dotted 
+line).
+In the case of FordA dataset and when no distortions 
+are considered, FCNN tends to present less overconfi­
+dence compared to ROCKET, especially for the bins with 
+confidence values (0.7, 0.8] and (0.8, 0.9]. In the presence 
+of distortions, FCNN clearly shows overconfidence, since 
+the average accuracy in all examined bins is lower than the 
+expected value. The existing overconfidence of ROCKET 
+on the other hand is not further increased by distortions. 
+In the case of FordB, both classifiers show originally (i.e., 
+when no distortions exist) some amount of overconfidence, 
+which is increased by the presence of distortions.
+Both models are expected to show increased uncertainty 
+under distortions. However, overconfidence can hinder CP 
+from accurately capturing this uncertainty. The follow­
+ing experiments evaluate methods designed to address this 
+issue.
+depicts the decay of classification accuracy vs. the number 
+of gaps inserted into the test time series. As shown, both for 
+FCNN and ROCKET, accuracy drops significantly towards 
+the level of random classification (i.e., 0.5 for binary clas­
+sification). In the case of FordA, ROCKET appears to be 
+more robust, compared to FCNN. On the other hand, in the 
+case of FordB, FCNN seems to perform relatively better. 
+This fact supports the choice to examine alternative classifi­
+ers for the role of the underlying model in the context of CP.
+As an additional diagnostic experiment, we examine the 
+overconfidence in the predictions of both the classifiers in 
+the presence of distortions. Overconfidence shown by the 
+underlying model is the main reason for a possible reduc­
+tion in CP Coverage. Thus, we want to investigate to what 
+extent FCNN and ROCKET generate incorrect predictions 
+with high confidence, especially when forced to predict for 
+OOD data. As a measure of confidence in a prediction for 
+an instance xi, we consider the maximum estimated prob­
+ability, i.e., max ˆf(xi)( see Section 2.1).
+We generate predictions for all test instances and then bin 
+them within intervals according to their confidence. Then, 
+for each bin, we measure the average accuracy of its predic­
+tions and compare it to the expected accuracy. As expected 
+accuracy for a bin, e.g., (0.8, 0.9] we consider the center of 
+the corresponding range, e.g., 0.85. Thus, when the average 
+Fig. 5  Classification accuracy in 
+each bin of confidence in predic­
+tions for FCNN and ROCKET. 
+Left: FordA dataset. Right: FordB 
+dataset
+ 
+1 3
+Page 11 of 23 
+823
+
+--- PAGE 12 ---
+A. Nanopoulos, K. Buza
+6.3  CP coverage and hybrid model
+While label smoothing shows relative robustness, it alone 
+cannot maintain the desired CP coverage as the number of 
+gaps increases. Therefore, we next evaluate its combination 
+with the hybrid model, as described in Section 4.
+Figure 7 shows CP coverage as a function of the weight 
+w assigned to the k-NN predictions in the hybrid model (3), 
+relative to the base classifier (FCNN or ROCKET). Since 
+the impact of gaps varies by dataset and classifier, we evalu­
+ated different gap counts for each case, as indicated in the 
+respective parts of Fig. 7.
+For FordA (Figs.  7(a) and  (c)), combining the hybrid 
+model with label smoothing – particularly with s = 0.1 – 
+improves CP coverage and can achieve the target level of 
+0.9. For FordB, a similar trend is observed, but the desired 
+coverage is not reached. As noted in Section 6.2, this is due 
+to inherent differences between the training and test con­
+ditions, which prevent reaching 0.9 coverage even without 
+gaps.
+When using ROCKET as the base classifier (Figs. 7(a) 
+and (c)), the hybrid model improves CP coverage even with­
+out label smoothing. However, for higher values of w–i.e., 
+greater reliance on k-NN predictions – coverage exceeds the 
+6.2  CP coverage and label smoothing
+Next, we evaluate how well label smoothing preserves the 
+desired CP coverage level as the number of gaps increases. 
+We compare standard label smoothing with s = 0.1( other 
+values were tested with no improvement) to KNN label 
+smoothing, as described in Section 4.1. The target CP cov­
+erage was set to 0.9.
+Figure 6 depicts the decay of CP-Coverage vs. the number 
+of gaps in the test time series. In the case of FordA without 
+gaps, both for FCNN (Fig. 6(a)) and ROCKET (Fig. 6(c)), 
+a CP Coverage of almost equal to 0.9 can be reached. In 
+the case of FordB (Figs. 6(b) and (d)), even when there are 
+no gaps, CP Coverage is originally below 0.9. The reason 
+is the different operating conditions with which the test set 
+has been collected in the case of FordB, as explained in 
+Section 5.
+As the number of gaps increases, CP Coverage drops in 
+all examined cases way below 0.9. Nevertheless, the dete­
+rioration is more severe when not applying label smoothing. 
+In the case of FordA (Figs. 6(a) and (c)), label smoothing 
+with factor s = 0.1 seems to perform comparable or bet­
+ter (for FCNN) than KNN smoothing. In the case of FordB 
+(Figs. 6(b) and (d)), which as mentioned is more challeng­
+ing, KNN smoothing performs relatively better.
+Fig. 6  CP Coverage vs. the number 
+of gaps for FCNN and ROCKET 
+w.r.t. smoothing method (each gap 
+has size equal to 10 time units). 
+Left: FordA. Right: FordB
+ 
+1 3
+823 
+Page 12 of 23
+
+--- PAGE 13 ---
+Conformal prediction for out-of-distribution time-series classification
+in Section  6.3) in the presence of gaps, without severely 
+reducing the usefulness of predictions in the case of pre­
+dictions for time series without gaps. In general, it can be 
+concluded that w values in the range of 0.2 −0.3 can attain 
+this combined effect.
+6.5  Adaptivity
+Next, we focus on adaptivity, as discussed in Section  5, 
+which is expected to manifest as an increase in prediction 
+set size with growing uncertainty due to more gaps in the 
+test time series. Unlike the previous section, a moderate 
+increase in prediction set size is desirable here, as it indi­
+cates adaptivity.5 Figure 9 shows the prediction set size ver­
+sus the number of gaps for the hybrid model with w = 0.3. 
+In most cases (Figs. 9(a), (c), and (d)), the prediction set 
+size increases with the number of gaps for label smooth­
+ing with s = 0.1, indicating necessary adaptivity. Without 
+label smoothing, the results show a lack of adaptivity. KNN 
+smoothing shows some adaptivity only with ROCKET.
+5  We aim to avoid trivially maximizing prediction sets by including all 
+class labels, as this would render the predictions meaningless.
+target level. As shown later, this leads to unnecessarily large 
+prediction sets and is therefore considered undesirable.
+6.4  Prediction set size
+As mentioned in Section  5, parallel to CP Coverage, we 
+have to examine the Prediction Set Size, too, to completely 
+assess the effectiveness of the examined methods.
+Figure 8 depicts the Prediction Set Size vs. the weight w 
+in the case of no gaps. The purpose of this measurement is 
+to understand how increasing values of w, i.e., the more the 
+consideration of the k-NN predictions in the hybrid model, 
+may increase the size of the prediction sets. Please note that 
+such an increase is undesirable and unnecessary because 
+when no gaps exist, the uncertainty in the prediction is not 
+increased and thus the prediction sets should maintain their 
+original size.
+As shown for all cases in Fig. 8, not using label smooth­
+ing results in a significant increase in the Prediction Set 
+Size, eventually to a point that renders the predictions use­
+less in the case of binary classification, since the majority of 
+the predictions will include both labels. In the case of label 
+smoothing, both examined methods show a smaller increase. 
+This means that the use of the hybrid model in combination 
+with label smoothing can improve CP Coverage (as shown 
+Fig. 7  CP Coverage vs. the weight 
+(w) for the two hybrid models 
+(having FCNN and ROCKET as 
+underlying classifier) w.r.t. smooth­
+ing method. Left: FordA dataset. 
+Right: FordB dataset
+ 
+1 3
+Page 13 of 23 
+823
+
+--- PAGE 14 ---
+A. Nanopoulos, K. Buza
+metric to measure this uncertainty. This technique provides 
+an approximation of the model’s uncertainty about its pre­
+dictions, especially in situations where data is ambiguous or 
+the model is unsure about its outputs. The examined imple­
+mentation utilizes a feedforward neural network with two 
+layers with 128 and 64 nodes, respectively, whereas it was 
+trained for 100 epochs (the tuning was performed according 
+to the accuracy for a validation set). The dropout rate, i.e., 
+the proportion of neurons randomly “dropped out" during 
+each forward pass of the inference, was set to 0.3 (lower or 
+higher values of dropout rate produced worse results). The 
+number of stochastic forward passes to estimate the uncer­
+tainty in predictions, was set to 100.
+The second UQ framework implements a Bayesian Neu­
+ral Network (BNN) [50] that incorporates uncertainty into 
+the model’s predictions by modeling the weights of the net­
+work as probabilistic distributions, rather than fixed values. 
+The network is constructed using Bayesian Linear Layers, 
+where each layer’s weights are parameterized by a mean 
+and a variance, allowing for the representation of epistemic 
+uncertainty, i.e., the uncertainty in the model’s parameters 
+due to limited data or model limitations. During training, 
+the model minimizes a combined loss function that includes 
+both cross-entropy loss (for classification) and KL diver­
+gence (to regularize the posterior distribution of the weights 
+6.6  Adaptivity of other uncertainty quantification 
+frameworks
+To assess the effectiveness of the conformal prediction 
+(CP)-based uncertainty quantification (UQ) framework, we 
+compared it against a diverse set of established UQ meth­
+ods. These baselines include Bayesian models, ensemble 
+techniques, and calibration-based approaches. With the 
+exception of calibration, most rely on the internal mechan­
+ics of specific model architectures, making them inherently 
+model-specific. In contrast, recall that CP offers a model-
+agnostic alternative, enabling uncertainty estimation inde­
+pendent of the underlying model.
+The first UQ framework utilizes a standard (feedforward) 
+neural network with Monte Carlo (MC) Dropout applied 
+during inference to estimate epistemic uncertainty in pre­
+dictions [49]. This type of model uses dropout as a regular­
+ization technique during training and keeps it active during 
+inference to simulate multiple stochastic forward passes. 
+This approach enables the model to generate a range of pre­
+dictions by sampling from the posterior distribution of the 
+weights via dropout, thus approximating uncertainty in the 
+predictions. Epistemic uncertainty is quantified by calculat­
+ing the variance in the predicted class probabilities across 
+multiple MC samples, and predictive entropy is used as a 
+Fig. 8  Prediction Set Size vs. 
+weight (w) for the two hybrid mod­
+els w.r.t. smoothing method (no 
+gaps). Left: FordA dataset. Right: 
+FordB dataset
+ 
+1 3
+823 
+Page 14 of 23
+
+--- PAGE 15 ---
+Conformal prediction for out-of-distribution time-series classification
+measure. By extracting simple, interpretable features such as 
+mean, standard deviation, and slope from random intervals 
+of the time series, TSF achieves competitive classification 
+performance while maintaining computational efficiency. It 
+is particularly suitable as a baseline for uncertainty quanti­
+fication because, as an ensemble of decision trees, it natu­
+rally supports the estimation of predictive uncertainty via 
+techniques such as variance in ensemble predictions or class 
+probability distributions derived from voting. This makes 
+TSF not only a strong traditional baseline for time-series 
+classification, but also a meaningful comparator for evaluat­
+ing uncertainty-aware models.
+As a final baseline for uncertainty quantification in time-
+series classification, we employ the k-nearest neighbor (k-
+NN) classifier, a widely used and well-established method in 
+the time series domain due to its simplicity, strong empirical 
+performance, and robustness. 6 While k-NN inherently pro­
+vides hard class assignments without probabilistic outputs, 
+we enhance its suitability for uncertainty quantification by 
+applying post-hoc calibration based on isotonic regression, 
+to transform its decision scores into calibrated probability 
+6  We examined both Dynamic time warping (DTW) and Euclidean 
+distance, but we report results only for the later, since both attain simi­
+lar performance for the examined datasets, as has been also verified in 
+other studies [53].
+towards a prior distribution). At inference time, Monte 
+Carlo sampling is employed, where multiple stochastic for­
+ward passes are performed with different weight samples 
+to approximate the uncertainty in the model’s predictions. 
+This approach provides both a point estimate (mean) of the 
+output and a measure of uncertainty (standard deviation) 
+that quantifies epistemic uncertainty. The variability in these 
+predictions reflects the model’s confidence and captures how 
+much it “doesn’t know" about the input data, thus allowing 
+for uncertainty-aware predictions that can be useful in tasks 
+where the reliability of the model’s output is important. It 
+leverages the reparameterization trick to allow gradients to 
+flow through random variables [51]. The examined imple­
+mentation utilizes a single layer network with 128 nodes 
+and it was trained for 100 epochs (the tuning was performed 
+according to the accuracy for a validation set). The number 
+of draws from the model’s posterior distribution in order to 
+estimate the uncertainty in predictions, was set to 100.
+As a third baseline for uncertainty quantification, we 
+consider the Time Series Forest (TSF) method proposed by 
+Deng et al. [52]. TSF is a specialized tree ensemble approach 
+tailored for time-series data, making it particularly relevant 
+for our focus on uncertainty in time-series classification. It 
+evaluates split criteria using a novel metric called Entrance 
+gain, which combines entropy gain with a distance-based 
+Fig. 9  Prediction Set Size vs. the 
+number of gaps for the two hybrid 
+models w.r.t. smoothing method 
+(w = 0.3). Left: FordA dataset. 
+Right: FordB dataset
+ 
+1 3
+Page 15 of 23 
+823
+
+--- PAGE 16 ---
+A. Nanopoulos, K. Buza
+proxy estimates for TSF and k-NN. The right vertical axes 
+in these panels show the average sizes of the resulting pre­
+diction sets.
+In Fig. 10(b), MC Dropout shows a correlation between 
+epistemic uncertainty and prediction set size. However, as 
+the number of gaps increases, neither metric grows con­
+sistently. Figure  10(d) presents results for BNN, where 
+both epistemic uncertainty and prediction set size increase 
+more consistently, though only marginally. Similar trends 
+are observed for TSF and k-NN in Figs.  10(f) and  (h), 
+respectively.
+Figure 11 shows the results for the FordB dataset, where 
+the baselines again exhibit limited adaptivity.
+MC Dropout presents limited adaptivity for OOD data 
+because it assumes that the model’s uncertainty is solely due 
+to the stochasticity introduced by dropout, without account­
+ing for the fact that the model may encounter unfamiliar or 
+drastically different inputs outside of its training distribu­
+tion. As a result, it might still produce overconfident pre­
+dictions, failing to recognize when an input is truly OOD, 
+and therefore not capturing the full extent of the uncertainty 
+in such cases. BNN is equally challenged by OOD data 
+because it relies on the assumption that the posterior distri­
+bution over the weights, learned during training, adequately 
+captures the uncertainty for all possible inputs, including 
+OOD ones. However, since the model has not been explic­
+itly trained to recognize OOD data, it may still produce 
+overconfident predictions when faced with inputs that are 
+far from the training distribution. TSF and calibrated k-NN 
+also exhibit limited adaptivity, as neither adjusts its uncer­
+tainty estimates under distribution shift. TSF depends on 
+randomly selected intervals and fixed summary statistics, 
+resulting in low ensemble disagreement even for OOD 
+inputs. Calibrated k-NN applies isotonic regression on in-
+distribution calibration data, assuming the test distribution 
+remains unchanged – an assumption that fails for OOD 
+instances. Consequently, both methods struggle to signal 
+uncertainty on unfamiliar or degraded inputs, whereas their 
+resulting prediction sets remain inflexibly large, even when 
+gaps are few or absent.
+6.7  Sensitivity on parameters
+In this section we are focusing on analysing the sensitivity 
+to the two hyperparameters: the smoothing factor, s, and the 
+number of nearest neighbors, k.
+Starting with s, we examine the values equal to 0.1, 0.2, 
+and 0.3. To assist interpretation, we also consider KNN 
+smoothing. The bar chart in Fig. 12(a) presents the result­
+ing CP Coverage values (the error bars indicate the +1/-1 
+standard deviation) for the FordB dataset and ROCKET, 
+whereas the number of gaps is equal to 8. Results for the rest 
+estimates. This calibration step enables the otherwise deter­
+ministic classifier to produce uncertainty estimates. Given 
+its popularity in time-series classification and the ease with 
+which its predictions can be calibrated, the calibrated k-NN 
+classifier serves as a natural and interpretable baseline for 
+evaluating the effectiveness of uncertainty quantification 
+methods in this domain. The parameter k has been tuned 
+and set to k = 10.
+It has to be noted that the first two baselines quantify 
+epistemic uncertainty, but they do this from a parametric 
+perspective (via the model’s internal weights and their vari­
+ations), whereas CP quantifies uncertainty from a model-
+agnostic, non-parametric perspective (based on the model’s 
+past performance and the conformity of new data to that 
+history). For this reason, a comparison can only be made 
+possible by examining the adaptivity of the two baselines 
+w.r.t. the number of gaps in OOD data. Therefore, we can 
+examine to what extent does the uncertainty estimated by 
+the baselines increase with increasing number of gaps.
+Regarding the other two baselines, TSF and calibrated 
+k-NN provide heuristic proxies for epistemic uncertainty. 7 
+Specifically, TSF leverages ensemble predictions to approx­
+imate uncertainty, using disagreement among trees trained 
+on different random intervals and features – though this does 
+not constitute formal probabilistic or Bayesian modeling. 
+Similarly, calibrated probabilities from a k-nearest neigh­
+bor time-series classifier reflect local data density, offering 
+a proxy for epistemic uncertainty in sparse or ambiguous 
+regions. As with the first two baselines, we evaluate the 
+adaptivity of TSF and calibrated k-NN under increasing 
+number of gaps.
+Moreover, although the baselines do not technically gen­
+erate prediction sets, we can form prediction sets for them, 
+by accumulating all labels in decreasing order of their pre­
+dicted probability, until the resulting probability does not 
+remain less than the desired level (following the previous 
+results, we use again 0.9 as the desired level). Thus, we can 
+additionally measure the adaptivity of the predictions of 
+the baselines by examining the increase in the length of the 
+resulting prediction sets in terms of increasing number of 
+gaps.
+Figure  10 presents the baseline results on the FordA 
+dataset. Specifically, panels (a), (c), (e), and (g) show the 
+accuracy as a function of the number of gaps for MC Drop­
+out, BNN, TSF, and k-NN, respectively. As expected, accu­
+racy decreases across all methods as the number of gaps 
+increases. Panels (b), (d), (f), and (h) display the correspond­
+ing uncertainty estimates on the left vertical axes – epis­
+temic uncertainty for MC Dropout and BNN, and heuristic 
+7  Uncertainty arising from out-of-distribution (OOD) data is primarily 
+attributed to epistemic uncertainty, as it reflects the model’s lack of 
+knowledge about regions not represented in the training data.
+1 3
+823 
+Page 16 of 23
+
+--- PAGE 17 ---
+Conformal prediction for out-of-distribution time-series classification
+There exist a slight variability across all smoothing fac­
+tor values (0.1 to 0.3) and the KNN smoothing. However, 
+CP Coverage is at highest when s = 0.1, followed by the 
+KNN smoothing. This supports the fact that previous results 
+for this dataset were presented for s = 0.1 for this dataset 
+and underlying model. Moreover, it can be observed that 
+the sensitivity on s is overall relatively limited, which is a 
+positive property.
+combinations in regard to the dataset, underlying model, 
+and number of gaps showed similar trends and therefore are 
+omitted for brevity.
+In this experiment, we kept w = 0.3, which based on the 
+previously presented results attains a good balance between 
+the components of the hybrid model. Please recall that the 
+expected value of CP-Coverage is set at 0.9 (indicated by 
+the red dashed line).
+Fig. 10  Results of the baselines 
+for the FordA dataset
+ 
+1 3
+Page 17 of 23 
+823
+
+--- PAGE 18 ---
+A. Nanopoulos, K. Buza
+We move on to examine the impact of nearest neigh­
+bors (k). Similarly to the previous experiment, we focus on 
+FordB and on ROCKET. Since k affects only KNN smooth­
+ing among the examined smoothing methods, we present 
+results only for it. Please recall that k also affects the k-NN 
+classifier that is part of the hybrid model. As before, we 
+present results for 8 gaps and w = 0.3.
+The bar chart in Fig. 12(b) presents the resulting values 
+for the size of the prediction sets, again for the FordB data­
+set and ROCKET (the number of gaps is 8 and w = 0.3). 
+There exist some variability among the various smoothing 
+values, whereas s = 0.1 presents the largest prediction set 
+sizes. This observation could be expected, due to the rela­
+tively high number of gaps in the data.
+Fig. 11  Results of the baselines 
+for the FordB dataset
+ 
+1 3
+823 
+Page 18 of 23
+
+--- PAGE 19 ---
+Conformal prediction for out-of-distribution time-series classification
+section, we compare the proposed hybrid model against the 
+original one (i.e., the underlying classification model that is 
+either FCNN or ROCKET). Our goal is examine the perfor­
+mance of the hybrid model compared to the original one for 
+ID data, too, since the performance improvement presented 
+so far for OOD data should not be combined by a deteriora­
+tion in the case of ID data.
+As in Section 6.7, we present results for the FordB dataset 
+with ROCKET; similar findings for FordA and FCNN are 
+omitted for brevity. For the hybrid model, we set w = 0.3 
+and used KNN smoothing with k = 10. The OOD data 
+included 8 gaps, while the ID data had none.
+Before the comparison, we first assess the difference 
+between ID and OOD data. Figure 13(a) presents a 2D visu­
+alization using the t-SNE algorithm [54] on ROCKET rep­
+resentations. The figure shows that OOD data (test samples 
+with gaps) form distinctly different clusters from their cor­
+responding ID data (without gaps).
+Figure  13(b) shows that for ID data, both the original 
+(ROCKET) and hybrid models achieve similar accuracy. 
+(As noted in Fig. 4(d), overall accuracy for this dataset and 
+model is relatively low.) This suggests that the hybrid model 
+does not degrade performance on ID data. For OOD data, as 
+expected from Fig. 4(d), the original model’s accuracy drops 
+toward random guessing. The hybrid model also shows a 
+decline but performs slightly better. However, its primary 
+goal is not to improve OOD accuracy–which naturally 
+Figure  12(c) presents the results on CP Coverage for 
+varying k. As shown, k = 10 attains the highest CP Cover­
+age. This explains its use as default value in all previous 
+experiments. Although CP Coverage for the rest values of 
+k indicate some variability, it can be considered as lim­
+ited, especially for higher values of k, which is a positive 
+property.
+The corresponding results for the size of prediction sets 
+are shown in Fig. 12(d). These results indicate a decreas­
+ing trend in the size of prediction set size with respect to 
+increasing values of k, which could be expected due to the 
+highest effect that k has on smoothing. Nevertheless, we can 
+observe that the default value k = 10 results into a relatively 
+increased size of prediction sets compared to the cases with 
+k > 10. This property can be considered as desirable, due to 
+the relative high size of gaps, as discussed about adaptivity 
+in Section 6.5. Overall, relatively smaller values of k (such 
+as the default k = 10) attain a balance between increasing 
+CP Coverage and controlling the increase of the prediction 
+set sizes.
+6.8  In-distribution vs. OOD data
+All previous experiments have exclusively examined OOD 
+data, because the performance for OOD is the main focus 
+of our study. Nevertheless, it is important to investigate the 
+performance for in-distribution (ID) data as well. In this 
+Fig. 12  Sensitivity on smoothing factor 
+(s) and number of nearest neighbors (k) 
+for the FordB dataset and ROCKET
+ 
+1 3
+Page 19 of 23 
+823
+
+--- PAGE 20 ---
+A. Nanopoulos, K. Buza
+7  Conclusion
+In this paper, we addressed the challenge of uncertainty in 
+classifying OOD time series with distortions – common in 
+applications like predictive maintenance. Using conformal 
+prediction (CP) as our framework, we analyzed how OOD 
+data affect CP performance, focusing on both coverage 
+and prediction set size. To improve CP under these condi­
+tions, we proposed two model-agnostic enhancements: label 
+smoothing and a hybrid model that combines neural network 
+predictions with those of a k-NN classifier. Experiments 
+on real-world datasets using leading time series classifiers 
+showed that this combination maintains CP coverage near 
+the target level without unnecessarily increasing predic­
+tion set sizes for in-distribution data. This suggests that CP 
+can be effectively applied to OOD time series classification 
+when supported by such techniques. Finally, we compared 
+CP to alternative uncertainty quantification frameworks in 
+terms of adaptivity to OOD data.
+As possibilities for future work, we consider the follow­
+ing topics:
+	
+●
+The consideration of an ensemble of neural networks 
+as an underlying classifier for CP, in order to examine 
+whether the overconfidence present in each element of 
+degrades with more gaps – but to better handle uncertainty 
+by maintaining CP Coverage without excessively large pre­
+diction sets (see next two paragraphs).
+Figure  13(c) depicts the results for CP Coverage. It 
+indicates that for ID data, both the original and the hybrid 
+models attain comparable CP Coverage. As expected, 
+OOD cause a reduction in the CP Coverage of the original 
+model. This is the main motivation factor in our investi­
+gation, as has been analyzed in all previous experiments, 
+which also explain why CP Coverage of the hybrid model 
+is maintained at a higher level compared to the original 
+model.
+Figure 13(d) presents the prediction set sizes. For ID 
+data, the original and hybrid models yield comparable set 
+sizes, both generally above 1 due to inherent uncertainty 
+in the test data. Overall, the hybrid model remains useful 
+for ID data, as both its accuracy (Fig. 13(b)) and predic­
+tion set sizes are in line with those of the original model. 
+For OOD data, the original model’s prediction set sizes 
+do not increase–in fact, they slightly decrease – indicat­
+ing a lack of adaptivity and resulting in reduced CP cover­
+age (Fig. 13(c)). In contrast, the hybrid model moderately 
+increases prediction set sizes to maintain target CP cov­
+erage, enabling more reliable predictions without trivially 
+maximizing the sets.
+Fig. 13  Results for ID vs. OOD 
+data for the FordB dataset and 
+ROCKET
+ 
+1 3
+823 
+Page 20 of 23
+
+--- PAGE 21 ---
+Conformal prediction for out-of-distribution time-series classification
+2.	
+Wang Z, Yan W, Oates T (2017) Time series classification from 
+scratch with deep neural networks: A strong baseline. In: 2017 
+international joint conference on neural networks, IJCNN 2017, 
+Anchorage, AK, USA, May 14-19, 2017, pp 1578–1585. ​h​t​t​p​s​:​/​/​d​
+o​i​.​o​r​g​/​1​0​.​1​1​0​9​/​I​J​C​N​N​.​2​0​1​7​.​7​9​6​6​0​3​9
+3.	
+Dempster A, Schmidt DF, Webb GI (2021) Minirocket: A very 
+fast (almost) deterministic transform for time series classifica­
+tion. In: Zhu F, Ooi BC, Miao C (eds) KDD ’21: The 27th ACM 
+SIGKDD conference on knowledge discovery and data mining, 
+Virtual Event, Singapore, August 14-18, 2021, pp 248–257. ​h​t​t​p​s​
+:​/​/​d​o​i​.​o​r​g​/​1​0​.​1​1​4​5​/​3​4​4​7​5​4​8​.​3​4​6​7​2​3​1
+4.	
+Lakshminarayanan B, Pritzel A, Blundell C (2017) Simple and 
+scalable predictive uncertainty estimation using deep ensembles. 
+In: Guyon I, Luxburg U, Bengio S, Wallach HM, Fergus R, Vish­
+wanathan SVN, Garnett R (eds) Advances in neural information 
+processing systems 30: Annual conference on neural information 
+processing systems 2017, December 4-9, 2017, Long Beach, CA, 
+USA, pp 6402–6413. ​h​t​t​p​s​:​/​/​p​r​o​c​e​e​d​i​n​g​s​.​n​e​u​r​i​p​s​.​c​c​/​p​a​p​e​r​/​2​0​1​7​/​
+h​a​s​h​/​9​e​f​2​e​d​4​b​7​f​d​2​c​8​1​0​8​4​7​f​f​a​5​f​a​8​5​b​c​e​3​8​-​A​b​s​t​r​a​c​t​.​h​t​m​l
+5.	
+Li Z, Hoiem D (2020) Improving confidence estimates for unfa­
+miliar examples. In: 2020 IEEE/CVF conference on computer 
+vision and pattern recognition, CVPR 2020, Seattle, WA, USA, 
+June 13-19, 2020, pp 2683–2692
+6.	
+Shafer G, Vovk V (2008) A tutorial on conformal prediction. J 
+Mach Learn Res 9:371–421
+7.	
+Angelopoulos AN, Bates S (2021) A gentle introduction to con­
+formal prediction and distribution-free uncertainty quantification. 
+CoRR. arXiv:2107.07511
+8.	
+Hüllermeier E, Waegeman W (2021) Aleatoric and epistemic 
+uncertainty in machine learning: An introduction to concepts and 
+methods. Mach Learn 110(3):457–506
+9.	
+Antal M, Egyed-Zsigmond E (2019) Intrusion detection using 
+mouse dynamics. IET Biometrics 8(5):285–294
+10.	 Antal M, Szabó LZ, Tordai T (2018) Online signature verifica­
+tion on mobisig finger-drawn signature corpus. Mob Inf Syst 
+2018:1–15
+11.	 Buza K, Nanopoulos A, Schmidt-Thieme L, Koller J (2011) Fast 
+classification of electrocardiograph signals via instance selection. 
+In: 2011 IEEE 1st international conference on healthcare infor­
+matics, imaging and systems biology, IEEE, pp 9–16
+12.	 Okawa M (2021) Time-series averaging and local stability-
+weighted dynamic time warping for online signature verification. 
+Pattern Recogn 112:107699
+13.	 Szilagyi SM, Szilagyi L, Iclanzan D, Benyo Z (2006) Unified 
+neural network based adaptive ecg signal analysis and compres­
+sion. Sci Bull Politechnica Univ Timisoara Trans Autom Control 
+Comput Sci 51:27–36
+14.	 Buza K (2020) Asterics: Projection-based classification of eeg 
+with asymmetric loss linear regression and genetic algorithm. In: 
+2020 IEEE 14th international symposium on applied computa­
+tional intelligence and informatics (SACI), IEEE, pp 35–40
+15.	 Esmael B, Arnaout A, Fruhwirth RK, Thonhauser G (2012) 
+Improving time series classification using hidden markov mod­
+els. In: 2012 12th international conference on hybrid intelligent 
+systems (HIS), IEEE, pp 502–507
+16.	 Fawaz HI, Forestier G, Weber J, Idoumghar L, Muller P-A (2019) 
+Deep learning for time series classification: A review. Data Min 
+Knowl Disc 33(4):917–963
+17.	 Hüsken M, Stagge P (2003) Recurrent neural networks for time 
+series classification. Neurocomputing 50:223–235
+18.	 Jankowski D, Jackowski K, Cyganek B (2016) Learning decision 
+trees from data streams with concept drift. Procedia Comput Sci 
+80:1682–1691
+19.	 Lines J, Davis LM, Hills J, Bagnall A (2012) A shapelet transform 
+for time series classification. In: Proceedings of the 18th ACM 
+the ensemble can cancel out so that the ensemble can 
+outperform a simple hybrid model.
+	
+●
+The examination of additional forms of distortion, such 
+as outlier measurements in the form of spikes, which 
+can also be expected in industrial applications of time-
+series classification.
+	
+●
+The development of specialized conformal scores, 
+which can guarantee more robust CP Coverage results 
+in the presence of various forms of distortions.
+Author Contributions  Alexandros Nanopoulos: Writing, Methodol­
+ogy, Conceptualization. Krisztian Buza: Writing – review & editing, 
+Conceptualization.
+Funding  Open Access funding enabled and organized by Projekt 
+DEAL.
+Data Availability  The data used in this study are sourced from pub­
+licly available datasets. These datasets can be accessed at the follow­
+ing URL: ​h​t​t​p​s​:​/​/​w​w​w​.​t​i​m​e​s​e​r​i​e​s​c​l​a​s​s​i​f​​i​c​a​t​i​o​n​.​c​o​m​/​d​a​t​a​s​e​t​.​p​h​p​. We 
+acknowledge and appreciate the efforts of the datasets creators in mak­
+ing their data available to the research community. This study utilized 
+the dataset in accordance with its stated permissions and guidelines. 
+Researchers interested in accessing and utilizing the data for their own 
+analyses can refer to the provided URL to obtain the necessary files 
+and information.
+Declarations
+Conflicts of Interest  The authors declare that they have no known 
+competing financial interests or personal relationships that could have 
+appeared to influence the work reported in this paper.
+Ethics approval and consent to participate  This study adheres to ethi­
+cal guidelines. It does not contain any studies with human participants 
+or animals performed by any of the authors. This declaration affirms 
+our commitment to conducting research in an ethical manner and up­
+holding the principles of informed consent.
+Open Access  This article is licensed under a Creative Commons 
+Attribution 4.0 International License, which permits use, sharing, 
+adaptation, distribution and reproduction in any medium or format, 
+as long as you give appropriate credit to the original author(s) and the 
+source, provide a link to the Creative Commons licence, and indicate 
+if changes were made. The images or other third party material in this 
+article are included in the article’s Creative Commons licence, unless 
+indicated otherwise in a credit line to the material. If material is not 
+included in the article’s Creative Commons licence and your intended 
+use is not permitted by statutory regulation or exceeds the permitted 
+use, you will need to obtain permission directly from the copyright 
+holder. To view a copy of this licence, visit ​h​t​t​p​:​/​/​c​r​e​a​t​i​v​e​c​o​m​m​o​n​s​.​o​
+r​g​/​l​i​c​e​n​s​e​s​/​b​y​/​4​.​0​/.
+References
+1.	
+Bagnall AJ, Lines J, Bostrom A, Large J, Keogh EJ (2017) The 
+great time series classification bake off: A review and experimen­
+tal evaluation of recent algorithmic advances. Data Min Knowl 
+Discov 31(3):606–660
+1 3
+Page 21 of 23 
+823
+
+--- PAGE 22 ---
+A. Nanopoulos, K. Buza
+36.	 Khayati M, Lerner A, Tymchenko Z, Cudré-Mauroux P (2020) 
+Mind the gap: an experimental evaluation of imputation of miss­
+ing values techniques in time series. In: Proceedings of the VLDB 
+endowment, vol 13, pp 768–782
+37.	 Buza K (2023) Sparsity-invariant convolution for forecasting 
+irregularly sampled time series. In: International conference on 
+computational collective intelligence, Springer, pp 151–162
+38.	 Romano Y, Sesia M, Candès EJ (2020) Classification with valid 
+and adaptive coverage. In: Larochelle H, Ranzato M, Hadsell R, 
+Balcan M, Lin H (eds) Advances in neural information processing 
+systems 33: Annual conference on neural information processing 
+systems 2020, NeurIPS 2020, December 6-12, 2020, Virtual. ​h​t​t​p​
+s​:​/​/​p​r​o​c​e​e​d​i​n​g​s​.​n​e​u​r​i​p​s​.​c​c​/​p​a​p​e​r​/​2​0​2​0​/​h​a​s​h​/​2​4​4​e​d​d​7​e​8​5​d​c​8​1​6​0​2​
+b​7​6​1​5​c​d​7​0​5​5​4​5​f​5​-​A​b​s​t​r​a​c​t​.​h​t​m​l
+39.	 Angelopoulos AN, Bates S, Jordan MI, Malik J (2021) Uncer­
+tainty sets for image classifiers using conformal prediction. In: 
+9th International conference on learning representations, ICLR 
+2021, Virtual Event, Austria, May 3-7, 2021. ​h​t​t​p​s​:​/​/​o​p​e​n​r​e​v​i​e​w​.​
+n​e​t​/​f​o​r​u​m​?​i​d​=​e​N​d​i​U​_​D​b​M​9
+40.	 Vazquez J, Facelli JC (2022) Conformal prediction in clinical 
+medical sciences. J Heal Inf Res 6(3):241–252
+41.	 Xu C, Xie Y (2023) Conformal prediction for time series. IEEE 
+Trans Pattern Anal Mach Intell 45(10):11575–11587
+42.	 Xu C, Xie Y (2022) Conformal prediction set for time-series. 
+CoRR arXiv:2206.07851
+43.	 Stankeviciute K, Alaa AM, Schaar M (2021) Conformal time-
+series forecasting. In: Ranzato M, Beygelzimer A, Dauphin YN, 
+Liang P, Vaughan JW (eds) Advances in neural information pro­
+cessing systems 34: Annual conference on neural information 
+processing systems 2021, NeurIPS 2021, December 6-14, 2021, 
+Virtual, pp 6216–6228. ​h​t​t​p​s​:​/​/​p​r​o​c​e​e​d​i​n​g​s​.​n​e​u​r​i​p​s​.​c​c​/​p​a​p​e​r​/​2​0​2​
+1​/​h​a​s​h​/​3​1​2​f​1​b​a​2​a​7​2​3​1​8​e​d​a​a​a​9​9​5​a​6​7​8​3​5​f​a​d​5​-​A​b​s​t​r​a​c​t​.​h​t​m​l
+44.	 Tibshirani RJ, Barber RF, Candès EJ, Ramdas A (2019) Confor­
+mal prediction under covariate shift. In: Wallach HM, Larochelle 
+H, Beygelzimer A, d’Alché-Buc F, Fox EB, Garnett R (eds) 
+Advances in neural information processing systems 32: Annual 
+conference on neural information processing systems 2019, Neu­
+rIPS 2019, December 8-14, 2019, Vancouver, BC, Canada, pp 
+2526–2536. ​h​t​t​p​s​:​/​/​p​r​o​c​e​e​d​i​n​g​s​.​n​e​u​r​i​p​s​.​c​c​/​p​a​p​e​r​/​2​0​1​9​/​h​a​s​h​/​8​f​b​2​
+1​e​e​7​a​2​2​0​7​5​2​6​d​a​5​5​a​6​7​9​f​0​3​3​2​d​e​2​-​A​b​s​t​r​a​c​t​.​h​t​m​l
+45.	 Barber RF, Candès EJ, Ramdas A, Tibshirani RJ (2023) Confor­
+mal prediction beyond exchangeability. Ann Stat 51(2):816–845
+46.	 Kaur R, Sridhar K, Park S, Yang Y, Jha S, Roy A, Sokolsky O, 
+Lee I (2023) Codit: Conformal out-of-distribution detection in 
+time-series data for cyber-physical systems. In: Mitra S, Venkata­
+subramanian N, Dubey A, Feng L, Ghasemi M, Sprinkle J (eds) 
+Proceedings of the ACM/IEEE 14th international conference 
+on cyber-physical systems, ICCPS 2023, (with CPS-IoT Week 
+2023), San Antonio, TX, USA, May 9-12, 2023, pp 120–131. ​h​t​t​
+p​s​:​/​/​d​o​i​.​o​r​g​/​1​0​.​1​1​4​5​/​3​5​7​6​8​4​1​.​3​5​8​5​9​3​1
+47.	 Scemama P, Kapusta A (2023) On the out-of-distribution cover­
+age of combining split conformal prediction and bayesian deep 
+learning. CoRR arXiv:2311.12688
+48.	 Müller R, Kornblith S, Hinton GE (2019) When does label 
+smoothing help? In: Wallach HM, Larochelle H, Beygelzimer 
+A, d’Alché-Buc F, Fox EB, Garnett R (eds) Advances in neural 
+information processing systems 32: Annual conference on neural 
+information processing systems 2019, NeurIPS 2019, December 
+8-14, 2019, Vancouver, BC, Canada, pp 4696–4705. ​h​t​t​p​s​:​/​/​p​r​o​
+c​e​e​d​i​n​g​s​.​n​e​u​r​i​p​s​.​c​c​/​p​a​p​e​r​/​2​0​1​9​/​h​a​s​h​/​f​1​7​4​8​d​6​b​0​f​d​9​d​4​3​9​f​7​1​4​5​0​1​
+1​7​e​b​a​2​7​2​5​-​A​b​s​t​r​a​c​t​.​h​t​m​l
+49.	 Gal Y, Hron J, Kendall A (2017) Concrete dropout. In: Guyon 
+I, Luxburg U, Bengio S, Wallach HM, Fergus R, Vishwanathan 
+SVN, Garnett R (eds) Advances in neural information processing 
+systems 30: Annual conference on neural information processing 
+systems 2017, December 4-9, 2017, Long Beach, CA, USA, pp. 
+SIGKDD international conference on knowledge discovery and 
+data mining, pp 289–297
+20.	 Pavlovic V, Frey BJ, Huang TS (1999) Time-series classification 
+using mixed-state dynamic bayesian networks. In: Proceedings. 
+1999 IEEE computer society conference on computer vision and 
+pattern recognition (Cat. No PR00149), vol 2. IEEE, pp 609–615
+21.	 Zhao B, Lu H, Chen S, Liu J, Wu D (2017) Convolutional neu­
+ral networks for time series classification. J Syst Eng Electron 
+28(1):162–169
+22.	 Xi X, Keogh E, Shelton C, Wei L, Ratanamahatana CA (2006) 
+Fast time series classification using numerosity reduction. In: 
+Proceedings of the 23rd international conference on machine 
+learning, pp 1033–1040
+23.	 Radovanović M, Nanopoulos A, Ivanović M (2010) Time-series 
+classification in many intrinsic dimensions. In: Proceedings of the 
+2010 SIAM international conference on data mining, SIAM, pp 
+677–688
+24.	 Tomašev N, Buza K, Marussy K, Kis PB (2015) Hubness-aware 
+classification, instance selection and feature construction: Survey 
+and extensions to time-series. In: Feature selection for data and 
+pattern recognition, pp 231–262
+25.	 Keogh E, Wei L, Xi X, Vlachos M, Lee S-H, Protopapas P (2009) 
+Supporting exact indexing of arbitrarily rotated shapes and peri­
+odic time series under euclidean and warping distance measures. 
+VLDB J 18:611–630
+26.	 Wang X, Mueen A, Ding H, Trajcevski G, Scheuermann P, Keogh 
+E (2013) Experimental comparison of representation methods 
+and distance measures for time series data. Data Min Knowl Disc 
+26:275–309
+27.	 Chen W, Shi K (2019) A deep learning framework for time series 
+classification using relative position matrix and convolutional 
+neural network. Neurocomputing 359:384–394
+28.	 Guzy F, Woźniak M (2020) Employing dropout regularization to 
+classify recurring drifted data streams. In: 2020 international joint 
+conference on neural networks (IJCNN), IEEE, pp 1–7
+29.	 Zheng Y, Liu Q, Chen E, Ge Y, Zhao JL (2014) Time series 
+classification using multi-channels deep convolutional neural 
+networks. In: International conference on web-age information 
+management, Springer, pp 298–310
+30.	 Dempster A, Petitjean F, Webb GI (2020) Rocket: Exceptionally 
+fast and accurate time series classification using random convolu­
+tional kernels. Data Min Knowl Disc 34(5):1454–1495
+31.	 Sridevi S, Rajaram S, Parthiban C, SibiArasan S, Swadhikar C 
+(2011) Imputation for the analysis of missing values and predic­
+tion of time series data. In: International conference on recent 
+trends in information technology (ICRTIT), IEEE, pp 1158–1163
+32.	 Sarafanov M, Nikitin NO, Kalyuzhnaya AV (2021) Automated 
+data-driven approach for gap filling in the time series using 
+evolutionary learning. In: Sanjurjo-González H, Pastor-López 
+I, Bringas PG, Quintián H, Corchado E (eds) 16th international 
+conference on soft computing models in industrial and environ­
+mental applications, SOCO 2021, Bilbao, Spain, 22-24 Septem­
+ber, 2021. Advances in intelligent systems and computing, vol 
+1401, pp 633–642. ​h​t​t​p​s​:​/​/​d​o​i​.​o​r​g​/​1​0​.​1​0​0​7​/​9​7​8​-​3​-​0​3​0​-​8​7​8​6​9​-​6​_​6​
+0
+33.	 Ahmed HM, Abdulrazak B, Blanchet FG, Aloulou H, Mokhtari M 
+(2022) Long gaps missing iot sensors time series data imputation: 
+A bayesian gaussian approach. IEEE Access 10:116107–116119
+34.	 Pan Z, Wang Y, Wang K, Chen H, Yang C, Gui W (2022) 
+Imputation of missing values in time series using an adaptive-
+learned median-filled deep autoencoder. IEEE Trans Cybern 
+53(2):695–706
+35.	 Fu C, Quintana M, Nagy Z, Miller C (2024) Filling time-series 
+gaps using image techniques: Multidimensional context autoen­
+coder approach for building energy data imputation. Appl Therm 
+Eng 236:121545
+1 3
+823 
+Page 22 of 23
+
+--- PAGE 23 ---
+Conformal prediction for out-of-distribution time-series classification
+52.	 Deng H, Runger G, Tuv E, Vladimir M (2013) A time series forest 
+for classification and feature extraction. Inf Sci 239:142–153
+53.	 Chen Y, Keogh E, Hu B, Begum N, Bagnall A, Mueen A, Batista 
+G (2015) The UCR time series classification archive. ​w​w​w​.​c​s​.​u​c​r​
+.​e​d​u​/​~​e​a​m​o​n​n​/​t​i​m​e​_​s​e​r​i​e​s​_​d​a​t​a​/
+54.	 Maaten LJP, Hinton GE (2008) Visualizing data using t-sne. J 
+Mach Learn Res 9:2579–2605
+Publisher's Note  Springer Nature remains neutral with regard to juris­
+dictional claims in published maps and institutional affiliations.
+3581–3590. ​h​t​t​p​s​:​/​/​p​r​o​c​e​e​d​i​n​g​s​.​n​e​u​r​i​p​s​.​c​c​/​p​a​p​e​r​/​2​0​1​7​/​h​a​s​h​/​8​4​d​
+d​f​b​3​4​1​2​6​f​c​3​a​4​8​e​e​3​8​d​7​0​4​4​e​8​7​2​7​6​-​A​b​s​t​r​a​c​t​.​h​t​m​l
+50.	 Neal RM (1995) Bayesian learning for neural networks. PhD the­
+sis, University of Toronto, Canada. ​h​t​t​p​s​:​/​/​l​i​b​r​a​r​y​s​e​a​r​c​h​.​l​i​b​r​a​r​y​.​u​
+t​o​r​o​n​t​o​.​c​a​/​p​e​r​m​a​l​i​n​k​/​0​1​U​T​O​R​O​N​T​O​_​I​N​S​T​/​1​4​b​j​e​s​o​/​a​l​m​a​9​9​1​1​0​
+6​4​3​8​3​6​5​7​0​6​1​9​6
+51.	 Molchanov D, Ashukha A, Vetrov DP (2017) Variational dropout 
+sparsifies deep neural networks. In: Precup D, Teh YW (eds) Pro­
+ceedings of the 34th international conference on machine learn­
+ing, ICML 2017, Sydney, NSW, Australia, 6-11 August 2017. 
+Proceedings of machine learning research, vol 70, pp 2498–2507. ​
+h​t​t​p​:​/​/​p​r​o​c​e​e​d​i​n​g​s​.​m​l​r​.​p​r​e​s​s​/​v​7​0​/​m​o​l​c​h​a​n​o​v​1​7​a​.​h​t​m​l
+1 3
+Page 23 of 23 
+823

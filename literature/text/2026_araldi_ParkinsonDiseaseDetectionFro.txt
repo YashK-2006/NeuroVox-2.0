@@ -1,0 +1,1392 @@
+
+--- PAGE 1 ---
+172
+This work is licensed under a Creative Commons Attribution 4.0 International License (CC BY 4.0)
+Bu eser Creative Commons Atıf- 4.0 (CC BY 4.0) Uluslararası Lisansı ile Lisanslanmıştır. 
+Öz
+Bu çalışma, konuşma sinyallerinden Parkinson hastalığının (PH) tespiti için üç farklı yaklaşımın çapraz veri 
+kümesi (cross-corpus) değerlendirmesini sunmaktadır. Farklı kayıt ortamları, diller ve konuşma görevleri içeren 
+üç açık erişimli veri seti (PC-GITA, MDVR-KCL ve mPower) kullanılmış ve modellerin genellenebilirliği Leave-
+One-Dataset-Out (LODO) protokolü ile değerlendirilmiştir. Çalışmada üç yaklaşım karşılaştırılmıştır: (i) Mel-
+spektrogram tabanlı Hibrit CNN+ViT (EfficientNetB0 + Vision Transformer) derin öğrenme modeli, (ii) Wav2Vec 
+2.0 tabanlı transfer öğrenme yaklaşımı ve (iii) ViT-PCA ile akustik özelliklerin (MFCC, delta ve delta-delta) 
+birleşiminden elde edilen öznitelikler üzerinde eğitilen klasik makine öğrenmesi modelleri (SVM, KNN, MLP, RF). 
+Sonuçlar hem segment düzeyinde hem de birey (subject) düzeyinde raporlanmış, ayrıca segment süresinin 
+Harran Üniversitesi  Mühendislik Dergisi
+Year / Yıl   2026   Volume/Cilt 11  Issue/Sayı 3
+e-ISSN: 2528-8733
+Parkinson's Disease Detection from Speech Signals: Comparison of Three Different 
+Approaches with Cross-Corpus Evaluation
+Konuşma Sinyallerinden Parkinson Hastalığı Tespiti: Çapraz Veri Kümesi Değerlendirmesi 
+ile Üç Farklı Yaklaşımın Karşılaştırılması
+Çetin Şaraldıa
+, Zehra Bozdağ Karakeçib
+a Harran University, Faculty of Engineering, Department of Computer Engineering, Şanlıurfa, Türkiye
+b Harran University, Faculty of Engineering, Department of Software Engineering, Şanlıurfa, Türkiye
+Citation Information /Atıf bilgisi:
+Şaraldı Ç, Bozdağ Karakeçi Z (2026). Parkinson's Disease Detection from Speech Signals: Comparison of Three 
+Different Approaches with Cross-Corpus Evaluation. Harran Üniversitesi Mühendislik Dergisi, 11(3): 172-191, 
+(2026). DOI: 10.46578/humder.1923413
+Corresponding Author:  Çetin Şaraldı e-mail: csaraldi@adiyaman.edu.tr
+HARRAN ÜNİVERSİTESİ MÜHENDİSLİK DERGİSİ
+Abstract
+This study presents a cross-corpus evaluation of three different approaches for the detection of 
+Parkinson's disease (PD) from speech signals. Three publicly available datasets (PC-GITA, MDVR-KCL, and 
+mPower), each with different recording environments, languages, and speech tasks, were used, and model 
+generalizability was assessed using a Leave-One-Dataset-Out (LODO) protocol. Three approaches were 
+compared: (i) a Mel-spectrogram-based Hybrid CNN+ViT (EfficientNetB0 + Vision Transformer) deep learning 
+model, (ii) a Wav2Vec 2.0-based transfer learning approach, and (iii) classical ML models (SVM, KNN, MLP, RF) 
+trained on ViT-PCA combined with acoustic features (MFCC, delta, and delta-delta). Results were reported 
+at both segment and subject levels, and the effect of segment duration (10, 15, 20, and 25 seconds) on 
+performance was systematically investigated. In the S1 scenario (Test: mPower), the MLP model achieved the 
+highest accuracy (88.91%) with 20-second segments, whereas the RF model obtained the highest AUC (0.961). 
+The Hybrid CNN+ViT model attained an AUC of 0.935 and 85.81% accuracy with 15-second segments. In the S3 
+scenario (Test: PC-GITA), the Wav2Vec 2.0-based Deep Neural Network (DNN) model achieved an AUC of 0.726, 
+outperforming all spectrogram-based approaches. The findings suggest that speech analysis may be considered 
+for use in Parkinson’s disease screening applications; however, generalization across different speech tasks 
+remains a significant open challenge.
+Keywords: Parkinson's disease, Cross-corpus evaluation, Vision Transformer, Mel-spectrogram, Wav2Vec 2.0, 
+Transfer learning, Deep learning
+
+--- PAGE 2 ---
+173
+(10, 15, 20 ve 25 saniye) performans üzerindeki etkisi sistematik olarak incelenmiştir. S1 senaryosunda 
+(Test: mPower), MLP modeli 20 saniyelik segmentlerde en yüksek doğruluk oranını (%88,91) elde ederken, 
+RF modeli en yüksek AUC değerine (0,961) ulaşmıştır. Hibrit CNN+ViT modeli ise 15 saniyelik segmentlerde 
+0,935 AUC ve %85,81 doğruluk elde etmiştir. S3 senaryosunda (Test: PC-GITA), Wav2Vec 2.0 tabanlı Derin 
+Sinir Ağı (DNN) modeli 0,726 AUC değeri ile tüm spektrogram tabanlı yaklaşımlardan daha yüksek performans 
+göstermiştir. Elde edilen bulgular, konuşma analizinin Parkinson hastalığının ön tarama uygulamalarında 
+değerlendirilebileceğini göstermektedir; ancak farklı konuşma görevleri arasında genellenebilirlik hâlen 
+önemli bir araştırma problemi olarak varlığını sürdürmektedir.
+Anahtar Kelimeler: Parkinson hastalığı, Çapraz veri kümesi değerlendirmesi, Vision Transformer, Mel-
+spektrogram, Wav2Vec 2.0, Transfer öğrenme, Derin öğrenme
+1. INTRODUCTION
+Parkinson’s disease is a neurodegenerative disorder that affects the nervous system and progresses over time. It is 
+characterized particularly by the degeneration of dopamine-producing neurons and leads to impairments in motor skills. 
+Motor symptoms include tremor, bradykinesia, muscle rigidity, and balance disorders, while non-motor symptoms include 
+speech impairments, loss of smell, sleep disturbances, and swallowing difficulties. Although Parkinson’s disease is generally 
+observed in older adults, early-onset cases have also been reported in the literature. Worldwide, approximately 100-250 out 
+of 100,000 individuals live with this disease [1].
+In the early stages of the disease, motor symptoms are usually mild and difficult to detect visually. This makes early diagnosis 
+challenging and complicates treatment processes as the disease progresses. Therefore, detecting the disease at an early 
+stage using low-cost methods is of great importance [2].
+Speech disorders stand out as an important biomarker reflecting both motor and non-motor symptoms of Parkinson’s disease. 
+These disorders may affect components of speech such as phonation (voice production), articulation (correct production of 
+sounds), and prosody (intonation, stress, rhythm). Studies have shown that speech patterns of Parkinson’s patients differ 
+significantly from those of healthy individuals [3].
+In addition, it is known that the repeated syllables “pa-ta-ka” produced by Parkinson’s patients are an important biomarker 
+in the diagnosis of this disease. Since these syllables reflect not only the positioning and movement of the tongue in the 
+mouth but also the coordination of the lips and jaw muscles, they provide valuable information for detecting motor control 
+disorders [3].
+In computer-aided diagnosis of Parkinson’s disease, traditional approaches generally use statistical analysis of gait, 
+handwriting, and speech data along with machine learning (ML) algorithms. Common classifiers include Support Vector 
+Machine (SVM), Random Forest (RF), K-Nearest Neighbors (KNN), and Multilayer Perceptron (MLP) [4]. In recent years, 
+analyzing speech data transformed into spectrograms using deep learning models has become a powerful alternative for 
+more accurate diagnosis [5]. In addition, pretrained foundation models such as Wav2Vec 2.0 have been reported to produce 
+strong results in speech-based disease detection.
+However, most existing studies conduct training and testing on a single dataset, which raises concerns regarding the 
+generalization ability of models across different recording environments, languages, and speech tasks. In the literature, this 
+issue is defined as the domain shift problem [6]. For models to be applicable in real clinical settings, their ability to generalize 
+to unseen datasets during training must be demonstrated.
+The main objective of this study is to systematically compare three different approaches for Parkinson’s disease detection 
+using speech signals-deep learning (Hybrid CNN+ViT), transfer learning (Wav2Vec 2.0), and classical machine learning (SVM, 
+KNN, MLP, RF)-under a unified experimental protocol, and to evaluate their generalization ability using cross-corpus evaluation 
+with a Leave-One-Dataset-Out (LODO) strategy. The main contributions of this study can be summarized as follows:
+Şaraldı & Bozdağ Karakeçi; Comparison of Three Different Approaches with Cross-Corpus Evaluation
+
+--- PAGE 3 ---
+174
+• Cross-corpus evaluation of three publicly available datasets with different recording environments, languages, and speech 
+tasks using the LODO protocol,
+• Proposal of a novel Hybrid CNN+ViT deep learning architecture combining a Vision Transformer (ViT) branch with an 
+EfficientNetB0 CNN branch,
+• Inclusion of a pretrained Wav2Vec 2.0 model as a transfer learning baseline and comparison with spectrogram-based 
+approaches,
+• Reporting results at both segment-level and subject-level,
+• Systematic analysis of the effect of segment duration (10s, 15s, 20s, 25s) on performance.
+The rest of the paper is organized as follows. Section 2 reviews the related literature, and Section 3 introduces the datasets 
+used. Section 4 describes the proposed method and cross-dataset evaluation strategy, while Section 5 presents the 
+experimental results. Finally, Section 6 discusses the findings and concludes the study.
+2. LITERATURE REVIEW
+In the study conducted by Meral et al., various machine learning algorithms were compared using the UCI Parkinson Dataset 
+(195 recordings) to diagnose Parkinson’s disease (PD) based on speech characteristics. The study analyzed models such as 
+SVM, k-NN, and Decision Trees with fine-tuning of hyperparameters. The best result was achieved by a tuned Random Forest 
+(RF) model with an accuracy of 94.87%. The findings demonstrate that proper parameter optimization enables traditional 
+models to achieve high reliability in PD diagnosis [7].
+The study conducted by Çelik and Akbal aims to distinguish Parkinson’s patients from healthy individuals using speech-
+based feature extraction and machine learning algorithms. A total of 19 key features, including jitter, shimmer, and spectral 
+entropy, were analyzed, and these features were evaluated using artificial neural networks and various classification 
+models. The results indicate that non-invasive speech analysis has significant potential for early diagnosis and monitoring of 
+Parkinson’s disease with high accuracy rates [8].
+In the study conducted by Gökçin, 22 acoustic features extracted from speech signals were analyzed using machine learning 
+algorithms for Parkinson’s disease detection. The UCI Machine Learning Repository Parkinson dataset was used, and models 
+such as SVM, KNN, Decision Trees, and Random Forest (RF) were compared. The best result was achieved using the Random 
+Forest (RF) algorithm with an accuracy of 91.66%. The findings confirm that acoustic analysis based on speech signals is an 
+effective method for PD diagnosis [9].
+In the study conducted by Jeong et al., speech signals were converted into Mel-spectrograms for automatic Parkinson’s 
+disease detection, and a transformer-based hybrid model was used. Speech data from Spanish (PC-GITA), Korean, and 
+Czech datasets were evaluated, and the Audio Spectrogram Transformer (AST) model was compared with traditional CNN 
+architectures. The results showed that spectrogram-based representation and transformer-based hybrid architectures 
+provide strong and generalizable classification performance for Parkinson’s detection [10].
+In the study conducted by Madusanka and Lee, a transformer-based approach was developed for PD diagnosis using PC-
+GITA (Spanish) and ITA (Italian) datasets. The proposed method, the Audio Spectrogram Transformer (AST), was compared 
+with models such as VGG16, ResNet, and Swin Transformer [11].
+In the study conducted by Er et al., speech signals from the PC-GITA dataset were analyzed after noise reduction for 
+Parkinson’s disease diagnosis. The proposed method includes signal denoising using Variational Mode Decomposition 
+(VMD), followed by a hybrid CNN-LSTM architecture trained on Mel-spectrograms [12].
+In the study conducted by La Quatra et al., a bilingual approach was developed using Spanish and Czech datasets (PC-GITA 
+and CZECH) for Parkinson’s disease detection. The proposed method uses a frozen Wav2Vec 2.0 model as a feature extractor 
+and a Dual-Head Deep Neural Network tailored for two speech tasks (diadochokinesis and natural speech). The best result 
+achieved a balanced accuracy of 82.00% in the multilingual combined scenario [13].
+HARRAN ÜNİVERSİTESİ MÜHENDİSLİK DERGİSİ
+
+--- PAGE 4 ---
+175
+The study conducted by Malekroodi et al. is a comprehensive systematic review analyzing machine learning and deep 
+learning approaches for speech-based Parkinson’s disease diagnosis. The main finding is that hybrid models and transformer-
+based architectures (such as AST) outperform single models, and multimodal approaches are reported as the most promising 
+direction for future PD diagnosis [14].
+In the study conducted by Perrone et al., deep learning and linguistic error metrics were analyzed for Parkinson’s disease 
+classification and severity assessment using an Italian speech dataset. The study used metrics such as Word Error Rate (WER) 
+and Character Error Rate (CER), as well as Vision Transformer (ViT) and Audio Spectrogram Transformer (AST) models trained 
+on spectrogram representations [15].
+Tougui et al. investigated the diagnosis of Parkinson’s disease (PD) using self-reported speech recordings collected in daily-
+life environments via smartphones. The study utilized the mPower dataset, a large-scale mobile health dataset. As the 
+methodology, transformer-based transfer learning architectures were employed, using pre-trained models trained on large-
+scale datasets from both audio and visual domains [16].
+Jeong et al. analyzed the effectiveness of acoustic features and multilingual speech tasks for automatic Parkinson’s disease 
+(PD) detection. The study used a large speech dataset covering Korean (SNUH), Spanish (PC-GITA), and Czech languages. As 
+the methodology, a wide acoustic feature set (eGeMAPS) extracted using the openSMILE toolkit was used, and a voting-based 
+ensemble machine learning model that selects the most informative features was applied [17].
+In another study conducted by Ahmet et al., speech-derived features were analyzed for the early diagnosis of Parkinson’s 
+disease (PD). The UCI Machine Learning Repository Parkinson dataset consisting of 195 voice recordings was used. A Multilayer 
+Perceptron (MLP)-based deep learning model was employed, and a SHAP (SHapley Additive exPlanations) explainable 
+artificial intelligence (XAI) technique was integrated to provide clinically interpretable model decisions [18]. These studies are 
+summarized in Table 1.
+Table 1. Summary of the literature review
+Ref.
+Method
+Dataset
+Data 
+Type
+Model / Alg.
+Accuracy 
+Key Highlights
+[7] Meral et al., 
+2025
+Classical 
+Machine 
+Learning + 
+Fine-tuning
+UCI Machine 
+Learning 
+Repository 
+Parkinson
+Speech
+SVM, k-NN, DT, 
+Random Forest 
+(RF)
+94.87%
+RF achieved the 
+best performance; 
+traditional models 
+showed high 
+reliability
+[8] Çelik & 
+Akbal, 2025
+Classical ML 
++ Feature 
+Selection
+Standard 
+reading texts 
+(“Jale’nin 
+Dünyası”)
+Speech
+SVM, KNN, NB 
++ LASSO, Relief, 
+mRmR
+81.06%
+Demonstrated the 
+effectiveness of 
+speech analysis 
+for PD diagnosis 
+and medication 
+monitoring
+[9] Gökçin, 
+2023
+Classical 
+Machine 
+Learning
+UCI Machine 
+Learning 
+Repository 
+Parkinson
+Speech
+SVM, KNN, DT, 
+Random Forest 
+(RF)
+91.66%
+22 acoustic features 
+analyzed; RF was 
+the most successful 
+model; confirmed 
+effectiveness of 
+speech-based 
+diagnosis
+Şaraldı & Bozdağ Karakeçi; Comparison of Three Different Approaches with Cross-Corpus Evaluation
+
+--- PAGE 5 ---
+176
+Table 1. Continued
+[10] Jeong et 
+al., 2024
+Hybrid 
+(Spectrogram + 
+Transformer)
+PC-GITA 
+(Spanish), 
+Korean, Czech 
+datasets
+Speech 
++ Mel-
+Audio 
+Spectrogram 
+Transformer 
+(AST), CNN
+88.40%
+Strong classification 
+performance with 
+spectrogram-based 
+representation and 
+transformer-based 
+hybrid architecture
+[11] 
+Madusanka & 
+Lee, 2025
+Transformer-
+based
+PC-GITA, Italian 
+Parkinson 
+Speech Dataset
+Speech + 
+AST, VGG16, 
+ResNet, Swin
+97.14%
+AST achieved 
+the highest 
+performance; 
+reported to 
+outperform CNN-
+based models
+[12] Er et al., 
+2021
+Hybrid Deep 
+Learning (CNN 
++ LSTM)
+PC-GITA
+Speech
+VMD + CNN-
+LSTM
+95.49%
+Noise removal 
+followed by hybrid 
+architecture; 
+jointly exploits 
+time and frequency 
+information
+[13] La Quatra 
+et al., 2025
+Transfer 
+Learning + 
+Dual-Head 
+DNN
+PC-GITA 
++ Czech 
+Parkinson 
+Speech Dataset
+Speech
+Wav2Vec 2.0 
++ Dual-Head 
+DNN
+82.00%
+Multilingual learning; 
+pre-trained feature 
+extractor; cross-
+lingual generalization 
+capability
+[14] Sedigh 
+Malekroodi et 
+al., 2025
+Systematic 
+Review
+Multiple 
+datasets
+Speech
+SVM, 
+CNN, RNN, 
+Transformer
+-
+Reviewed 
+125+ 
+studies; 
+hybrid 
+and 
+transformer 
+a r c h i t e c t u r e s 
+reported as superior
+[15] Perrone et 
+al., 2025
+Transformer + 
+ASR Metrics
+Italian speech 
+recordings
+Speech + 
+Linguistic
+ViT, AST
+73.00%
+Linguistic 
+error 
+metrics 
+(WER/CER) 
+used as biomarkers
+[16] Tougui et 
+al., 2024
+Transformer 
++ 
+Transfer 
+Learning
+mPower Study
+Pre-trained 
+Transformer
+95.89% (AUC)
+Mobile health data; 
+high 
+performance 
+under 
+real-life 
+conditions
+[17] Jeong et 
+al., 2024
+Ensemble ML
+PC-GITA 
++ 
+Korean + Czech
+Speech
+openSMILE 
++ Voting 
+Ensemble
+88.40%
+Demonstrated 
+the 
+effectiveness 
+of 
+ensemble 
+models 
+and 
+multilingual 
+acoustic 
+variations 
+for PD diagnosis
+[18] Ahmed et 
+al., 2024
+Deep Learning 
++ XAI
+UCI 
+Machine 
+L e a r n i n g 
+R e p o s i t o r y 
+Parkinson
+Speech
+MLP + SHAP
+94.87%
+Explainable AI (XAI); 
+improved 
+clinical 
+interpretability
+HARRAN ÜNİVERSİTESİ MÜHENDİSLİK DERGİSİ
+
+--- PAGE 6 ---
+177
+As shown in Table 1, the majority of existing studies perform training and testing on a single dataset. The number of studies 
+conducting cross-corpus evaluation is extremely limited. La Quatra et al. ([13]) proposed a bilingual approach; however, 
+generalization across different recording environments and speech tasks was not systematically investigated. This study aims 
+to address this gap by evaluating three different datasets under the LODO (Leave-One-Dataset-Out) protocol, including state-
+of-the-art (SOTA) models such as Wav2Vec 2.0 as baselines, and reporting results at both segment-level and subject-level.
+3. DATASETS USED
+3.1 Dataset Description
+In the literature, it is well known that models trained on a single dataset tend to produce results that are dependent on 
+recording conditions and suffer performance degradation in different environments. This issue is defined as the domain shift 
+problem [19]. To evaluate this problem and measure model generalizability, three publicly available datasets with different 
+recording paradigms were used.
+3.2 Datasets
+3.2.1 PC-GITA Speech Dataset
+PC-GITA [20] is a controlled dataset consisting of 100 participants (50 PD, 50 HC). Recordings were obtained in a sound-
+isolated environment with a sampling rate of 44.1 kHz and 16-bit resolution. In this study, especially /pa-ta-ka/ rapid syllable 
+repetition tasks were used, which reveal articulation rate and motor coordination impairments and are effective for detecting 
+Parkinson-related speech alterations.
+3.2.2 MDVR-KCL Mobile Voice Recording Dataset
+MDVR-KCL [21] was collected by King’s College London using mobile devices in semi-controlled environments. The recordings, 
+obtained at 44.1 kHz and 16-bit resolution, include reading and spontaneous speech tasks, providing more natural acoustic 
+characteristics compared to laboratory data.
+3.2.3 mPower Parkinson Mobile Health Dataset
+The mPower [22] dataset is a large-scale mobile health dataset collected under real-world conditions. Participants recorded 
+sustained phonation (“aaaaa”) via a smartphone application. This structure enables the analysis of acoustic features such as 
+jitter, shimmer, and vocal stability.
+A comparative summary of the datasets used is presented in Table 2.
+Feature
+  PC-GITA
+MDVR-KCL
+mPower
+Number of Part.
+  100 (50 PD, 50 HC)
+73 (31 PD, 42 HC)
+83 (42 PD, 41 HC)
+Noise Level
+  Very low
+Moderate
+High
+Recording Env.
+  Soundproof booth
+Clinical room (~10 m²)
+Real-world / home
+Language
+  Spanish
+English
+English 
+Task in Study
+  /pa-ta-ka/ (DDK)
+Reading 
++ 
+spontaneous 
+speech
+Sustained 
+phonation 
+(“aaaaa”)
+Data Quality
+  Very clean (high SNR)
+Moderate
+Variable / noisy
+Represented Scenario
+Laboratory / reference
+Daily speech
+Real-world / home
+3.3 Cross-Corpus Evaluation Strategy
+To evaluate the generalizability of the model, the LODO (Leave-One-Dataset-Out) protocol was applied. In this protocol, 
+three different scenarios were designed:
+• S1: Training → PC-GITA + MDVR-KCL, Testing → mPower
+Şaraldı & Bozdağ Karakeçi; Comparison of Three Different Approaches with Cross-Corpus Evaluation
+5
+
+--- PAGE 7 ---
+178
+• S2: Training → PC-GITA + mPower, Testing → MDVR-KCL
+• S3: Training → MDVR-KCL + mPower, Testing → PC-GITA
+In each scenario, the test dataset was never used during training, thereby enabling the evaluation of the model’s ability to 
+generalize to completely unseen environments, languages, and/or speech tasks. Unlike the traditional random split approach 
+(e.g., 80%/20%), this design allows distinguishing whether the model learns dataset-specific patterns or disease-related 
+patterns.
+4. PROPOSED METHOD
+In this study, three different approaches were developed for the automatic detection of Parkinson’s disease from speech 
+signals and compared under the same cross-corpus evaluation protocol:
+	
+Deep Learning Approach: Hybrid CNN+ViT model 
+	
+Transfer Learning Approach: Wav2Vec 2.0-based feature extraction 
+	
+Classical ML Approach: SVM, KNN, MLP, and RF using ViT-PCA and acoustic features 
+4.1 Audio Preprocessing and Segmentation
+All audio files were resampled to a sampling rate of 22050 Hz, and amplitude normalization was applied. The recordings were 
+segmented into fixed-duration chunks. To investigate the effect of segment duration, segments of 10, 15, 20, and 25 seconds 
+were evaluated separately. A 50% overlap (hop = segment duration / 2) was applied between consecutive segments.
+For recordings shorter than the segment duration, instead of zero-padding, a tile padding strategy was adopted, in which the 
+signal is repeated. For example, when a 10-second mPower recording is converted into a 20-second segment, the signal is 
+repeated twice. This strategy prevents artificial silence regions and ensures that the entire spectrogram contains meaningful 
+acoustic information.
+4.2 Data Augmentation
+To improve the model’s generalization ability and reduce overfitting, SpecAugment was applied only to Mel-spectrogram 
+images in the training set. SpecAugment is a method originally proposed for speech recognition that performs random 
+masking on spectrograms to prevent the model from becoming overly dependent on specific frequency or time regions. In 
+this study, two types of masking were applied with a 50% probability for each training image:
+• Frequency masking: A randomly selected starting point along the frequency axis is masked with a band of 15 pixels width. 
+This prevents the model from over-relying on specific frequency components.
+• Time masking: A randomly selected starting point along the time axis is masked with a band of 25 pixels width. This 
+prevents overfitting to specific temporal patterns.
+SpecAugment was applied only to the training data, and no augmentation was performed on validation or test sets. 
+Additionally, to address class imbalance, a frequency-inverse class weighting strategy (class_weight='balanced') was used 
+during training. Table 3 below presents the preprocessing and feature extraction parameters.
+Table 3. Preprocessing and feature extraction parameters
+Category
+Parameter
+Value
+Audio Preprocessing
+Sampling rate
+22050 Hz
+Segment durations
+10, 15, 20, 25 seconds
+Segment overlap (hop)
+50%
+Short recording strategy
+Tile padding (signal repetition)
+Amplitude normalization
+Applied
+HARRAN ÜNİVERSİTESİ MÜHENDİSLİK DERGİSİ
+
+--- PAGE 8 ---
+179
+Table 3. Continued
+Mel-Spectrogram
+Number of Mel bands (n_mels)
+128
+Image size
+224 × 224 × 3
+Image normalization
+Min-Max [0, 1]
+FFT window size (n_fft)
+2048
+Window function
+Hann
+Hop length
+512
+Acoustic  Features
+Number of MFCC coefficients
+20
+Delta and delta-delta
+1st and 2nd derivatives
+Total feature dimension
+80 (20 mean + 20 std + 20 Δ + 20 ΔΔ)
+Dimensionality Reduction
+PCA variance threshold
+95%
+Standardization
+StandardScaler
+Data Augmentation
+Method
+SpecAugment (training set only)
+Frequency mask width
+15 pixels
+Time mask width
+25 pixels
+Application probability
+50% (p = 0.5)
+Class Balancing
+Method
+Inverse frequency weighting (class_
+weight='balanced')
+4.3 Feature Extraction Strategies
+Two different feature extraction approaches were used in this study:
+Mel-Spectrogram + ViT + Acoustic Features (for Approaches 1 and 3): Each audio segment was converted into a Mel-
+spectrogram using 128 Mel bands, transformed into a logarithmic scale, and resized to 224 × 224 × 3 images. From these 
+images, 768-dimensional deep features were extracted using a pre-trained Vision Transformer (ViT) model. The ViT 
+model was used in a frozen setting, and no fine-tuning was applied. The ViT features were then dimensionally reduced 
+using PCA with a 95% variance threshold, which adaptively determined the number of retained components based on the 
+training data distribution of each LODO scenario. This procedure reduced the original 768-dimensional feature vectors to 
+approximately 90-220 components across the three scenarios, effectively removing redundant information while preserving 
+the most discriminative variance. The retained components were subsequently standardized using StandardScaler prior to 
+concatenation with the 80-dimensional acoustic features
+Wav2Vec 2.0 Feature Extraction (for Approach 2): The Wav2Vec 2.0 model developed by Facebook AI, pretrained on 960 
+hours of LibriSpeech data, was used as a frozen feature extractor. For each audio segment, 768-dimensional feature vectors 
+were extracted. These vectors were standardized using StandardScaler and then used as input to the classifiers.
+4.4 Classification Approaches
+4.4.1 Approach 1: Deep Learning (Hybrid CNN+ViT) Model
+The proposed deep learning model consists of a hybrid architecture with two separate input streams:
+Numerical input stream: The combined feature vector, formed by concatenating ViT-PCA-reduced deep features and 
+80-dimensional acoustic features, is passed through a Dense(128, ReLU) layer.
+Visual input stream: The EfficientNetB0 model was initialized with ImageNet weights, and all layers except the last 20 layers 
+were frozen. Mel-spectrogram images of size 224 × 224 × 3 were fed into this branch, and feature extraction was performed 
+using GlobalAveragePooling2D followed by Dense(128, ReLU).
+The feature vectors from both streams were concatenated using a Concatenate layer, followed by Dense(256, ReLU) → 
+Şaraldı & Bozdağ Karakeçi; Comparison of Three Different Approaches with Cross-Corpus Evaluation
+
+--- PAGE 9 ---
+180
+Dropout(0.4) → Dense(1, Sigmoid) for binary classification.
+The model was trained for a maximum of 60 epochs using the Adam optimizer (lr = 1×10⁻⁴), binary cross-entropy loss, and 
+EarlyStopping (patience = 10, restore_best_weights = True) along with ReduceLROnPlateau (patience = 5, factor = 0.5, min_lr 
+= 1×10⁻⁶).
+4.4.2 Approach 2: Transfer Learning - Wav2Vec 2.0
+The 768-dimensional features extracted from Wav2Vec 2.0 were used as input to four classical machine learning algorithms 
+(SVM, KNN, MLP, RF) as well as a two-layer Deep Neural Network (DNN). The DNN architecture consists of Dense(256) → 
+BatchNorm → ReLU → Dropout(0.4) → Dense(128) → BatchNorm → ReLU → Dropout(0.3) → Dense(1, Sigmoid).
+The purpose of this approach is to evaluate the generalization capability of Wav2Vec 2.0, which learns universal acoustic 
+representations of speech signals, for Parkinson’s disease detection without being dependent on specific speech tasks.
+Regarding segment duration, Wav2Vec 2.0 was evaluated exclusively with 15-second segments for three practical and 
+methodological reasons. First, 15 seconds provided a balanced trade-off between capturing sufficient acoustic context 
+and maintaining an adequate number of training segments across all three LODO scenarios, particularly for datasets with 
+short recordings such as PC-GITA (/pa-ta-ka/) and mPower (sustained /aaaaa/), where tile padding was required. Second, 
+the pretrained Wav2Vec 2.0 model processes raw waveforms at 16 kHz, and 15-second inputs remain within the effective 
+temporal receptive field of the model, allowing meaningful contextual encoding without excessive memory overhead. Third, 
+preliminary experiments indicated that Wav2Vec 2.0 features are considerably less sensitive to segment-duration variation 
+than spectrogram-based representations, because they encode temporally invariant acoustic patterns rather than fixed-
+length visual structures. Longer segments (20 s, 25 s) substantially increased GPU memory consumption without producing 
+consistent performance improvements, whereas shorter segments (10 s) reduced the contextual richness necessary for 
+reliable classification. Therefore, 15 seconds was selected as a representative, computationally efficient, and empirically 
+justified duration for all Wav2Vec 2.0 experiments.
+4.4.3 Approach 3: Classical Machine Learning
+The combined feature vector consisting of ViT-PCA and acoustic features was used as input to four classical machine learning 
+algorithms. In the SVM model, a Radial Basis Function (RBF) kernel was used with a regularization parameter C = 10.0, 
+gamma = 'scale', and enabled class balancing. In the KNN algorithm, the number of neighbors was set to k = 7, with distance-
+based weighting and Minkowski distance metric.
+In the MLP model, two hidden layers with 128 and 64 neurons were used, along with ReLU activation, Adam optimizer, a 
+maximum of 500 iterations, and early stopping with a 15% validation split.
+In the RF model, 300 decision trees, maximum depth of 20, and class balancing were used.
+4.5 Cross-Corpus Evaluation Strategy
+To evaluate model generalizability, the LODO protocol was applied:
+• S1: Training → PC-GITA + MDVR-KCL, Testing → mPower
+• S2: Training → PC-GITA + mPower, Testing → MDVR-KCL
+• S3: Training → MDVR-KCL + mPower, Testing → PC-GITA
+In each scenario, the test dataset was never used during training, enabling the evaluation of generalization to completely 
+unseen environments, languages, and/or speech tasks. From the training data, a 15% validation set was split while preserving 
+the original class distribution. This validation set was used for optimal decision threshold selection and early stopping.
+HARRAN ÜNİVERSİTESİ MÜHENDİSLİK DERGİSİ
+
+--- PAGE 10 ---
+181
+4.6 Optimal Decision Threshold and Aggregated Evaluation
+To reduce the effect of class imbalance, an optimal decision threshold was determined for each model by maximizing the 
+F1-macro score on the validation set instead of using a fixed 0.5 threshold. This procedure does not affect AUC but improves 
+accuracy, precision, recall, and F1-macro.
+Considering that segment-level results may overestimate performance compared to aggregated evaluation, a higher-level 
+averaging approach was applied. However, the aggregation unit depended on the structure of each test dataset. In S3 (PC-
+GITA), where each participant contributed exactly one recording (and consequently one segment after tile padding), the 
+aggregation was performed at the subject level (n = 100). In S1 (mPower) and S2 (MDVR-KCL), where each participant 
+contributed multiple recordings that are treated as independent samples in the original data structures, the aggregation was 
+performed at the recording level (n = 151 for mPower and n = 42 for the subset of MDVR-KCL recordings used at this stage). 
+For terminological consistency with prior literature and to simplify presentation, these aggregated results are collectively 
+referred to as "subject-level" throughout the paper; however, this technical distinction should be considered when 
+interpreting the results, particularly for S1 and S2. For each aggregation unit, the probability predictions of all corresponding 
+segments were averaged, and the final decision was made using the optimal threshold.
+4.7 Evaluation Metrics
+All models were evaluated using the following metrics: Accuracy, Precision, Recall (Sensitivity), F1-Macro, AUC, and Confusion 
+Matrix.
+Accuracy:
+                                  
+                                                                 (1)
+Precision:
+
+                                                     
+                                                                                (2)
+Recall:
+
+​                                     
+                                                                                   (3)
+F1-Macro:
+
+                                                     
+                                                                (4)
+Here:
+TP: Number of samples belonging to the positive class that are correctly classified
+TN: Number of samples belonging to the negative class that are correctly classified
+FP: Number of samples that are actually negative but incorrectly predicted as positive (False Positive)
+FN: Number of samples that are actually positive but incorrectly predicted as negative (False Negative)
+4.8 Methodological Flow Diagram
+The flow diagram of the proposed method is presented in Figure 1 below.
+Şaraldı & Bozdağ Karakeçi; Comparison of Three Different Approaches with Cross-Corpus Evaluation
+
+--- PAGE 11 ---
+182
+ Figure 1. Methodological diagram of the voice-based parkinson’s diagnosis system
+5. EXPERIMENTAL STUDY AND RESULTS
+In this section, the cross-dataset evaluation results obtained under the LODO protocol for the proposed three approaches 
+(Deep Learning, Transfer Learning, and Classical ML) are presented. The results are reported at two levels: segment-level and 
+subject-level. In addition, the effect of segment duration on performance is systematically analyzed.
+5.1 Cross-Dataset Evaluation Results
+Tables 4 and 5 summarize the best-performing model per approach (DL, ML, and TL) for each of the three LODO scenarios, 
+reporting both segment- and subject-level results. 
+5.1.1 Segment-Level Results
+In the S1 scenario (Test: mPower), the highest performance values across all approaches were obtained due to the simple 
+and repetitive nature of the sustained phonation task. Among the classical ML approaches, the RF model achieved the 
+highest discriminative capability with an AUC of 0.961 using 20-second segments, while the Hybrid CNN+ViT model 
+demonstrated strong performance with an AUC of 0.935 and 85.8% accuracy using 15-second segments. In the transfer 
+learning approach, the W2V-SVM model produced the best result with an AUC of 0.867 and 80.9% accuracy. It should be 
+noted that the MLP model - although not the best AUC performer - reached the highest segment-level accuracy (88.9%) with 
+20-second segments, indicating that both discriminative ability (AUC) and classification accuracy metrics support the strong 
+generalization of trained models to the mPower phonation task. 
+In the S2 scenario (Test: MDVR-KCL), the performance of all models decreased significantly. The RF model obtained the 
+highest AUC (0.662) using 25-second segments, followed closely by the Hybrid CNN+ViT model (AUC = 0.641, 20 s) and W2V-
+MLP (AUC = 0.629, 15 s). Segment-level accuracies remained modest (0.538-0.598) across all three approaches. The primary 
+HARRAN ÜNİVERSİTESİ MÜHENDİSLİK DERGİSİ
+
+--- PAGE 12 ---
+183
+reason for this decline is that the MDVR-KCL dataset comprises reading and spontaneous speech tasks and exhibits acoustic 
+characteristics that differ substantially from the sustained phonation (mPower) and DDK (PC-GITA) tasks in the training set. 
+In the S3 scenario (Test: PC-GITA), all spectrogram-based models performed close to chance level. The best AUC obtained 
+by the Hybrid CNN+ViT model was only 0.604 (10 s), and the best classical ML result was AUC = 0.586 (MLP, 10 s). In 
+sharp contrast, the Wav2Vec 2.0-based DNN model achieved an AUC of 0.726, substantially outperforming all spectrogram-
+based approaches. This finding can be attributed to the fact that the pretrained Wav2Vec 2.0 model learns general-purpose 
+acoustic representations that are less dependent on the specific speech task, enabling stronger cross-task generalization to 
+the /pa-ta-ka/ DDK recordings. 
+Table 4. Segment-level results of the best model for each cross-corpus scenario × approach under the LODO protocol
+Scenario
+Best 
+Model
+Dur.
+Acc.
+AUC
+F1-M.
+Prec.
+Recall
+TP
+TN
+FP
+FN
+S1 
+(mPower)
+DL
+Hybrid 15 s
+0.858
+0.935
+0.826
+0.653
+0.881
+96
+291
+51
+13
+ML
+RF
+20 s
+0.776
+0.961 
+0.754
+0.519
+0.982
+107
+243
+99
+2
+TL
+W 2 V -
+SVM
+15 s
+0.809
+0.867
+0.690
+0.689
+0.385
+42
+323
+19
+67
+S2     
+(MDVR-
+KCL)
+DL
+Hybrid 20 s
+0.538
+0.641
+0.530
+0.468
+0.803
+310
+190
+353
+76
+ML
+RF
+25 s
+0.580
+0.662 
+0.579
+0.495
+0.765
+228
+191
+233
+70
+TL
+W 2 V -
+MLP
+15 s
+0.598
+0.629
+0.572
+0.521
+0.424
+225
+538
+207
+306
+S3          
+(PC-GITA)
+DL
+Hybrid 10 s
+0.560
+0.604
+0.545
+0.594
+0.380
+19
+37
+13
+31
+ML
+MLP
+10 s
+0.550
+0.586
+0.549
+0.556
+0.500
+25
+30
+20
+25
+TL
+W 2 V -
+DNN
+15 s
+0.580
+0.726 
+0.518
+0.547
+0.940
+47
+11
+39
+3
+5.1.2 Subject-Level Results
+As detailed in Section 4.6 and the note under Table 5, the aggregation unit differs across scenarios: subject-level for S3 (n = 
+100 PC-GITA participants), and recording-level for S1 (n = 151 mPower recordings) and S2 (n = 42 MDVR-KCL recordings). For 
+brevity and terminological consistency, these aggregated results are collectively referred to as "subject-level" throughout 
+this section.
+In the S1 scenario, the Hybrid CNN+ViT model achieved the highest subject-level AUC (0.857) with 20-second segments. 
+Among classical ML models, the SVM model reached the highest subject-level AUC (0.832); however, it classified all subjects 
+as PD (TN = 0), indicating no meaningful discriminative ability. Therefore, when practical clinical utility is considered, the RF 
+classifier - although not included in Table 5 - demonstrated a more balanced performance with an AUC of 0.801 (reported in 
+Supplementary Table S2). In the transfer learning approach, the W2V-DNN model produced the best result (AUC = 0.741). A 
+performance decrease was observed when moving from segment-level to subject-level evaluation for the Hybrid CNN+ViT 
+model (from an AUC of 0.935 at 15-second segment level to 0.857 at 20-second subject level), which may be attributed to 
+heterogeneous probability distributions among segments belonging to the same subject. Nevertheless, a subject-level AUC 
+of 0.857 indicates potential clinical value for preliminary Parkinson's disease screening.
+In the S2 scenario, the W2V-MLP model achieved the highest subject-level AUC (0.850), substantially outperforming the 
+spectrogram-based Hybrid CNN+ViT model (AUC = 0.659). Among classical ML models, the KNN classifier reached an AUC 
+of 0.816; however, its degenerate predictions (FP = 0, TN = 10) - indicating that all HC subjects were correctly identified but 
+a large portion of PD subjects were misclassified - should be interpreted with caution. Overall, all subject-level results in 
+Şaraldı & Bozdağ Karakeçi; Comparison of Three Different Approaches with Cross-Corpus Evaluation
+
+--- PAGE 13 ---
+184
+S2 should be considered carefully because of the limited number of HC subjects in the MDVR-KCL test set (n = 10), which 
+constrains the statistical reliability of subject-level metrics. In terms of subject-level accuracy, the Hybrid CNN+ViT model 
+reached the highest value (69.0%), providing a more balanced trade-off between sensitivity and specificity than W2V-MLP.
+In the S3 scenario, subject-level results were numerically identical to segment-level results, because each PC-GITA participant 
+contributed exactly one segment after tile padding due to the short duration of the /pa-ta-ka/ recordings. Consequently, the 
+W2V-DNN model achieved the highest AUC (0.726) at both evaluation levels, confirming its superior cross-task generalization 
+capability. Among spectrogram-based approaches, the Hybrid CNN+ViT model (AUC = 0.604) marginally outperformed the 
+classical ML MLP baseline (AUC = 0.586).
+Table 5. Aggregated-level performance of the best model for each cross-corpus scenario and approach under the LODO 
+protocol
+Scenario
+Approach
+Best 
+Model
+Dur.
+Acc.
+AUC
+F1-M.
+Prec.
+Recall
+TP
+TN
+FP
+FN
+S1 
+(mPower)
+DL
+Hybrid 
+20 s
+0.775
+0.857 
+0.701
+0.821
+0.881
+96
+21
+21
+13
+ML
+SVM 
+20 s
+0.722
+0.832
+0.419
+0.722
+1.000
+109
+0
+42
+0
+TL
+W2V-
+DNN
+15 s
+0.656
+0.741
+0.628
+0.843
+0.642
+70
+29
+13
+39
+S2 
+(MDVR-
+KCL)
+DL
+Hybrid 
+20 s
+0.690
+0.659
+0.558
+0.788
+0.813
+26
+3
+7
+6
+ML
+KNN
+10 s
+0.667
+0.816
+0.654
+1.000
+0.563
+18
+10
+0
+14
+TL
+W2V-
+MLP
+15 s
+0.524
+0.850 
+0.523
+1.000
+0.375
+12
+10
+0
+20
+S3 (PC-
+GITA)
+DL
+Hybrid 
+10 s
+0.560
+0.604
+0.545
+0.594
+0.380
+19
+37
+13
+31
+ML
+MLP
+10 s
+0.550
+0.586
+0.549
+0.556
+0.500
+25
+30
+20
+25
+TL
+W2V-
+DNN
+15 s
+0.580
+0.726 
+0.518
+0.547
+0.940
+47
+11
+39
+3
+5.2 Analysis of the Effect of Segment Duration
+To evaluate the impact of segment duration on performance, four different durations (10, 15, 20, and 25 seconds) were 
+systematically examined across the three LODO scenarios. The best AUC and accuracy values are summarized in Table 6.
+The results reveal that the optimal segment duration is scenario-dependent and largely determined by the target speech 
+task. In S1 (mPower phonation), performance progressively improved from 10 s (AUC = 0.8611) to 20 s (AUC = 0.9613 with 
+RF), but declined at 25 s (AUC = 0.9284), reflecting a trade-off between contextual richness and training set size (reduced 
+from 2,070 to 822 segments). In S2 (MDVR-KCL), the number of training segments remained constant (551) across durations 
+due to tile padding, with RF achieving the highest AUC (0.6617 at 25 s). In contrast, in S3 (PC-GITA DDK), the shortest duration 
+(10 s) yielded the best AUC (0.6044, Hybrid CNN+ViT), suggesting that shorter segments better capture the rapid articulatory 
+transitions of the /pa-ta-ka/ diadochokinetic task. Overall, these results indicate that segment duration should be optimized 
+based on the characteristics of the target speech task rather than applied uniformly across corpora.
+HARRAN ÜNİVERSİTESİ MÜHENDİSLİK DERGİSİ
+
+--- PAGE 14 ---
+185
+Table 6. Best AUC and accuracy values across segment durations for the three LODO scenarios
+Scenario
+Dur. (s)
+Training Seg. 
+(HC / PD)
+Best AUC
+Model
+Best Acc.
+Model
+S1  (mPower)
+10 s
+2,070 (1198 / 
+872)
+0.8611
+Hybrid 
+CNN+ViT
+0.7894
+Hybrid 
+CNN+ViT
+15 s
+1,376 (795 / 
+581)
+0.9349
+Hybrid 
+CNN+ViT
+0.8581
+Hybrid 
+CNN+ViT
+20 s
+1,029 (593 / 
+436)
+0.9613 
+RF
+0.8891 
+MLP
+25 s
+822 (474 / 348)
+0.9284
+Hybrid 
+CNN+ViT
+0.7738
+RF
+S2  (MDVR-KCL)
+10 s
+551 (392 / 159)
+0.6291
+RF
+0.6117
+KNN
+15 s
+551 (392 / 159)
+0.6494
+MLP
+0.5940
+RF
+20 s
+551 (392 / 159)
+0.6459
+RF
+0.5673
+KNN
+25 s
+551 (392 / 159)
+0.6617 
+RF
+0.6191
+KNN
+S3  (PC-GITA)
+10 s
+2,421 (1490 / 
+931)
+0.6044 
+Hybrid 
+CNN+ViT
+0.5600
+Hybrid 
+CNN+ViT
+15 s
+1,727 (1087 / 
+640)
+0.5754
+SVM
+0.5700 
+RF
+20 s
+1,380 (885 / 
+495)
+0.5566
+RF
+0.5200
+SVM
+25 s
+1,173 (766 / 
+407)
+0.5540
+RF
+0.5500
+SVM
+                              
+     
+Table 7. Best segment-level AUC in each scenario (all approaches)
+Scenario (Test)
+10s
+15s
+20s
+25s
+Wav2Vec 2.0
+S1 (mPower)
+0.861 (Hybrid)
+0.935 (Hybrid)
+0.961 (RF)
+0.928 (Hybrid)
+0.867 (SVM)
+S2 (MDVR-KCL)
+0.629 (RF)
+0.649 (MLP)
+0.646 (RF)
+0.662 (RF)
+0.629 (MLP)
+S3 (PC-GITA)
+0.604 (Hybrid)
+0.575 (SVM)
+0.557 (RF)
+0.554 (RF)
+0.726 (DNN) 
+5.3 Comparative Evaluation of the Three Approaches
+Table 8. Best segment-level results across scenarios for the three approaches
+Scenario
+Metric
+Deep 
+Learning 
+(Hybrid CNN+ViT)
+Transfer 
+Learning 
+(Wav2Vec 2.0)
+Classical ML (Best)
+S1
+AUC
+0.935 (15s)
+0.867 (SVM)
+0.961 (RF, 20s)
+Acc
+0.858 (15s)
+0.809 (SVM)
+0.889 (MLP, 20s)
+S2
+AUC
+0.641 (20s)
+0.629 (MLP)
+0.662 (RF, 25s)
+Acc
+0.538 (20s)
+0.602 (RF)
+0.612 (KNN, 10s)
+S3
+AUC
+0.604 (10s)
+0.726 (DNN) 
+0.586 (MLP, 10s)
+Acc
+0.560 (10s)
+0.660 (KNN) 
+0.570 (RF, 15s)
+Şaraldı & Bozdağ Karakeçi; Comparison of Three Different Approaches with Cross-Corpus Evaluation
+
+--- PAGE 15 ---
+186
+5.4 ROC Curves For All Scenarios
+ 
+Figure 2. ROC curves for each scenario
+5.5 Comparative Performance Analysis Graphs Across All Scenarios
+ Figure 3a. Comparative performance analysis for S1 scenario (PC-GITA+MDVR-KCL → mPower)
+ 
+Figure 3b. Comparative performance analysis for S2 scenario (PC-GITA+mPower → MDVR-KCL)
+HARRAN ÜNİVERSİTESİ MÜHENDİSLİK DERGİSİ
+
+--- PAGE 16 ---
+187
+ Figure 3c. Comparative performance analysis for S3 scenario (MDVR-KCL+mPower → PC-GITA)
+6. DISCUSSION AND CONCLUSION
+6.1 Cross-Dataset Generalization Analysis
+The cross-dataset evaluation results clearly demonstrate that model generalizability largely depends on speech-task 
+compatibility. The speech tasks used in the datasets differ substantially: PC-GITA contains /pa-ta-ka/ diadochokinetic (DDK) 
+repetitions, MDVR-KCL includes reading and spontaneous speech tasks, whereas mPower consists of sustained /aaaaa/ 
+phonation recordings.
+In Scenario S1 (Test: mPower phonation), the classical ML approaches achieved the highest performance values. Among 
+classical ML models, the MLP model achieved the highest accuracy of 88.91% (with an AUC of 0.951, reported in Supplementary 
+Table S1) using 20-second segments, while the RF model provided the highest AUC score of 0.961. This strong performance 
+can be attributed to the simple and repetitive nature of the phonation task, which allows acoustic patterns learned from DDK 
+and reading/spontaneous speech recordings to be effectively captured.
+In contrast, in Scenario S3 (Test: PC-GITA DDK), all spectrogram-based models exhibited near-chance performance (best 
+AUC = 0.604). This finding suggests that models trained on spontaneous speech and phonation recordings are unable to 
+generalize the rapid articulatory transitions and motor-control patterns required by structured diadochokinetic tasks.
+Scenario S2 (Test: MDVR-KCL) produced moderate performance (best AUC = 0.662). This result indicates that DDK and 
+phonation recordings provide only partial generalization to spontaneous speech, while task differences remain a significant 
+challenge.
+6.2 Comparison of Approaches
+6.2.1 Deep Learning (Hybrid CNN+ViT)
+The proposed hybrid model achieved strong performance in Scenario S1, reaching an AUC of 0.935 with 15-second segments. 
+Its dual-branch architecture, combining visual and numerical features, provides a richer representation than models relying 
+solely on either visual or numerical information. However, performance remained limited in Scenarios S2 and S3 due to 
+speech-task discrepancies.
+6.2.2 Transfer Learning (Wav2Vec 2.0)
+The Wav2Vec 2.0-based models significantly outperformed all spectrogram-based approaches in Scenario S3 (AUC = 0.726). 
+Pre-trained on 960 hours of LibriSpeech data, Wav2Vec 2.0 learns universal acoustic representations that are less dependent 
+Şaraldı & Bozdağ Karakeçi; Comparison of Three Different Approaches with Cross-Corpus Evaluation
+
+--- PAGE 17 ---
+188
+on a specific speech task, thereby providing better cross-task generalization. In Scenario S1, the W2V-SVM model achieved a 
+respectable AUC of 0.867, although it remained below the performance of the best spectrogram-based approaches.
+6.2.3 Classical Machine Learning (SVM, KNN, MLP, RF)
+Classical machine learning models trained using the combination of ViT-PCA features and acoustic descriptors achieved 
+the highest overall performance in Scenario S1. The RF model obtained an AUC of 0.961, while the MLP model achieved 
+an accuracy of 88.91% with 20-second segments. These results demonstrate that deep learning approaches are not 
+always superior and that carefully engineered features combined with conventional classifiers can yield highly competitive 
+performance.
+Two important observations can be made. First, spectrogram-based approaches perform best under similar acoustic 
+conditions (S1), whereas Wav2Vec 2.0 provides substantially stronger generalization across different speech tasks (S3). 
+Second, the two approaches exhibit complementary strengths, suggesting that their integration may further improve 
+performance in future studies.
+6.3 Effect of Segment Duration
+A clear relationship was observed between segment duration and model performance. In Scenario S1, increasing the segment 
+length from 10 seconds to 20 seconds improved the AUC from 0.861 to 0.961. However, performance declined when the 
+segment duration was increased to 25 seconds (AUC = 0.928). This inverted-U relationship can be explained by excessive 
+repetition of the approximately 10-second mPower recordings through tile padding and by a 60% reduction in the number 
+of training segments (from 2,070 to 822).
+In contrast, the shortest segment duration (10 seconds) yielded the best results in Scenario S3. This finding suggests that 
+the short and rhythmic nature of DDK tasks is better represented by shorter segments. Overall, the results indicate that the 
+optimal segment duration depends on the characteristics of the target speech task.
+6.4 Segment-Level and Subject-Level Evaluation
+A performance decrease was observed when moving from segment-level to aggregated-level evaluation. In Scenario S1, 
+the AUC of the Hybrid CNN+ViT model decreased from 0.935 at the 15-second segment level to 0.857 at the 20-second 
+aggregated level. This difference may be attributed to the heterogeneous probability distributions among segments belonging 
+to the same recording or subject. It should also be noted that in S1 and S2, the aggregation was performed at the recording 
+level rather than the subject level, because these datasets contain multiple recordings per participant that are treated as 
+independent samples in their original structures. Only in S3 (PC-GITA), where each participant contributed a single recording, 
+does the aggregation correspond to a true subject-level evaluation. Despite these terminological nuances, an aggregated 
+AUC of 0.857 in S1 indicates potential clinical value for preliminary Parkinson's disease screening.
+6.5 Limitations
+This study has several limitations. First, the validation split within the training data was performed at the segment level 
+rather than the speaker level. Although this does not directly affect the cross-dataset testing results, it may have influenced 
+hyperparameter optimization and decision-threshold selection during validation. Second, speech-task differences among 
+datasets were not controlled, making it difficult to isolate their exact impact on performance. Third, all experiments were 
+conducted using a single random seed. The stability and statistical reliability of the findings should be verified through 
+repeated experiments using multiple random initializations.
+6.6 Conclusion
+This study presents a cross-dataset evaluation of three different approaches for Parkinson’s disease detection from speech 
+signals: deep learning, transfer learning, and classical machine learning.
+The main findings can be summarized as follows:
+HARRAN ÜNİVERSİTESİ MÜHENDİSLİK DERGİSİ
+17
+
+--- PAGE 18 ---
+189
+1.	
+Cross-dataset generalization strongly depends on speech-task compatibility. While high performance can be achieved 
+under similar acoustic conditions (S1, AUC = 0.961), the performance of spectrogram-based models approaches chance 
+level when evaluated across substantially different tasks (S3).
+2.	
+The Hybrid CNN+ViT deep learning model demonstrated strong performance, particularly with 15-second segments 
+(AUC = 0.935).
+3.	
+The Wav2Vec 2.0-based transfer learning approach provided better generalization across different speech tasks (S3, 
+AUC = 0.726).
+4.	
+Classical machine learning models achieved the highest AUC values when combined with effective feature engineering 
+(ViT-PCA + acoustic features), with the RF classifier reaching an AUC of 0.961 using 20-second segments.
+5.	
+The optimal segment duration depends on the characteristics of the target speech task.
+Future work should investigate the integration of Wav2Vec 2.0 representations with spectrogram-based features, 
+the application of task-aware domain adaptation techniques, and validation through controlled clinical studies. Such 
+developments may contribute to the deployment of low-cost speech-based screening tools in clinical practice.
+CONFLICT OF INTEREST / FUNDING SUPPORT
+The authors declare that they have no known competing financial interests or personal relationships that could have 
+influenced the work reported in this article.
+PUBLICATION ETHICS STATEMENT
+No new patient data were collected in this study. Only publicly available datasets were used. The PC-GITA dataset [20] 
+was obtained under an academic-use license, the MDVR-KCL dataset [21] was accessed through the Kaggle platform, and 
+the mPower dataset [22] was obtained through the Synapse platform under research-access permission. All participant 
+information in these datasets was anonymized, and the original studies obtained the necessary ethical approvals. All 
+dataset usage conditions and citation requirements were strictly followed.
+As no new patient data were collected and only anonymized, publicly available datasets were used, no additional ethics 
+committee approval was required for this study. The authors confirm strict adherence to all licensing terms and citation 
+requirements associated with each dataset.
+AUTHOR DECLARATION
+ÇS, ZBK: Writing - original draft, Data curation (management), Software.
+ÇS, ZBK: Writing - original draft, Writing - review and editing, Methodology, Investigation, Conceptualization, Software, 
+Validation, Visualization, Formal analysis.
+USE OF ARTIFICIAL INTELLIGENCE
+Within the scope of this study, artificial intelligence-supported tools were used solely for language editing, proofreading, 
+and improvement of expression. The scientific content, methods, analyses, and results of the study belong entirely to the 
+authors.
+REFERENCES
+[1]     T. Pringsheim, N. Jette, A. Frolkis, and T. D. L. Steeves, "The Prevalence of Parkinson's Disease: A Systematic Review 
+          and Meta-analysis," Movement Disorders, vol. 29, no. 13, pp. 1583-1590, 2014. 
+[2]      H. Gümüş, Z. Akpınar, and O. Demir, "Assessment of Early Stage Non-Motor Symptoms in Parkinson’s Disease," Turkish 
+          Journal of Neurology, vol. 19, no. 2, pp. 97-103, 2013.
+[3]     L. Zahid et al., "A Spectrogram-Based Deep Feature Assisted Computer-Aided Diagnostic System for Parkinson’s 
+Şaraldı & Bozdağ Karakeçi; Comparison of Three Different Approaches with Cross-Corpus Evaluation
+
+--- PAGE 19 ---
+190
+          Disease," IEEE Access, vol. 8, pp. 35482-35495, 2020, doi: 10.1109/ACCESS.2020.2974008.
+[4]     A. Tsanas, M. A. Little, P. E. McSharry, and L. O. Ramig, “Accurate telemonitoring of Parkinson’s disease progression 
+          by noninvasive speech tests,” IEEE Transactions on Biomedical Engineering, vol. 57, no. 4, pp. 884-893, Apr. 2010.
+[5]      S. Zhang, D. Zhang, and Y. Wang, “Deep learning-based approach for Parkinson’s disease detection using voice signals,” 
+           IEEE Access, vol. 10, pp. 11845-11855, 2022.
+[6]      E. J. Ibarra, J. D. Arias-Londoño, M. Zañartu, and J. I. Godino-Llorente, "Towards a Corpus (and Language)-
+            Independent Screening of Parkinson's Disease from Voice and Speech through Domain Adaptation," Bioengineering, 
+           vol. 10, no. 11, p. 1316, Nov. 2023, doi: 10.3390/bioengineering10111316.
+[7]       M. Meral, F. Ozbilgin, and F. Durmus, “Fine-Tuned Machine Learning Classifiers for Diagnosing Parkinson’s Disease 
+            Using Vocal Characteristics: A Comparative Analysis,” Diagnostics, vol. 15, no. 5, p. 645, Mar. 2025, doi: 
+             10.3390/diagnostics15050645.
+[8]        B. Çelik and A. Akbal, "Distinguishing Parkinson's Patients Using Voice-Based Feature Extraction and 
+             Classification," arXiv preprint arXiv:2501.14390, Jan. 2025.
+ [9]       Halil GÖKÇİN, “Comparison of Machine Learning Algorithms Using Sound Signals in Detection of Parkinson’s 
+             Disease,” Harran Üniversitesi Mühendislik Derg., vol. 8, no. 2, pp. 130-140, 2023, doi: 10.46578/humder.1217255.
+[10]      S.-M. Jeong, S. Kim, E. C. Lee, and H. J. Kim, "Exploring Spectrogram-Based Audio Classification for Parkinson's 
+             Disease: A Study on Speech Classification and Qualitative Reliability Verification," Sensors, vol. 24, no. 14, p. 4625, 
+             Jul. 2024, doi: 10.3390/s24144625
+[11]	
+N. Madusanka and B. il Lee, “Vocal Biomarkers for Parkinson’s Disease Classification Using Audio Spectrogram 
+Transformers,” J. Voice, 2024, doi: 10.1016/j.jvoice.2024.11.008.
+[12]	
+M. B. Er, E. Isik, and I. Isik, “Parkinson’s detection based on combined CNN and LSTM using enhanced speech 
+signals with Variational mode decomposition,” Biomed. Signal Process. Control, vol. 70, 2021, doi: 10.1016/j.
+bspc.2021.103006.
+[13]	
+M. La Quatra, J. R. Orozco-Arroyave, and M. S. Siniscalchi, "Bilingual dual-head deep model for Parkinson's disease  
+             detection from speech," in Proc. ICASSP 2025 - IEEE Int. Conf. Acoust., Speech Signal Process., Hyderabad, India, 
+              2025, pp. 1-5, doi: 10.1109/ICASSP49660.2025.10889445.
+[14]	
+H. Sedigh Malekroodi, B. Il Lee, and M. Yi, “Voice-Based Detection of Parkinson’s Disease Using Machine and 
+Deep Learning Approaches: A Systematic Review,” Bioengineering, vol. 12, no. 11, pp. 1-29, 2025, doi: 10.3390/
+bioengineering12111279.
+[15]      B. Perrone, F. Amato, and G. Olmo, "Voice classification in Parkinson's disease: A deep learning approach using 
+             transformers and error rate metrics," Biomedical Signal Processing and Control, vol. 113, p. 108954, 2026, doi: 
+             10.1016/j.bspc.2025.108954.
+[16]	
+I. Tougui, M. Zakroum, O. Karrakchou, and M. Ghogho, "Transformer-based transfer learning on self-reported voice 
+              recordings for Parkinson's disease diagnosis," Scientific Reports, vol. 14, no. 1, p. 30131, Dec. 2024, doi: 
+              10.1038/s41598-024-81824-x.
+HARRAN ÜNİVERSİTESİ MÜHENDİSLİK DERGİSİ
+19
+
+--- PAGE 20 ---
+191
+[17]	
+S.-M. Jeong, Y. D. Song, C. L. Seok, J.-Y. Lee, E. C. Lee, and H.-J. Kim, "Machine learning-based classification of 
+              Parkinson's disease using acoustic features: Insights from multilingual speech tasks," Computers in Biology and 
+             Medicine, vol. 182, p. 109078, 2024, doi: 10.1016/j.compbiomed.2024.109078.
+[18]	
+M. S. Ahmed, P. Tithi, and M. Rahman, "Parkinson's disease detection using deep learning method & explainable 
+              AI," in Proc. 10th IEEE WIECON-ECE 2024, Dhaka, Bangladesh, 2024, pp. 1-6, doi: 10.1109/WIECON-
+               ECE62528.2024.10915175.
+ [19]	
+M. Siniukov, E. Xing, S. Attaripour Isfahani, and M. Soleymani, "Towards a Generalizable Speech Marker for 
+              Parkinson's Disease Diagnosis," arXiv preprint arXiv:2501.03581, Jan. 2025.
+ [20]	
+J. R. Orozco-Arroyave, J. D. Arias-Londoño, J. F. Vargas-Bonilla, M. C. Gonzalez-Rativa, and E. Nöth, "New 
+             Spanish speech corpus database for the analysis of people suffering from Parkinson's disease," in Proc. 9th Int. Conf. 
+             Language Resources and Evaluation (LREC), Reykjavik, Iceland, 2014, pp. 342-347.
+ [21]	
+MDVR-KCL Dataset. Kaggle. [Online]. Available: https://www.kaggle.com/datasets/nutansingh/mdvr-
+Şaraldı & Bozdağ Karakeçi; Comparison of Three Different Approaches with Cross-Corpus Evaluation

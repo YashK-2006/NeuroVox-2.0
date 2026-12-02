@@ -1,0 +1,3003 @@
+
+--- PAGE 1 ---
+A Unified Perspective on Conformal Prediction and Wasserstein
+Distributionally Robust Optimization for Uncertainty Quantification
+Kehan Longa, Yiqi Zhaob, Pol Mestresc, Lars Lindemannb,d, Nikolay Atanasova and Jorge Cortésa
+aContextual Robotics Institute, University of California San Diego, La Jolla, CA, USA
+bThomas Lord Department of Computer Science, University of Southern California, Los Angeles, CA, USA
+cDepartment of Mechanical and Civil Engineering, California Institute of Technology, Pasadena, CA, USA
+dAutomatic Control Laboratory, ETH Zürich, Zürich, Switzerland
+A R T I C L E I N F O
+Keywords:
+Uncertainty quantification
+Distribution shift
+Conformal prediction
+Distributionally robust optimization
+A B S T R A C T
+Uncertainty quantification from finite data is central to machine learning, optimization, and automa-
+tion systems, where decisions must remain reliable under limited samples and test-time distribution
+shift. Conformal prediction (CP) and distributionally robust optimization (DRO) offer two comple-
+mentary approaches: CP constructs data-dependent prediction sets with distribution-free finite-sample
+validity under exchangeability, while DRO optimizes worst-case performance over an ambiguity set
+around an empirical distribution. We develop a unified probabilistic perspective on CP and DRO by
+viewing both as ways to turn finite calibration data into a data-dependent quantile estimator that a test
+score falls below with high probability. From this perspective, CP and DRO correct the empirical
+quantile along two coordinates of the same family of estimators: CP inflates the quantile level,
+whereas DRO shifts the quantile value through an ambiguity radius. Both methods provide the same
+calibration-conditional guarantee for the true distribution, requiring the target coverage to hold with
+high probability over the calibration sample. Their constructions differ, however: CP uses a closed-
+form, distribution-free level correction, while DRO uses a value-space correction whose certified
+radius depends on properties of the unknown distribution and additionally guarantees coverage
+uniformly over the ambiguity set. This distinction emerges in the tails of the score distribution.
+Because CP relies on sparse upper-tail order statistics of the calibration samples, its level inflation
+barely moves the estimator when those samples are dense near the target quantile but overshoots
+when they are sparse, whereas a well-chosen DRO radius corrects in value space and may avoid
+this overshoot. We further extend the comparison to test-time distribution shift and derive CP- and
+DRO-based estimators under the Lévy–Prokhorov model that satisfy the same two-level guarantee.
+We validate these findings across image classification, multiple-choice question answering, and
+autonomous-driving trajectory prediction.
+1. Introduction
+Modern applications in machine learning, robotics, and
+decision-making increasingly rely on data-driven methods.
+A fundamental challenge in these settings is to quantify
+uncertainty using a finite set of samples. Conformal predic-
+tion (CP) [81, 2] addresses this by constructing prediction
+sets with finite-sample distribution-free coverage guaran-
+tees under mild assumptions, such as data exchangeability.
+Distributionally robust optimization (DRO) [32, 50] instead
+optimizes worst-case performance over an ambiguity set of
+distributions, centered at the empirical distribution, yielding
+decisions that remain robust under distributional shift. CP
+and DRO originate from different communities and employ
+different problem formulations, leading to distinct method-
+ologies, guarantees, and trade-offs. Nevertheless, both ap-
+proaches can provide finite-sample high-coverage statistical
+guarantees from i.i.d. data.
+Consider a set of calibration samples and a test sample
+drawn from the same unknown distribution, each assigned
+a scalar score. The goal is to construct a threshold from
+the calibration scores such that the test score falls below
+it with a target probability. Under marginal validity, this
+probability is taken jointly over the calibration and test
+ORCID(s):
+samples. The target coverage then holds on average over
+possible calibration sets, but need not hold for the particular
+set observed. In contrast, calibration-conditional validity
+requires the target coverage to hold for the calibration set
+actually drawn. Because a finite calibration sample does
+not fully characterize the tail of the underlying distribution,
+this cannot hold for every calibration set, and one instead
+requires it to hold for all but a small fraction of them. We
+call the resulting statement a two-level guarantee: one level
+is the target coverage for the test sample, and the other is the
+confidence with which that coverage holds over the random
+calibration set.
+This paper presents a comparative study of CP and DRO
+in the context of uncertainty quantification. We summarize
+their theoretical formulations, statistical properties, finite-
+sample behaviors, and provide side-by-side comparisons of
+coverage guarantees, conservativeness, and numerical per-
+formance. Our contributions are summarized as follows.
+• We develop a unified probabilistic perspective on CP
+and Wasserstein DRO by formulating both as finite-
+sample data-dependent quantile-estimation methods
+with calibration-conditional coverage guarantees.
+• In the absence of test-time distribution shift, we con-
+nect CP and DRO through data-dependent quantile
+K. Long et al.: Preprint submitted to Elsevier
+Page 1 of 24
+arXiv:2608.29789v1  [math.OC]  30 Aug 2026
+
+--- PAGE 2 ---
+A Unified Perspective on CP and Wasserstein DRO for Uncertainty Quantification
+estimation: CP inflates the empirical quantile level,
+whereas DRO adds a value-space ambiguity radius.
+Both provide the same calibration-conditional guar-
+antee for the true distribution, while DRO additionally
+certifies coverage uniformly over the realized ambigu-
+ity set. We further characterize their finite-sample and
+asymptotic behavior and explain how the score density
+near the target quantile affects conservativeness.
+• Under test-time distribution shift, we compare CP
+and DRO using shift models based on Wasserstein
+and Lévy–Prokhorov distances. We derive both CP
+and DRO estimators with calibration-conditional two-
+level guarantees and show how value-space and quantile-
+level corrections account for different forms of distri-
+bution shift.
+• We illustrate our theoretical findings on three repre-
+sentative tasks: image classification, multiple-choice
+question answering, and autonomous-driving trajec-
+tory prediction. The experiments compare the em-
+pirical coverage and conservativeness of CP and
+DRO estimators, assess satisfaction of the calibration-
+conditional two-level guarantees, and evaluate their
+robustness under distribution shift.
+The paper aims to provide theoretical basis and practical
+guidance for selecting uncertainty-quantification methods in
+machine learning and decision-making from finite data.
+2. Related Work
+We review CP, DRO, and related approaches to uncer-
+tainty quantification, with an emphasis on applications in
+machine learning, control, and robotics.
+Conformal prediction
+CP addresses uncertainty quantification when the data-
+generating distribution is unknown. Instead of relying on
+parametric assumptions, CP constructs prediction sets or
+intervals that achieve finite-sample coverage guarantees un-
+der the mild assumption of data exchangeability [81, 2].
+The idea originates from [92] and was reformulated for
+regression problems by [53], whose split-conformal con-
+struction underlies most modern use. Beyond this marginal-
+validity perspective, Vovk [91] studied several notions of
+conditional validity for conformal predictors. Two are par-
+ticularly relevant here. The first conditions on the train-
+ing data, referred to as training-conditional validity, and
+corresponds to what we call calibration-conditional valid-
+ity in this paper; Bian and Barber [8] characterize when
+such guarantees are attainable. The second conditions on
+the test input, for which exact distribution-free guarantees
+are generally unattainable. Requiring coverage conditional
+on arbitrary subsets of the input space can lead to highly
+conservative prediction sets, whereas meaningful guaran-
+tees can be recovered over suitably restricted classes of
+conditioning sets [35]. Conformalized quantile regression
+[77] seeks to improve conditional adaptivity in practice by
+producing intervals whose widths adapt to input-dependent
+noise, or heteroscedasticity, while retaining marginal cov-
+erage. The results above assume exchangeability between
+calibration and test data. A separate line of work relaxes
+this assumption, including methods for covariate shift with a
+known likelihood ratio [87] and bounds on the coverage gap
+under departures from exchangeability [6]. Angelopoulos et
+al. [1] provide a unified theoretical treatment of conformal
+prediction that also covers distribution-shift settings. Several
+seminal works [83, 104, 82, 49, 58, 84] have established CP
+as a popular tool for reliable uncertainty quantification in
+machine learning, control, and autonomous systems.
+In machine learning, CP offers a model-agnostic ap-
+proach for converting model outputs into finite-sample cal-
+ibrated prediction sets. Angelopoulos et al. [3] developed
+CP-based uncertainty sets for image classification that re-
+main valid while being substantially more compact than
+standard calibration baselines, and [66] extended CP to
+federated learning by introducing a weaker notion of partial
+exchangeability suited to heterogeneous clients. In high-
+stakes applications, such as clinical imaging, [89, 65] high-
+lighted the growing role of subgroup-adaptive CP coverage
+for fairer uncertainty quantification. More recently, CP has
+been adapted to large language models for multiple-choice
+question answering [51], generative language modeling [74],
+and improved validity guarantees for LLM outputs through
+enhanced conformal inference procedures [24].
+CP has also been increasingly adopted in control, where
+it converts model and prediction uncertainty into finite-
+sample certificates for constraint satisfaction, safety, and
+verification. It has been used for distribution-free optimal
+control of linear stochastic systems [90] and to quantify and
+robustify the uncertainty of model-based controllers [21].
+CP has further been embedded in stochastic model predictive
+control [33] and in perception-based control under sensor
+uncertainty [100]. Furthermore, it has been paired with high-
+level specifications and verification, including signal tempo-
+ral logic control [101], conformal predictive programming
+for chance-constrained optimization [103], safety filters for
+reinforcement learning [84], and runtime verification of
+autonomous systems [58, 102].
+CP has also been applied in autonomous systems and
+robotics to convert model predictions into finite-sample cal-
+ibrated uncertainty sets for planning, safety assurance, and
+interaction. Lindemann et al. [57] incorporated CP into
+MPC-based safe planning in dynamic environments by cal-
+ibrating trajectory-prediction uncertainty, while [86] used
+CP to quantify uncertainty in diffusion dynamics models for
+uncertainty-aware planning. Luo et al. [67] leveraged confor-
+mal calibration to obtain sample-efficient safety assurances
+with guaranteed false-negative rates, and [54] extended this
+perspective from set prediction to direct calibration of au-
+tonomous decisions. Seo et al. [79] used CP to calibrate
+epistemic-uncertainty thresholds in latent safety filters for
+avoiding out-of-distribution failures in robot navigation and
+K. Long et al.: Preprint submitted to Elsevier
+Page 2 of 24
+
+--- PAGE 3 ---
+A Unified Perspective on CP and Wasserstein DRO for Uncertainty Quantification
+manipulation. In human-robot interaction, [56] used set-
+valued intent prediction to achieve risk-calibrated interaction
+under uncertain human intent.
+Distributionally robust optimization
+DRO addresses optimization under uncertainty by as-
+suming that the true distribution lies within a specified
+family of distributions, known as an ambiguity set. This is
+a stronger assumption than that required by CP: CP relies
+only on exchangeability between calibration and test data,
+whereas DRO requires an ambiguity set that contains the
+true distribution, whose construction from finite data gen-
+erally requires additional distributional assumptions. DRO
+then optimizes against the worst-case distribution in this
+set, providing robustness to finite-sample estimation error
+and distribution shift. Typical ambiguity sets are defined
+through moments [88, 29], statistical divergences such as
+Kullback–Leibler distance [48], or probability metrics such
+as the Wasserstein distance [32, 95]. Among these, Wasser-
+stein DRO has become particularly influential because it
+often combines computational tractability with finite-sample
+guarantees. Notably, Mohajerin Esfahani and Kuhn [32]
+developed a data-driven Wasserstein DRO formulation with
+rigorous out-of-sample guarantees when the true distribu-
+tion is unknown. Two questions are central to this formu-
+lation: how to evaluate the worst case over the ambiguity
+set, and how to choose the size of the set. Strong-duality
+results [10, 37] address the first by replacing the infinite-
+dimensional optimization over distributions with a tractable
+dual problem. Concentration results for the empirical mea-
+sure [34] address the second by specifying the radius of a
+Wasserstein ambiguity ball that contains the true distribution
+with prescribed confidence. Comprehensive treatments are
+given in [75, 50]. These properties have made DRO an
+increasingly important tool in machine learning [9, 23, 36],
+control [62, 13, 43], and robotics [28, 76, 41], where uncer-
+tainty is often data-driven.
+In machine learning, DRO has been used both for robust
+training and for understanding existing learning objectives.
+Blanchet et al. [9] showed that several standard estimators,
+including LASSO and logistic regression, can be recast as
+Wasserstein DRO problems, revealing a connection between
+robustness and regularization. Building on this perspective,
+[23] developed a distributionally robust learning framework
+under Wasserstein ambiguity sets, encompassing regres-
+sion, classification, and sequential decision-making prob-
+lems. Chen and Paschalidis [22] showed that Wasserstein
+DRO yields tractable formulations with guarantees against
+adversarial outliers. Gao [36] provided finite-sample guaran-
+tees for broad classes of Wasserstein DRO learning problems
+without suffering from the curse of dimensionality, showing
+that the ambiguity radius balances empirical loss against
+loss variation. More recently, [94] interpreted contrastive
+representation learning through the lens of DRO, showing
+that its training objective implicitly performs worst-case
+optimization over negative samples and using this to explain
+robustness to sampling bias.
+In control, DRO has been used to design controllers
+that are robust to distributional uncertainty in disturbances,
+dynamics, and constraints. One line of work builds data-
+driven ambiguity sets with finite-sample guarantees for con-
+trol, in cooperative [25] and time-varying [11] settings,
+and applies them to stochastic optimal control [99, 88] and
+to safe and stable control synthesis via robust barrier and
+Lyapunov certificates [70, 63, 60]. DRO has been used in
+model predictive control to provide closed-loop guarantees
+[69, 28], recursive feasibility from data [68] with total-
+variation and tube-based formulations [30, 4]. DRO has
+also been impactful in power and energy systems, where
+distributionally robust chance constraints bound constraint-
+violation risk under the unknown distribution of renewable
+generation and load, with applications to optimal power flow
+[40, 55, 31, 96] and economic dispatch [73].
+In autonomous systems and robotics, DRO has been
+used to make planning and control robust to uncertainty in
+state estimation, perception, and environment models and
+changes. Summers [85] proposed a distributionally robust
+sampling-based planner that accounts for localization, dy-
+namics, and obstacle uncertainties through worst-case risk
+allocation, while [52] developed a rapidly exploring random
+tree algorithm that leverages Wasserstein ambiguity sets
+to provide finite-sample probabilistic safety guarantees in
+uncertain obstacle environments. Boskos et al. [12] proposed
+a distributionally robust coordination algorithm to achieve
+optimal deployment of a multi-agent system, responding to
+events of interest with unknown probability distribution. Xu
+et al. [97] incorporated Wasserstein distributionally robust
+chance constraints into safe-corridor trajectory optimization
+and derived a convex quadratic reformulation. DRO has also
+been increasingly applied to safe navigation under uncer-
+tainty, including sensing and localization errors [64], uncer-
+tain obstacle and pedestrian motion [42, 78], and uncertainty
+from learned perception or environment models [44, 61].
+Unified perspective
+Recent work has started to connect CP and DRO. Cau-
+chois et al. [20] developed a robust validation approach that
+uses CP-style prediction sets to guarantee coverage over an
+𝑓-divergence ambiguity set around the source distribution,
+thereby linking distribution shift robustness to worst-case
+coverage control. Aolaritei et al. [5] further developed a
+distributionally robust form of CP under Lévy-Prokhorov
+ambiguity sets, showing how local and global perturbations
+of the test distribution can be propagated through conformity
+scores to characterize worst-case quantiles and coverage.
+Guo [39] utilized CP in a DRO formulation by centering the
+DRO ambiguity set at a fitted predictive distribution, rather
+than the empirical one, and calibrating the DRO radius using
+split CP across different problem instances.
+CP and DRO are not the only routes to distribution-
+free finite-sample guarantees. Classical distribution-free tol-
+erance limits provide coverage from order statistics, with
+the required sample size following from a binomial tail
+[93]. The scenario approach [17, 18] carries this idea into
+K. Long et al.: Preprint submitted to Elsevier
+Page 3 of 24
+
+--- PAGE 4 ---
+A Unified Perspective on CP and Wasserstein DRO for Uncertainty Quantification
+optimization: the solution of a convex program built from
+𝐾sampled constraints violates the true constraint with a
+known probability, and a sampling-and-discarding refine-
+ment, in which some of the sampled constraints are re-
+moved, yields a violation probability with a Beta distribu-
+tion [19]. More recently, wait-and-judge guarantees have
+been extended beyond convex programs to the noncon-
+vex setting [38]. O’Sullivan et al. [71] show that ranking
+nonconformity scores is a one-dimensional scenario pro-
+gram with discarded constraints, and extend the argument to
+calibration-conditional CP. Calafiore [16] further develops
+the connection between conformal calibration and scenario
+optimization, using it to allocate risk across multiple cali-
+brated constraints. Broader comparisons of CP with scenario
+optimization and PAC-Bayes theory for verification and
+control are provided in [58].
+Unlike prior works that primarily combine CP with
+distributionally robust ideas to obtain shift-robust coverage,
+we aim to develop a unified probabilistic framing of CP and
+DRO, characterize their connection in finite-sample quantile
+estimation, and provide a systematic comparison of their
+statistical behavior and practical trade-offs.
+3. Problem Formulation and Preliminaries
+Let (Ω, , 𝑃) be a probability space, where Ω is the
+sample space, is a 𝜎-algebra, and 𝑃is a probability
+measure. For ⊆ℝwith Borel 𝜎-algebra (), denote
+by () the set of all Borel probability measures on . Let
+ℙ∈() denote the distribution of a random variable
+𝑅∶Ω →. We use ℙtest ∈() to denote a test
+distribution that may differ from ℙ. Let 𝑅(0) ∶Ω →,
+referred to as the test score, be drawn from ℙtest.
+For any distribution ℚ∈() and level 𝑝∈(0, 1),
+define its 𝑝-quantile as
+𝑞𝑝(ℚ) ∶= inf{𝛼∈ℝ∶ℚ(𝑅≤𝛼) ≥𝑝}, 𝑅∼ℚ. (1)
+For 𝑛values 𝑎1, … , 𝑎𝑛∈ℝ∪{∞} and a level 𝑝∈(0, 1), we
+write Quantile𝑝(𝑎1, … , 𝑎𝑛) for the ⌈𝑛𝑝⌉-th smallest of them,
+the empirical 𝑝-quantile. If ℙtest were known, the solution
+would be 𝑞1−𝛿(ℙtest) in (1), available in closed form for
+standard families such as the Gaussian or the uniform. In
+practice ℙtest is unknown and 𝛼must be estimated from a cal-
+ibration dataset 𝑅(1), … , 𝑅(𝐾) drawn i.i.d. from ℙ, denoted
+𝑅1∶𝐾∶= 𝑅(1), … , 𝑅(𝐾). Since ℙmay differ from ℙtest,
+estimation requires a known bound on their discrepancy.
+Problem 1. (Test-distribution quantile estimation): Let
+𝛿∈(0, 1) be a risk level, let 𝑅1∶𝐾be calibration scores
+drawn i.i.d. from ℙ, and let dist be a discrepancy on ()
+with a known budget 𝛾≥0 such that dist(ℙ, ℙtest) ≤𝛾.
+Given 𝛿, 𝑅1∶𝐾and (dist, 𝛾), compute the smallest 𝛼∈ℝ
+satisfying:
+ℙtest(𝑅(0) ≤𝛼) ≥1 −𝛿.
+(2)
+We first consider the case ℙ= ℙtest, and aim to construct
+an estimator̄ 𝛼=̄ 𝛼(𝑅1∶𝐾) such that ℙ(𝑅(0) ≤̄ 𝛼) ≥1 −𝛿
+holds with high probability over the draw of the calibration
+samples. We define the problem as follows.
+Problem 1.a. (Calibration-conditional quantile estima-
+tion): Consider Problem 1 with 𝛾= 0, i.e., ℙtest = ℙ.
+Given a risk level 𝛿
+∈
+(0, 1) and 𝐾+ 1 i.i.d. sam-
+ples 𝑅(0), 𝑅(1), … , 𝑅(𝐾) from ℙ, construct a data-dependent
+threshold̄ 𝛼=̄ 𝛼(𝑅1∶𝐾) such that
+ℙ(𝑅(0) ≤̄ 𝛼||| 𝑅1∶𝐾) ≥1 −𝛿.
+(3)
+We refer to (3) as a calibration-conditional coverage
+guarantee. The terminology emphasizes that, after the cal-
+ibration samples 𝑅1∶𝐾are realized, the data-dependent
+threshold̄ 𝛼should cover an independent future test score
+𝑅(0) with probability at least 1 −𝛿.
+The assumption that the calibration and test scores are
+drawn from the same distribution may fail in practice, e.g.,
+when the calibration data are historical or collected un-
+der different environments, sensing conditions, populations,
+or tasks than the future test data. For example, a model
+calibrated on past observations may be deployed under a
+new temporal regime, or a language model calibrated on
+one benchmark or prompt distribution may be evaluated
+on another. To account for such calibration-test distribution
+shift, we consider Problem 1.b.
+Problem 1.b. (Calibration-test shift-robust quantile esti-
+mation): Consider Problem 1 with 𝛾> 0. Given a risk level
+𝛿∈(0, 1), 𝐾i.i.d. calibration samples 𝑅1∶𝐾drawn from
+ℙ, and an independent test sample 𝑅(0) drawn from ℙtest,
+construct an estimator̄ 𝛼=̄ 𝛼(𝑅1∶𝐾) such that
+ℙtest
+(𝑅(0) ≤̄ 𝛼||| 𝑅1∶𝐾) ≥1 −𝛿,
+(4)
+where ℙ≠ℙtest.
+In this paper, we present two methods for constructing
+the estimators in (3) and (4): conformal prediction (CP) and
+distributionally robust optimization (DRO).
+4. CP and DRO Without Distribution Shift
+In this section, we address Problem 1.a with CP and
+DRO when no test-time distribution shift is present. We first
+consider the CP approach.
+4.1. Calibration-Conditional Conformal
+Prediction
+Unfortunately, exact calibration-conditional guarantees
+of the form (3) cannot be achieved in a finite-sample,
+distribution-free setting. Intuitively, after conditioning on
+a finite calibration set, the observed samples do not fully
+determine the unseen tail of the distribution; therefore, any
+finite threshold may fail to cover enough probability mass
+for some distribution consistent with the calibration data.
+Instead, [91] presents a conformal prediction variant that
+provides calibration-conditional coverage guarantees of the
+form:
+ℙ𝐾(ℙ(𝑅(0) ≤̄ 𝛼(𝑅1∶𝐾)) ≥1 −𝛿) ≥1 −𝛽,
+(5)
+K. Long et al.: Preprint submitted to Elsevier
+Page 4 of 24
+
+--- PAGE 5 ---
+A Unified Perspective on CP and Wasserstein DRO for Uncertainty Quantification
+where 𝛽∈(0, 1) is a user-defined failure probability over
+the calibration data. For notational convenience, we write
+ℙ𝐾
+= ℙ⊗𝐾for the product measure of 𝐾i.i.d. draws
+from ℙ, so that ℙ𝐾denotes probability with respect to the
+samples {𝑅1∶𝐾}, and 𝔼𝐾the corresponding expectation
+over 𝑅1∶𝐾∼ℙ𝐾. We intuitively interpret the statement
+in equation (5) as “with probability no less than 1 −𝛽
+over the draw of calibration datapoints 𝑅1∶𝐾, it holds that
+𝑅(0) ≤̄ 𝛼(𝑅1∶𝐾) with probability no less than 1 −𝛿over
+the draw of a test datapoint 𝑅(0).” Consequently, the outer
+probability measure ℙ𝐾(⋅) is defined over the randomness
+in 𝑅1∶𝐾, while the inner probability measure ℙ(⋅) is defined
+over the randomness in 𝑅(0). If 𝛽∈(0, 1) is chosen to be
+very small, then one can approximately obtain calibration-
+conditional guarantees.
+Classical split conformal prediction [81, 2] is typically
+formulated through the marginal coverage guarantee:
+ℙ𝐾+1 (𝑅(0) ≤̄ 𝛼(𝑅1∶𝐾)) ≥1 −𝛿,
+(6)
+which averages jointly over the randomness in the calibration
+sample 𝑅1∶𝐾and the independent test score 𝑅(0). Conse-
+quently, marginal coverage does not control the coverage
+obtained for a particular realization of the calibration sam-
+ple: calibration sets with coverage below 1 −𝛿may be
+compensated for by calibration sets with higher coverage.
+The calibration-conditional guarantee in (5) provides
+additional control by requiring that the target coverage holds
+for at least a 1 −𝛽fraction of calibration samples. The
+following result relates this two-level guarantee to marginal
+coverage.
+Lemma 4.1. (Calibration-conditional coverage implies
+marginal coverage): Let 𝑅(0), 𝑅(1), … , 𝑅(𝐾) be i.i.d. draws
+from a distribution ℙ, and let̄ 𝛼
+∶ℝ𝐾
+→ℝbe any
+measurable function of the calibration samples 𝑅1∶𝐾. If for
+some 𝛿, 𝛽∈(0, 1):
+ℙ𝐾( ℙ(𝑅(0) ≤̄ 𝛼(𝑅1∶𝐾)) ≥1 −𝛿) ≥1 −𝛽,
+then the marginal coverage satisfies:
+ℙ𝐾+1(𝑅(0) ≤̄ 𝛼(𝑅1∶𝐾)) ≥(1 −𝛿)(1 −𝛽),
+where ℙ𝐾+1 is the 𝐾+ 1 dimensional product measure.
+∙
+Proof. Define the calibration-conditional coverage
+𝑐(𝑅1∶𝐾) ∶= ℙ(𝑅(0) ≤̄ 𝛼(𝑅1∶𝐾)) ∈[0, 1]
+and the event 𝐴∶= { 𝑐(𝑅1∶𝐾) ≥1 −𝛿}. By the tower
+property,
+ℙ𝐾+1(𝑅(0) ≤̄ 𝛼(𝑅1∶𝐾)) = 𝔼𝐾[𝑐(𝑅1∶𝐾)]
+= 𝔼𝐾[𝑐(𝑅1∶𝐾) 1𝐴
+] + 𝔼𝐾[𝑐(𝑅1∶𝐾) 1𝐴𝑐
+]
+≥(1 −𝛿) ℙ𝐾(𝐴) + 0 ⋅ℙ𝐾(𝐴𝑐).
+(7)
+Using ℙ𝐾(𝐴) ≥1 −𝛽gives the claim.
+Lemma 4.1 shows that the two-level guarantee also
+provides marginal coverage, although at the lower bound
+(1 −𝛿)(1 −𝛽). The converse need not hold: a method may
+achieve the marginal guarantee in (6) while failing to attain
+coverage 1 −𝛿for a non-negligible fraction of calibration
+samples. This distinction is central to our comparison and
+is illustrated in the numerical studies. We next summarize
+how calibration-conditional conformal prediction constructs
+an estimator̄ 𝛼satisfying (5).
+The estimators below share the same reduction. Each
+selects an order statistic from {𝑅1∶𝐾, ∞}. Under continuity
+of the score distribution, the selected threshold achieves
+coverage at least 1−𝛿if and only if it is at least the true (1−𝛿)-
+quantile 𝛼. For a fixed order statistic, this depends only on
+how many of the 𝐾calibration scores fall below 𝛼. That
+count is Binomial(𝐾, 1 −𝛿), so (5) reduces to controlling
+a binomial tail. The three constructions below differ only in
+how they bound it.
+Lemma 4.2 (Calibration-conditional coverage [91]). Let
+𝑅(0), … , 𝑅(𝐾) be 𝐾+ 1 independent and identically dis-
+tributed random variables. Then, the probabilistic predic-
+tion region in equation (5) is valid for the choice:̄
+𝛼CP ∶= Quantile
+1−𝛿+
+√
+ln(1∕𝛽)
+2𝐾
+(𝑅1∶𝐾, ∞).
+(8)
+∙
+Lemma 4.2 follows from Hoeffding’s inequality [7],
+which bounds the tail without using the variance 𝛿(1−𝛿), so
+its correction does not shrink as 𝛿does. To mitigate this, [91,
+1] proposed two alternative formulations for estimatinḡ 𝛼:
+Lemma 4.3 uses the exact binomial tail, and Lemma 4.4 a
+Bernstein bound [14] that retains the variance.
+Lemma 4.3 (Calibration-conditional coverage, variant 1
+[91, 1]). Under the setting of Lemma 4.2, the probabilistic
+prediction region in equation (5) is valid for the choice:̄
+𝛼CP2 ∶= Quantile1−𝛿′(𝑅1∶𝐾, ∞)
+(9)
+where 𝛿′ ∈[0, 1] satisfies 𝛽≥𝐼1−𝛿(𝐾−⌊𝑘⌋, 1 + ⌊𝑘⌋), with
+𝑘= 𝛿′(𝐾+ 1) −1, and 𝐼𝑥(𝑎, 𝑏) denoting the regularized
+incomplete beta function, i.e., the cumulative distribution
+function of a Beta(𝑎, 𝑏) distribution evaluated at 𝑥.
+∙
+Lemma 4.4 (Calibration-conditional coverage, variant 2
+[91]). Under the setting of Lemma 4.2, the probabilistic
+prediction region in equation (5) is valid for the choice:̄
+𝛼CP3 ∶= Quantile
+1−𝛿+
+√
+2𝛿ln(1∕𝛽)
+𝐾
++ 2 ln(1∕𝛽)
+𝐾
+(𝑅1∶𝐾, ∞). (10)
+∙
+The connection between Lemma 4.3 and scenario op-
+timization is established in [71]: the 𝑗-th order statistic
+of 𝐾scores solves a one-dimensional scenario program
+with 𝐾−𝑗of the sampled constraints discarded, and the
+beta-function condition of Lemma 4.3 is the sampling-and-
+discarding guarantee of [19] specialized to that program.
+K. Long et al.: Preprint submitted to Elsevier
+Page 5 of 24
+
+--- PAGE 6 ---
+A Unified Perspective on CP and Wasserstein DRO for Uncertainty Quantification
+The correspondence is exact only for Lemma 4.3, since
+Lemmas 4.2 and 4.4 bound the same condition through
+Hoeffding’s and Bernstein’s inequalities and are therefore
+conservative relative to it.
+Remark 4.5 (Finite-sample non-vacuity). For an estima-
+tor of the form Quantile𝑝𝐾(𝑅1∶𝐾, ∞), the appended value ∞
+is inactive, and hence the estimator is finite, if and only if
+𝑝𝐾≤
+𝐾
+𝐾+ 1.
+(11)
+If 𝑝𝐾>
+𝐾
+𝐾+1, the quantile selects the value ∞, yielding a
+vacuous prediction region. For the estimator in Lemma 4.2,
+the finite-threshold condition is
+√
+ln(1∕𝛽)
+2𝐾
++
+1
+𝐾+ 1 ≤𝛿.
+(12)
+Equivalently, the minimum calibration size is
+𝐾CP
+min(𝛿, 𝛽) ∶= min
+{
+𝐾∈ℕ∶
+√
+ln(1∕𝛽)
+2𝐾
++
+1
+𝐾+ 1 ≤𝛿
+}
+.
+(13)
+For Lemma 4.3, the threshold is the 𝑗-th order statistic with
+𝑗= 𝐾−⌊𝑘⌋, and 𝐼1−𝛿(𝑗, 𝐾+1−𝑗) is decreasing in 𝑗. A finite
+threshold is therefore available when the largest admissible
+choice 𝑗= 𝐾satisfies the beta-function condition. Since
+Beta(𝐾, 1) has cumulative distribution function 𝑥𝐾, this
+leads to:
+(1−𝛿)𝐾≤𝛽, equivalently 𝐾CP2
+min (𝛿, 𝛽) =
+⌈
+ln(1∕𝛽)
+ln (1∕(1 −𝛿))
+⌉
+.
+(14)
+For Lemma 4.4, the corresponding condition is
+√
+2𝛿ln(1∕𝛽)
+𝐾
++ 2 ln(1∕𝛽)
+𝐾
++
+1
+𝐾+ 1 ≤𝛿.
+(15)
+∙
+The variant in Lemma 4.4 can be sharper than Lemma 4.2
+when 𝛿is small, and the exact beta-function construction
+of Lemma 4.3 is sharper than both. Table 1 makes the
+comparison precise. The Hoeffding-based condition (12)
+forces 𝐾min
+=
+Θ( ln(1∕𝛽)∕𝛿2), whereas Lemmas 4.3
+and 4.4 both scale as Θ( ln(1∕𝛽)∕𝛿), with a much smaller
+constant for Lemma 4.3 by (14). These conditions suggest a
+small-sample limitation of the constructions above: when
+the required confidence correction is large relative to the
+calibration size, the only distribution-free threshold they
+supply is the vacuous value ∞. Table 1 summarizes the three
+lemmas: Lemma 4.3 is non-vacuous at a much smaller 𝐾. All
+three are evaluated in Sections 4.5 and 6.
+We next turn to distributionally robust optimization
+(DRO), which supplies a threshold that is finite for ev-
+ery 𝐾. Rather than relying on a finite-sample calibra-
+tion argument, DRO constructs a worst-case guarantee
+Table 1
+Minimum calibration size 𝐾min for a finite (non-vacuous)
+threshold, at 𝛽= 0.05; the smallest of the three is shown
+in bold. The Hoeffding bound of Lemma 4.2 degrades as 𝛿−2,
+while Lemmas 4.3 and 4.4 degrade as 𝛿−1.
+𝛿
+Lemma 4.2
+Lemma 4.3
+Lemma 4.4
+0.2
+47
+𝟏𝟒
+86
+0.1
+170
+𝟐𝟗
+172
+0.05
+639
+𝟓𝟗
+343
+0.01
+15178
+𝟐𝟗𝟗
+1712
+0.001
+1499866
+𝟐𝟗𝟗𝟓
+17119
+over an ambiguity set of probability distributions cen-
+tered at the empirical distribution̂ ℙ𝐾
+=
+1
+𝐾
+∑𝐾
+𝑖=1 𝛿𝑅(𝑖),
+where 𝛿𝑥denotes the Dirac measure at 𝑥; by construc-
+tion 𝑞1−𝛿(̂ℙ𝐾) = Quantile1−𝛿(𝑅1∶𝐾). It attains the same
+calibration-conditional guarantee, at the cost of the distri-
+butional assumptions needed to certify its radius.
+4.2. Distributionally Robust Optimization
+To formalize the DRO construction, we introduce a
+Wasserstein ambiguity set that defines a set of possible
+distributions around the empirical distribution. For ℙ, ℚ∈
+(), we denote by Γ(ℙ, ℚ) the set of couplings, i.e., all joint
+distributions on ×with marginals ℙand ℚ. We consider
+the ∞-Wasserstein distance:
+𝑊∞(ℙ, ℚ) ∶=
+inf
+𝜋∈Γ(ℙ,ℚ)
+sup
+(𝑥1,𝑥2)∈supp(𝜋)
+‖𝑥1 −𝑥2‖. (16)
+Here supp(𝜋) denotes the support of the coupling 𝜋, i.e., the
+smallest closed set 𝑆⊆× such that 𝜋(𝑆) = 1. Given̂
+ℙ𝐾, we define an ambiguity set of distributions ℚthat are
+within 𝑊∞distance of 𝑟> 0 from̂ ℙ𝐾:
+𝑟(̂ℙ𝐾) ∶=
+{
+ℚ∈(𝕏) ||| 𝑊∞(ℚ,̂ ℙ𝐾) ≤𝑟
+}
+.
+(17)
+We use 𝑟(̂ℙ𝐾) to construct a DRO-based quantile bound
+analogous to the conformal prediction result.
+A key step in the DRO construction is to choose the
+ambiguity radius 𝑟so that the Wasserstein ball around the
+empirical distribution contains the true distribution with
+high probability. Following [34, 59], Lemma 4.6 provides
+one such choice, 𝑟= 𝑟𝐾(𝛽), which ensures this containment
+with probability at least (1 −𝛽).
+Lemma 4.6. (Choice of Wasserstein-∞ball radius in one
+dimension): Assume ℙis supported on [𝑎, 𝑏] ⊂ℝand has
+density 𝑓satisfying inf𝑥∈[𝑎,𝑏] 𝑓(𝑥) ≥𝑚> 0. Then, for any
+𝛽∈(0, 1), the choice
+𝑟𝐾(𝛽) = 1
+𝑚
+√
+ln(2∕𝛽)
+2𝐾
+(18)
+ensures
+ℙ𝐾(
+𝑊∞(̂ℙ𝐾, ℙ) ≤𝑟𝐾(𝛽)
+)
+≥1 −𝛽.
+(19)
+∙
+K. Long et al.: Preprint submitted to Elsevier
+Page 6 of 24
+
+--- PAGE 7 ---
+A Unified Perspective on CP and Wasserstein DRO for Uncertainty Quantification
+The radius in (18) is one of several finite-sample choices
+of the Wasserstein radius proposed in the literature; more
+general high-confidence ambiguity sets in arbitrary dimen-
+sion [13] and measure-concentration bounds for light-tailed
+distributions [32, 34] provide alternatives under differ-
+ent metrics and tail assumptions. These choices, however,
+share a practical limitation: the radius depends on problem-
+specific constants (e.g., the dimension, the support diameter,
+a density lower bound, or tail and moment constants) that
+are conservative and rarely computable in practice. Conse-
+quently, the Wasserstein radius is, in practice, selected by
+validation or treated as a tunable robustness parameter rather
+than computed from a closed-form bound.
+With (18), the ambiguity set 𝑟𝐾(𝛽) contains ℙwith
+probability at least 1 −𝛽, which we use to derive the follow-
+ing distributionally robust conditional coverage guarantee
+under the 𝑊∞distance.
+Lemma 4.7 (Distributionally robust conditional coverage
+under 𝑊∞). Let 𝑅(0), 𝑅(1), … , 𝑅(𝐾) be 𝐾+ 1 indepen-
+dent and identically distributed random variables. Then, the
+probabilistic prediction region in equation (5) is valid for
+the choice:̄
+𝛼DRO ∶= Quantile1−𝛿(𝑅1∶𝐾) + 𝑟𝐾(𝛽),
+(20)
+where the Wasserstein ball 𝑟𝐾(𝛽)(̂ℙ𝐾) is defined as in (17)
+and the radius 𝑟𝐾(𝛽) is chosen so that (19) is satisfied.
+Lemma 4.6 provides one choice of such a radius. Moreover,
+for every realization of the calibration sample,
+inf
+ℚ∈𝑟𝐾(𝛽)(̂ℙ𝐾)
+ℚ(𝑅(0) ≤̄ 𝛼DRO) ≥1 −𝛿.
+(21)
+∙
+Proof. We begin by noting that, by the choice of 𝑟𝐾(𝛽), the
+true distribution ℙlies within the Wasserstein ball centered
+at̂ ℙ𝐾with probability at least 1 −𝛽:
+ℙ𝐾(
+ℙ∈𝑟𝐾(𝛽)(̂ℙ𝐾)
+)
+≥1 −𝛽.
+(22)
+Next, we show that the 𝑝-quantile functional on probability
+measures over ℝis 1-Lipschitz with respect to the Wasser-
+stein distance 𝑊∞. In one dimension, we have the exact
+representation
+𝑊∞(ℙ1, ℙ2) =
+sup
+𝑢∈(0,1)
+|||𝑞𝑢(ℙ1) −𝑞𝑢(ℙ2)|||,
+(23)
+so for every fixed 𝑢∈(0, 1),
+|||𝑞𝑢(ℙ1) −𝑞𝑢(ℙ2)||| ≤𝑊∞(ℙ1, ℙ2).
+(24)
+Setting 𝑢= 1 −𝛿and applying this to ℙand the empirical
+distribution̂ ℙ𝐾yields:
+|||𝑞1−𝛿(ℙ) −𝑞1−𝛿(̂ℙ𝐾)||| ≤𝑊∞(ℙ,̂ ℙ𝐾).
+(25)
+Thus, by (22) and the definition of̄ 𝛼DRO in (20), with
+probability at least 1 −𝛽over the calibration samples, we
+have
+𝑞1−𝛿(ℙ) ≤𝑞1−𝛿(̂ℙ𝐾) + 𝑟𝐾(𝛽) =̄ 𝛼DRO.
+(26)
+Figure 1: The two corrections act on different axes: CP shifts
+the quantile index, while DRO shifts the quantile value. Dots
+are calibration samples placed on the density at their value;
+stars are the upper-tail samples (> 𝑞1−𝛿) that CP’s level
+inflation 1−𝛿→1−𝛿+𝜖relies on. For a light-tailed distribution
+(left), these samples cluster near the (1−𝛿) quantile, so the CP
+threshold barely moves; for a heavy-tailed distribution (right),
+the samples are sparse and far out, pushing the CP threshold
+deep into the tail, whereas the DRO radius 𝑟adds a similar
+value-space margin in both. The shown radius 𝑟is illustrative,
+not the guaranteed radius 𝑟𝐾(𝛽) of Lemma 4.6.
+By the definition of the quantile, this implies:
+ℙ𝐾(ℙ(𝑅(0) ≤̄ 𝛼DRO) ≥1 −𝛿) ≥1 −𝛽.
+(27)
+Moreover, the same quantile Lipschitz argument applies
+to any ℚ∈𝑟𝐾(𝛽)(̂ℙ𝐾), since 𝑊∞(ℚ,̂ ℙ𝐾) ≤𝑟𝐾(𝛽) implies
+𝑞1−𝛿(ℚ) ≤𝑞1−𝛿(̂ℙ𝐾) + 𝑟𝐾(𝛽) =̄ 𝛼DRO.
+Therefore, ℚ(𝑅(0)
+≤̄ 𝛼DRO) ≥1 −𝛿for every ℚ∈
+𝑟𝐾(𝛽)(̂ℙ𝐾), which gives (21).
+Because Lemma 4.1 is stated for an arbitrary measurablē
+𝛼, it applies tō 𝛼DRO: the guarantee of Lemma 4.7 implies
+the marginal coverage bound ℙ𝐾+1(𝑅(0) ≤̄ 𝛼DRO(𝑅1∶𝐾)) ≥
+(1 −𝛿)(1 −𝛽).
+Remark 4.8. (Robust joint coverage over the ambiguity
+ball): The guarantee in (21) holds for every realization of
+the calibration sample, so it survives taking expectations.
+Since the ball 𝑟𝐾(𝛽)(̂ℙ𝐾) is centered at the random em-
+pirical measurê ℙ𝐾, the worst-case test distribution must be
+modeled as a measurable data-dependent selection 𝑅1∶𝐾↦
+ℚ𝑅1∶𝐾∈𝑟𝐾(𝛽)(̂ℙ𝐾), and
+𝔼𝐾
+[
+inf
+ℚ∈𝑟𝐾(𝛽)(̂ℙ𝐾)
+ℚ(𝑅(0) ≤̄ 𝛼DRO
+)
+]
+≥1 −𝛿,
+equivalently infℚPr𝑅1∶𝐾, 𝑅(0)∼ℚ𝑅1∶𝐾{𝑅(0) ≤̄ 𝛼DRO} ≥1 −𝛿,
+the infimum being over all such selections. No factor 1 −𝛽
+appears here, in contrast to Lemma 4.1: the confidence level
+enters only through the radius 𝑟𝐾(𝛽), and once that radius is
+fixed (21) holds surely rather than with probability 1−𝛽.
+∙
+So far, we have presented CP- and DRO-based estimators
+of̄ 𝛼in (5), with their connections and key differences
+summarized in Table 2. Both inflate the empirical quantile to
+K. Long et al.: Preprint submitted to Elsevier
+Page 7 of 24
+
+--- PAGE 8 ---
+A Unified Perspective on CP and Wasserstein DRO for Uncertainty Quantification
+Table 2
+CP and DRO estimators without distribution shift (ℙtest = ℙ).
+Method
+Shift model
+Coverage guarantee
+Estimator̄ 𝛼(𝑅1∶𝐾)
+Result
+Cal.-conditional CP
+ℙtest = ℙ
+ℙ𝐾[
+ℙ{𝑅(0) ≤̄ 𝛼} ≥1 −𝛿
+]
+≥1 −𝛽
+Quantile
+1−𝛿+
+√
+ln(1∕𝛽)
+2𝐾
+(𝑅1∶𝐾, ∞)
+Lemma 4.2
+Cal.-conditional CP (variant 1)
+ℙtest = ℙ
+ℙ𝐾[
+ℙ{𝑅(0) ≤̄ 𝛼} ≥1 −𝛿
+]
+≥1 −𝛽
+Quantile 1−𝛿′
+(𝑅1∶𝐾, ∞)
+Lemma 4.3
+Cal.-conditional CP (variant 2)
+ℙtest = ℙ
+ℙ𝐾[
+ℙ{𝑅(0) ≤̄ 𝛼} ≥1 −𝛿
+]
+≥1 −𝛽
+Quantile
+1−𝛿+
+√
+2𝛿ln(1∕𝛽)
+𝐾
++ 2 ln(1∕𝛽)
+𝐾
+(𝑅1∶𝐾, ∞)
+Lemma 4.4
+DRO
+ℙtest = ℙ
+ℙ𝐾[
+ℙ{𝑅(0) ≤̄ 𝛼} ≥1 −𝛿
+]
+≥1 −𝛽
+Quantile1−𝛿(𝑅1∶𝐾) + 𝑟𝐾(𝛽)
+Lemma 4.7
+hedge against the gap between̂ ℙ𝐾and ℙ, but along different
+axes: CP raises the probability level at which the empirical
+quantile is evaluated, from the nominal 1 −𝛿to 1 −𝛿+ 𝜖,
+where the level inflation 𝜖> 0 is the finite-sample correction
+supplied by Lemmas 4.2–4.4; DRO instead enlarges the
+quantile value through a Wasserstein ambiguity radius. We
+refer to these as the level and value coordinates of the
+correction, the first living on the probability axis and the
+second in the units of the score. Their relative behavior
+depends on the tail of the underlying distribution, which we
+make precise as follows.
+Definition 4.9 (Light- and heavy-tailed distributions). A
+distribution ℙis light-tailed if its right tail decays at least
+exponentially, i.e., there exist constants 𝐶, 𝑎> 0 such that
+ℙ(𝑅> 𝑡) ≤𝐶𝑒−𝑎𝑡for all 𝑡≥0; otherwise ℙis heavy-tailed.
+Figure 1 shows how the tail of the score distribution
+governs the two corrections. Since CP evaluates an upper-
+tail order statistic, 𝜖barely moves the threshold for a light-
+tailed score, whose upper samples are dense near the quan-
+tile, but can push it much farther for a heavy-tailed score,
+whose upper samples are sparse [27]. DRO instead adds a
+radius 𝑟directly in the score’s units, determined by 𝐾, 𝛽, and
+the ambiguity-set construction rather than by the realized
+sample spacing. Sections 4.5 and 6 evaluate both estimators
+on this basis. Calibration-conditional CP reliably attains the
+two-level guarantee (5) with compact prediction sets and is
+our default. Its main weakness is heavy-tailed scores at small
+𝐾, where the level inflation may substantially overshoot the
+true quantile; in the extreme case, the selected threshold
+is ∞, yielding a vacuous set. In this regime, a tuned DRO
+radius can be more accurate, although for bounded discrete
+scores the resulting DRO set may also become vacuous.
+The two corrections are related: for a fixed calibration
+sample, both raise the threshold above the empirical (1 −
+𝛿)-quantile, CP in discrete steps through the upper order
+statistics and DRO continuously by 𝑟. They differ in what
+the data can certify. CP’s inflation follows from distribution-
+free concentration of the empirical CDF, via the Dvoretzky–
+Kiefer–Wolfowitz (DKW) or Hoeffding inequality, so the
+closed form 𝜖=
+√
+ln(1∕𝛽)∕(2𝐾) certifies (5) for every ℙ.
+Achieving the same margin in value space costs a factor of
+the inverse density: the quantile function is the inverse of
+the CDF, so its slope at level 𝑝is 1∕𝑓, and a level margin 𝜖
+therefore corresponds to a value margin 𝜖∕𝑓. Because 𝑊∞
+requires the bound to hold across the whole support, the
+certified radius must use the uniform lower bound 𝑚≤𝑓,
+giving 𝑟𝐾(𝛽) = 1
+𝑚
+√
+ln(2∕𝛽)∕(2𝐾) (Lemma 4.6) and making
+the DRO shift the provably larger of the two (Section 4.3).
+The bound 𝑚is usually unknown, so in practice 𝑟is tuned
+and the guarantee is lost. In return, DRO certifies coverage
+uniformly over the ambiguity ball (Table 2), at the price of
+conservativeness. CP is therefore the default for distribution-
+free coverage on i.i.d. data, while DRO returns a finite
+threshold at small 𝐾, where CP returns ∞, and extends to
+test-time shift (Section 5).
+4.3. Statistical Properties of CP and DRO
+Estimators
+Beyond coverage guarantees, it is important to under-
+stand the statistical behavior of the CP and DRO estima-
+tors, including consistency, finite-sample distributions, and
+asymptotic behavior because these properties guide how
+conservative or efficient each method is in practice. We
+first establish the statistical properties of the CP quantile
+estimator introduced in Lemma 4.2, whose level correction
+√
+ln(1∕𝛽)∕(2𝐾) is available in closed form, whereas the
+level 𝛿′ of Lemma 4.3 is defined implicitly by a beta-function
+condition. Analogous results hold for the variants in (10).
+Lemma 4.10. (Statistical Properties of CP Quantile Es-
+timation): Let̄ 𝛼CP be defined as in Lemma 4.2, let 𝐹denote
+the cumulative distribution function of 𝑅(0), and let 𝛼denote
+the (1−𝛿) quantile of 𝑅(0) as defined in Problem 1. Suppose
+𝐹is continuous and strictly increasing in a neighborhood of
+𝛼, then̄ 𝛼CP →𝛼almost surely as 𝐾→∞. Additionally, for
+any 𝑡∈ℝ,
+ℙ𝐾(̄𝛼CP ≤𝑡) =
+𝐾
+∑
+𝑖=𝑚CP
+(
+𝐾
+𝑖
+)
+𝐹(𝑡)𝑖(1 −𝐹(𝑡))𝐾−𝑖,
+(28)
+where 𝑚CP
+∶=
+⌈(𝐾+ 1) 𝑝𝐾⌉and 𝑝𝐾
+∶=
+1 −𝛿+
+√
+ln(1∕𝛽)∕(2𝐾). Furthermore, if 𝐹is differentiable at 𝛼with
+density 𝑓(𝛼) > 0, then as 𝐾→∞:
+√
+𝐾(̄𝛼CP −𝛼)
+𝑑←←←←→
+√
+𝛿(1 −𝛿)
+𝑓(𝛼)
+𝑁(0, 1)+
+1
+𝑓(𝛼)
+√
+ln(1∕𝛽)
+2
+,
+(29)
+where
+𝑑←←←←→denotes convergence in distribution and 𝑁(0, 1)
+the standard normal distribution.
+∙
+K. Long et al.: Preprint submitted to Elsevier
+Page 8 of 24
+
+--- PAGE 9 ---
+A Unified Perspective on CP and Wasserstein DRO for Uncertainty Quantification
+Proof. By [47, Theorem 1], we have Quantile1−𝛿(𝑅1∶𝐾, ∞)
+converges to 𝛼with probability one, whereas, for any fixed
+𝜖∈(0, 𝛿), Quantile1−𝛿+𝜖(𝑅1∶𝐾, ∞) converges to the (1−𝛿+
+𝜖) quantile of 𝑅with probability one. Since 𝑝𝐾−(1 −𝛿) =
+√
+ln(1∕𝛽)∕(2𝐾) →0, for every fixed 𝜖> 0, there exists 𝐾𝜖
+such that 1 −𝛿≤𝑝𝐾≤1 −𝛿+ 𝜖for all 𝐾≥𝐾𝜖. By the
+monotonicity of quantiles,
+Quantile1−𝛿(𝑅1∶𝐾, ∞) ≤̄ 𝛼CP ≤Quantile1−𝛿+𝜖(𝑅1∶𝐾, ∞).
+Taking the limit as 𝐾→∞and then letting 𝜖→0+, the
+continuity and strict monotonicity of 𝐹in a neighborhood
+of 𝛼imply that:̄
+𝛼CP ⟶𝛼
+almost surely.
+On the other hand, (28) follows from [80, Section 2.3.4].
+We now show (29). Since 𝑝𝐾→1 −𝛿< 1, we have
+𝑝𝐾≤𝐾∕(𝐾+ 1) for all sufficiently large 𝐾. Hence, 𝑚CP =
+⌈(𝐾+ 1)𝑝𝐾⌉≤𝐾, so the appended point ∞is eventually
+inactive. Let̂ 𝑝𝐾∶= 𝑚CP∕𝐾. Sincê 𝑝𝐾−𝑝𝐾= 𝑂(𝐾−1) and
+𝑝𝐾approaches 1 −𝛿at the rate 𝐾−1∕2, the quantile inflation
+contributes a deterministic offset that persists in the limit.
+We isolate the two effects by writing
+√
+𝐾(̄𝛼CP −𝛼) =
+√
+𝐾(̄𝛼CP −𝐹−1(̂𝑝𝐾))
+⏟⏞⏞⏞⏞⏞⏞⏞⏞⏞⏞⏞⏞⏞⏟⏞⏞⏞⏞⏞⏞⏞⏞⏞⏞⏞⏞⏞⏟
+fluctuation
++
+√
+𝐾(𝐹−1(̂𝑝𝐾) −𝐹−1(1 −𝛿))
+⏟⏞⏞⏞⏞⏞⏞⏞⏞⏞⏞⏞⏞⏞⏞⏞⏞⏞⏞⏞⏞⏟⏞⏞⏞⏞⏞⏞⏞⏞⏞⏞⏞⏞⏞⏞⏞⏞⏞⏞⏞⏞⏟
+drift
+.
+For the fluctuation term,̄ 𝛼CP is the empirical̂ 𝑝𝐾-quantile of
+𝑅1∶𝐾, wherê 𝑝𝐾→1 −𝛿. By the asymptotic normality of
+empirical quantiles at a converging level [80, Section 2.3.3],
+√
+𝐾(̄𝛼CP −𝐹−1(̂𝑝𝐾)) 𝑑←←←←→
+√
+𝛿(1 −𝛿)
+𝑓(𝛼)
+𝑁(0, 1).
+For the drift term, sincê 𝑝𝐾−𝑝𝐾= 𝑂(𝐾−1) and 𝑝𝐾−(1−𝛿) =
+1
+√
+𝐾
+√
+ln(1∕𝛽)∕2, we have
+√
+𝐾(̂𝑝𝐾−(1 −𝛿)) →
+√
+ln(1∕𝛽)
+2
+.
+Moreover, 𝐹−1 is differentiable at 1 −𝛿with derivative
+1∕𝑓(𝛼). Therefore, a first-order expansion gives
+√
+𝐾(𝐹−1(̂𝑝𝐾) −𝐹−1(1 −𝛿)) →
+1
+𝑓(𝛼)
+√
+ln(1∕𝛽)
+2
+.
+Since the drift converges to a constant, Slutsky’s theo-
+rem [80, Section 1.5.4] yields (29).
+Next, we establish the statistical properties of the DRO
+quantile estimator introduced in Lemma 4.7.
+Lemma 4.11. (Statistical Properties of DRO Quantile
+Estimation): Let̄ 𝛼DRO be defined as in Lemma 4.7, let 𝐹
+denote the cumulative distribution function of 𝑅(0), and let
+𝛼be its (1 −𝛿) quantile. Suppose that 𝐹is continuous and
+strictly increasing in a neighborhood of 𝛼and that 𝑟𝐾(𝛽) →
+0 as 𝐾→∞. Then̄ 𝛼DRO →𝛼almost surely as 𝐾→∞.
+Additionally, for any 𝑡∈ℝ,
+ℙ𝐾(̄𝛼DRO ≤𝑡) =
+𝐾
+∑
+𝑖=𝑚DRO
+(
+𝐾
+𝑖
+)
+𝐹(𝑢)𝑖(1 −𝐹(𝑢))𝐾−𝑖,
+(30)
+where 𝑢∶= 𝑡−𝑟𝐾(𝛽) and 𝑚DRO ∶= ⌈𝐾(1 −𝛿)⌉. Fur-
+thermore, suppose that 𝐹is differentiable at 𝛼with density
+𝑓(𝛼) > 0. If
+√
+𝐾𝑟𝐾(𝛽) →𝑐𝛽for some constant 𝑐𝛽≥0, then
+√
+𝐾(̄𝛼DRO −𝛼) 𝑑←←←←→
+√
+𝛿(1 −𝛿)
+𝑓(𝛼)
+𝑁(0, 1) + 𝑐𝛽.
+(31)
+as 𝐾→∞. This condition holds, for example, for the choice
+of 𝑟𝐾(𝛽) in Lemma 4.6.
+∙
+The identity in (30) follows from the distribution of order
+statistics [80, Section 2.3.4]. The strong consistency follows
+from the consistency of empirical quantiles [47, Theorem
+1] together with 𝑟𝐾(𝛽) →0, while (31) follows from the
+asymptotic normality of empirical quantiles [80, Section
+2.3.3] and Slutsky’s theorem [80, Section 1.5.4].
+Lemmas 4.10 and 4.11 show that both̄ 𝛼CP and̄ 𝛼DRO are
+strongly consistent estimators of 𝛼. Moreover, their estima-
+tion errors are asymptotically of order 𝐾−1∕2 and decompose
+into a random sampling fluctuation and a deterministic up-
+ward correction. The random component is identical for the
+two estimators and converges, after multiplication by
+√
+𝐾,
+to
+√
+𝛿(1−𝛿)
+𝑓(𝛼)
+𝑁(0, 1).
+For CP, the deterministic correction arises from inflating
+the empirical quantile level above 1 −𝛿, resulting in the
+asymptotic shift
+1
+𝑓(𝛼)
+√
+ln(1∕𝛽)
+2
+. For DRO, the correction is
+induced by the Wasserstein radius 𝑟𝐾(𝛽), and its asymptotic
+contribution is 𝑐𝛽whenever
+√
+𝐾𝑟𝐾(𝛽) →𝑐𝛽.
+Thus, the two estimators share the same first-order
+asymptotic variance and differ in a deterministic shift. The
+shifts, however, are governed by the score distribution
+differently: CP’s is set by the density at the target quantile,
+whereas DRO’s is inherited from the ambiguity set radius.
+For Lemma 4.6, where
+√
+𝐾𝑟𝐾(𝛽) = 1
+𝑚
+√
+ln(2∕𝛽)∕2 and 𝑚
+lower bounds the density on the whole support,
+1
+𝑓(𝛼)
+√
+ln(1∕𝛽)
+2
+⏟⏞⏞⏞⏞⏞⏞⏞⏞⏟⏞⏞⏞⏞⏞⏞⏞⏞⏟
+CP shift
+< 1
+𝑚
+√
+ln(2∕𝛽)
+2
+⏟⏞⏞⏞⏞⏞⏟⏞⏞⏞⏞⏞⏟
+DRO shift
+,
+since 𝑚≤𝑓(𝛼). Thus, CP pays a local price and DRO a
+uniform one and, with this radius, the DRO correction is
+never the smaller of the two. The gap widens as the density
+varies more sharply over the support, which can be observed
+in Figure 1. As the caption notes, the value-space margin
+shown is illustrative, and realizing it requires a radius tighter
+than (18) (Section 4.4).
+K. Long et al.: Preprint submitted to Elsevier
+Page 9 of 24
+
+--- PAGE 10 ---
+A Unified Perspective on CP and Wasserstein DRO for Uncertainty Quantification
+4.4. Choosing the Wasserstein Radius
+The choice of the Wasserstein radius is central to the
+statistical interpretation and practical performance of DRO.
+Lemma 4.6 provides one sufficient choice of 𝑟𝐾(𝛽) such that:
+ℙ𝐾(
+ℙ∈𝑟𝐾(𝛽)(̂ℙ𝐾)
+)
+≥1 −𝛽.
+(32)
+More generally, finite-sample Wasserstein radii can be con-
+structed using measure-concentration or statistical-inference
+arguments [34, 36, 9]. Such choices give the ambiguity
+set the interpretation of a high-confidence region for the
+unknown distribution. However, the resulting bounds may
+depend on unknown distributional constants and can be
+overly conservative in finite samples.
+Alternatively, the radius may be selected by validation
+or treated as a design parameter controlling the trade-off
+between robustness and conservativeness [26, 64, 62], or
+calibrated around a fitted center to cover the unknown
+distribution [39]. For any fixed radius 𝑟, the threshold
+Quantile1−𝛿(𝑅1∶𝐾) + 𝑟still guarantees coverage uniformly
+over 𝑟(̂ℙ𝐾). However, if 𝑟is selected heuristically, the
+high-probability coverage guarantee for the true distribution
+ℙdoes not follow.
+CP provides another useful reference for the scale of the
+radius. Whenever the CP estimator̄ 𝛼CP is finite, define its
+effective value-space correction as
+𝑟CP(𝑅1∶𝐾) ∶=̄ 𝛼CP −Quantile1−𝛿(𝑅1∶𝐾).
+(33)
+By construction,
+Quantile1−𝛿(𝑅1∶𝐾) + 𝑟CP(𝑅1∶𝐾) =̄ 𝛼CP.
+(34)
+Thus, 𝑟CP translates CP’s quantile-level inflation into an
+equivalent value-space correction for the realized calibration
+sample. It may therefore serve as a reference or initialization
+when selecting a practical DRO radius. Importantly, it is
+not generally a certified Wasserstein radius: CP controls the
+target quantile, but does not guarantee that the distribution
+ℙlies in 𝑟CP(̂ℙ𝐾) with high probability.
+To interpret the scale of this correction, let 𝜖𝐾
+∶=
+√
+ln(1∕𝛽)∕(2𝐾), and suppose that ℙhas a continuous den-
+sity 𝑓that is positive near its (1−𝛿)-quantile 𝛼. A first-order
+quantile approximation gives:
+𝑟CP ≈𝜖𝐾
+𝑓(𝛼).
+(35)
+Hence, the conversion from CP’s level correction to a value-
+space radius depends on the local density near the target
+quantile. For the special case ℙ= Uniform[0, 1], where
+𝑓(𝛼) = 1, this reduces to 𝑟CP ≈𝜖𝐾. For general distribu-
+tions, no distribution-free constant conversion exists.
+4.5. Illustrative Examples
+We now use simple scalar distributions to illustrate the
+finite-sample mechanisms identified in the preceding anal-
+ysis. The examples visualize how sample size, the shape of
+the score distribution, and the choice of Wasserstein radius
+affect the CP and DRO quantile estimators. Their purpose is
+to isolate and explain these theoretical effects in controlled
+settings, rather than to evaluate performance on a particular
+application. The studies in Section 6, instead, examine the
+same methods on more realistic problems.
+We consider distributions with bounded, unbounded,
+and truncated supports. Throughout, we set 𝛿= 0.1 and 𝛽=
+0.05. For each distribution and sample size 𝐾, we repeat the
+calibration procedure over 500 independent trials, drawing
+a new calibration set in each trial, and report the mean and
+standard deviation of the resulting quantile estimates.
+Sample size and conservativeness. Figure 2 com-
+pares the three CP corrections with the DRO estimator of
+Lemma 4.7 on ℙ= Uniform[0, 1], for which inf 𝑓= 1
+and the true (1 −𝛿)-quantile is 0.9. Panel (a) shows the non-
+vacuity thresholds of Table 1: Lemma 4.3 becomes finite at
+𝐾= 29, whereas Lemmas 4.2 and 4.4 require 𝐾= 170 and
+𝐾= 172. The DRO estimator is finite at every 𝐾, but its
+certified radius 𝑟𝐾(𝛽) =
+√
+ln(2∕𝛽)∕(2𝐾) equals ≈1.358 at
+𝐾= 1, so the bound it returns is loose until 𝐾reaches the
+hundreds. Panel (b) confirms the ordering predicted by the
+asymptotic shifts: once all four are available, the certified
+DRO threshold is the most conservative and Lemma 4.3 the
+tightest.
+Effect of the DRO radius. We next compare CP with
+DRO using the simplified scaling 𝑟𝐾= 𝑟1∕
+√
+𝐾, which pre-
+serves the asymptotic 𝐾−1∕2 rate of Lemma 4.6 while letting
+𝑟1 act as a tunable parameter. Figure 3 shows the compari-
+son on three distributions: Uniform[0, 1], standard Normal
+(0, 1), and Beta(2, 2). Across all 𝑟1 ∈{0.1, 0.5, 1, 4},
+DRO converges to the true quantile, with larger 𝑟1 giving
+more conservative estimates at small 𝐾. The Normal needs
+the largest 𝑟1: its density at the target quantile is the smallest
+of the three, so a level correction buys the least threshold
+there. For small 𝑟1, the empirical (1 −𝛿)-quantile is often
+drawn from samples that miss the upper tail, and the DRO
+estimate sits below the truth before converging.
+Quantitative convergence. Table 3 reports mean esti-
+mates of̄ 𝛼CP and̄ 𝛼DRO (each at a radius whose two-level
+rate reaches 1 −𝛽) at five sizes from 𝐾= 1 to 104, across
+five distributions including Exponential (unbounded) and a
+Truncated Normal on [−1, 1], over 500 independent runs.
+Two observations emerge: (i) DRO yields a finite, usable
+estimate at 𝐾= 1 for all five distributions, whereas CP is
+vacuous; (ii) at 𝐾= 1000, CP overshoots the true quantile
+by 4–22%, with the largest overshoots on heavier-tailed
+supports (Exp(1): 22%; Normal: 21%; Truncated Normal:
+12%; Uniform: 4%; Beta: 6%). DRO, at radii that meet the
+two-level guarantee, stays within 3–10% on the same five
+distributions. The disparity reflects CP’s
+√
+ln(1∕𝛽)∕(2𝐾)
+level correction, which shifts quantile selection deep into the
+upper tail when the density is small there; DRO’s additive
+radius is symmetric.
+Discussion. With an appropriately chosen Wasserstein
+radius, DRO is competitive with CP and, on heavier tails,
+tighter than the relaxation-based corrections of Lemmas 4.2
+K. Long et al.: Preprint submitted to Elsevier
+Page 10 of 24
+
+--- PAGE 11 ---
+A Unified Perspective on CP and Wasserstein DRO for Uncertainty Quantification
+Figure 2: The three CP corrections and the certified-radius DRO estimator on 𝑅∼Uniform[0, 1] (𝛿= 0.1, 𝛽= 0.05; mean and
+one standard deviation over 500 trials). (a) Full range. Dotted verticals mark the non-vacuity thresholds 𝐾min = 29 for Lemma 4.3
+and 170, 172 for Lemmas 4.2 and 4.4; below these each estimator returns ∞and is omitted. DRO is finite at every 𝐾, at the price
+of a large certified radius when 𝐾is small. (b) Large-𝐾detail: the four estimates appear in the order Lemma 4.3 < Lemma 4.4
+< Lemma 4.2 < DRO, as the asymptotic shifts predict.
+Figure 3: The three CP corrections against DRO with the simplified radius 𝑟𝐾= 𝑟1∕
+√
+𝐾, on Uniform[0, 1] (left), standard Normal
+(center), and Beta(2, 2) (right) at 𝛿= 0.1, 𝛽= 0.05. DRO radii use a single-hue ramp, darker for larger 𝑟1. Top: mean threshold
+over 500 trials. Each CP curve begins at its non-vacuity threshold, and all methods converge to the true (1 −𝛿)-quantile (dashed)
+as 𝐾grows. Bottom: the two-level success rate, which must lie on or above 1 −𝛽. Lemmas 4.2 and 4.4 exceed the target by a
+wide margin, attaining a rate of one, whereas Lemma 4.3 attains it with no slack, so its empirical rate fluctuates about 1 −𝛽
+within Monte Carlo error. DRO meets the target only for a large enough radius: 𝑟1 ≥1 suffices on Uniform and Beta, whereas the
+Normal requires 𝑟1 = 4, whose density at the target quantile is far smaller. Convergence of the estimate does not by itself imply
+the guarantee.
+K. Long et al.: Preprint submitted to Elsevier
+Page 11 of 24
+
+--- PAGE 12 ---
+A Unified Perspective on CP and Wasserstein DRO for Uncertainty Quantification
+Table 3
+Mean̂ 𝛼CP and̂ 𝛼DRO (each at a radius whose two-level rate
+reaches 1 −𝛽at every 𝐾shown, given per row) across
+five distributions and calibration sizes 𝐾, averaged over 500
+independent runs at 𝛿= 0.1, 𝛽= 0.05. Last column reports
+the true (1−𝛿)-quantile for reference. Here CP is the estimator
+of Lemma 4.2, by Remark 4.5 it is vacuous for 𝐾< 170,
+which is why the first three columns are ∞. At 𝐾= 1000, CP
+overshoots the truth by 4–22%, with the largest overshoots
+on heavier-tailed supports (Exp(1): 22%; Normal: 21%; Trunc.
+Normal: 12%), while DRO, at radii that meet the two-level
+guarantee, stays within 3–10%.
+Calibration size 𝐾
+Distribution, method
+1
+10
+100
+1000
+10000
+Truth
+Uniform, CP
+∞
+∞
+∞
+0.939
+0.912
+0.900
+Uniform, DRO (𝑟1=1)
+1.496
+1.125
+0.991
+0.931
+0.910
+Normal, CP
+∞
+∞
+∞
+1.550
+1.356
+1.282
+Normal, DRO (𝑟1=4)
+3.987
+2.247
+1.648
+1.404
+1.322
+Beta(2,2), CP
+∞
+∞
+∞
+0.851
+0.817
+0.804
+Beta(2,2), DRO (𝑟1=1)
+1.506
+1.056
+0.897
+0.835
+0.814
+Exp(1), CP
+∞
+∞
+∞
+2.800
+2.433
+2.303
+Exp(1), DRO (𝑟1=6)
+7.001
+3.750
+2.860
+2.483
+2.361
+Trunc. N., CP
+∞
+∞
+∞
+0.841
+0.777
+0.749
+Trunc. N., DRO (𝑟1=2)
+1.991
+1.203
+0.931
+0.810
+0.769
+and 4.4. The advantage is most pronounced in two regimes:
+low 𝐾, where CP is vacuous; and heavier tails, where CP’s
+level inflation overshoots. The optimal 𝑟1 tracks the density
+at the (1 −𝛿)-quantile: compactly supported distributions
+whose density stays bounded away from zero there, such as
+Uniform[0, 1] and Beta(2, 2), tolerate small 𝑟1, whereas the
+Normal, whose density at the quantile is far smaller, requires
+a larger one.
+However, this comparison is not symmetric in guaran-
+tees. CP enjoys a distribution-free finite-sample coverage
+bound under only the iid assumption, via the DKW level
+correction
+√
+ln(1∕𝛽)∕(2𝐾). DRO requires the chosen radius
+to upper-bound 𝑊∞(̂ℙ𝐾, ℙ) with probability ≥
+1 −𝛽.
+Lemma 4.6 certifies this for bounded densities with inf 𝑓≥
+𝑚> 0, which among our five distributions the Uniform
+and the truncated Normal satisfy; Beta(2, 2) has compact
+support but a density vanishing at the endpoints, while the
+Normal and Exponential are unbounded. For the others, the
+simplified scaling 𝑟𝐾= 𝑟1∕
+√
+𝐾inherits the asymptotic rate
+of Lemma 4.6, but 𝑟1 becomes a heuristic tuning parameter.
+The empirical performance in Table 3 is therefore evidence
+of practical utility, not a finite-sample guarantee.
+5. CP and DRO With Distribution Shift
+In this section, we present how to solve Problem 1.b
+with CP and DRO. Motivated by the calibration-conditional
+formulation in (5), we seek a threshold̄ 𝛼=̄ 𝛼(𝑅1∶𝐾) that
+satisfies
+ℙ𝐾(ℙtest
+(𝑅(0) ≤̄ 𝛼(𝑅1∶𝐾)) ≥1 −𝛿) ≥1 −𝛽, (36)
+for a user chosen confidence level 𝛽∈(0, 1).
+In this case, one must additionally account for the dis-
+crepancy between ℙand ℙtest. To make the goal in Prob-
+lem 1.b attainable, this discrepancy must be bounded. We
+consider two shift models, each an instance of Problem 1
+with a different pair (dist, 𝛾): a Wasserstein model, which
+bounds how far mass moves, and a Lévy–Prokhorov model,
+which additionally allows a fraction of the mass to move
+arbitrarily.
+The radius 𝜂controls the amount of calibration-test shift
+allowed by the model and leads to the additive threshold
+correction used below. In practice, 𝜂can be specified from
+prior knowledge, estimated from additional validation data
+when available, or treated as a robustness parameter to study
+the trade-off between validity and conservativeness.
+5.1. Wasserstein Shift Model
+Assumption 5.1. The test distribution is within a 𝑊∞-ball
+of radius 𝜂> 0 around the calibration distribution:
+𝑊∞(ℙ, ℙtest) ≤𝜂,
+(37)
+corresponding to Problem 1 with dist = 𝑊∞and 𝛾= 𝜂.
+Conformal prediction. Under Assumption 5.1, the shift
+is absorbed by adding the Wasserstein radius 𝜂to the
+calibration-conditional CP threshold.
+Lemma 5.2 (Shifted robust CP estimator). Fix 𝛿, 𝛽∈
+(0, 1). Given 𝑅(1), … , 𝑅(𝐾) ∼ℙi.i.d. and 𝑅(0) ∼ℙtest
+satisfying Assumption 5.1, define the CP estimator̄ 𝛼CP as
+in (8), (9), or (10). The test time estimator̄
+𝛼test
+CP ∶=̄ 𝛼CP + 𝜂,
+(38)
+satisfies the calibration-conditional guarantee:
+ℙ𝐾(ℙtest
+(𝑅(0) ≤̄ 𝛼test
+CP
+) ≥1 −𝛿) ≥1 −𝛽.
+(39)
+∙
+Proof. By Lemma 4.2 (or its variants (9), (10)), we have
+ℙ𝐾(ℙ(𝑋≤̄ 𝛼CP
+) ≥1 −𝛿) ≥1 −𝛽,
+(40)
+where 𝑋∼ℙ. Under Assumption 5.1, 𝑊∞(ℙ, ℙtest) ≤𝜂, so
+there exists a coupling 𝜋∈Γ(ℙ, ℙtest) such that for (𝑋, 𝑌) ∼
+𝜋we have |𝑋−𝑌| ≤𝜂almost surely. Consequently, for any
+𝑡∈ℝ,
+ℙtest(𝑌≤𝑡+ 𝜂) ≥ℙ(𝑋≤𝑡).
+(41)
+Applying (41) with 𝑡=̄ 𝛼CP yields
+ℙtest
+(𝑌≤̄ 𝛼CP + 𝜂) ≥ℙ(𝑋≤̄ 𝛼CP
+).
+(42)
+Therefore, on the event {ℙ(𝑋≤̄ 𝛼CP) ≥1−𝛿}, we also have
+ℙtest(𝑌≤̄ 𝛼test
+CP ) ≥1−𝛿by (42). Combining this implication
+with (40) proves (39).
+K. Long et al.: Preprint submitted to Elsevier
+Page 12 of 24
+
+--- PAGE 13 ---
+A Unified Perspective on CP and Wasserstein DRO for Uncertainty Quantification
+Lemma 5.2 has a simple interpretation. The conformal
+threshold̄ 𝛼CP controls finite-sample uncertainty under the
+calibration distribution ℙ, while Assumption 5.1 accounts
+for the additional discrepancy between ℙand ℙtest. Under
+the 𝑊∞shift model, this second source of uncertainty enters
+as an additive correction in value space. Thus, test-time
+robustness is obtained by increasing the calibration threshold
+by 𝜂, at the cost of additional conservativeness.
+Distributionally robust optimization. Next, we aug-
+ment the DRO estimator by the same additive 𝜂, combining
+the empirical-calibration gap and the calibration-test shift.
+Lemma 5.3 (Shift robust DRO estimator). Fix 𝛿, 𝛽∈
+(0, 1). Given 𝑅(1), … , 𝑅(𝐾) ∼ℙi.i.d. and 𝑅(0) ∼ℙtest
+satisfying Assumption 5.1, define the DRO estimator̄ 𝛼DRO
+as in (20). The test time estimator̄
+𝛼test
+DRO ∶=̄ 𝛼DRO + 𝜂,
+(43)
+where 𝑟𝐾(𝛽) is defined as in Lemma 4.6, satisfies the two-
+level guarantee
+ℙ𝐾(ℙtest
+(𝑅(0) ≤̄ 𝛼test
+DRO
+) ≥1 −𝛿) ≥1 −𝛽.
+(44)
+∙
+The proof follows by combining Lemma 4.7 with the
+same 𝑊∞shift argument used in Lemma 5.2. Lemma 4.7
+gives the calibration-distribution guarantee for̄ 𝛼DRO, while
+Assumption 5.1 implies that adding 𝜂transfers this guaran-
+tee from ℙto ℙtest. Thus, the DRO correction decomposes
+into two additive terms: 𝑟𝐾(𝛽) accounts for finite-sample
+uncertainty between the empirical and calibration distribu-
+tions, while 𝜂accounts for calibration-test distribution shift.
+5.2. Lévy–Prokhorov Shift Model
+A complementary line of work [5] models test-time shift
+using the Lévy–Prokhorov (LP) metric, which allows both
+value-space perturbations and mass displacement. This leads
+to uncertainty thresholds that combine an additive value
+correction with a quantile-level correction.
+As a special case, we first introduce the total variation
+(TV) distance between two distributions ℙ, ℚ:
+TV(ℙ, ℚ) ∶=
+inf
+𝜋∈Γ(ℙ,ℚ) ∫×
+1{𝑥1 ≠𝑥2} 𝑑𝜋(𝑥1, 𝑥2). (45)
+Here 1 denotes the indicator function. Intuitively, TV(ℙ, ℚ)
+is the minimum fraction of mass that must be reassigned to
+transform ℙinto ℚ.
+The Lévy–Prokhorov (LP) distance generalizes the Wasser-
+stein and TV distances by permitting both local and global
+perturbations. For 𝜖≥0, let
+LP𝜖(ℙ, ℚ) ∶=
+inf
+𝜋∈Γ(ℙ,ℚ) ∫×
+1{‖𝑥1−𝑥2‖ > 𝜖} 𝑑𝜋(𝑥1, 𝑥2),
+(46)
+The corresponding LP ambiguity set is
+𝐵𝜂,𝜌(ℙ) ∶= {ℚ∈() ||| LP𝜂(ℙ, ℚ) ≤𝜌} .
+(47)
+This admits a two-step interpretation: (i) each unit of mass
+under ℙcan be moved within a radius 𝜂, and (ii) up to a
+fraction 𝜌of the total mass may be displaced arbitrarily.
+Notably, 𝐵0,𝜌(ℙ) reduces to the TV ball, while 𝐵𝜂,0(ℙ)
+reduces to the 𝑊∞ball.
+The second shift model bounds the LP distance between
+the calibration and test distributions.
+Assumption 5.4. The test distribution is within an LP ball
+around the calibration distribution:
+LP𝜂(ℙ, ℙtest) ≤𝜌,
+(48)
+corresponding to Problem 1 with dist = LP𝜂and 𝛾= 𝜌.
+Under Assumption 5.4, we restate the LP-robust confor-
+mal result of [5, Cor. 4.2].
+Theorem 5.5. Fix 𝛿∈(0, 1). Given 𝑅(1), … , 𝑅(𝐾) ∼ℙ
+i.i.d. and 𝑅(0) ∼ℙtest satisfying Assumption 5.4, define the
+LP robust conformal quantile as:̄
+𝛼𝜂,𝜌(̂ℙ𝐾) ∶= Quantile
+1−𝛿+𝜌+ 2+𝜌−𝛿
+𝐾
+(𝑅1∶𝐾, ∞) + 𝜂. (49)
+Then, the following marginal guarantee holds:
+(ℙ𝐾× ℙtest)
+(
+𝑅(0) ≤̄ 𝛼𝜂,𝜌(̂ℙ𝐾)
+)
+≥1 −𝛿.
+(50)
+∙
+No non-vacuity condition is needed here: if the quantile
+level exceeds 𝐾∕(𝐾+ 1) the estimator returns ∞and the
+guarantee holds trivially. Remark 4.5 gives the condition
+under which the threshold is finite, and hence useful.
+The results of [5] provide single-probability (marginal)
+coverage guarantees under LP distribution shift. We now
+strengthen this to the calibration-conditional (two-level)
+guarantee of (5), which holds with high probability over
+the calibration sample, by combining the usual CP index
+inflation in Lemma 4.2 with the LP shift relation.
+Theorem 5.6. Fix 𝛿, 𝛽∈(0, 1) and suppose that 0 ≤𝜌< 𝛿.
+Given 𝑅(1), … , 𝑅(𝐾) ∼ℙi.i.d. and 𝑅(0) ∼ℙtest satisfying
+Assumption 5.4, definē
+𝛼test
+LP-CP(̂ℙ𝐾) ∶= Quantile
+1−𝛿+
+√
+ln(1∕𝛽)
+2𝐾
++𝜌
+(𝑅1∶𝐾, ∞) + 𝜂.
+(51)
+Assume that the quantile level satisfies
+1
+𝐾+1 ≤1 −𝛿+
+√
+ln(1∕𝛽)
+2𝐾
++ 𝜌
+≤
+𝐾
+𝐾+1. Then the following calibration-
+conditional guarantee holds:
+ℙ𝐾(
+ℙtest
+(𝑅(0) ≤̄ 𝛼test
+LP-CP(̂ℙ𝐾)) ≥1 −𝛿
+)
+≥1 −𝛽. (52)
+∙
+Proof. Let
+𝑝𝐾∶= 1 −𝛿+
+√
+ln(1∕𝛽)
+2𝐾
++ 𝜌.
+(53)
+K. Long et al.: Preprint submitted to Elsevier
+Page 13 of 24
+
+--- PAGE 14 ---
+A Unified Perspective on CP and Wasserstein DRO for Uncertainty Quantification
+Table 4
+Summary of uncertainty quantification under distribution shift.
+Method
+Shift model
+Coverage guarantee
+Estimator̄ 𝛼(𝑅1∶𝐾)
+Result
+CP under 𝑊∞shift
+ℙtest ∈𝜂(ℙ)
+ℙ𝐾[
+ℙtest{𝑅(0) ≤̄ 𝛼} ≥1 −𝛿
+]
+≥1 −𝛽
+Quantile
+1−𝛿+
+√
+ln(1∕𝛽)
+2𝐾
+(𝑅1∶𝐾, ∞) + 𝜂
+Lemma 5.2
+DRO under 𝑊∞shift
+ℙtest ∈𝜂(ℙ)
+ℙ𝐾[
+ℙtest{𝑅(0) ≤̄ 𝛼} ≥1 −𝛿
+]
+≥1 −𝛽
+Quantile 1−𝛿(𝑅1∶𝐾) + 𝑟𝐾(𝛽) + 𝜂
+Lemma 5.3
+LP robust CP (marginal) [5]
+ℙtest ∈𝜂,𝜌(ℙ)
+(ℙ𝐾× ℙtest){𝑅(0) ≤̄ 𝛼} ≥1 −𝛿
+Quantile 1−𝛿+𝜌+ 2+𝜌−𝛿
+𝐾
+(𝑅1∶𝐾, ∞) + 𝜂
+Theorem 5.5
+CP under LP shift
+ℙtest ∈𝜂,𝜌(ℙ)
+ℙ𝐾[
+ℙtest{𝑅(0) ≤̄ 𝛼} ≥1 −𝛿
+]
+≥1 −𝛽
+Quantile
+1−𝛿+
+√
+ln(1∕𝛽)
+2𝐾
++𝜌
+(𝑅1∶𝐾, ∞) + 𝜂
+Theorem 5.6
+DRO under LP shift
+ℙtest ∈𝜂,𝜌(ℙ)
+ℙ𝐾[
+ℙtest{𝑅(0) ≤̄ 𝛼} ≥1 −𝛿
+]
+≥1 −𝛽
+Quantile 1−𝛿+𝜌(𝑅1∶𝐾) + 𝑟𝐾(𝛽) + 𝜂
+Theorem 5.7
+By Lemma 4.2, applied with miscoverage level 𝛿−𝜌,
+ℙ𝐾(
+𝐹ℙ
+(
+Quantile𝑝𝐾(𝑅1∶𝐾, ∞)
+)
+≥1 −𝛿+ 𝜌
+)
+≥1−𝛽.
+(54)
+Equivalently,
+ℙ𝐾(
+𝐹ℙ
+(
+Quantile𝑝𝐾(𝑅1∶𝐾, ∞)
+)
+−𝜌≥1 −𝛿
+)
+≥1−𝛽.
+(55)
+Under Assumption 5.4, the LP shift relation implies that,
+for every 𝑡∈ℝ,
+𝐹ℙ(𝑡−𝜂) −𝜌≤𝐹ℙtest(𝑡).
+(56)
+Applying this inequality with 𝑡= Quantile𝑝𝐾(𝑅1∶𝐾, ∞) + 𝜂
+gives
+𝐹ℙ
+(
+Quantile𝑝𝐾(𝑅1∶𝐾, ∞)
+)
+−𝜌
+≤𝐹ℙtest
+(
+Quantile𝑝𝐾(𝑅1∶𝐾, ∞) + 𝜂
+)
+.
+(57)
+Combining the preceding inequalities proves (52).
+The preceding result handles the empirical–calibration
+discrepancy through CP level inflation. A parallel DRO con-
+struction instead accounts for this discrepancy through the
+Wasserstein radius 𝑟𝐾(𝛽). Under LP calibration-test shift,
+the resulting estimator combines an additive value correction
+𝑟𝐾(𝛽) + 𝜂with the quantile-level correction 𝜌.
+Theorem 5.7 (DRO under LP distribution shift). Fix
+𝛿, 𝛽∈(0, 1) and suppose that 0 ≤𝜌< 𝛿. Further assume
+that ℙis supported on [𝑎, 𝑏] ⊂ℝ, has density 𝑓satisfying
+inf𝑥∈[𝑎,𝑏] 𝑓(𝑥) ≥𝑚> 0, and define 𝑟𝐾(𝛽) as in Lemma 4.6.
+Given 𝑅(1), … , 𝑅(𝐾) ∼ℙi.i.d. and 𝑅(0) ∼ℙtest satisfying
+Assumption 5.4, define:̄
+𝛼test
+LP-DRO ∶= Quantile1−𝛿+𝜌(𝑅1∶𝐾) + 𝑟𝐾(𝛽) + 𝜂, (58)
+Then the following calibration-conditional guarantee holds:
+ℙ𝐾(
+ℙtest
+(𝑅(0) ≤̄ 𝛼test
+LP-DRO
+) ≥1 −𝛿
+)
+≥1 −𝛽.
+(59)
+Moreover, for every realization of the calibration sample,
+inf
+ℚ∈𝑟𝐾(𝛽)+𝜂,𝜌(̂ℙ𝐾)
+ℚ(𝑅(0) ≤̄ 𝛼test
+LP-DRO
+) ≥1 −𝛿.
+(60)
+∙
+Proof. For any ℚ∈𝑟𝐾(𝛽)+𝜂,𝜌(̂ℙ𝐾), the LP shift relation
+implies that, for every 𝑡∈ℝ,
+𝐹̂ℙ𝐾
+(𝑡−𝑟𝐾(𝛽) −𝜂) −𝜌≤𝐹ℚ(𝑡).
+(61)
+Applying this inequality with 𝑡= Quantile1−𝛿+𝜌(𝑅1∶𝐾) +
+𝑟𝐾(𝛽) + 𝜂gives
+𝐹ℚ
+(̄𝛼test
+LP-DRO
+) ≥𝐹̂ℙ𝐾
+(Quantile1−𝛿+𝜌(𝑅1∶𝐾))−𝜌≥1−𝛿.
+(62)
+Since this holds for every distribution in the ambiguity set,
+(60) follows. Then, by the choice of 𝑟𝐾(𝛽),
+ℙ𝐾(
+𝑊∞(ℙ,̂ ℙ𝐾) ≤𝑟𝐾(𝛽)
+)
+≥1 −𝛽.
+(63)
+On this event, combining the 𝑊∞coupling between̂ ℙ𝐾and
+ℙwith the LP coupling between ℙand ℙtest gives
+ℙtest ∈𝑟𝐾(𝛽)+𝜂,𝜌(̂ℙ𝐾).
+(64)
+Therefore, the deterministic guarantee (60) applies to ℙtest
+with probability at least 1 −𝛽, proving (59).
+In summary, there are two sources of uncertainty in the
+shifted setting. First, the finite-sample discrepancy between
+the calibration datâ ℙ𝐾and the calibration distribution ℙ
+can be handled either by CP, through quantile-level inflation,
+or by DRO, through the additive Wasserstein radius 𝑟𝐾(𝛽).
+Second, calibration-test distribution shift can be modeled by
+placing ℙtest in a user-specified ambiguity set around ℙ.
+Under the 𝑊∞shift model, calibration-test shift con-
+tributes the same additive value correction +𝜂to both the
+CP and DRO thresholds. Under the LP shift model with
+parameters (𝜂, 𝜌), it contributes an additive value correction
++𝜂and a quantile-level correction +𝜌. Consequently, the LP-
+shifted CP estimator combines 𝜌with the usual CP level in-
+flation, whereas the LP-shifted DRO estimator combines the
+quantile-level correction 𝜌with the additive value correction
+𝑟𝐾(𝛽) + 𝜂. Table 4 summarizes the resulting estimators and
+guarantees.
+K. Long et al.: Preprint submitted to Elsevier
+Page 14 of 24
+
+--- PAGE 15 ---
+A Unified Perspective on CP and Wasserstein DRO for Uncertainty Quantification
+6. Application Studies in Vision, Language,
+and Autonomous Driving
+In Section 4.5, we studied the behavior of the CP and
+DRO quantile estimators on scalar distributions. We now
+turn to four prediction settings in which the score distribution
+is induced by a model and a dataset.
+First, we consider image classification (Section 6.1),
+which offers an i.i.d. baseline with a large discrete label
+space. Next, we evaluate the shift-aware estimators of Sec-
+tion 5 on the ImageNet-C dataset (Section 6.2), which adds
+controlled corruptions to the ImageNet validation images
+to obtain a test set with distribution shift. Multiple-choice
+question answering (Section 6.3) shrinks the label space to
+four options, so an estimator can more easily include all four,
+giving a valid but uninformative prediction set. Finally, we
+consider a trajectory prediction problem (Section 6.4), in
+which the discrete label set is replaced by a ball of radius̄
+𝛼, which can grow without bound, so no such limit exists.
+All four settings use 𝐾= 1000 at 𝛿= 𝛽= 0.1, for which
+Remark 4.5 gives 𝐾min = 135 for Lemmas 4.2 and 4.4, so
+every considered setting has sufficient calibration samples to
+exceed the vacuity threshold.
+In each study, we report mean coverage, which tests the
+marginal guarantee, the two-level rate ℙ𝐾(ℙ(𝑅(0) ≤̄ 𝛼) ≥
+1−𝛿), which tests the calibration-conditional guarantee (5),
+and the prediction-set size needed to attain the guarantees.
+We compare split CP in (6), which targets marginal cover-
+age only, against the calibration-conditional corrections of
+Lemmas 4.2, 4.3 and 4.4 and against DRO (Lemma 4.7).
+6.1. Image Classification
+Problem setup. We consider 𝑁-class image classifica-
+tion with input space and label space = {1, … , 𝑁}.
+A pre-trained ResNet-152 classifier 𝑓outputs class proba-
+bilities 𝑓(𝑥) = (𝑓1(𝑥), … , 𝑓𝑁(𝑥)), where 𝑓𝑦(𝑥) ≈ℙ(𝑌=
+𝑦
+∣
+𝑋
+=
+𝑥). The dataset is split into a calibration
+set cal = {(𝑋𝑖, 𝑌𝑖)}𝐾
+𝑖=1 and an evaluation set eval =
+{(𝑋eval
+𝑗
+, 𝑌eval
+𝑗
+)}𝑛eval
+𝑗=1 , both obtained by a uniformly random
+split of the dataset, hence exchangeable.
+For each (𝑋𝑖, 𝑌𝑖) ∈cal, define the nonconformity score
+𝑅(𝑖) = 1 −𝑓𝑌𝑖(𝑋𝑖),
+which measures how nonconforming the true label is with
+respect to the model’s prediction. A small 𝑅(𝑖) indicates high
+confidence in the correct class; a large value corresponds to
+greater uncertainty or misclassification.
+For a new input 𝑥, our goal is to construct a prediction
+set 𝐶(𝑥) ⊆{1, … , 𝑁} that contains the true label with
+probability at least 1 −𝛿:
+ℙ(𝑌test ∈𝐶(𝑋test)) ≥1 −𝛿,
+under the assumption that calibration and test samples are
+exchangeable. Coverage alone is trivially achieved by the
+full label set 𝐶(𝑥) = {1, … , 𝑁}; the objective is therefore to
+attain this coverage while keeping the prediction set as small
+as possible. The prediction set is defined as
+𝐶(𝑥) = { 𝑦∈{1, … , 𝑁} ∶𝑓𝑦(𝑥) ≥1 −̄ 𝛼},
+wherē 𝛼is a calibrated threshold. Intuitively, 𝐶(𝑥) collects
+all labels whose predicted probabilities exceed 1−̄𝛼, thereby
+guaranteeing the finite-sample coverage property ℙ(𝑌test ∈
+𝐶(𝑋test)) ≥1 −𝛿, regardless of the underlying data distri-
+bution or classifier calibration [2].
+In the standard split conformal prediction (SCP) frame-
+work [81, 2], this threshold is the empirical quantilē
+𝛼SCP = Quantile 1−𝛿
+(𝑅1∶𝐾, ∞),
+which calibrates the model’s confidence scores to achieve
+the desired marginal coverage (6). In contrast, we can also
+definē 𝛼according to either the calibration-conditional con-
+formal prediction in (8) and (10), or the distributionally
+robust variant in (20), which strengthen the coverage guar-
+antees under calibration uncertainty.
+Experimental setup. We evaluate the CP and DRO
+estimators on the ImageNet validation set using the pre-
+trained ResNet-152 classifier. The dataset contains 50000
+samples. We randomly select 𝐾= 1000 samples for cali-
+bration and use the remaining 𝑛eval = 49000 for evaluation.
+The target miscoverage level is 𝛿= 0.1 (i.e., 0.9 nominal
+coverage). For the DRO variants we report two Wasserstein
+radii, 𝑟𝐾∈{0.02, 0.03}, spanning the regime where DRO
+transitions from compact-but-unreliable to conservative-
+but-bloated prediction sets.
+Results. We conduct 1000 independent trials with dif-
+ferent random splits of calibration and evaluation data. Fig-
+ure 4 reports the mean empirical coverage across trials. As
+expected, all six methods achieve marginal coverage at or
+above the nominal 0.9. The DRO radii shown are design
+choices rather than the certified 𝑟𝐾(𝛽), so this is an empirical
+observation and not a verification of the guarantee.
+Figure 4: Mean empirical coverage across 1000 random trials
+on ImageNet with 𝛿= 0.1. All methods achieve marginal
+coverage at or above the nominal 0.9. Split CP is centered on
+the target, while the calibration-conditional and DRO variants
+concentrate above it.
+To evaluate the stronger conditional guarantee, for each
+trial we test the two-level criterion
+ℙ𝐾(ℙ(𝑅(0) ≤̄ 𝛼(𝑅1∶𝐾)) ≥1 −𝛿) ≥1 −𝛽,
+with (𝛿, 𝛽) = (0.1, 0.1). Figure 5 highlights a key limitation
+of standard SCP: although it achieves the target marginal
+K. Long et al.: Preprint submitted to Elsevier
+Page 15 of 24
+
+--- PAGE 16 ---
+A Unified Perspective on CP and Wasserstein DRO for Uncertainty Quantification
+Figure 5: Two-level calibration-conditional coverage at (𝛿, 𝛽) =
+(0.1, 0.1). Each of the 1000 trials draws one calibration set and
+so yields one conditional coverage ℙ(𝑅(0) ≤̄ 𝛼); plotted is the
+fraction of trials for which this is at least 1−𝛿, which estimates
+ℙ𝐾in (5) and must reach 1 −𝛽for the guarantee to hold.
+Split CP reaches only 0.547, while Lemma 4.2 and Lemma 4.4
+achieve 1.000 and 0.996, Lemma 4.3 achieves 0.904, and DRO
+requires a sufficiently large radius.
+Table 5
+Coverage,
+two-level
+satisfaction
+probability,
+and
+mean
+prediction-set size across 1000 trials on ImageNet (𝐾= 1000,
+𝛿= 0.1, 𝛽= 0.1). ∗DRO (𝑟𝐾= 0.03) yields a vacuous prediction
+set (size 1000) in a fraction 0.060 of trials where the additive
+radius pushes the threshold̄ 𝛼above 1; the reported mean and
+std exclude these trials. Including all trials, the mean rises to
+63.1 with std 236.7.
+Method
+Mean coverage
+ℙ𝐾(cov ≥1−𝛿) ↑
+Set size ↓
+Split CP
+0.901
+0.547
+1.8 ± 0.2
+Lemma 4.2
+0.934
+1.000
+2.7 ± 0.3
+Lemma 4.3
+0.912
+0.904
+2.0 ± 0.2
+Lemma 4.4
+0.927
+0.996
+2.4 ± 0.3
+DRO (𝑟𝐾= 0.03)
+0.935
+0.965
+3.0 ± 1.9∗
+DRO (𝑟𝐾= 0.02)
+0.919
+0.906
+2.3 ± 0.5
+coverage on average (0.901), it satisfies the two-level guar-
+antee with rate only 0.547. This shortfall arises because
+SCP does not account for randomness in the calibration
+scores, limiting its robustness under the stronger conditional
+criterion. In contrast, both calibration-conditional CP meth-
+ods (Lemmas 4.2 and 4.4) consistently satisfy the two-level
+guarantee in essentially all trials (1.000 and 0.996), while the
+DRO variants require a sufficiently large radius (𝑟𝐾= 0.03
+achieves 0.965, 𝑟𝐾= 0.02 only 0.906). Lemma 4.3 behaves
+differently from the other two corrections: its condition is
+exact rather than a relaxation, so its two-level rate stays near
+the target 1 −𝛽(0.904) instead of saturating at 1, and its
+sets are correspondingly smaller. Because coverage is itself
+estimated on a finite evaluation set, the measured rate of
+such a tight method sits at the nominal value and can fall
+marginally on either side of it.
+Table 5 shows the conservativeness/robustness trade-off
+across the methods. The calibration-conditional CP methods
+(Lemmas 4.2 and 4.4) emerge as the sweet spot because
+they satisfy the stronger two-level guarantee in essentially
+all trials while keeping prediction sets small (mean size 2.4
+to 2.7 out of 1000 classes), while Lemma 4.3 gives up that
+margin for sets of mean size 2.0. Split CP gives the smallest
+sets (mean 1.8) but fails the two-level guarantee at rate 0.547.
+The DRO variant 𝑟= 0.02 is similarly compact and clears
+the criterion only marginally (0.906). DRO with 𝑟= 0.03
+satisfies the guarantee with rate 0.965 and a comparable
+mean set size on non-degenerate trials (3.0), but in a fraction
+0.060 of trials the calibrated threshold̄ 𝛼exceeds 1 and the
+prediction set degenerates to all 1000 classes.
+This degenerate behavior reflects a structural limitation
+of the additive form̄ 𝛼DRO =̄ 𝛼emp + 𝑟: the nonconformity
+scores are bounded in [0, 1], so if the empirical quantilē
+𝛼emp is already close to the upper end of its range under
+moderate calibration noise then an additive offset 𝑟can push
+the threshold past 1, at which point any class is admitted into
+the prediction set. Clippinḡ 𝛼at 1 does not help because the
+prediction set 𝐶(𝑥) = {𝑦∶𝑓𝑦(𝑥) ≥1−̄𝛼} then admits every
+label, so it remains vacuous. A remedy would instead need a
+data-adaptive radius that scales with the local score density
+near the (1 −𝛿)-quantile, with its own validity argument.
+Overall, this experiment shows that calibration-conditional
+CP is the most efficient route to satisfying the two-level
+guarantee under i.i.d. data.
+6.2. Image Classification Under Distribution Shift
+Problem setup. We next test robustness under distribu-
+tion shift using ImageNet-C [46], which applies controlled
+corruptions to the ImageNet validation images. We use three
+of its corruption families spanning distinct mechanisms:
+Gaussian noise, motion blur, and fog, each at the five severity
+levels defined by ImageNet-C [46], illustrated in Figure 6.
+Figure 6: ImageNet-C corruptions used in our experiments.
+Each row applies one corruption family to a clean validation
+image (leftmost) at increasing severity (1 to 5). Severity con-
+trols the magnitude of the shift between the clean calibration
+distribution and the corrupted evaluation distribution.
+Experimental setup. In each trial, we draw 𝐾= 1000
+clean images for calibration and use the corrupted versions
+of the remaining 𝑛eval = 49000 for evaluation. We keep
+𝛿= 0.1, 𝛽= 0.1, and report 200 independent trials. We
+compare the five shift-aware estimators of Table 4: CP under
+𝑊∞shift (Lemma 5.2), DRO under 𝑊∞shift (Lemma 5.3),
+the marginal LP-robust CP of [5] (Theorem 5.5), and our
+calibration-conditional extensions under LP shift (Theo-
+rem 5.6 and its DRO counterpart Theorem 5.7), together
+with split CP as a no-adjustment baseline.
+The two shift models take different budgets. For the 𝑊∞
+methods (Lemmas 5.2 and 5.3) we set 𝜂= 0.008. For the LP
+K. Long et al.: Preprint submitted to Elsevier
+Page 16 of 24
+
+--- PAGE 17 ---
+A Unified Perspective on CP and Wasserstein DRO for Uncertainty Quantification
+Figure 7: Mean coverage on ImageNet-C versus severity (𝜂= 0.002, 𝜌= 0.020), for Gaussian noise, motion blur, and fog. Split
+CP degrades monotonically below the 0.90 target; the shift-aware methods hold higher coverage, highest for Theorem 5.7 and
+then Theorem 5.6. The margin of Theorem 5.7 is partly obtained with vacuous sets (Table 6).
+Figure 8: Two-level guarantee probability ℙ𝐾(ℙtest{𝑅(0) ≤̄ 𝛼} ≥1 −𝛿) over the 3 × 5 (corruption, severity) grid (𝜂= 0.002,
+𝜌= 0.020). Green indicates the guarantee is met in nearly all trials. Split CP fails everywhere under shift. Theorem 5.6 holds the
+guarantee at low severity and degrades gracefully. The marginal method (Theorem 5.5) does not satisfy the two-level criterion,
+as expected of a marginal guarantee. Theorem 5.7 degrades the most slowly of all, retaining roughly 0.4 at the highest severity,
+but does so by returning vacuous sets.
+methods (Theorems 5.5, 5.6 and 5.7) we set 𝜂= 0.002 and
+𝜌= 0.020, chosen so that Theorem 5.5 attains 1−𝛿marginal
+coverage at severity 1. The 𝑊∞budget is larger because it
+has no 𝜌to absorb the level part of the shift.
+Results. Figure 7 reports mean coverage versus severity,
+and Figure 8 the two-level guarantee probability for all three
+corruptions and five severities. Split CP, which has no shift
+mechanism, degrades sharply: its mean coverage falls from
+0.87 at severity 1 to 0.50 at severity 5 (Gaussian noise), and
+it satisfies the two-level guarantee in essentially no shifted
+cell. The shift-aware methods hold higher coverage. Among
+them, Theorem 5.6 is the most robust, maintaining the two-
+level guarantee at severity 1–2 across all three corruptions.
+Table 6 details a representative mild cell (motion blur,
+severity 1). Two points stand out. First, the marginal method
+(Theorem 5.5) achieves its target marginal coverage (0.907)
+with small sets (median 2.5), but satisfies the stronger two-
+level criterion with rate only 0.745, which illustrates the gap
+between marginal robustness and the calibration-conditional
+guarantee. Second, Theorem 5.6 closes this gap by satisfying
+the two-level guarantee in all trials with usable prediction
+sets (median 6.8 of 1000 classes, 0.000 vacuous). Its DRO
+counterpart (Theorem 5.7) shows the limit of the value-space
+route on a bounded score: it applies the level correction 𝜌and
+the additive radius together, which drives̄ 𝛼past 1 in 34% of
+trials even at the reduced radius 𝑟𝐾= 0.02, so its median set
+of 10.7 classes is obtained at the cost of frequent degeneracy.
+On the continuous nuScenes score, the same estimator is
+instead the tightest of the shift-aware methods (Table 9).
+Figure 9 examines how the LP parameters (𝜂, 𝜌) affect
+Theorem 5.6 across the three corruptions at severity 2. The
+measured two-level rate exceeds 1−𝛽above the white curve
+but the median prediction-set size grows steeply with the
+Wasserstein radius 𝜂. This occurs because the additive value
+correction pushes the threshold toward the all-class set. In
+contrast, the set size increases relatively gently with the level
+parameter 𝜌when 𝜂is small. Robustness is therefore most
+efficiently supplied through 𝜌while keeping 𝜂small. This
+contrasts with the pure 𝑊∞methods, whose only lever is 𝜂,
+and explains their higher set sizes and vacuity in Table 6.
+Distribution shift sharpens the i.i.d. findings of Sec-
+tion 6.1. Split CP loses coverage outright. The marginal
+LP-robust method achieves marginal coverage but not the
+calibration-conditional guarantee, while Theorem 5.6 de-
+livers the two-level guarantee with usable sets at mild-to-
+moderate corruption. As severity in the distribution shift
+grows, all methods degrade. A fixed (𝜂, 𝜌) budget eventually
+cannot absorb the shift, and a larger budget raises the thresh-
+old and so enlarges the prediction sets. Matching the budget
+to the anticipated shift magnitude, thus, trades efficiency for
+K. Long et al.: Preprint submitted to Elsevier
+Page 17 of 24
+
+--- PAGE 18 ---
+A Unified Perspective on CP and Wasserstein DRO for Uncertainty Quantification
+Figure 9: Effect of the LP ambiguity-set parameters (𝜂, 𝜌) on Theorem 5.6 at severity 2, for each corruption. Color is the
+median prediction-set size (log scale); the white curve marks where the measured two-level rate equals 1 −𝛽; the red star marks
+(𝜂, 𝜌) = (0.002, 0.020), just above the curve in the low-set-size region. The measured rate exceeds 1 −𝛽above this curve but the
+set size grows steeply with 𝜂(the additive radius saturates the threshold toward the all-class set) and more gently with 𝜌at small
+𝜂. For fog, the guarantee is already met at the smallest budget shown, so its curve lies below the plotted range and no contour
+appears.
+Table 6
+Results at motion blur severity 1 (𝐾
+= 1000, 𝛿= 0.1,
+𝛽= 0.1, 200 trials). The two shift models carry their own
+budgets, recorded in the (𝜂, 𝜌) column. “Mean coverage” is the
+average coverage over trials; ℙ𝐾(cov ≥1−𝛿) is the calibration-
+conditional success rate ℙ𝐾(ℙtest(𝑅(0) ≤̄ 𝛼) ≥1 −𝛿); “Set
+size” is the median prediction-set size; “Vac.” is the fraction
+of trials whose threshold̄ 𝛼exceeds 1. The marginal method
+(Theorem 5.5) attains marginal coverage (0.907) but not the
+two-level guarantee (0.745). Theorem 5.6 attains both with
+usable sets. Its DRO counterpart (Theorem 5.7) meets the
+guarantee only degenerately on this bounded score: stacking
+the level correction 𝜌on the additive radius still pushes̄ 𝛼above
+1 in 34% of trials. The DRO radius is set to 𝑟𝐾= 0.02, carried
+over from Table 5 as the smallest i.i.d. radius meeting the two-
+level guarantee (it is a design choice in the sense of Section 4.4,
+not the certified value).
+Method
+(𝜂, 𝜌)
+Mean coverage
+ℙ𝐾(cov ≥1−𝛿) ↑
+Set size ↓
+Vac. ↓
+Split CP
+–
+0.874
+0.015
+1.8
+0.000
+𝑊∞shift model (Assumption 5.1)
+Lemma 5.2
+(0.008, −)
+0.948
+1.000
+4.4
+0.030
+Lemma 5.3
+(0.008, −)
+0.918
+0.730
+2.7
+0.035
+Lévy–Prokhorov shift model (Assumption 5.4)
+Theorem 5.5
+(0.002, 0.02)
+0.907
+0.745
+2.5
+0.000
+Theorem 5.6
+(0.002, 0.02)
+0.960
+1.000
+6.8
+0.000
+Theorem 5.7
+(0.002, 0.02)
+0.967
+0.980
+10.7
+0.340
+robustness, with Theorem 5.6 being at the most favorable
+point of this trade-off.
+6.3. Language Model Question Answering
+Problem setup. We next apply the uncertainty quan-
+tification methods to a multiple-choice question answering
+task using a language model on the MMLU dataset [45].
+We evaluate on the standard test split of 14042 questions
+across 57 academic subjects, each with four answer options
+
+=
+{𝐴, 𝐵, 𝐶, 𝐷}. A pre-trained Qwen2.5-7B-Instruct
+model [98] reads each question and its four options and
+produces a probability 𝑓𝑦(𝑥) over the options from the next-
+token logits of the choice letters. This model attains 71.7%
+top-1 accuracy. As before, we define the nonconformity
+score as
+𝑅(𝑖) = 1 −𝑓𝑌𝑖(𝑋𝑖),
+and the prediction set as 𝐶(𝑥) = {𝑦∈∶𝑓𝑦(𝑥) ≥1 −̄ 𝛼}.
+Experimental setup. We pool all 14042 questions and,
+in each trial, draw 𝐾= 1000 for calibration and use the re-
+maining 𝑛eval = 13042 for evaluation, so the calibration and
+test samples are exchangeable. We set 𝛿= 0.1 and 𝛽= 0.1,
+and report 1000 independent trials. We compare Split CP,
+the three calibration-conditional CP variants Lemmas 4.2,
+4.3 and 4.4), and the 𝑊∞-DRO threshold at radii 𝑟𝐾∈
+{0.002, 0.003}. Because the four-option scores concentrate
+near 1, the DRO radii here are an order of magnitude smaller
+than in the ImageNet study.
+Results. Figure 10 reports the mean empirical coverage
+across trials and Figure 11 the two-level guarantee probabil-
+ity. As in the image setting, every method attains marginal
+coverage at or above the nominal level of 0.9. The two-
+level guarantee, however, separates the methods sharply (Ta-
+ble 7). Split CP, which controls marginal but not calibration-
+conditional coverage, attains the target marginal coverage
+(0.901) but satisfies the two-level criterion with rate only
+0.557. The calibration-conditional methods (Lemma 4.2,
+Lemma 4.4) satisfy it in essentially all trials while keeping
+the prediction sets compact (mean size ≈2.0 of 4 options),
+and Lemma 4.3 again tracks the nominal level (0.891) with
+the smallest calibration-conditional set (1.84). The DRO
+threshold interpolates between these regimes as 𝑟𝐾grows:
+𝑟𝐾= 0.002 reaches 0.887 and 𝑟𝐾= 0.003 reaches 0.955.
+This improvement, however, comes from a constant additive
+radius that inflates every prediction set uniformly. Already
+at 𝑟𝐾= 0.003, DRO returns the full four-option set in a
+K. Long et al.: Preprint submitted to Elsevier
+Page 18 of 24
+
+--- PAGE 19 ---
+A Unified Perspective on CP and Wasserstein DRO for Uncertainty Quantification
+fraction 0.160 of trials (Table 7), whereas the calibration-
+conditional methods are never vacuous. The same additive-
+radius limitation appears in the image experiments (cf. Sec-
+tions 6.1 and 6.2): a constant 𝑟𝐾cannot adapt to the score
+distribution, and calibration-conditional CP attains the two-
+level guarantee with smaller sets.
+Figure 10: Mean empirical coverage across 1000 random
+calibration/evaluation splits of MMLU with 𝛿= 0.1. All
+methods achieve marginal coverage at or above the nominal
+0.9. Split CP concentrates on the target while the calibration-
+conditional and DRO variants concentrate above it.
+Figure
+11:
+Two-level
+calibration-conditional
+coverage
+on
+MMLU at (𝛿, 𝛽) = (0.1, 0.1): the fraction of the 1000 trials
+whose calibration set attains conditional coverage ℙ(𝑅(0) ≤̄
+𝛼) ≥1 −𝛿, which estimates ℙ𝐾in (5) and must reach 1 −𝛽for
+the guarantee to hold. Split CP reaches only 0.557, Lemma 4.2
+and Lemma 4.4 achieve 1.000, Lemma 4.3 tracks the nominal
+level, and DRO requires a sufficiently large radius.
+6.4. Autonomous Driving Trajectory Prediction
+Problem setup. Our final experiment moves from dis-
+crete classification to a continuous-output task: vehicle tra-
+jectory prediction on nuScenes [15]. For each agent, we
+observe 2 s of history and predict its position over a 6 s hori-
+zon with a constant velocity-and-heading baseline, which
+is the standard physics model of the nuScenes prediction
+challenge [72]. We set the nonconformity score to the final
+displacement error in meters,
+𝑅(𝑖) = ‖‖‖̂𝑠(𝑖)
+𝑇−𝑠(𝑖)
+𝑇
+‖‖‖2,
+the distance between the predicted and true position at
+horizon 𝑇= 6 s. The prediction set is now a ball of radius̄ 𝛼
+around the predicted endpoint, so the analogue of prediction-
+set size is the calibrated radius in meters. Unlike the discrete
+label sets of Sections 6.1–6.3, there is no finite label space
+Table 7
+MMLU multiple-choice QA with Qwen2.5-7B-Instruct (𝐾=
+1000, 𝛿= 0.1, 𝛽= 0.1, 1000 trials, i.i.d.). “Set size” is the
+mean ± std prediction-set size, out of four options. Split CP
+attains marginal but not two-level coverage; the calibration-
+conditional methods (Lemma 4.2, Lemma 4.4) attain the two-
+level guarantee with compact sets and Lemma 4.3 tracks the
+nominal level with smaller sets still. ∗The constant additive
+DRO radius returns the full four-option (vacuous) set in
+fractions 0.019 and 0.160 of trials at 𝑟𝐾= 0.002 and 𝑟𝐾=
+0.003 respectively; as in Table 5, the reported mean and std
+exclude these trials. Including all trials they are 1.97±0.34 and
+2.38 ± 0.75.
+Method
+Mean coverage
+ℙ𝐾(cov ≥1−𝛿) ↑
+Set size ↓
+Split CP
+0.901
+0.557
+1.76 ± 0.07
+Lemma 4.2
+0.934
+1.000
+2.04 ± 0.08
+Lemma 4.3
+0.912
+0.891
+1.84 ± 0.07
+Lemma 4.4
+0.927
+0.997
+1.97 ± 0.08
+DRO (𝑟𝐾= 0.003)
+0.944
+0.955
+2.07 ± 0.27∗
+DRO (𝑟𝐾= 0.002)
+0.922
+0.887
+1.93 ± 0.19∗
+to exhaust. The additive DRO radius simply grows the ball,
+so the prediction set is never vacuous.
+Experimental setup. We score 49787 agent trajectories
+from the nuScenes prediction challenge with the constant-
+velocity-and-heading model. The final displacement error
+has a median of 9.4 m, a mean of 11.5 m, and a 90th
+percentile of 23.8 m. In each of the 1000 trials, we draw
+𝐾= 1000 trajectories for calibration and use the remaining
+𝑛eval = 48787 for evaluation, with 𝛿= 0.1 and 𝛽= 0.1.
+We compare Split CP, the three calibration-conditional CP
+variants, and 𝑊∞-DRO at additive radii 𝑟𝐾∈{1, 3} m.
+Results. Figure 12 reports the mean empirical coverage
+across the trials, Figure 13 the two-level guarantee probabil-
+ity, and Table 8 the calibrated radius. The pattern matches
+the classification and language-model experiments: every
+method attains marginal coverage at or above the nominal
+0.9 but Split CP, which controls only marginal coverage,
+satisfies the two-level criterion with rate only 0.554. The
+calibration-conditional methods (Lemma 4.2, Lemma 4.4)
+satisfy it in essentially all trials with radii of 26–27 m, while
+Lemma 4.3 tracks the nominal level with a 24.8 m ball, and
+DRO reaches it once 𝑟≥3 m. The key difference from the
+discrete settings is the absence of vacuity. As the DRO radius
+grows from 1 to 3 m the calibrated ball grows from 24.9 to
+26.9 m and never degenerates.
+Figure 14 shows the physical scale of the calibrated
+margin for a single turning agent. The constant velocity-and-
+heading prediction extrapolates straight and misses the turn,
+while the calibrated tube (per-step radius growing from ≈
+1 m at 0.5 s to ≈27 m at 6 s) still contains the true trajectory.
+Distribution shift. We additionally probe two covari-
+ate shifts, calibrating on one subpopulation and testing on
+another. A geographic shift, where we calibrate on Boston
+and test on Singapore, barely moves the score distribution
+(the 90th-percentile error is 23.9 m versus 23.7 m) because
+constant-velocity error depends on agent dynamics rather
+K. Long et al.: Preprint submitted to Elsevier
+Page 19 of 24
+
+--- PAGE 20 ---
+A Unified Perspective on CP and Wasserstein DRO for Uncertainty Quantification
+Figure 12: Mean empirical coverage across 1000 random
+calibration/test splits of the nuScenes prediction set (𝛿= 0.1).
+All methods achieve marginal coverage at or above the nominal
+0.90; Split CP concentrates on the target while the calibration-
+conditional and DRO variants concentrate above it.
+Figure
+13:
+Two-level
+calibration-conditional
+coverage
+on
+nuScenes trajectory prediction (i.i.d., 𝛿= 𝛽= 0.1, 1000 trials).
+Plotted is the fraction of trials whose calibration set attains
+conditional coverage at least 1 −𝛿, which estimates ℙ𝐾in (5)
+and must reach 1−𝛽for the guarantee to hold. Split CP reaches
+only 0.554, Lemma 4.2 and Lemma 4.4 reach 1.000 and 0.997,
+Lemma 4.3 reaches 0.890, and DRO reaches the level once
+𝑟≥3 m.
+Table 8
+nuScenes trajectory prediction (𝐾= 1000, 𝛿= 0.1, 𝛽= 0.1,
+1000 trials, i.i.d.). “Set size” is the calibrated ball radius in
+meters (mean ± std). Split CP attains marginal but not two-
+level coverage; the calibration-conditional methods attain the
+two-level guarantee. Unlike the classification settings, the DRO
+radius grows smoothly with 𝑟and is never vacuous, since the
+prediction region is a continuous ball rather than a discrete
+label set.
+Method
+Mean coverage
+ℙ𝐾(cov ≥1−𝛿) ↑
+Set size (m) ↓
+Split CP
+0.901
+0.554
+24.0 ± 0.7
+Lemma 4.2
+0.934
+1.000
+26.8 ± 0.8
+Lemma 4.3
+0.912
+0.890
+24.8 ± 0.8
+Lemma 4.4
+0.927
+0.997
+26.2 ± 0.8
+DRO (𝑟𝐾= 3 m)
+0.934
+1.000
+26.9 ± 0.7
+DRO (𝑟𝐾= 1 m)
+0.913
+0.929
+24.9 ± 0.7
+than city. Thus, we consider a maneuver shift, where we cali-
+brate on straight driving and test on turning. Turning roughly
+doubles the prediction error, raising the 90th-percentile from
+20.2 to 29.7 m. The i.i.d. Split CP margin under-covers
+the turning population at only 0.669. Table 9 shows that
+the shift-aware estimators of Section 6.2 recover coverage,
+with the same marginal-versus-two-level distinction as the
+ImageNet-C study (Table 6): the marginal estimator (The-
+orem 5.5) achieves marginal coverage (0.905) but satisfies
+Figure 14: Calibrated uncertainty tube for a turning agent. The
+constant velocity-and-heading prediction (blue) extrapolates
+straight and misses the turn, while the ground-truth future
+(green) curves away. The per-step calibrated tube (radius
+growing from ≈1 m at 0.5 s to ≈27 m at 6 s) contains the
+ground-truth. The radii are calibrated separately at each time
+step at level 1 −𝛿, so the figure shows the physical scale of a
+calibrated margin rather than a guarantee over the horizon.
+Table 9
+Maneuver shift on nuScenes (𝐾= 1000, 𝛿= 𝛽= 0.1, 1000
+trials) with calibration on straight-driving agents and testing
+on turning agents. As in Table 6, each shift model has a budget
+𝜂in meters. “Mean coverage” is the average coverage over
+trials; ℙ𝐾(cov ≥1−𝛿) is the calibration-conditional success
+rate ℙ𝐾(ℙtest{𝑅(0) ≤̄ 𝛼} ≥1 −𝛿); “Set size” is the calibrated
+ball radius in meters. The Split CP margin under-covers the
+shifted population (0.669). The shift-aware estimators recover
+coverage, with the marginal method (Theorem 5.5) attaining
+marginal but not two-level coverage and Theorem 5.6 attaining
+both; its DRO counterpart (Theorem 5.7) attains both with a
+tighter ball.
+Method
+(𝜂, 𝜌)
+Mean coverage
+ℙ𝐾(cov ≥1−𝛿) ↑
+Set size (m) ↓
+Split CP
+–
+0.669
+0.000
+20.3 ± 0.7
+𝑊∞shift model (Assumption 5.1)
+Lemma 5.2
+(8, −)
+0.918
+0.966
+31.1 ± 0.8
+Lemma 5.3
+(8, −)
+0.923
+0.991
+31.5 ± 0.8
+Lévy–Prokhorov shift model (Assumption 5.4)
+Theorem 5.5
+(5, 0.05)
+0.905
+0.657
+30.2 ± 0.9
+Theorem 5.6
+(5, 0.05)
+0.969
+1.000
+36.7 ± 1.4
+Theorem 5.7
+(5, 0.05)
+0.941
+0.999
+33.1 ± 1.3
+the two-level guarantee with rate only 0.657, whereas The-
+orem 5.6 attains both (0.969, 1.000). Because the score is
+continuous, the correction enlarges the safety ball smoothly
+(from 20 to 30–37 m) rather than collapsing to a vacuous
+label set seen in classification. The budget behaves dif-
+ferently here. On the bounded ImageNet-C score, set size
+grows far more slowly in 𝜌than in 𝜂(Figure 9), whereas
+on this unbounded distance score every budget that achieves
+marginal coverage yields essentially the same ball, 30–31 m,
+so the two parameters are interchangeable. This is the density
+scaling of Section 4.3 in the shifted setting: 𝜌shifts the
+quantile level and 𝜂shifts its value, and the score density
+at the threshold converts one into the other.
+K. Long et al.: Preprint submitted to Elsevier
+Page 20 of 24
+
+--- PAGE 21 ---
+A Unified Perspective on CP and Wasserstein DRO for Uncertainty Quantification
+6.5. Choosing an Estimator
+This section gives guidance on which estimator to use.
+Although the three applications (Sections 6.1, 6.3 and 6.4)
+differ in label space and in whether the score is bounded,
+they rank the CP estimators identically by both set size and
+two-level rate, so the same guidance applies to all three.
+If only marginal coverage is required, split CP is the
+standard choice and gives the smallest sets everywhere.
+However, it does not control coverage for the particular
+calibration set drawn, and its two-level rate is far below 0.9
+in the three studies.
+Among the calibration-conditional corrections, Lemma 4.3
+gives the smallest sets, because it solves the beta-function
+condition exactly, whereas Lemmas 4.2 and 4.4 relax it.
+Because Lemma 4.3 carries no slack, its two-level rate tracks
+1−𝛽rather than exceeding it and the measured value can fall
+on either side. Lemmas 4.2 and 4.4 achieve a wide margin at
+the cost of larger prediction sets, and their level correction
+is explicit, so it can be allocated across constraints or time
+steps. Of the two, Lemma 4.4 is preferable once 𝛿falls below
+roughly 0.1.
+Without calibration-test distribution shift, DRO’s certi-
+fied radius gives the larger correction (Sections 4.5 and 6),
+so CP produces smaller prediction sets and is the preferable
+choice. DRO is nevertheless preferable in two cases: when
+𝐾lies below the non-vacuity thresholds, where CP returns
+no finite estimator at all, and when coverage must hold over
+an ambiguity set rather than for ℙalone. Whether the score
+is bounded also decides what DRO’s additive correction
+costs: on the continuous nuScenes distance DRO matches
+the calibration-conditional sets (26.9 against 26.8 m at a two-
+level rate of 1.000), whereas on the bounded MMLU score
+the same correction returns the full label set in a fraction
+0.160 of trials.
+Every shift-aware estimator requires the shift budget as
+an input: 𝜂for the 𝑊∞corrections of Lemmas 5.2 and 5.3,
+and (𝜂, 𝜌) for the LP estimators. None is assumption-free.
+When the shift is purely value-space, the 𝑊∞corrections are
+the tighter choice, as they do not pay for a level perturbation
+(31.1 against 36.7 m on nuScenes). Under the LP model,
+Theorem 5.5 achieves marginal coverage only (0.905, with
+a two-level rate of 0.657), whereas Theorem 5.6 and Theo-
+rem 5.7 achieve both. The choice between those two again
+follows the score, the latter giving the tighter ball on the con-
+tinuous nuScenes distance but degenerating on the bounded
+ImageNet-C score. How to split a given budget between 𝜂
+and 𝜌depends on the score as well: on a bounded score 𝜌
+inflates sets far more slowly than 𝜂(Figure 9), whereas on
+an unbounded distance score the two are interchangeable, so
+there 𝜂may be set directly from the anticipated perturbation.
+7. Conclusions
+This article developed a unified probabilistic perspec-
+tive on conformal prediction (CP) and Wasserstein dis-
+tributionally robust optimization (DRO), viewing both as
+procedures that turn finite calibration data into a quantile
+threshold with finite-sample coverage. The two correct the
+empirical quantile along different coordinates: CP raises the
+target quantile level, whereas DRO shifts the quantile value
+through an ambiguity radius. Making the correspondence
+precise exposes an asymmetry in what each method certifies.
+CP’s level correction is closed-form and distribution-free,
+whereas the radius that certifies DRO’s coverage depends on
+a density lower bound that is typically unknown; in return,
+DRO certifies coverage uniformly over the ambiguity set
+rather than for the true distribution alone.
+In the scalar case, the comparison is exact. The two
+estimators share the same first-order asymptotic variance
+and differ only in a deterministic offset. With certified radius,
+that offset is provably larger for DRO and is governed by
+a uniform lower bound on the density, whereas CP’s is
+governed by the density at the target quantile.
+In the experiments, calibration-conditional CP and DRO
+attain the two-level guarantee that the standard split-CP
+baseline fails to meet. Among the methods that meet it, CP
+produces the smallest prediction sets, while DRO’s additive
+correction is well suited to a continuous score but not to
+a bounded score, where it can drive the prediction set to
+vacuity. The same distinction applies to the shift-aware
+estimators under both shift models. These behaviors are
+consistent across ImageNet classification, MMLU question
+answering, and nuScenes trajectory prediction.
+Two open problems follow. The first is the DRO radius.
+The value that certifies coverage depends on unknown prop-
+erties of the distribution, is provably the looser correction,
+and can saturate a bounded score. Data-driven and adaptive
+radii can help, but they require more than the 𝐾calibration
+scores, such as a model for the score distribution or repeated
+problem instances. The second is the shift budget. Every
+shift-aware estimator requires it as an input, so none is
+assumption-free. The open problem is to estimate the budget
+from data and to account for the estimation error in the guar-
+antee. Beyond these, a further open direction is to propagate
+the two-level guarantee from coverage into decision-making,
+e.g., in chance-constrained optimization, model predictive
+control, and planning, where a calibrated threshold would
+provide a closed-loop guarantee. Another direction is related
+to online calibration, where data arrive as a non-stationary
+stream and the threshold must be updated continually to
+preserve coverage under drift, as in autonomous systems
+operating over long horizons.
+References
+[1] Angelopoulos, A.N., Barber, R.F., Bates, S., 2024. Theoretical foun-
+dations of conformal prediction. arXiv preprint arXiv:2411.11824
+.
+[2] Angelopoulos, A.N., Bates, S., 2023. Conformal prediction: A gentle
+introduction. Foundations and Trends in Machine Learning 16, 494–
+591.
+[3] Angelopoulos, A.N., Bates, S., Jordan, M.I., Malik, J., 2021. Un-
+certainty sets for image classifiers using conformal prediction, in:
+International Conference on Learning Representations (ICLR).
+K. Long et al.: Preprint submitted to Elsevier
+Page 21 of 24
+
+--- PAGE 22 ---
+A Unified Perspective on CP and Wasserstein DRO for Uncertainty Quantification
+[4] Aolaritei, L., Fochesato, M., Lygeros, J., Dörfler, F., 2023. Wasser-
+stein tube MPC with exact uncertainty propagation, in: IEEE Con-
+ference on Decision and Control (CDC), pp. 2036–2041.
+[5] Aolaritei, L., Wang, Z.O., Zhu, J., Jordan, M.I., Marzouk, Y., 2025.
+Conformal prediction under Lévy–Prokhorov distribution shifts:
+Robustness to local and global perturbations, in: Advances in Neural
+Information Processing Systems (NeurIPS).
+[6] Barber, R.F., Candès, E.J., Ramdas, A., Tibshirani, R.J., 2023. Con-
+formal prediction beyond exchangeability. The Annals of Statistics
+51, 816–845.
+[7] Bentkus, V., 2004.
+On Hoeffding’s inequalities.
+The Annals of
+Probability 32, 1650–1673.
+[8] Bian, M., Barber, R.F., 2023.
+Training-conditional coverage for
+distribution-free predictive inference. Electronic Journal of Statistics
+17, 2044–2066.
+[9] Blanchet, J., Kang, Y., Murthy, K., 2019. Robust Wasserstein profile
+inference and applications to machine learning. Journal of Applied
+Probability 56, 830–857.
+[10] Blanchet, J., Murthy, K., 2019. Quantifying distributional model
+risk via optimal transport. Mathematics of Operations Research 44,
+565–600.
+[11] Boskos, D., Cortés, J., Martinez, S., 2021. Data-driven ambiguity
+sets with probabilistic guarantees for dynamic processes.
+IEEE
+Transactions on Automatic Control 66, 2991–3006.
+[12] Boskos, D., Cortés, J., Martínez, S., 2023. Data-driven distribution-
+ally robust coverage control by mobile robots, in: IEEE Conference
+on Decision and Control (CDC), pp. 2030–2035.
+[13] Boskos, D., Cortés, J., Martínez, S., 2024. High-confidence data-
+driven ambiguity sets for time-varying linear systems. IEEE Trans-
+actions on Automatic Control 69, 797–812. doi:10.1109/TAC.2023.
+3273815.
+[14] Boucheron, S., Lugosi, G., Massart, P., 2013. Concentration Inequal-
+ities: A Nonasymptotic Theory of Independence. Oxford University
+Press.
+[15] Caesar, H., Bankiti, V., Lang, A.H., Vora, S., Liong, V.E., Xu, Q.,
+Krishnan, A., Pan, Y., Baldan, G., Beijbom, O., 2020. nuScenes: A
+multimodal dataset for autonomous driving, in: Proceedings of the
+IEEE/CVF conference on computer vision and pattern recognition,
+pp. 11621–11631.
+[16] Calafiore, G.C., 2026. Bridging conformal prediction and scenario
+optimization: Discarded constraints and modular risk allocation.
+arXiv preprint arXiv:2603.19396 .
+[17] Calafiore, G.C., Campi, M.C., 2006. The scenario approach to robust
+control design. IEEE Transactions on Automatic Control 51, 742–
+753.
+[18] Campi, M.C., Garatti, S., 2008. The exact feasibility of randomized
+solutions of uncertain convex programs. SIAM Journal on Optimiza-
+tion 19, 1211–1230.
+[19] Campi, M.C., Garatti, S., 2011.
+A sampling-and-discarding ap-
+proach to chance-constrained optimization: feasibility and optimal-
+ity. Journal of Optimization Theory and Applications 148, 257–280.
+[20] Cauchois, M., Gupta, S., Ali, A., Duchi, J.C., 2024. Robust valida-
+tion: Confident predictions even when distributions shift. Journal of
+the American Statistical Association 119, 3033–3044.
+[21] Chee, K.Y., Silva, T.C., Hsieh, M.A., Pappas, G.J., 2024. Uncer-
+tainty quantification and robustification of model-based controllers
+using conformal prediction, in: Learning for Dynamics and Control
+Conference (L4DC), PMLR. pp. 528–540.
+[22] Chen, R., Paschalidis, I.C., 2018. A robust learning approach for
+regression models based on distributionally robust optimization.
+Journal of Machine Learning Research 19, 1–48.
+[23] Chen, R., Paschalidis, I.C., 2020. Distributionally robust learning.
+Foundations and Trends in Optimization 4, 1–243.
+[24] Cherian, J.J., Gibbs, I., Candès, E.J., 2024. Large language model
+validity via enhanced conformal prediction methods. Advances in
+Neural Information Processing Systems 37, 114812–114842.
+[25] Cherukuri, A., Cortés, J., 2020.
+Cooperative data-driven distri-
+butionally robust optimization.
+IEEE Transactions on Automatic
+Control 65, 4400–4407.
+[26] Cisneros-Velarde, P., Petersen, A., Oh, S.Y., 2020. Distributionally
+robust formulation and model selection for the graphical lasso, in:
+International Conference on Artificial Intelligence and Statistics,
+PMLR. pp. 756–765.
+[27] Cleaveland, M., Lee, I., Pappas, G.J., Lindemann, L., 2024. Confor-
+mal prediction regions for time series using linear complementarity
+programming, in: Proceedings of the AAAI Conference on Artificial
+Intelligence, pp. 20984–20992.
+[28] Coulson, J., Lygeros, J., Dörfler, F., 2021. Distributionally robust
+chance constrained data-enabled predictive control. IEEE Transac-
+tions on Automatic Control 67, 3289–3304.
+[29] Delage, E., Ye, Y., 2010.
+Distributionally robust optimization
+under moment uncertainty with application to data-driven problems.
+Operations Research 58, 595–612.
+[30] Dixit, A., Ahmadi, M., Burdick, J.W., 2022. Distributionally robust
+model predictive control with total variation distance. IEEE Control
+Systems Letters 6, 3325–3330.
+[31] Duan, C., Fang, W., Jiang, L., Yao, L., Liu, J., 2018. Distributionally
+robust chance-constrained approximate AC-OPF with Wasserstein
+metric. IEEE Transactions on Power Systems 33, 4924–4936.
+[32] Esfahani, P.M., Kuhn, D., 2018. Data-driven distributionally robust
+optimization using the Wasserstein metric: performance guarantees
+and tractable reformulations. Mathematical Programming 171, 115–
+166.
+[33] Fernández-Zapico, D., Hofman, T., Salazar, M., 2025. Stochastic
+model predictive control of charging energy hubs with conformal
+prediction, in: IEEE Conference on Decision and Control (CDC),
+IEEE. pp. 3095–3100.
+[34] Fournier, N., Guillin, A., 2015.
+On the rate of convergence in
+Wasserstein distance of the empirical measure. Probability theory
+and related fields 162, 707–738.
+[35] Foygel Barber, R., Candes, E.J., Ramdas, A., Tibshirani, R.J., 2021.
+The limits of distribution-free conditional predictive inference. In-
+formation and Inference: A Journal of the IMA 10, 455–482.
+[36] Gao, R., 2023. Finite-sample guarantees for Wasserstein distribu-
+tionally robust optimization: Breaking the curse of dimensionality.
+Operations Research 71, 2291–2306.
+[37] Gao, R., Kleywegt, A., 2023.
+Distributionally robust stochastic
+optimization with Wasserstein distance. Mathematics of Operations
+Research 48, 603–655.
+[38] Garatti, S., Campi, M.C., 2025. Non-convex scenario optimization.
+Mathematical Programming 209, 557–608.
+[39] Guo, J., 2026.
+Learning the center and radius of Wasserstein
+ambiguity sets for data-driven decision making.
+arXiv preprint
+arXiv:2608.18123 .
+[40] Guo, Y., Baker, K., Dall’Anese, E., Hu, Z., Summers, T.H., 2019.
+Data-based distributionally robust stochastic optimal power flow-
+Part I: methodologies. IEEE Transactions on Power Systems 34,
+1483–1492.
+[41] Hakobyan, A., Yang, I., 2022a.
+Distributionally robust risk map
+for learning-based motion planning and control: A semidefinite
+programming approach. IEEE Transactions on Robotics 39, 718–
+737.
+[42] Hakobyan, A., Yang, I., 2022b. Wasserstein distributionally robust
+motion control for collision avoidance using conditional value-at-
+risk. IEEE Transactions on Robotics 38, 939–957.
+[43] Hakobyan, A., Yang, I., 2024. Wasserstein distributionally robust
+control of partially observable linear stochastic systems.
+IEEE
+Transactions on Automatic Control 69, 6121–6136.
+[44] Ham, H., Ahn, H., 2026. DRO-EDL-MPC: Evidential deep learning-
+based distributionally robust model predictive control for safe au-
+tonomous driving. IEEE Robotics and Automation Letters 11, 3015–
+3022.
+[45] Hendrycks, D., Burns, C., Basart, S., Zou, A., Mazeika, M., Song,
+D., Steinhardt, J., 2021.
+Measuring massive multitask language
+understanding.
+Proceedings of the International Conference on
+Learning Representations (ICLR) .
+K. Long et al.: Preprint submitted to Elsevier
+Page 22 of 24
+
+--- PAGE 23 ---
+A Unified Perspective on CP and Wasserstein DRO for Uncertainty Quantification
+[46] Hendrycks, D., Dietterich, T., 2019. Benchmarking neural network
+robustness to common corruptions and perturbations. Proceedings
+of the International Conference on Learning Representations .
+[47] Hong, L.J., Liu, G., 2011.
+Monte Carlo estimation of value-at-
+risk, conditional value-at-risk and their sensitivities, in: 2011 Winter
+Simulation Conference, p. 950197.
+[48] Jiang, R., Guan, Y., 2016. Data-driven chance constrained stochastic
+program. Mathematical Programming 158, 291–327.
+[49] Karimi, H., Samavi, R., 2023.
+Quantifying deep learning model
+uncertainty in conformal prediction, in: Proceedings of the AAAI
+Symposium Series, pp. 142–148.
+[50] Kuhn, D., Shafiee, S., Wiesemann, W., 2025. Distributionally robust
+optimization. Acta Numerica 34, 579–804.
+[51] Kumar, B., Lu, C., Gupta, G., Palepu, A., Bellamy, D., Raskar,
+R., Beam, A., 2023.
+Conformal prediction with large language
+models for multi-choice question answering.
+arXiv preprint
+arXiv:2305.18404 .
+[52] Lathrop, P., Boardman, B., Martínez, S., 2021.
+Distributionally
+safe path planning: Wasserstein safe RRT.
+IEEE Robotics and
+Automation Letters 7, 430–437.
+[53] Lei, J., G’Sell, M., Rinaldo, A., Tibshirani, R.J., Wasserman, L.,
+2018. Distribution-free predictive inference for regression. Journal
+of the American Statistical Association 113, 1094–1111.
+[54] Lekeufack, J., Angelopoulos, A.N., Bajcsy, A., Jordan, M.I., Malik,
+J., 2024. Conformal decision theory: Safe autonomous decisions
+from imperfect predictions, in: 2024 IEEE International Conference
+on Robotics and Automation (ICRA), pp. 11668–11675.
+[55] Li, B., Jiang, R., Mathieu, J.L., 2019. Distributionally robust chance-
+constrained optimal power flow assuming unimodal distributions
+with misspecified modes. IEEE Transactions on Control of Network
+Systems 6, 1223–1234.
+[56] Lidard, J., Pham, H., Bachman, A., Boateng, B., Majumdar, A.,
+2024. Risk-calibrated human-robot interaction via set-valued intent
+prediction, in: Robotics: Science and Systems (RSS), Delft, Nether-
+lands. doi:10.15607/RSS.2024.XX.027.
+[57] Lindemann, L., Cleaveland, M., Shim, G., Pappas, G.J., 2023.
+Safe planning in dynamic environments using conformal prediction.
+IEEE Robotics and Automation Letters 8, 5116–5123.
+[58] Lindemann, L., Zhao, Y., Yu, X., Pappas, G.J., Deshmukh, J.V.,
+2025. Formal verification and control with conformal prediction:
+Practical safety guarantees for autonomous systems. IEEE Control
+Systems 45, 72–122.
+[59] Liu, A., Liu, J.G., Lu, Y., 2019.
+On the rate of convergence of
+empirical measure in ∞-Wasserstein distance for unbounded density
+function. Quarterly of Applied Mathematics 77, 811–829.
+[60] Long, K., Cortés, J., Atanasov, N., 2024.
+Distributionally robust
+policy and Lyapunov-certificate learning.
+IEEE Open Journal of
+Control Systems 3, 375–388.
+[61] Long, K., Lee, K.M.B., Raicevic, N., Attasseri, N., Leok, M.,
+Atanasov, N., 2026a. Neural Configuration-Space Barriers for Ma-
+nipulation Planning and Control. IEEE Transactions on Automation
+Science and Engineering (TASE) 23, 10173–10185.
+[62] Long, K., Yi, Y., Cortes, J., Atanasov, N., 2023a. Distributionally
+robust Lyapunov function search under uncertainty, in: Learning for
+Dynamics and Control Conference, PMLR. pp. 864–877.
+[63] Long, K., Yi, Y., Cortés, J., Atanasov, N., 2023b. Safe and stable
+control synthesis for uncertain system models via distributionally
+robust optimization, in: 2023 American Control Conference (ACC),
+IEEE. pp. 4651–4658.
+[64] Long, K., Yi, Y., Dai, Z., Herbert, S., Cortés, J., Atanasov, N., 2026b.
+Sensor-based distributionally robust control for safe robot navigation
+in dynamic environments.
+The International Journal of Robotics
+Research 45, 328–351.
+[65] Lu, C., Lemay, A., Chang, K., Höbel, K., Kalpathy-Cramer, J., 2022.
+Fair conformal predictors for applications in medical imaging, in:
+Proceedings of the AAAI conference on artificial intelligence, pp.
+12008–12016.
+[66] Lu, C., Yu, Y., Karimireddy, S.P., Jordan, M.I., Raskar, R., 2023.
+Federated conformal predictors for distributed uncertainty quan-
+tification, in: Proceedings of the 40th International Conference on
+Machine Learning, PMLR. pp. 22942–22964.
+[67] Luo, R., Zhao, S., Kuck, J., Ivanovic, B., Savarese, S., Schmerling,
+E., Pavone, M., 2024. Sample-efficient safety assurances using con-
+formal prediction. The International Journal of Robotics Research
+43, 1409–1424.
+[68] Mark, C., Liu, S., 2023. Recursively feasible data-driven distribu-
+tionally robust model predictive control with additive disturbances.
+IEEE Control Systems Letters 7, 526–531.
+[69] McAllister, R.D., Mohajerin Esfahani, P., 2025. Distributionally ro-
+bust model predictive control: Closed-loop guarantees and scalable
+algorithms.
+IEEE Transactions on Automatic Control 70, 2963–
+2978.
+[70] Mestres, P., Long, K., Atanasov, N., Cortés, J., 2024. Feasibility
+analysis and regularity characterization of distributionally robust
+safe stabilizing controllers. IEEE Control Systems Letters 8, 91–96.
+[71] O’Sullivan, N., Romao, L., Margellos, K., 2025. Bridging confor-
+mal prediction and scenario optimization, in: IEEE Conference on
+Decision and Control (CDC), pp. 6114–6121.
+[72] Phan-Minh, T., Grigore, E.C., Boulton, F.A., Beijbom, O., Wolff,
+E.M., 2020. Covernet: Multimodal behavior prediction using trajec-
+tory sets, in: Proceedings of the IEEE/CVF conference on computer
+vision and pattern recognition, pp. 14074–14083.
+[73] Poolla, B.K., Hota, A.R., Bolognani, S., Callaway, D.S., Cherukuri,
+A., 2021. Wasserstein distributionally robust look-ahead economic
+dispatch. IEEE Transactions on Power Systems 36, 2010–2022.
+[74] Quach, V., Fisch, A., Schuster, T., Yala, A., Sohn, J.H., Jaakkola,
+T.S., Barzilay, R., 2024. Conformal language modeling, in: Interna-
+tional Conference on Learning Representations (ICLR).
+[75] Rahimian, H., Mehrotra, S., 2022.
+Frameworks and results in
+distributionally robust optimization. Open Journal of Mathematical
+Optimization 3, 1–85.
+[76] Ren, A.Z., Majumdar, A., 2022.
+Distributionally robust policy
+learning via adversarial environment generation. IEEE Robotics and
+Automation Letters 7, 1379–1386.
+[77] Romano, Y., Patterson, E., Candes, E., 2019. Conformalized quantile
+regression. Advances in neural information processing systems 32.
+[78] Ryu, K., Mehr, N., 2024. Integrating predictive motion uncertainties
+with distributionally robust risk-aware control for safe robot naviga-
+tion in crowds, in: 2024 IEEE International Conference on Robotics
+and Automation (ICRA), pp. 2410–2417.
+[79] Seo, J., Nakamura, K., Bajcsy, A., 2025. Uncertainty-aware latent
+safety filters for avoiding out-of-distribution failures. Conference on
+Robot Learning (CoRL) .
+[80] Serfling, R.J., 1980.
+Approximation Theorems of Mathematical
+Statistics. John Wiley and Sons.
+[81] Shafer, G., Vovk, V., 2008.
+A tutorial on conformal prediction.
+Journal of Machine Learning Research 9, 371–421.
+[82] Shorinwa, O., Mei, Z., Lidard, J., Ren, A.Z., Majumdar, A., 2025.
+A survey on uncertainty quantification of large language models:
+Taxonomy, open research challenges, and future directions. ACM
+Computing Surveys 58, 1–38.
+[83] Singh, G., Moncrieff, G., Venter, Z., Cawse-Nicholson, K., Slingsby,
+J., Robinson, T.B., 2024. Uncertainty quantification for probabilistic
+machine learning in earth observation using conformal prediction.
+Scientific Reports 14, 16166.
+[84] Strawn, K.J., Ayanian, N., Lindemann, L., 2023. Conformal predic-
+tive safety filter for RL controllers in dynamic environments. IEEE
+Robotics and Automation Letters 8, 7833–7840.
+[85] Summers, T., 2018. Distributionally robust sampling-based motion
+planning under uncertainty, in: IEEE/RSJ International Conference
+on Intelligent Robots and Systems (IROS), pp. 6518–6523.
+[86] Sun, J., Jiang, Y., Qiu, J., Nobel, P., Kochenderfer, M.J., Schwager,
+M., 2023.
+Conformal prediction for uncertainty-aware planning
+with diffusion dynamics model. Advances in Neural Information
+Processing Systems 36, 80324–80337.
+K. Long et al.: Preprint submitted to Elsevier
+Page 23 of 24
+
+--- PAGE 24 ---
+A Unified Perspective on CP and Wasserstein DRO for Uncertainty Quantification
+[87] Tibshirani, R.J., Foygel Barber, R., Candès, E.J., Ramdas, A., 2019.
+Conformal prediction under covariate shift, in: Advances in Neural
+Information Processing Systems (NeurIPS), Curran Associates, Inc.
+[88] Van Parys, B.P.G., Kuhn, D., Goulart, P.J., Morari, M., 2016. Dis-
+tributionally robust control of constrained stochastic systems. IEEE
+Transactions on Automatic Control 61, 430–442.
+[89] Vazquez, J., Facelli, J.C., 2022. Conformal prediction in clinical
+medical sciences.
+Journal of Healthcare Informatics Research 6,
+241–252.
+[90] Vlahakis, E.E., Lindemann, L., Sopasakis, P., Dimarogonas, D.V.,
+2024. Conformal prediction for distribution-free optimal control of
+linear stochastic systems. IEEE Control Systems Letters 8, 2835–
+2840.
+[91] Vovk, V., 2012. Conditional validity of inductive conformal predic-
+tors, in: Asian conference on machine learning, PMLR. pp. 475–490.
+[92] Vovk, V., Gammerman, A., Shafer, G., 2005. Algorithmic Learning
+in a Random World. Springer, New York.
+[93] Wilks, S.S., 1941. Determination of sample sizes for setting toler-
+ance limits. The Annals of Mathematical Statistics 12, 91–96.
+[94] Wu, J., Chen, J., Wu, J., Shi, W., Wang, X., He, X., 2023. Under-
+standing contrastive learning via distributionally robust optimiza-
+tion.
+Advances in Neural Information Processing Systems 36,
+23297–23320.
+[95] Xie, W., 2021. On distributionally robust chance constrained pro-
+grams with Wasserstein distance. Math. Program. 186, 115–155.
+[96] Xie, W., Ahmed, S., 2018.
+Distributionally robust chance con-
+strained optimal power flow with renewables: A conic reformulation.
+IEEE Transactions on Power Systems 33, 1860–1867.
+[97] Xu, S., Ruan, H., Zhang, W., Wang, Y., Zhu, L., Ho, C.P., 2024.
+Distributionally robust chance constrained trajectory optimization
+for mobile robots within uncertain safe corridor, in: 2024 IEEE
+International Conference on Robotics and Automation (ICRA), pp.
+88–94.
+[98] Yang, A., Yang, B., Zhang, B., Hui, B., Zheng, B., Yu, B., Li, C.,
+Liu, D., Huang, F., Wei, H., Lin, H., Yang, J., et al., 2024. Qwen2.5
+technical report. arXiv preprint arXiv:2412.15115 .
+[99] Yang, I., 2021. Wasserstein distributionally robust stochastic con-
+trol: a data-driven approach.
+IEEE Transactions on Automatic
+Control 66, 3863–3870.
+[100] Yang, S., Pappas, G.J., Mangharam, R., Lindemann, L., 2023. Safe
+perception-based control under stochastic sensor uncertainty using
+conformal prediction, in: IEEE Conference on Decision and Control
+(CDC), IEEE. pp. 6072–6078.
+[101] Yu, X., Zhao, Y., Yin, X., Lindemann, L., 2026. Signal temporal
+logic control synthesis among uncontrollable dynamic agents with
+conformal prediction. Automatica 183, 112616.
+[102] Zhao, Y., Hoxha, B., Fainekos, G., Deshmukh, J.V., Lindemann, L.,
+2024a. Robust conformal prediction for STL runtime verification
+under distribution shift, in: 2024 ACM/IEEE 15th International
+Conference on Cyber-Physical Systems (ICCPS), IEEE. pp. 169–
+179.
+[103] Zhao, Y., Yu, X., Deshmukh, J.V., Lindemann, L., 2024b. Conformal
+predictive programming for chance constrained optimization. arXiv
+preprint arXiv:2402.07407 .
+[104] Zhou, X., Chen, B., Gui, Y., Cheng, L., 2025. Conformal prediction:
+A data perspective. ACM computing surveys 58, 1–37.
+K. Long et al.: Preprint submitted to Elsevier
+Page 24 of 24

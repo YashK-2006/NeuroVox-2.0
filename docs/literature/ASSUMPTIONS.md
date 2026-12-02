@@ -1,0 +1,12 @@
+# Literature Survey Assumptions & Protocol Notes
+
+- **Date Window (Strict):** `2023-01-01` to `2026-12-02` based on earliest public date (preprint, online-first, or journal publication, whichever is earliest). Pre-2023 foundational sources (e.g., Tsanas et al. UCI Telemonitoring 2009/2010, Goetz et al. MDS-UPDRS 2008, Hoehn & Yahr 1967) are excluded from the counted corpus and placed only in a clearly labelled "Foundational references (outside corpus)" appendix.
+- **Legal Open Access Only:** All full-text downloads come exclusively from arXiv, PubMed Central / Europe PMC, publisher open access (MDPI, Nature/npj, Frontiers, JMIR, PLOS, IEEE OA, etc.), Unpaywall/OpenAlex OA PDF links, or institutional repositories. Paywalled articles without legal OA full text are logged as `METADATA-ONLY` and excluded from the `>= 40` full-text count.
+- **PDF & Text Verification:** Every downloaded PDF is opened with PyMuPDF (`fitz`), verified to have `> 3` pages and extractable text, checked for first-page title/author/DOI match against metadata, hashed with SHA-256, and saved to `literature/text/<id>.txt`. PDFs under `literature/pdfs/` are gitignored and never committed.
+- **Preprint Cap:** At most 25% of the counted full-text corpus may be preprints (arXiv, medRxiv, bioRxiv). Where a peer-reviewed published version exists for a preprint, the published version is retained and the preprint noted as a duplicate/earlier version.
+- **API Environment Notes (Phase 0):**
+  - OpenAlex (`api.openalex.org`), Europe PMC (`ebi.ac.uk/europepmc`), NCBI PubMed E-utilities (`eutils.ncbi.nlm.nih.gov`), Crossref (`api.crossref.org`), and Unpaywall (`api.unpaywall.org`) return HTTP 200.
+  - `export.arxiv.org` returns HTTP 403 in this sandbox, whereas direct `arxiv.org/abs/<id>` and `arxiv.org/pdf/<id>` return HTTP 200 (and OpenAlex indexes arXiv preprints cleanly).
+  - Semantic Scholar Graph API (`api.semanticscholar.org`) rate-limits unauthenticated requests (HTTP 429) and is used with exponential backoff only as a secondary check.
+  - `pdftotext` (Poppler) is not installed globally; text extraction is performed reproducibly with PyMuPDF (`fitz`) in a scratch tool environment outside the repo.
+- **Project Non-Mutation Rule:** Zero modifications are made to project source code, models, UI, or APIs. Only `literature/`, `docs/literature/`, and `.gitignore` (`literature/pdfs/`) are created/updated.

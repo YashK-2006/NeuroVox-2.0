@@ -1,0 +1,1655 @@
+
+--- PAGE 1 ---
+Uncertainty Quantification on Clinical Trial Outcome Prediction
+Tianyi Chen1,+ , Yingzhou Lu2,+ , Nan Hao3 , Yuanyuan Zhang4 , Capucine Van Rechem1 , Jintai
+Chen5∗, Tianfan Fu1∗
++ Equally contributed
+1Computer Science Department, Rensselaer Polytechnic Institute
+2School of Medicine, Stanford University
+3Stony Brook University Hospital
+4Purdue University
+5Computer Science Department, University of Illinois Urbana-Champaign
+tyc1125@outlook.com, hao.nan@stonybrook.edu, lyz66@stanford.edu, cvrechem@stanford.edu,
+jtchen721@gmail.com, fut2@rpi.edu
+Abstract
+The importance of uncertainty quantification is in-
+creasingly recognized in the diverse field of machine
+learning. Accurately assessing model prediction un-
+certainty can help provide deeper understanding and
+confidence for researchers and practitioners. This
+is especially critical in medical diagnosis and drug
+discovery areas, where reliable predictions directly
+impact research quality and patient health. In this
+paper, we proposed incorporating uncertainty quan-
+tification into clinical trial outcome predictions. Our
+main goal is to enhance the model’s ability to dis-
+cern nuanced differences, thereby significantly im-
+proving its overall performance. We have adopted a
+selective classification approach to fulfill our objec-
+tive, integrating it seamlessly with the Hierarchical
+Interaction Network (HINT), which is at the fore-
+front of clinical trial prediction modeling. Selective
+classification, encompassing a spectrum of methods
+for uncertainty quantification, empowers the model
+to withhold decision-making in the face of samples
+marked by ambiguity or low confidence, thereby
+amplifying the accuracy of predictions for the in-
+stances it chooses to classify. A series of compre-
+hensive experiments demonstrate that incorporating
+selective classification into clinical trial predictions
+markedly enhances the model’s performance, as evi-
+denced by significant upticks in pivotal metrics such
+as PR-AUC, F1, ROC-AUC, and overall accuracy.
+Specifically, the proposed method achieved 32.37%,
+21.43%, and 13.27% relative improvement on PR-
+AUC over the base model (HINT) in phase I, II,
+and III trial outcome prediction, respectively. When
+predicting phase III, our method reaches 0.9022 PR-
+AUC scores. These findings illustrate the robustness
+and prospective utility of this strategy within the
+area of clinical trial predictions, potentially setting
+a new benchmark in the field.
+∗Corresponding Author
+1
+Introduction
+Conducting clinical trials is an essential step in the process
+of developing new medications [Wang et al., 2022]. In these
+trials, the reactions of human subjects to potential treatments
+(such as individual drug molecules or combinations) are eval-
+uated for specific diseases to assess their safety and effective-
+ness [Vijayananthan and Nawawi, 2008]. As of 2020, the
+worldwide market for clinical trials was valued at 44.3 bil-
+lion, with projections to increase to 69.3 billion by 2028 [Re-
+search, 2021; Lu, 2023]. The financial burden of conduct-
+ing these trials is substantial, often reaching costs of several
+hundred million dollars [Martin et al., 2017].
+Moreover,
+these trials typically span several years, partly due to the
+meticulous and phased approach. Nevertheless, even with
+this significant investment of resources and time, the success
+probability of these trials is still relatively low [Peto, 1978;
+Ledford, 2011]. Clinical trials can be compromised by various
+issues, including the drug’s ineffectiveness, safety concerns,
+and flawed clinical trial design [Friedman et al., 2015]. There
+has been a surge of studies focusing on how to design better
+clinical trial mechanisms to enhance clinical trial outcome
+prediction, among which the Hierarchical Interaction Net-
+work (HINT) [Fu et al., 2022; Fu et al., 2023] stands out
+as a notable advancement. HINT has greatly enhanced the
+probability of clinical trial outcome prediction before the trial
+commences, allowing more resources to be allocated to trials
+that are more likely to succeed by avoiding inevitable failures.
+However, even in the face of these advancements, trials may
+still be predicted even if the confidence is not high for them
+in some uncertain cases. Fortuitously, historical literature
+suggests that certain algorithms for uncertainty quantification
+have opened new opportunities in this field. Meanwhile, the
+extensive historical data on clinical trials and the comprehen-
+sive databases on both successful and unsuccessful drugs pave
+the way for employing machine learning models. This raises
+a pivotal question: could we utilize the online database and
+adopt different strategies based on the degree of certainty,
+thereby increasing the overall clinical trial outcome prediction
+probability?
+Despite the HINT model being the current state-of-the-art
+arXiv:2401.03482v3  [cs.LG]  30 Nov 2024
+
+--- PAGE 2 ---
+method in clinical trial outcome prediction, eclipsing other
+methodologies in several aspects, there remains scope for en-
+hancement, particularly in terms of accuracy and false alarm
+rate. For example, the application of machine learning in the
+medical field necessitates not only reliance on model predic-
+tions but also a critical assessment of the model’s confidence
+and timely human intervention. This underscores the vital
+necessity of not solely depending on the HINT model, as
+excessive dependence on machine predictions without ade-
+quate checks can lead to significant risks. Such risks high-
+light the importance of integrating uncertainty quantification
+into these models. Regarding uncertainty quantification, vari-
+ous approaches exist, including Bayesian methods, ensemble
+techniques, evidential frameworks, Gaussian processes, and
+conformal prediction.
+Among the various methods, conformal prediction stands
+out due to its simplicity and generality in creating statistically
+rigorous uncertainty sets for model predictions. A key fea-
+ture of these sets is their validity in a distribution-free context,
+offering explicit, non-asymptotic guarantees independent of
+any distributional or modeling assumptions [Nemani et al.,
+2023].
+Nonetheless, the conventional application of con-
+formal prediction in binary classification scenarios has limi-
+tations. Specifically, the resulting prediction lacks practical
+value when a model predicts both positive and negative out-
+comes for a sample due to uncertainty. To address this, we
+propose a shift towards selective classification, wherein the
+model offers predictions only when it has high confidence;
+otherwise, it abstains from yielding a prediction. This ap-
+proach can be applied to any pre-trained model, ensuring that
+the model’s predictions are highly probable and specified by
+human-defined criteria. This method, however, introduces a
+trade-off between coverage and accuracy, often characterized
+by a strong negative correlation. Careful consideration of this
+balance is crucial in practical applications, especially in the
+sensitive context of medical predictions.
+In this paper, we enhance the Hierarchical Interaction Net-
+work (HINT) for general clinical trial outcome prediction
+tasks. We point out the limitation of the current HINT model
+and adopt the method of selective classification to quantify
+the model uncertainty and improve its prediction performance.
+Empirical experiments indicate that by applying selective clas-
+sification to HINT, the model demonstrates significant eleva-
+tions in key metrics on phase-level outcome prediction. This
+work paves the way for future explorations into more nuanced
+models that can handle the complexities of clinical trial data,
+offering a beacon for forthcoming research in the field. Our
+findings advocate for the continued development and refine-
+ment of models like HINT, emphasizing the need for precision
+and care in predictive analytics within clinical research. The
+potential for these advancements can significantly impact pa-
+tient outcomes and improve the efficiency of trial design.
+2
+Methods
+2.1
+Formulation
+A clinical trial is an organized research effort to evaluate the
+safety and efficacy of a treatment set aimed at combating a
+target disease set. This is all guided by a detailed plan known
+as trial protocol, which is applied to a select group of patients.
+The trial aims to understand how the treatment performs across
+various patients, assessing not only its effectiveness but also
+identifying any potential side effects. Now we formulate them
+into more detailed terms for better understanding.
+Definition 1 (Treatment Set). Imagine our trial has Kτ
+drug candidates. These form our Treatment Set, denoted
+as T = {τ1, · · · , τKτ }, where τ1, · · · , τKτ are Kτ drug
+molecules being tested in this trial. Our study concentrates on
+trials to identify new applications for these drug candidates,
+while trials focusing on non-drug interventions like surgery or
+device applications are considered outside the scope of this
+research.
+T = {τ1, · · · , τKτ },
+(1)
+Definition 2 (Target Disease Set). This refers to the spe-
+cific diseases the trial is targeting. If our trial is addressing
+Kδ diseases, then our Target Disease Set is represented by
+D = {δ1, · · · , δKδ}, with each δi symbolizing the diagnostic
+code 1 for the i-th disease.
+D = {δ1, · · · , δKδ},
+(2)
+Definition 3 (Trial Protocol). The Trial Protocols are the
+guideline plan of the clinical trial. They are articulated in
+unstructured natural language and encompass both inclusion
+(+) and exclusion (-) criteria, which respectively outline the
+desired and undesirable attributes of potential participants.
+Imagine a clinical trial for a new medication to treat high
+blood pressure. Inclusion criteria (+) are the requirements
+participants need to meet to join the trial. This might in-
+clude: “Adults aged 30-65 years” or “Diagnosed with high
+blood pressure”. Similarly, Exclusion criteria (-) are the fac-
+tors that would disqualify someone from participating. This
+might include: “Pregnant or breastfeeding women” or “Those
+undergoing treatment for cancer.” By this way, these criteria
+provide details on various key parameters such as age, gender,
+medical background, the status of the target disease, and the
+present health condition.
+P = [π+
+1 , ..., π+
+Q, π−
+1 , ..., π−
+R],
+π+/−
+k
+is a criterion.
+(3)
+Q (R) is the number of inclusion (exclusion) criteria in the
+trial. The term π+
+k (π−
+k ) designates the k-th inclusion (exclu-
+sion) criterion within the trial protocol. Each criterion π is a
+sentence in unstructured natural language.
+Definition 4 (Clinical Trial Approval). Clinical trial approval
+refers to a drug passing a certain phase of a clinical trial, which
+means that the drug has met specific predefined objectives or
+endpoints for that phase, demonstrating its safety, efficacy,
+tolerability, or a combination thereof, depending on the trial’s
+goals. Each phase of clinical trials has distinct purposes and
+criteria for success.
+Problem 1 (Clinical Trial Outcome Prediction). Predicting
+whether a clinical trial will get approval is like forecasting
+the outcome of a complex process. Clinical trial approval is
+represented as a binary label, where 1 means the trial was a
+1In this paper, we use ICD10 codes (International Classification
+of Diseases) [Anker et al., 2016]
+
+--- PAGE 3 ---
+success and 0 means it was not. The approval of a clinical
+trial is represented as a binary label ω ∈{0, 1}, where ω = 1
+signifies a successful trial, and 0 a failed one. The estimation
+of ω, represented as ˆω, can be formulated through the function
+hξ, such that ˆω = hξ(T , D, P), where ˆω ∈[0, 1] denotes the
+calculated probability of a successful approval. In this context,
+T , D, and P refer to the treatment set, the target disease set,
+and the trial protocol, respectively.
+Significance of Clinical Trial Outcome Prediction
+The
+clinical trial stands out as the most time-consuming and expen-
+sive stage in the drug discovery process. Leveraging machine
+learning for trial optimization and design holds the potential to
+significantly accelerate the delivery of life-saving therapeutics
+to patients. Machine learning tools can play a crucial role in
+proactively notifying practitioners of potential trial challenges,
+identifying risks, optimizing safety monitoring protocols, and
+ensuring participant well-being. Additionally, these tools can
+aid in pinpointing suitable patient populations, optimizing
+sample sizes, refining inclusion and exclusion criteria, and
+selecting appropriate endpoints and outcome measures.
+2.2
+Base Model: HINT
+This section describes HINT [Fu et al., 2022] as the base
+model. Depicted in Figure 1, HINT stands as an end-to-end
+framework, which is innovatively designed to predict the prob-
+ability of success for a clinical trial before its commence-
+ment [Fu et al., 2022; Fu et al., 2023]. In the first instance,
+HINT integrates an input embedding module, where it adeptly
+encodes multi-modal data from various sources, encompassing
+drug molecules, detailed disease information, and trial proto-
+cols into refined input embeddings (Section 2.3). Thereafter,
+these embeddings are fed into the knowledge embedding
+module to synthesize knowledge embeddings that are pre-
+trained using external knowledge (Section 2.4). Lastly, the
+interaction graph module serves as a nexus, binding these
+embeddings through an extensive domain knowledge network.
+This comprehensive interlinking not only unravels the com-
+plexity inherent in various trial components but also maps
+their multifarious interactions and their collective impact on
+trial approvals. Utilizing this foundation, HINT learns a dy-
+namic attentive graph neural network to prognosticate the trial
+approval (Section 2.5).
+2.3
+Input Embedding Module
+The input of the model contains three data sources: (1) drug
+molecules, (2) disease information, and (3) trial protocols.
+Drug molecules play a crucial role in forecasting the ap-
+provals of clinical trials. These molecules are typically repre-
+sented through SMILES strings or molecular graphs [Zhang
+et al., 2021; Wu et al., 2022].
+Formally, treatment set
+T = {τ1, · · · , τKτ } is represented as
+Drug Embedding
+eτ =
+1
+Kτ
+Kτ
+X
+i=1
+gτ(τi) ∈Rd,
+(4)
+where gτ(·) is designated as the molecule embedding function.
+By aggregating the molecular embeddings derived from a trial,
+we obtain drug embedding vector, which is conceptualized
+as the mean of all molecular embeddings [Fu et al., 2021b;
+Xiao and Sun, 2020]. Our empirical investigations reveal that
+employing an averaging method as the aggregation mecha-
+nism for drug embeddings yields more effective results than
+utilizing a summative approach.
+Disease information can significantly impact trial approvals.
+For instance, oncology drugs exhibit lower approval rates
+compared to those for infectious diseases [Hay et al., 2014;
+Gao et al., 2019; Fu et al., 2021a]. Disease information is
+primarily sourced from its descriptive texts and corresponding
+ontology, such as disease hierarchies like the International
+Classification of Diseases(ICD) [Anker et al., 2016]. Target
+Disease Set D = {δ1, · · · , δKδ} (Definition 2) in the trial can
+be represented as
+Disease Embedding
+eδ = 1
+Kδ
+Kδ
+X
+j=1
+Gδ(δj) ∈Rd,
+(5)
+where Gδ(δj) represents an embedding of disease δj us-
+ing GRAM (graph-based attention model) [Choi and others,
+2017], which leverages the hierarchical information inherent
+to medical ontologies.
+Trial protocol is a key document that outlines the conduct
+of a clinical trial and encompasses specific eligibility criteria
+essential for patient recruitment. These inclusion or exclusion
+criteria are systematically articulated in individual sentences.
+To effectively represent each sentence within these criteria, we
+utilize Clinical-BERT [Alsentzer and others, 2019]. The de-
+rived sentence representations are then sequentially processed
+through 4 one-dimensional convolutional layers [You et al.,
+2018], each layer employing varying kernel sizes to discern
+semantic nuances at four distinct levels of granularity. This
+is followed by a fully-connected layer that culminates in the
+formation of the protocol embedding. Concisely, the protocol
+embedding is characterized as
+Protocol Embedding
+eπ = gπ(P),
+eπ ∈Rd.
+(6)
+2.4
+Pretraining Using External Knowledge
+HINT integrates external knowledge sources to pretrain knowl-
+edge nodes and further refine and augment these input embed-
+dings.
+Pharmaco-kinetics Knowledge: We engage in the pretraining
+of embeddings by harnessing pharmaco-kinetic (PK) knowl-
+edge, which elucidates the body’s reaction to drug absorption.
+The efficacy of clinical trials is significantly influenced by
+factors such as the pharmacokinetic properties of a drug and
+the disease risk profile. In this process, we utilize a spectrum
+of publicly accessible PK experimental scores. Employing this
+data, our pretraining is directed toward predictive models for
+key ADMET (Absorption, Distribution, Metabolism, Excre-
+tion, Toxicity) properties. These properties are integral in drug
+discovery, offering vital insights into the comprehensive inter-
+action of a drug with the human body [Ghosh and others, 2016;
+Gao et al., 2019]:
+(1) Absorption model quantifies the period of a drug’s absorp-
+tion process within the human body.
+
+--- PAGE 4 ---
+eτ
+eδ
+eπ
+Drug  
+Embedding
+GRAM  
+Embedding
+BERT  
+Embedding
+Drug
+Molecule
+Disease
+Trial 
+Protocol
+Absorption 
+Distribution 
+Metabolism 
+Excretion 
+Toxicity
+ 
+PK Knowledge 
+       Input
+ADMET 
+Encoder 
+Disease 
+Risk 
+Encoder 
+eA
+eD
+eM
+eE
+eT
+Pre-train
+eτ
+eδ
+eΨ
+ 
+ 
+Historical
+Trial
+Data
+Input
+Pre-train
+Drug
+Disease
+Protocol
+A
+D
+M
+E
+T
+Interaction
+PK
+Augment
+Trial
+eτ
+eδ
+eπ
+eA
+eD
+eM
+eE
+eT
+eIN
+ePK
+eAU
+ePR
+Trial  
+Interaction 
+Graph 
+Construction
+Graph 
+Node 
+Embedding
+Attention  
+Matrix
+A
+eA
+A
+eD
+D
+eM
+M
+eT
+T
+eE
+E
+Risk
+eΨ
+J
+Drug
+eτ
+Disease
+eδ
+Protocol
+eπ
+Disease  
+Risk
+eΨ
+. . .
+. . .
+Concatenate
+Node Embedding 
+E(0)
+E(n−1)
+Interaction
+eIN
+Augmented 
+Interaction
+eAU
+Trial 
+Predication
+ePR
+PK
+ePK
+W(n)
+J
+Adjacency 
+Matrix
+Adjacency 
+Matrix
+Node 
+Embedding
+⊙
+⋅
+⋅
+GCN 
+Weight 
+Matrix
+ 
+  Trial Success
+  Probability
+  Output
+Trial Info Input
+Interaction Graph for Trial Components
+Knowledge Pretraining
+Trial Interaction Graph 
+Figure 1: HINT extracts features from the following trial components: drug molecule embedding eτ, disease embedding eδ, and trial
+protocol embedding eπ (as described in section 2.3). Before constructing an interaction graph using these components, HINT pretrains certain
+embeddings (depicted as blue nodes) using external knowledge about medication characteristics and disease risks(Section 2.4). Subsequently,
+we create an interaction graph in Section 2.5 to depict the interactions among different trial components. Using this interaction graph, we
+obtain trial embeddings that represent the trial components and their interactions. Leveraging the learned embeddings, we make predictions for
+trial approvals.
+(2) Distribution model evaluates how efficiently the drug
+molecules traverse the bloodstream and reach various bodily
+regions.
+(3) Metabolism model assesses the active duration of the
+drug’s therapeutic effect.
+(4) Excretion model gauges the effectiveness of the body in
+eliminating toxic elements of the drug.
+(5) Toxicity model appraises the potential adverse effects a
+drug might have on the human body.
+For each of these properties, we develop dedicated models
+to calculate their respective scores and latent embeddings. Our
+approach involves processing molecular inputs and generating
+binary outputs, which reflect the presence or absence of the
+desired ADMET property.
+ADMET
+e∗= Φ∗(eτ), ˆω∗= σ(FCNN(e∗))
+min −ω∗log ˆω∗−(1 −ω∗) log(1 −ˆω∗),
+(7)
+where eτ ∈Rd is the input drug embedding defined in Eq. (4),
+ω∗∈{0, 1} is the binary label, ∗can be A, D, M, E, and T.
+FCNN is a one-layer fully connected neural network. σ(·) rep-
+resents the Sigmoid function that maps the output of FCNN
+to the binary label ω∗. Φ∗can be any neural network. Fur-
+thermore, we use highway neural network [Srivastava et al.,
+2015], which is denoted as
+Highway Network
+y = highway(x),
+y, x ∈Rd.
+(8)
+This choice is motivated by the need to mitigate the vanish-
+ing gradient problem, a critical consideration in deep neural
+network training.
+Disease risk embedding and trial risk prediction: Our
+model extends beyond drug properties, incorporating knowl-
+edge gleaned from historical data on trials related to the target
+diseases. We integrate information from various sources to
+assess disease risk: 1) Disease descriptions and their corre-
+sponding ontologies, and 2) Empirical data on historical trial
+success rates for each disease. We leverage detailed statis-
+tics on the success rates of diseases across different phases
+of clinical trials, as documented by [Hay et al., 2014], which
+serve as a supervision signal for training our trial risk pre-
+diction model. More precisely, we utilize previous trial data,
+available at ClinicalTrials.gov, to predict the likelihood of
+success for upcoming trials based on the specific disorders
+involved. The predicted trial risk, denoted as ˆωΨ, and the
+embedding, eΨ ∈Rd are derived using a two-layer highway
+neural network (Eq. 8) Ψ(·):
+Disease Risk eΨ = Ψ(eδ), ˆωΨ = σ(FCNN(eΨ)),
+min −ωΨ log ˆωΨ −(1 −ωΨ) log(1 −ˆωΨ),
+(9)
+where eδ ∈Rd is the input disease embedding in Eq. (5),
+ˆωΨ ∈[0, 1] is the predicted trial risk between 0 and 1 (with 0
+being the most likely to fail and 1 the most likely to succeed),
+and ωΨ ∈{0, 1} is the binary label indicating the success or
+failure of the trial as a function of disease only. FCNN is the
+one-layer fully connected layer. σ(·) represents the Sigmoid
+function that maps the output of FCNN to the binary label
+ωΨ. Binary cross entropy loss between ωΨ and ˆωΨ is used to
+
+--- PAGE 5 ---
+guide the training.
+2.5
+Hierarchical Interaction Graph
+(I). Trial Interaction Graph We have devised a hierarchical
+interaction graph, denoted as H, which serves as the backbone
+for establishing connections among all input data sources and
+the crucial variables that exert influence over the approvals of
+clinical trials. Below, we provide a comprehensive description
+of this interaction graph along with its initialization procedure.
+The interaction graph H is composed of four distinct tiers of
+nodes, each of which is intricately interconnected to reflect
+the intricate development process of real-world clinical trials.
+These tiers are as follows:
+(1) Input nodes encompass drugs, target diseases, and trial
+protocols with node features of input embedding eτ, eδ, eπ ∈
+Rd, indicated in green in Figure 1 (Section 2.3).
+(2) External knowledge nodes include ADMET embeddings
+eA, eD, eM, eE, eT ∈Rd, as well as disease risk embedding eΨ.
+These representations are initialized with pretrained external
+knowledge and are indicated in blue in Figure 1 (Section 2.4).
+(3) Aggregation nodes include (a) Interaction node eIN con-
+necting disease eδ, drug molecules eτ and trial protocols eπ;
+(b) Pharmaco-kinetics node ePK connecting ADMET embed-
+dings eA, eD, eM, eE, eT, eT ∈Rd and (c) Augmented inter-
+action node eAU that augment the interaction node eIN using
+disease risk node eΨ. Aggregation nodes are indicated in
+yellow in Figure 1.
+(4) Prediction node: ePR node serves as the connection point
+between the Pharmaco-Kinetics node ePK and the Augmented
+Interaction node eAU for making predictions. It is represented
+in gray in Figure 1. The input nodes and external knowl-
+edge nodes have been previously detailed, and the resulting
+representations are utilized as node embeddings within the
+interaction graph. In the following sections, we elaborate on
+the aggregation nodes and the prediction nodes.
+Aggregation nodes: The PK (Pharmaco-Kinetics) node ag-
+gregates information related to the five ADMET properties
+(Eq. 7). We obtain PK (Pharmaco-Kinetics) embedding as
+follows:
+PK Embedding
+ePK = PK(eA, eD, eM, eE, eT),
+ePK ∈Rd.
+(10)
+Here, PK(·) represents a one-layer fully-connected layer (
+input dimension is 5 ∗d, output dimension is d ) , whose
+input feature concatenating eA, eD, eM, eE, eT, followed by
+d-dimensional two-layer highway neural network (Eq. 8) [Sri-
+vastava et al., 2015].
+Next, we model the interaction among the input drug
+molecule, diseases, and protocols through an interaction node,
+and obtain its embedding as follows:
+Interaction Embedding
+eIN = IN(eτ, eδ, eπ),
+eIN ∈Rd,
+(11)
+where eτ, eδ, eπ represent input embeddings defined in
+Eq. (4), Eq. (5) and Eq. (6), respectively. The neural architec-
+ture of IN(·) consists of a one-layer fully-connected network
+(with input dimension is 3 ∗d and output dimension is d) fol-
+lowed by a d-dimensional two-layer highway network (Eq. 8)
+[Srivastava et al., 2015].
+We also employ an augmented interaction model to combine
+(i) the trial risk associated with the target disease eΨ (Eq. 9)
+and (ii) the interaction among disease, molecule, and protocol
+represented by eIN (Eq. 11).
+Augmented Interaction
+eAU = AU(eΨ, eIN), eAU ∈Rd.
+(12)
+Here AU(·) is a one-layer fully connected network (with input
+dimension is 2 ∗d, output dimension is d) followed by a two-
+layer d-dimensional highway network (Eq. 8) [Srivastava et
+al., 2015].
+Prediction node synthesizes the Pharmaco-kinetics and the
+augmented interaction to derive the final prediction as follows:
+Trial Prediction
+ePR = PR(ePK, eAU), ePR ∈Rd.
+(13)
+Similar to IN() and AU(), the architecture of PR consists
+of a one-layer fully connected network (with input dimension
+is 2 ∗d, output dimension is d) followed by a d-dimensional
+two-layer highway network (Eq. 8) [Srivastava et al., 2015].
+Training After the message-passing phase in the GCN, we
+obtain updated representations for each trial component. These
+representations encode the essential information learned from
+the network. To predict trial success ˆω, we feed the final-layer
+(N-th layer) representation of the trial prediction node into a
+one-layer fully-connected network with a sigmoid activation
+function. We employ binary cross-entropy loss for training,
+which measures the dissimilarity between the predicted values
+and the true ground truth labels.
+ˆω = σ(FCNN(eN
+PR)).
+Lclassify = −ω log ˆω −(1 −ω) log(1 −ˆω).
+(14)
+In our case, ω ∈{0, 1} represents the ground truth, with ω = 1
+indicating a successful trial and 0 indicating a failed one. HINT
+is trained in an end-to-end manner, optimizing its ability to
+predict trial approvals based on the learned representations [Fu
+and Sun, 2022]. σ(·) represents the Sigmoid function.
+2.6
+Selective Classification to Quantify Uncertainty
+We consider a binary classification problem, such as clinical
+trial outcome prediction, which HINT was designed to solve.
+Let f : X →Y be the model, with feature space X (e.g., trial
+embeddings) and label set Y = {0, 1}. Let P(X, Y ) be a joint
+distribution over X ×Y. The selective classifier (f, g) is made
+up of the selective function g : X →{0, 1} and the classifier
+f, which produces a probability for each label provided in the
+input x.
+(f, g)(x) ≜
+
+f(x),
+g(x) = 1;
+abstain,
+g(x) = 0.
+Therefore, the prediction of input x is abstained if g(x) = 0.
+We measure the performance of a selective classifier using
+coverage and risk. Coverage is defined as the probability mass
+of the non-rejected region of X, ψ(f, g) = E[g(X)]. Given a
+loss function L, the selective risk of (f, g) is defined as
+R(f, g) = E[L(f(x), y)g(x)]
+ψ(f, g)
+.
+
+--- PAGE 6 ---
+eτ
+eδ
+eπ
+ 
+  
+ 
+ 
+Min 
+ 
+Update 
+ℒclassify
+ℋ
+Specify  
+, 
+calibration  
+set 
+α, β
+S
+Pick up   
+from ̂
+λ
+S
+ 
+New
+ 
+Data
+Predict  
+success rate ̂
+ω
+Output the result if  
+ 
+otherwise abstain
+max(1 −̂ ω,̂ ω) >̂ λ
+ADMET 
+Encoder 
+Disease 
+Risk 
+Encoder 
+eA
+eD
+eM
+eE
+eT
+Pre-train
+eτ
+eδ
+eΨ
+ 
+  
+Pre-train
+eA
+A
+eD
+D
+eM
+M
+eT
+T
+eE
+E
+Drug
+eτ
+Disease
+eδ
+Protocol
+eπ
+Disease  
+Risk
+eΨ
+Interaction
+eIN
+Augmented 
+Interaction
+eAU
+Trial 
+Predication
+ePR
+PK
+ePK
+Disease 
+Embedding
+Drug 
+Embedding
+Protocol 
+Embedding
+Absorption 
+Distribution 
+Metabolism 
+Excretion 
+Toxicity
+Knowledge Pretraining
+Interaction Graph Construction
+Threshold Finding
+Inference
+PK Knowledge 
+       Input
+Historical
+Trial
+Data
+Input
+Figure 2: Selective Classification on HINT.
+Algorithm 1 HINT Framework with selective classification
+1: # 1. Pretrain
+2: Pretrain basic modules:
+(i) ADMET models (A, D, M, E, T );
+(ii) disease risk (DR) model.
+3: Construct Interaction Graph H.
+4: # 2. Train HINT on Xtrain
+5: minimize Lclassify (Eq. 14), update the remaining part of
+model.
+6: # 3. Find threshold
+7: Specify α, β, and the calibration set. Pick the threshold ˆλ
+over the calibration set by the empirical selective accuracy
+(Eq. 16).
+8: # 4. Inference
+9: Given new data (T , D, P), predict success probability ˆω.
+10: # 5. Classify selectively
+11: Output the prediction if max(ˆω, 1 −ˆω) exceeds ˆλ, other-
+wise abstains.
+Selective Classification (SC)
+In many scenarios, it is prefer-
+able to display a model’s predictions only when it has high
+confidence. For instance, in medical diagnosis, we might only
+want the model to make predictions if it is 90% certain, and
+if not, it should say, “I’m uncertain” The algorithm demon-
+strated below strategically abstains in order to achieve higher
+accuracy in clinical trial outcome prediction tasks.
+More formally, given sample-label pairs {(Xi, Yi)}n
+i=1 and
+a clinical trial outcome predictor ˆf , we seek to ensure
+P(Ytest = bY (Xtest) | bP(Xtest) ≥ˆλ) ≥1 −α,
+(15)
+where bY (x) = arg maxy ˆf(x)y, bP(Xtest) = maxy ˆf(x)y,
+and ˆλ is a threshold calculated upon the calibration set. The
+accuracy computed over only a subset of high-confidence
+predictions is called a selective accuracy guarantee. We pick
+the threshold based on the empirical estimate of selective
+accuracy on the calibration set.
+bR(λ) =
+1
+n(λ)
+n
+X
+i=1
+1
+n
+Yi̸ = bY (Xi) and bP(Xi) ≥λ
+o
+,
+where n(λ) =
+n
+X
+i=1
+1
+n
+bP(Xi) ≥λ
+o
+.
+(16)
+where 1(·) is an indicator function.
+In particular, we will scan across values of λ, looking at a
+conservative upper bound for the true risk (i.e., the top end of
+a confidence interval for the selective misclassification rate).
+Realizing that bR(λ) is a Binomial random variable with n(λ)
+trials, we upper-bound the misclassification error as
+bR+(λ) = sup
+n
+r : BinomCDF( bR(λ); n(λ), r) ≥β
+o
+(17)
+for some user-specified failure rate β ∈[0, 1]. Then, scan
+the upper bound until the last time the bound exceeds α,
+ˆλ = inf
+n
+λ : bR+(λ′) ≤α for all λ′ ≥λ
+o
+.
+(18)
+
+--- PAGE 7 ---
+Using ˆλ will satisfy Equation (15) with high probability.
+2.7
+Dataset
+In our study, we utilized the clinical trial outcome prediction
+benchmark dataset, encompassing three phases. We employed
+the TOP clinical trial outcome prediction benchmark presented
+by [Fu et al., 2022; Fu et al., 2023]. This dataset encompasses
+information on drugs, diseases, trial protocol, and trial out-
+comes for a total of 17,538 clinical experiments. These trials
+are categorized into three phases: Phase I with 1,787 trials,
+Phase II with 6,102 trials, and Phase III with 4,576 trials. Suc-
+cess rate differs across phases: 56.3% in Phase I, 49.8% in
+Phase II, and 67.8% in Phase III. A breakdown of the diseases
+targeted can be found in Table 1. Our research is executed
+distinctly in each phase of the trials.
+Figure 3: Dataset. The dataset is curated by aggregating multi-modal
+data from various sources. This dataset contains data on medications
+(drug molecules), diseases, trial protocols (text data), and approval
+information (labels).
+Data Processing and Linking. Next, we describe how to pro-
+cess and link the parsed trial data to machine learning-ready
+input and output format:
+•
+Drug
+molecule
+data
+are
+extracted
+from
+https:
+//clinicaltrials.gov/
+and
+linked
+to
+its
+molecule
+struc-
+ture (SMILES strings and the molecular graph struc-
+tures) using DrugBank Database [Wishart et al., 2018]
+(https://www.drugbank.com/).
+• Disease data are extracted from https://clinicaltrials.gov/
+and linked to ICD-10 codes and disease description using
+clinicaltables.nlm.nih.gov and then to CCS codes via
+hcup-us.ahrq.gov/toolssoftware/ccs10/ccs10.jsp.
+•
+Trial
+protocol
+data
+are
+extracted
+from
+https:
+//clinicaltrials.gov/, in particular, the study description
+section, outcome section, and eligibility criteria section.
+• Trial approval data (binary label) are available at
+TrialTrove
+(https://pharmaintelligence.informa.com/
+products-and-services/data-and-analysis/trialtrove).
+• Auxiliary drug pharmacokinetics data include five datasets
+across the main categories of PK. For absorption, we use
+the bioavailability dataset provided in Ma et al.
+paper
+supplementary [Ma et al., 2008]. For distribution, we use the
+blood-brain-barrier experimental results provided in Adenot
+et al. study [Adenot and Lahana, 2004]. For metabolism, we
+use the CYP2C19 experiment from Veith et al. [Veith et al.,
+2009] paper, which is hosted in the PubChem bioassay portal
+under AID 1851. For excretion, we use the clearance dataset
+from the eDrug3D database [Pihan et al., 2012]. For toxicity,
+we use the ToxCast dataset [Richard et al., 2016], provided by
+MoleculeNet (http://moleculenet.ai). We consider drugs that
+are not toxic across all toxicology assays as not toxic and oth-
+erwise toxic. Concretely, we collected all the clinical trial data
+from https://clinicaltrials.gov/. The historical trial approval
+probability on each disease (disease risk in our model) is also
+extracted from this data source. For drug knowledge, the data
+are extracted from multiple public sources. We obtain drugs’
+molecule information from DrugBank Database [Wishart et
+al., 2018] (https://www.drugbank.com/). For drug property
+knowledge, (3) We obtain diseases’ ICD-10 code from
+clinicaltables.nlm.nih.gov.
+Temporal data split based on start and completion date.
+We leverage temporal split, which refers to splitting the data
+samples based on their time stamps. The earlier data sam-
+ples are used for training and validation, while the later
+data are used for testing. The later trials would leverage
+the knowledge or results obtained in the earlier trials. To
+make sure that there is no information leakage and fit the
+real clinical trial outcome prediction setup, we leverage
+temporal split when partitioning the whole data into train-
+ing/validation/testing datasets, following [Fu et al., 2022;
+Fu et al., 2023]. Specifically, as mentioned, all the trials
+we use in the learning process have both a start date and a
+completion date. We set up a split date to ensure that all the
+trials in the training and validation dataset are complete before
+the split date and all the trials in the test set are started after
+the split date [Du et al., 2023]. For instance, in Phase I, we
+trained the model on trials before Aug 13th, 2014, and tested
+on trials post this date, as shown in Table 1.
+Table 1: Data statistics of clinical trial outcome prediction benchmark
+dataset. During training, we randomly select 15% training samples
+for model validation. The earlier trials are used for learning, while the
+later trials are used for inference. “Succ”, and “Fail” are abbreviations
+for “success” and “failure”, respectively.
+Settings
+Train
+Test
+Split Date
+Succ
+Fail
+Suss
+Fail
+Phase I
+702
+386
+199
+113
+08/13/2014
+Phase II
+956
+1655
+302
+487
+03/20/2014
+Phase III
+1,820
+2,493
+457
+684
+04/07/2014
+2.8
+Evaluation
+Our evaluation utilized various metrics, such as PR-AUC,
+F1, ROC-AUC, and Accuracy. PR-AUC assesses the model’s
+ability to differentiate between positive and negative examples.
+PR-AUC: (Area Under the Precision-Recall Curve). It quan-
+tifies the area under the precision-recall curve, representing
+how well the model separates positive and negative examples.
+PR-AUC focuses on the trade-off between precision (positive
+predictive value) and recall (true positive rate) across different
+probability thresholds.
+F1: The F1 score represents the harmonic mean of precision
+and recall. The F1 score is a single metric combining precision
+and recall into a single value to assess a classification model’s
+
+--- PAGE 8 ---
+PR_AUC
+F1
+ROC_AUC
+Accuracy
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+Phase I
+HINT
+HINT w SC
+PR_AUC
+F1
+ROC_AUC
+Accuracy
+Phase II
+HINT
+HINT w SC
+PR_AUC
+F1
+ROC_AUC
+Accuracy
+Phase III
+HINT
+HINT w SC
+Figure 4: Phase-Level outcome prediction (Average accuracy and standard deviation). Our method significantly outperforms HINT (i.e.,
+passing hypothesis testing, the p-value is smaller than 0.05) in all the metrics in all the tasks.
+Figure 5: Tradeoff between Selective Accuracy and Fraction Kept.
+performance. The F1 score adeptly balances the trade-off
+between precision (the accuracy of positive predictions) and
+recall (the ability to identify all positive instances), ensuring a
+more accurate evaluation of the model’s accuracy.
+ROC-AUC: (Area Under the Receiver Operating Characteris-
+tic Curve) It focuses on the trade-off between true positive rate
+(TPR or recall) and false positive rate (FPR) across different
+probability thresholds. ROC-AUC quantifies the area under
+the ROC curve, which is a plot of TPR against FPR [Lu et
+al., 2022]. A higher ROC-AUC value indicates better model
+discrimination and the ability to distinguish between positive
+and negative examples.
+Accuracy: The ratio of correct predictions to the total number
+of samples.
+We report the results of hypothesis testing in terms of p-
+value to showcase the statistical significance of our method
+over the best baseline results. If the p-value is smaller than
+0.05, we claim our method significantly outperforms HINT.
+Furthermore, to promote transparency and facilitate repro-
+ducibility in the scientific community, we have made our code
+publicly available at the provided GitHub link2.
+2https://github.com/Vincent-1125/
+Uncertainty-Quantification-on-Clinical-Trial-Outcome-Prediction
+3
+Results
+3.1
+Quantitative Results
+We only include HINT as the baseline model. The reason is
+that HINT outperforms a bunch of baseline methods (including
+traditional machine learning methods like logistic regression,
+random forest, AdaBoost and deep learning methods such as
+DeepEnroll, COMPOSE, etc) across various phases statisti-
+cally significantly [Fu et al., 2023].
+We conduct experiments to evaluate the effect of using
+selective classification (SC) on trial outcome prediction in the
+following aspects:
+We conducted a phase-level outcome prediction to discern
+the enhancement offered by selective classification over the
+conventional model. Each trial phase was modeled individ-
+ually using pre-trained models from the HINT repository to
+ensure consistent and reproducible outcomes. We incorporated
+selective classification by setting a calibrated threshold λ on
+the training set. This threshold acted as a decision boundary to
+either retain or abstain from predictions based on the model’s
+confidence, as indicated by the softmax output.
+The detailed results and observations are presented in Ta-
+ble 2. The results reveal that: (1) We observed significant
+improvements across all phases, with Phase I showing the
+most notable improvements. This indicates a strong adaptabil-
+ity of our model to early-stage trials. (2) All key performance
+
+--- PAGE 9 ---
+Table 2: Phase-Level outcome prediction. “*” means our method
+significantly outperforms HINT (i.e., passing hypothesis testing, the
+p-value is smaller than 0.05.) in all the metrics in all the tasks.
+Phase I
+HINT
+HINT with SC
+Improvement
+PR-AUC
+0.5765±0.0119
+0.7631±0.0119*
+32.37%
+F1
+0.6003±0.0091
+0.7302±0.0091*
+21.64%
+ROC-AUC
+0.5723±0.0084
+0.7164±0.0084*
+25.18%
+Accuracy
+0.5486±0.0046
+0.6885±0.0083*
+25.50%
+Retain rate
+/
+0.7874±0.0267
+/
+Phase II
+HINT
+HINT with SC
+Improvement
+PR-AUC
+0.6093±0.0131
+0.7399±0.0055*
+21.43%
+F1
+0.6377±0.0110
+0.7224±0.0036*
+13.28%
+ROC-AUC
+0.6191±0.0116
+0.7299±0.0038*
+17.90%
+Accuracy
+0.5998±0.0052
+0.7002±0.0031*
+16.74%
+Retain rate
+/
+0.5414±0.0021
+/
+Phase III
+HINT
+HINT with SC
+Improvement
+PR-AUC
+0.7965±0.0092
+0.9022±0.0031*
+13.27%
+F1
+0.8098±0.0093
+0.8857±0.0048*
+9.37%
+ROC-AUC
+0.6843±0.0220
+0.7735±0.0077*
+13.04%
+Accuracy
+0.7190±0.0063
+0.8122±0.0059*
+18.69%
+Retain rate
+/
+0.7117±0.0172
+/
+metrics demonstrated marked improvements. The most strik-
+ing gains are observed in PR-AUC. Although the F1 score’s
+enhancements were comparatively modest, they are indica-
+tive of a meaningful improvement in the model’s ability to
+maintain a balance between precision and recall—a critical
+consideration in the realm of imbalanced clinical trial datasets.
+The results indicate a consistent enhancement through the
+phases with selective classification (SC). Phase I trials show a
+remarkable 32.37% increase in PR-AUC, indicating a substan-
+tial boost in the model’s precision and recall trade-off. Phase
+II and III also show notable improvements, albeit less pro-
+nounced than Phase I. This could be due to the higher initial
+success rates in later phases, which leave less room for im-
+provement. The data suggests that SC has the most significant
+impact where the uncertainty in predictions is greatest, thereby
+emphasizing the utility of SC in early-stage trials where risk
+assessment is critical.
+We also tune λ and show the change of selective accuracy
+and fraction kept (coverage) in Figure 5. We find by increasing
+λ, accuracy would grow, and the fraction kept would decrease.
+That is to say, there is a tradeoff between selective accuracy
+and fraction kept, as expected. We need to select appropriate
+λ to get a balance between them.
+To show our method can predict clinical trial approval accu-
+rately and potentially save huge unnecessary costs in the case
+of failure. In 2019, Entresto emerged as a highly anticipated
+medication for heart failure, the principal cause of mortality in
+the United States. Backed by Novartis, Entresto was projected
+to reach peak sales of 5 billion dollars. Despite this, a com-
+prehensive Phase III trial conducted across multiple countries,
+involving 4,822 patients, yielded disappointing results. The
+drug failed to decrease mortality rates or achieve any other in-
+tended outcomes. Spanning from 2014 to 2019, this five-year
+trial incurred an estimated cost of 200 million dollars3. Next,
+we evaluate whether our approach can foresee such a failure in
+advance. By inputting the drug (Entresto), the condition (heart
+failure), and the eligibility criteria into our system, it forecasts
+a low probability of approval, at just 0.287. This suggests that
+our method might be capable of providing early warnings to
+healthcare professionals about the probable lack of success.
+3.2
+Results for Disease Groups
+Our method’s effectiveness is assessed across various disease
+categories, such as cancer/neoplasm/tumor, chronic disease,
+pain, and cardiovascular disease, with the findings detailed in
+Table 3. It is noted that forecasts for cancer/neoplasm/tumor
+approvals are particularly challenging, exhibiting notably
+lower accuracy compared to other groups. In contrast, pre-
+dictions for cardiovascular disease trials show the highest
+accuracy rate among all categories [Chen et al., 2021]. Trials
+related to pain and chronic diseases also demonstrate strong
+predictive performance.
+Table 3: Results on different disease groups.
+Cohorts
+% in test set
+PR-AUC
+F1
+ROC-AUC
+Neoplasm
+13%
+0.58±0.01
+0.56±0.01
+0.65±0.02
+Respiratory
+9%
+0.85±0.02
+0.87±0.02
+0.83±0.01
+Digestive
+9%
+0.80±0.01
+0.81±0.01
+0.87±0.00
+Nervous system
+11%
+0.68±0.01
+0.79±0.01
+0.79±0.01
+4
+Discussion
+4.1
+Related Work
+Clinical Trial outcome prediction.
+Publicly accessible
+data sources offer crucial insights for forecasting clini-
+cal trial approvals.
+The ClinicalTrials.gov database (pub-
+licly available at https://clinicaltrials.gov/), for example,
+lists 369,700 historical trials with significant details about
+them.
+Furthermore, the standard medical codes for dis-
+eases and their descriptions are available through the Na-
+tional Institutes of Health website(publicly available at
+https://clinicaltables.nlm.nih.gov/). The DrugBank database
+(publicly available at https://www.drugbank.ca/) provides bio-
+chemical profiles of numerous drugs, aiding in the computa-
+tional modeling of these compounds.
+In recent years, there have been various preliminary at-
+tempts to predict specific aspects of clinical trials, aiming to
+enhance prediction. These include using electroencephalo-
+graphic (EEG) measurements to gauge the impact of antide-
+pressant therapies on alleviating depression symptoms [Ra-
+jpurkar and others, 2020], enhancing drug toxicity predictions
+through drug and target property characteristics [Hong et al.,
+2020; Yi et al., 2018], and leveraging phase II trial findings to
+forecast phase III trials results [Qi and Tang, 2019]. Recently,
+there’s a growing inclination towards creating a universal strat-
+egy for predicting clinical trial approvals. As a preliminary
+3We estimate the cost by multiplying the median cost per patient
+by the total number of patients [Moore et al., 2018].
+
+--- PAGE 10 ---
+effort, [Lo et al., 2019] ventured beyond refining singular com-
+ponents, opting instead to forecast trial results for 15 ailment
+categories solely based on disease attributes through statistical
+analysis. [Wang et al., 2024] designs digital twins to mimic
+clinical trials and predict the outcome.
+Notably, the work of [Fu et al., 2022; Fu et al., 2023] stands
+out in this field. Their contributions are three-fold:
+1. They established a formal modeling framework for clini-
+cal trial outcome prediction, integrating information on
+drugs, diseases, and trial protocols.
+2. By utilizing a comprehensive dataset from various on-
+line sources, including drug repositories, standardized
+disease codes, and clinical trial records, they have estab-
+lished a publicly available dataset TOP, based on which
+researchers can conduct general clinical trial outcome
+prediction.
+3. They developed HINT (Hierarchical Interaction Network
+for Clinical Trial outcome prediction), a machine learning
+approach that explicitly models the components of clini-
+cal trials and constructs the intricate relationships among
+them. This method surpasses a range of traditional ma-
+chine learning and deep learning models in performance.
+Uncertainty Quantification. Regarding the prediction of
+clinical trial approvals, uncertainty quantification plays a piv-
+otal role, as it aids in assessing the likelihood of trial suc-
+cess and informs decision-making processes. In this con-
+text, one principled framework that stands out is conformal
+prediction [Vovk et al., 2005; Papadopoulos et al., 2002;
+Lu et al., 2023], a versatile and straightforward approach
+for generating prediction sets applicable to any model. Addi-
+tionally, selective classification, particularly suitable in binary
+classification scenarios, opts for abstaining from predictions
+when confidence is lacking. The idea of abstaining when the
+model is not certain originated in the last century [Chow, 1957;
+Hellman, 1970]. More approaches were proposed in recent
+years, including using softmax probabilities [Geifman and
+El-Yaniv, 2017], using dropout [Gal and Ghahramani, 2016],
+and using deep ensembles [Lakshminarayanan et al., 2017].
+Others incorporated abstention into model training [Bartlett
+and Wegkamp, 2008; Geifman and El-Yaniv, 2019; Feng et
+al., 2019] and learned to abstain on examples human ex-
+perts were more likely to get correct [Raghu et al., 2019;
+Mozannar and Sontag, 2020; De et al., 2020]. On the theoret-
+ical level, early work characterized optimal abstention rules
+given well-specified models [Chow, 1970; Hellman and Ra-
+viv, 1970], with more recent work on learning with perfect
+precision [El-Yaniv and others, 2010; Khani et al., 2016] and
+guaranteed risk [Geifman and El-Yaniv, 2017].
+4.2
+Discussion of Results
+The quantitative results reveal a consistent improvement across
+the stages with the application of selective classification (SC).
+Specifically, Phase I trials exhibit an impressive 32.37% uplift
+in PR-AUC, highlighting a significant enhancement in the
+model’s precision and recall balance. While Phases II and III
+also demonstrate discernible advancements, these are not as
+marked as in Phase I. This discrepancy may stem from the
+higher base success rates in the later stages, which naturally
+offer narrower margins for enhancement. The evidence points
+to SC having the most pronounced effect in scenarios with
+the highest prediction uncertainty, underlining SC’s value in
+early-phase trials where accurate risk evaluation is paramount.
+4.3
+Contributions
+The major contributions of this paper can be summarized as:
+• Methodology: This paper introduces a novel approach that
+combines selective classification with the Hierarchical In-
+teraction Network (HINT), enhancing the model’s ability to
+withhold predictions in uncertain scenarios. Our model is
+built upon fundamental, trustworthy modules and employs
+a transparent modeling process throughout its formulation.
+• Experimental results: Through comprehensive experiments,
+the paper demonstrates that this approach significantly im-
+proves performance metrics. Specifically, the proposed
+method achieved 32.37%, 21.43%, and 13.27% relative im-
+provement in PR-AUC over the base model (HINT) in phase
+I, II, and III trial outcome prediction, respectively. When
+predicting phase III, our method reaches 0.902 PR-AUC
+scores.
+• Applications: The methodology presented has a specific
+focus on clinical trial outcome predictions, highlighting its
+potential impact in this critical area of medical research.
+5
+Conclusion
+In conclusion, our study utilizing the Hierarchical Interac-
+tion Network (HINT) has presented a transformative approach
+in the domain of clinical trial outcome prediction. By inte-
+grating the selective classification methodology for clinical
+trial outcome predictions, we have addressed and quantified
+the inherent model uncertainty, which has illustrated marked
+enhancements in performance.
+The empirical results are compelling, demonstrating that
+selective classification confers a significant advantage, particu-
+larly evidenced by the pronounced improvements in PR-AUC
+across all phases of clinical trials. This is indicative of a more
+discerning model, capable of delivering higher precision in its
+predictions, especially in the critical early phases of clinical
+development.
+The selective classification’s impact is most striking in
+Phase I trials, where the model’s adaptability is crucial due
+to the higher uncertainty and variability. Despite the smaller
+gains in the F1 score, the consistent uplift across all metrics,
+including ROC-AUC and accuracy, underscores the overall
+increase in the model’s predictive reliability.
+Data Availability
+All the data are publicly available4. The
+code is publicly available5.
+Funding
+Work related to this study is supported by the Son-
+tag Foundation (C.V.R), the American Cancer Society (C.V.R.)
+and the Department of Defense Breast Cancer Research Pro-
+gram (C.V.R.).
+4https://github.com/futianfan/clinical-trial-outcome-prediction
+5https://github.com/Vincent-1125/
+Uncertainty-Quantification-on-Clinical-Trial-Outcome-Prediction
+
+--- PAGE 11 ---
+References
+[Adenot and Lahana, 2004] Marc Adenot and Roger Lahana.
+Blood-brain barrier permeation models: discriminating
+between potential cns and non-cns drugs including p-
+glycoprotein substrates. Journal of chemical information
+and computer sciences, 2004.
+[Alsentzer and others, 2019] Emily Alsentzer et al. Publicly
+available clinical BERT embeddings. arXiv:1904.03323,
+2019.
+[Anker et al., 2016] Stefan D Anker, John E Morley, and
+Stephan von Haehling. Welcome to ICD-10 code for sar-
+copenia. Journal of cachexia, sarcopenia and muscle, 2016.
+[Bartlett and Wegkamp, 2008] Peter L Bartlett and Marten H
+Wegkamp. Classification with a reject option using a hinge
+loss. Journal of Machine Learning Research, 9(8), 2008.
+[Chen et al., 2021] Lulu Chen, Chiung-Ting Wu, Robert
+Clarke, Guoqiang Yu, Jennifer E Van Eyk, David M Her-
+rington, and Yue Wang. Data-driven detection of subtype-
+specific differentially expressed genes. Scientific reports,
+11(1):332, 2021.
+[Choi and others, 2017] Edward Choi et al. GRAM: graph-
+based attention model for healthcare representation learn-
+ing. In KDD, 2017.
+[Chow, 1957] Chi-Keung Chow.
+An optimum character
+recognition system using decision functions. IRE Transac-
+tions on Electronic Computers, (4):247–254, 1957.
+[Chow, 1970] C Chow. On optimum recognition error and
+reject tradeoff. IEEE Transactions on information theory,
+16(1):41–46, 1970.
+[De et al., 2020] Abir De, Paramita Koley, Niloy Ganguly,
+and Manuel Gomez-Rodriguez. Regression under human
+assistance. In Proceedings of the AAAI Conference on
+Artificial Intelligence, volume 34, pages 2611–2620, 2020.
+[Du et al., 2023] Dongping Du, Saurabh Bhardwaj, Sarah J
+Parker, Zuolin Cheng, Zhen Zhang, Yingzhou Lu, Jen-
+nifer E Van Eyk, Guoqiang Yu, Robert Clarke, David M
+Herrington, et al. Abds: tool suite for analyzing biologi-
+cally diverse samples. bioRxiv, 2023.
+[El-Yaniv and others, 2010] Ran El-Yaniv et al. On the foun-
+dations of noise-free selective classification. Journal of
+Machine Learning Research, 11(5), 2010.
+[Feng et al., 2019] Jean Feng, Arjun Sondhi, Jessica Perry,
+and Noah Simon. Selective prediction-set models with
+coverage guarantees. arXiv preprint arXiv:1906.05473,
+2019.
+[Friedman et al., 2015] Lawrence M Friedman,
+Curt D
+Furberg, David L DeMets, David M Reboussin, and
+Christopher B Granger. Fundamentals of clinical trials.
+Springer, 2015.
+[Fu and Sun, 2022] Tianfan Fu and Jimeng Sun. Antibody
+complementarity determining regions (cdrs) design using
+constrained energy model. In Proceedings of the 28th ACM
+SIGKDD Conference on Knowledge Discovery and Data
+Mining, pages 389–399, 2022.
+[Fu et al., 2021a] Tianfan Fu, Wenhao Gao, Cao Xiao, Jacob
+Yasonik, Connor W Coley, and Jimeng Sun. Differentiable
+scaffolding tree for molecular optimization. arXiv preprint
+arXiv:2109.10469, 2021.
+[Fu et al., 2021b] Tianfan Fu, Cao Xiao, Xinhao Li, Lu-
+cas M Glass, and Jimeng Sun. MIMOSA: Multi-constraint
+molecule sampling for molecule optimization. In Proceed-
+ings of the AAAI Conference on Artificial Intelligence, vol-
+ume 35, pages 125–133, 2021.
+[Fu et al., 2022] Tianfan Fu, Kexin Huang, Cao Xiao, Lu-
+cas M Glass, and Jimeng Sun. Hint: Hierarchical inter-
+action network for clinical-trial-outcome predictions. Pat-
+terns, 3(4), 2022.
+[Fu et al., 2023] Tianfan Fu, Kexin Huang, and Jimeng Sun.
+Automated prediction of clinical trial outcome, February 2
+2023. US Patent App. 17/749,065.
+[Gal and Ghahramani, 2016] Yarin Gal and Zoubin Ghahra-
+mani. Dropout as a bayesian approximation: Representing
+model uncertainty in deep learning. In international con-
+ference on machine learning, pages 1050–1059. PMLR,
+2016.
+[Gao et al., 2019] Tian Gao, Cao Xiao, Tengfei Ma, and Ji-
+meng Sun. Pearl: Prototype learning via rule learning. In
+Proceedings of the 10th ACM International Conference on
+Bioinformatics, Computational Biology and Health Infor-
+matics, pages 223–232, 2019.
+[Geifman and El-Yaniv, 2017] Yonatan Geifman and Ran El-
+Yaniv. Selective classification for deep neural networks.
+Advances in neural information processing systems, 30,
+2017.
+[Geifman and El-Yaniv, 2019] Yonatan Geifman and Ran El-
+Yaniv. Selectivenet: A deep neural network with an inte-
+grated reject option. In International conference on ma-
+chine learning, pages 2151–2159. PMLR, 2019.
+[Ghosh and others, 2016] Jayeeta Ghosh et al. Modeling ad-
+met. In Silico Methods for Predicting Drug Toxicity. 2016.
+[Hay et al., 2014] Michael Hay, David W Thomas, John L
+Craighead, Celia Economides, and Jesse Rosenthal. Clin-
+ical development success rates for investigational drugs.
+Nat. Biotechnol., 2014.
+[Hellman and Raviv, 1970] Martin Hellman and Josef Raviv.
+Probability of error, equivocation, and the chernoff bound.
+IEEE Transactions on Information Theory, 16(4):368–372,
+1970.
+[Hellman, 1970] Martin E Hellman. The nearest neighbor
+classification rule with a reject option. IEEE Transactions
+on Systems Science and Cybernetics, 6(3):179–185, 1970.
+[Hong et al., 2020] Zhen Yu Hong, Jooyong Shim, Woo Chan
+Son, and Changha Hwang. Predicting successes and fail-
+ures of clinical trials with an ensemble ls-svr. medRxiv,
+2020.
+[Khani et al., 2016] Fereshte Khani, Martin Rinard, and
+Percy Liang. Unanimous prediction for 100% precision
+with application to learning semantic mappings. arXiv
+preprint arXiv:1606.06368, 2016.
+
+--- PAGE 12 ---
+[Lakshminarayanan et al., 2017] Balaji Lakshminarayanan,
+Alexander Pritzel, and Charles Blundell. Simple and scal-
+able predictive uncertainty estimation using deep ensem-
+bles. Advances in neural information processing systems,
+30, 2017.
+[Ledford, 2011] Heidi Ledford. 4 ways to fix the clinical trial:
+clinical trials are crumbling under modern economic and
+scientific pressures. nature looks at ways they might be
+saved. Nature, 2011.
+[Lo et al., 2019] Andrew W Lo,
+Kien Wei Siah,
+and
+Chi Heem Wong. Machine learning with statistical im-
+putation for predicting drug approvals, volume 60. SSRN,
+2019.
+[Lu et al., 2022] Yingzhou Lu, Chiung-Ting Wu, Sarah J
+Parker, Zuolin Cheng, Georgia Saylor, Jennifer E Van Eyk,
+Guoqiang Yu, Robert Clarke, David M Herrington, and Yue
+Wang. Cot: an efficient and accurate method for detect-
+ing marker genes among many subtypes. Bioinformatics
+Advances, 2(1):vbac037, 2022.
+[Lu et al., 2023] Yingzhou Lu, Huazheng Wang, and Wenqi
+Wei. Machine learning for synthetic data generation: a
+review. arXiv preprint arXiv:2302.04062, 2023.
+[Lu, 2023] Yingzhou Lu. Machine learning enabled bioinfor-
+matics tools for analysis of biologically diverse samples.
+PhD thesis, Virginia Tech, 2023.
+[Ma et al., 2008] Chang-Ying Ma, Sheng-Yong Yang, Hui
+Zhang, Ming-Li Xiang, Qi Huang, and Yu-Quan Wei. Pre-
+diction models of human plasma protein binding rate and
+oral bioavailability derived by using ga–cg–svm method.
+Journal of pharmaceutical and biomedical analysis, 2008.
+[Martin et al., 2017] Linda Martin, Melissa Hutchens, Con-
+rad Hawkins, and Alaina Radnov. How much do clinical
+trials cost? Nat. Rev. Drug Discov., 2017.
+[Moore et al., 2018] Thomas J Moore, Hanzhe Zhang, Ger-
+ard Anderson, and G Caleb Alexander. Estimated costs of
+pivotal trials for novel therapeutic agents approved by the
+us food and drug administration. JAMA internal medicine,
+178(11), 2018.
+[Mozannar and Sontag, 2020] Hussein Mozannar and David
+Sontag. Consistent estimators for learning to defer to an
+expert. In International Conference on Machine Learning,
+pages 7076–7087. PMLR, 2020.
+[Nemani et al., 2023] Venkat Nemani, Luca Biggio, Xun
+Huan, Zhen Hu, Olga Fink, Anh Tran, Yan Wang, Xiaoge
+Zhang, and Chao Hu. Uncertainty quantification in ma-
+chine learning for engineering design and health prognos-
+tics: A tutorial. Mechanical Systems and Signal Processing,
+205:110796, 2023.
+[Papadopoulos et al., 2002] Harris Papadopoulos,
+Kostas
+Proedrou, Volodya Vovk, and Alex Gammerman. Inductive
+confidence machines for regression. In Machine Learn-
+ing: ECML 2002: 13th European Conference on Machine
+Learning Helsinki, Finland, August 19–23, 2002 Proceed-
+ings 13, pages 345–356. Springer, 2002.
+[Peto, 1978] Richard Peto. Clinical trial methodology. Na-
+ture, 1978.
+[Pihan et al., 2012] Emilie Pihan, Lionel Colliandre, Jean-
+François Guichou, and Dominique Douguet. e-drug3d:
+3d structure collections dedicated to drug repurposing and
+fragment-based drug design. Bioinformatics, 2012.
+[Qi and Tang, 2019] Youran Qi and Qi Tang.
+Predicting
+phase 3 clinical trial results by modeling phase 2 clini-
+cal trial subject level data using deep learning. Proceedings
+of Machine Learning Research, 2019.
+[Raghu et al., 2019] Maithra Raghu, Katy Blumer, Rory
+Sayres, Ziad Obermeyer, Bobby Kleinberg, Sendhil Mul-
+lainathan, and Jon Kleinberg. Direct uncertainty prediction
+for medical second opinions. In International Conference
+on Machine Learning, pages 5281–5290. PMLR, 2019.
+[Rajpurkar and others, 2020] Pranav Rajpurkar et al. Evalua-
+tion of a Machine Learning Model Based on Pretreatment
+Symptoms and Electroencephalographic Features to Pre-
+dict Outcomes of Antidepressant Treatment in Adults With
+Depression: A Prespecified Secondary Analysis of a Ran-
+domized Clinical Trial. JAMA Network Open, 2020.
+[Research, 2021] Grand View Research. Clinical trials mar-
+ket size, share & trends analysis report by phase (phase
+i, phase ii, phase iii, phase iv), by study design (interven-
+tional, observational, expanded access), by indication, by
+region, and segment forecasts 2021–2028, 2021.
+[Richard et al., 2016] Ann M Richard, Richard S Judson,
+Keith A Houck, Christopher M Grulke, Patra Volarath,
+Inthirany Thillainadarajah, Chihae Yang, James Rathman,
+Matthew T Martin, John F Wambaugh, et al. Toxcast chem-
+ical landscape: paving the road to 21st century toxicology.
+Chemical research in toxicology, 29(8), 2016.
+[Srivastava et al., 2015] Rupesh Kumar Srivastava, Klaus Gr-
+eff, and Jürgen Schmidhuber. Training very deep networks.
+In NIPS, 2015.
+[Veith et al., 2009] Henrike Veith, Noel Southall, Ruili
+Huang, Tim James, Darren Fayne, Natalia Artemenko, Min
+Shen, James Inglese, Christopher P Austin, David G Lloyd,
+et al.
+Comprehensive characterization of cytochrome
+p450 isozyme selectivity across chemical libraries. Na-
+ture biotechnology, 2009.
+[Vijayananthan and Nawawi, 2008] Anushya Vijayananthan
+and Ouzreiah Nawawi. The importance of good clinical
+practice guidelines and its role in clinical trials. Biomedical
+imaging and intervention journal, 4(1), 2008.
+[Vovk et al., 2005] Vladimir Vovk, Alexander Gammerman,
+and Glenn Shafer. On-line compression modeling i: confor-
+mal prediction. Algorithmic learning in a random world,
+pages 189–221, 2005.
+[Wang et al., 2022] Zifeng Wang, Chufan Gao, Lucas M
+Glass, and Jimeng Sun. Artificial intelligence for in silico
+clinical trials: A review. arXiv preprint arXiv:2209.09023,
+2022.
+[Wang et al., 2024] Yue Wang, Yingzhou Lu, Yinlong Xu,
+Zihan Ma, Hongxia Xu, Bang Du, Honghao Gao, and Jian
+
+--- PAGE 13 ---
+Wu. Twin-gpt: Digital twins for clinical trials via large
+language model. arXiv preprint arXiv:2404.01273, 2024.
+[Wishart et al., 2018] David S Wishart, Yannick D Feunang,
+An C Guo, Elvis J Lo, Ana Marcu, Jason R Grant, Tan-
+vir Sajed, Daniel Johnson, Carin Li, Zinat Sayeeda, et al.
+Drugbank 5.0: a major update to the drugbank database for
+2018. Nucleic acids research, 2018.
+[Wu et al., 2022] Chiung-Ting Wu, Minjie Shen, Dongping
+Du, Zuolin Cheng, Sarah J Parker, Yingzhou Lu, Jennifer E
+Van Eyk, Guoqiang Yu, Robert Clarke, David M Herring-
+ton, et al. Cosbin: cosine score-based iterative normal-
+ization of biologically diverse samples. Bioinformatics
+Advances, 2(1):vbac076, 2022.
+[Xiao and Sun, 2020] Cao Xiao and Jimeng Sun. CORE: Au-
+tomatic molecule optimization using copy and refine strat-
+egy. AAAI, 2020.
+[Yi et al., 2018] Steven Yi, Minta Lu, Adam Yee, John Har-
+mon, Frank Meng, and Saurabh Hinduja. Enhance wound
+healing monitoring through a thermal imaging based smart-
+phone app. In Medical Imaging 2018: Imaging Informatics
+for Healthcare, Research, and Applications, volume 10579,
+pages 438–441. SPIE, 2018.
+[You et al., 2018] Quanzeng You, Zhengyou Zhang, and
+Jiebo Luo. End-to-end convolutional semantic embeddings.
+In CVPR, 2018.
+[Zhang et al., 2021] Bai Zhang, Yi Fu, Yingzhou Lu, Zhen
+Zhang, Robert Clarke, Jennifer E Van Eyk, David M Her-
+rington, and Yue Wang. DDN2.0: R and python packages
+for differential dependency network analysis of biological
+systems. bioRxiv, pages 2021–04, 2021.

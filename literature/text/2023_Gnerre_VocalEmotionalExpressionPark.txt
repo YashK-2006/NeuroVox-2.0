@@ -1,0 +1,1340 @@
+
+--- PAGE 1 ---
+Citation: Gnerre, M.; Malaspina, E.;
+Di Tella, S.; Anzuino, I.; Baglio, F.;
+Silveri, M.C.; Biassoni, F. Vocal
+Emotional Expression in Parkinson’s
+Disease: Roles of Sex and Emotions.
+Societies 2023, 13, 157. https://
+doi.org/10.3390/soc13070157
+Academic Editors: Ilaria Riccioni,
+Maria Rita Sergi, Morena Muzi and
+Ramona Bongelli
+Received: 11 April 2023
+Revised: 30 May 2023
+Accepted: 20 June 2023
+Published: 3 July 2023
+Copyright:
+© 2023 by the authors.
+Licensee MDPI, Basel, Switzerland.
+This article is an open access article
+distributed
+under
+the
+terms
+and
+conditions of the Creative Commons
+Attribution (CC BY) license (https://
+creativecommons.org/licenses/by/
+4.0/).
+societies
+Article
+Vocal Emotional Expression in Parkinson’s Disease: Roles of
+Sex and Emotions
+Martina Gnerre 1, Eleonora Malaspina 1, Sonia Di Tella 1,2, Isabella Anzuino 1, Francesca Baglio 2
+,
+Maria Caterina Silveri 1 and Federica Biassoni 1,*
+1
+Department of Psychology, Catholic University of Sacred Heart, Largo Gemelli 1, 20123 Milan, Italy;
+martina.gnerre@unicatt.it (M.G.); e.malaspina@campus.unimib.it (E.M.); sditella@dongnocchi.it (S.D.T.);
+isabella.anzuino@unicatt.it (I.A.); mariacaterina.silveri@unicatt.it (M.C.S.)
+2
+IRCCS Fondazione Don Carlo Gnocchi ONLUS, 20148 Milan, Italy; fbaglio@dongnocchi.it
+*
+Correspondence: federica.biassoni@unicatt.it
+Abstract: Introduction: Parkinson’s disease (PD) commonly causes speech impairments, including
+difﬁculties in expressing emotions through voice. Method: The objective of this study was to
+investigate gendered vocal expressions of fear, anger, sadness, and happiness for mild to moderate
+PD. Prosodic features (related to fundamental frequency (F0), intensity (I), speech rate, articulation
+rate, and number and duration of pauses) and acoustic correlates of voice quality (CPPS, jitter,
+shimmer, and HNR) were collected from 14 patients with PD (mean age = 69.93; SD = 7.12; 8 males,
+6 females) and 13 healthy controls (HC) (mean age = 68.13; SD = 8.27; 5 males, 8 females) matched for
+age, sex, and years of education. The utterances were extracted from four emotional and one neutral
+text. The neutral utterance and the emotional utterances were compared. Intra-sex comparison
+(female with PD vs. female HC and male with PD vs. male HC) and inter-sex comparison (female
+vs. male both for patients with PD and for HC), were performed with the Mann–Whitney test. A
+Mann–Whitney test was also used to compare the different emotional conditions, considering sex and
+PD diagnosis as well. Results: No signiﬁcant intra-sex differences were found for the neutral speech,
+but inter-sex differences emerged. Regarding emotional speech, females with PD featured lower
+MaxF0 than female HCs for happiness and higher intensity variability (SD I) for sadness. Utterances
+by females with PD had lower CPPS than utterances by HCs for anger and fear. Utterances by males
+with PD had lower minimum intensity (MinI) than utterances by male HCs when expressing fear.
+Conclusions: Emotional vocal expression in individuals with PD was found to be impaired and
+showed sex differences. These ﬁndings have the potential to signiﬁcantly impact the quality of life of
+PD patients.
+Keywords: Parkinson’s disease; prosody; vocal emotion expression; sex; vocal expression
+1. Introduction
+1.1. Functional Communication Impairment in Parkinson’s Disease
+Parkinson’s disease (PD) affects 0.3% of the population worldwide and is the second
+most common neurodegenerative disorder after Alzheimer’s disease [1,2]. Some studies re-
+port that up to 80–90% of patients with PD present profound speech and voice impairments,
+which may occur at an early stage or may develop later [3].These speech difﬁculties, known
+as hypokinetic dysarthria, can manifest in the earlier stages of the disease or develop over
+time and have a signiﬁcant impact on patients’ quality of life [4,5]. Hypokinetic dysarthria
+in PD is characterized by various impairments in prosody and articulation [6]. Prosodic at-
+tributes such as inappropriate silences, rapid or irregular speech rate, and overall increased
+speech rate are commonly reported as affected in individuals with PD, leading to reduced
+intelligibility [6,7].
+Particularly, the domains most affected by Parkinsonian hypokinetic dysarthria are
+articulation and prosody [8,9]. Mastering prosody entails the ability to use suprasegmental
+Societies 2023, 13, 157. https://doi.org/10.3390/soc13070157
+https://www.mdpi.com/journal/societies
+
+--- PAGE 2 ---
+Societies 2023, 13, 157
+2 of 19
+signals as markers of the pragmatic function, such as to differentiate the declarative from
+the interrogative speaking mode, to disambiguate utterances characterized by the same
+verbal form but different meanings, to express illocutionary force signaling intentions and
+to convey emotions [10]. These abilities are categorized into the management of two types
+of prosody: linguistic prosody and emotional prosody [11]. Linguistic prosody supports
+the clariﬁcation and identiﬁcation of the internal structure of sentence components, as well
+as conveying the intonation contour of a phrase. Emotional prosody, on the other hand,
+is essential for expressing emotions. Despite their differences, both types of prosody rely
+on the same acoustic features. In PD, prosody impairments, known as dysprosody, often
+involve combined alterations such as ﬂat pitch, reduced volume, and diminished stress,
+which affect both linguistic and emotional prosody [8,12–14].
+Moreover, PD-speciﬁc pathological language patterns jeopardize the ability to provide
+the listener with the cues required to decode the speaker’s mental states [15] since such cues
+are typically conveyed through the conversation structure [16] or the prosody contour [17].
+Patients affected by PD experience a lack of skill in conveying their communicative inten-
+tion, and consequently, may feel inadequate and alienated [18,19].
+The decreased ability of patients with PD to modulate prosody may lead listeners
+to perceive them as bored, introverted, unhappy, or withdrawn based on the limited
+impressions from their voices [8,20]. Moreover, the impaired communication of patients
+with PD may cause comprehension difﬁculties and a sense of unease in the discourse
+partners, eventually resulting in stigmatization [18].
+Naive listeners consistently report that they experience greater difﬁculty in identifying
+which words within the utterance are meant to be emphasized by the speaker with PD and
+in distinguishing the expressed emotions [5,21].
+In summary, Parkinsonian hypokinetic dysarthria can have a signiﬁcant impact on
+various aspects of patients’ lives, highlighting the need for further investigation into the
+underlying mechanisms and potential interventions. In particular, the detrimental impact
+of hypokinetic dysarthria on the quality of life raises a profoundly important issue: a
+better understanding of how prosodic skills are impaired in patients with PD is necessary
+to promote their personal and interpersonal well-being. Therefore, a comprehensive
+understanding of the nature and extent of these deﬁcits is crucial to developing personalized
+treatment plans and improving the overall quality of life for these individuals.
+1.2. A Focus on Vocal Impairment in PD
+In PD, the basal ganglia are affected by the degeneration of dopaminergic neurons [22].
+Although it is true that the basal ganglia play a critical role in speech and language
+difﬁculties in PD, they work closely with the cortex, cerebellum, thalamus, and the white
+matter connections to form a fundamental network involved in both motor and cognitive
+tasks [23–25]. For example, disruptions in the loop between the basal ganglia, its projections
+to the ventral anterior and ventral lateral thalamic nuclei, the mediodorsal thalamic nuclei,
+and projections to premotor, dorsal prefrontal cortices, and the anterior cingulate cortex are
+often the reason why PD patients struggle to initiate speech [26]. Moreover, recent studies
+have shed light on the complex interplay of various bilateral brain regions and networks
+involved in emotional speech processing, encompassing subcortical regions such as the
+amygdala and basal ganglia, as well as cortical regions like the superior temporal gyrus,
+insula, and prefrontal cortex [27,28].
+The characterization of dysprosody in PD has sparked debate among researchers, with
+varying perspectives on its underlying nature. Some researchers argue that dysprosody
+in PD primarily manifests as a motor and articulatory disorder [6], while others propose
+an emotional deﬁcit as its underlying cause [29]. Despite progress in understanding the
+perception of emotional prosody, the neural basis for its generation in PD remains un-
+clear [30]. However, there is evidence indicating that the subcortical structures responsible
+for emotional prosody production, notably the basal ganglia, are heavily impacted by
+PD [31–34].
+
+--- PAGE 3 ---
+Societies 2023, 13, 157
+3 of 19
+Within this context, simple vocalization/phonation tasks have emerged as valuable
+tools for investigating the voice characteristics of individuals with PD [35]. These tasks
+involve basic vocal activities such as sustaining vowel sounds or producing short phrases.
+Findings from recent studies utilizing these tasks have demonstrated signiﬁcant differ-
+ences in various acoustic measures and parameters between PD patients and HC [35].
+These measures include fundamental frequency (F0) variations such as mean F0, max F0,
+and min F0 as well as measures like jitter, duration of speech, and median intensity of
+speaking [36,37]. The utilization of these simple vocalization/phonation tasks allows for
+the assessment of diverse acoustic measures and parameters, providing valuable insights
+into the underlying mechanisms of voice dysfunction in this neurodegenerative disor-
+der. Furthermore, recent research suggests that voice dysfunction may serve as an early
+indicator of motor impairment in PD and holds the potential for remote monitoring of
+patients [25]. By further exploring the voice characteristics and acoustic proﬁles through
+simple vocalization/phonation tasks, we can deepen our understanding of dysprosody in
+PD, contribute to early diagnosis, and develop innovative approaches for the monitoring
+and management of this complex disorder.
+1.3. Expression of Emotional Prosody in PD
+More than one hundred studies have consistently reported that patients with PD
+have difﬁculties in recognizing vocal expressions of emotion [27,38]. Interestingly, the
+research examining the recognition of vocal emotions consistently indicates that individuals
+with PD are predominantly impaired in recognizing negative emotions such as anger,
+disgust, fear, and sadness [39]. However, studies investigating the production process
+of emotional expression in PD patients yield inconsistent results, with the exception of
+consistently highlighted difﬁculties in expressing anger. Various factors could contribute
+to this inconsistency, including the speciﬁc tonal characteristics of different languages
+(such as tonal or non-tonal languages) and the severity of PD in the sampled individuals,
+both of which can inﬂuence emotional prosody. To the best of our knowledge, only ten
+studies have examined the process of producing emotional vocal expression (see Table 1).
+In the production of emotional prosody, some studies have shown that patients with PD
+have difﬁculty when uttering emotional content within semantically neutral sentences [40],
+when uttering spontaneous emotional speech [41], and when imitating a speaker’s model
+of emotional expression [41]. All ten studies that analyzed the link between the acoustic
+features of the utterances and the effectiveness of emotional expression in patients with
+PD consistently highlighted a deﬁcit in both conveying emotional meaning and reacting to
+the emotional cues as a recipient [4,8,29,42]. Pell et al. (2006) reported that expressions of
+anger, disgust, and happiness produced by individuals with PD were poorly representative
+of those emotions and were often misinterpreted. Anger, disgust, and happiness were
+mistaken for neutral speech or for the expression of sadness because the vocal characteristics
+of PD speaker’s utterances did not match the correct prosody, mainly due to the lack of
+appropriate vocal inﬂections and intonation cues [4,8]. Hsu [42], as far as we are aware,
+is the only study that has investigated emotional prosody in PD in a tonal language,
+speciﬁcally Mandarin Chinese. She found that the expression of anger by patients with PD
+featured a lower mean fundamental frequency (F0) and a narrower fundamental frequency
+range than the expression of happiness, while the opposite was found for the control group.
+In the same study, participants with PD were able to control voice intensity and syllabic
+duration to convey different emotions. However, such results are inconsistent with the
+general clinical description of PD speech as invariant in loudness modulation and slow
+speech rate [6]. These discrepant ﬁndings may be partly attributable to the differences
+in the methodology of the two considered studies, including task-related differences.
+For example, although these two studies included participants with the same levels of
+disease severity (mild to moderate), Hsu [42] administered a reading task in Mandarin
+Chinese while Duffy [6] administered different tasks (namely vowel prolongation, syllable
+repetition, isolated sentences, and conversation) in English. Möbes et al. [29] found that
+
+--- PAGE 4 ---
+Societies 2023, 13, 157
+4 of 19
+although the PD and control groups did not differ in the linguistic prosodic condition,
+patients with PD exhibited a reduction in the production of emotional prosody. Indeed,
+individuals with PD showed signiﬁcantly lower fundamental frequency (F0) and intensity
+ranges than the control group for happiness, sadness, and neutral speech. However,
+the few studies investigating the existence of vocal emotion expression impairment in
+patients with PD (see Table 1) show highly variable results. Such variability may be
+explained by different research questions, different task types, different views adopted
+by the researchers, different emotion labels, and different emotion conceptualizations (for
+instance, the differences between hot and cold anger, see Biassoni et al. [43]). A closer
+examination of research methods revealed that most of the studies investigating prosodic
+abilities in patients with PD did not have any speciﬁc theory of emotion as a research
+framework; such an atheoretical research approach often compromises the interpretation
+of results [42,44]. Indeed, many studies often fail to provide explanations for their choice
+of speciﬁc emotions and instead utilize cognitive and affective states, rather than strictly
+adhering to distinct emotions as deﬁned in traditional emotion theory (e.g., Borod et al. [40],
+who examined ‘interest’ and ‘indifference’). However, in line with the theory of basic
+emotions, our study focused on fundamental emotions such as fear, anger, sadness, and
+happiness, excluding disgust due to its limited representation through vocal cues [34,45].
+These selected emotions are featured by distinct physiological and psychological patterns,
+including unique vocal expressions that are recognized across different cultures.
+Moreover, some studies lack information about the stage of the disease and the severity
+of cognitive impairment, which are fundamental elements in explaining some differences
+in prosody expression. In conclusion, despite the consensus that emotional prosody im-
+pairment is a persistent symptom and negative feature that impairs communication in
+those with PD, the ability of these patients to modulate prosodic cues to express speciﬁc
+emotional meanings in their speech remains a largely unexplored domain [8,41,46–49]. The
+impaired expression of emotional prosody deeply impacts the quality of life of patients
+with PD and of their caregivers as well; nonetheless, studies on emotional expression in
+patients with PD have produced inconsistent outcomes [4].
+Further research is therefore needed to investigate this area, with a particular focus
+needed in the identiﬁcation of specialized and personalized treatment to help patients with
+PD recover communication skills.
+Table 1. The studies that have investigated emotional prosody production in PD.
+Studies
+N. Subjects
+Years of Disease
+Emotions
+Main Result
+Causes of Prosodic
+Impairment
+Scott et al., 1984
+[49]
+28 PD; 28 HC
+8 (average)
+Only anger
+Patients with PD were
+unable to express anger
+effectively
+Emotional or
+cognitive processing
+Borod et al., 1990
+[40]
+20 PD; 21 HC
+NS
+Happiness, pleasant
+surprise,
+interest/excitement,
+sadness, anger, fear, and
+disgust
+Patients with PD
+expressed positive
+emotions more intensely
+than negative emotions
+Emotional processing
+Blonder et al.,
+1989 [41]
+21 PD; 17 HC
+NS
+NS
+Monotone speech
+reported in PD
+Emotional and
+linguistic processing
+Buck & Duffy,
+1980 [50]
+9 PD; 10 HC
+NS
+NS
+Patients with PD were
+less expressive
+NS
+Caekebeke et al.,
+1991 [46]
+21 PD; 14 HC
+5.5 (average)
+Anger, neutral, and
+hesitating emotion
+Patients with PD were
+unable to express anger
+Motor symptoms
+Benke et al., 1998
+[51]
+22 cognitive intact
+PD; 26 cognitive
+impaired PD/18 HC
+NS
+NS
+Patients with PD who are
+cognitively intact
+perform better in
+emotional prosody
+compared to those who
+are cognitively impaired.
+Mental processing
+
+--- PAGE 5 ---
+Societies 2023, 13, 157
+5 of 19
+Table 1. Cont.
+Studies
+N. Subjects
+Years of Disease
+Emotions
+Main Result
+Causes of Prosodic
+Impairment
+Pell et al., 2006
+[8]
+21 PD; 12 HC
+3.9 (average)
+Anger, disgust,
+happiness, neutral,
+sadness, and surprise
+Expressions of anger,
+disgust, and happiness
+produced by speakers
+with PD were poorly
+representative of those
+emotions
+Motor symptoms
+Möbes et al., 2008
+[29]
+16 PD; 16 HC
+4.8 (average)
+Happiness, neutral, and
+sadness
+Patients with PD showed
+a signiﬁcantly lower pitch
+and intensity range than
+HC for all emotions
+Emotional processing
+Hsu et al., 2016
+[42]
+Alhinti et al.,
+2021
+[52]
+11 PD; 11 HC
+3 PD; 21 HC
+NS
+9.66 (average)
+Happiness, neutral, and
+anger
+Anger, sadness,
+happiness, and neutral.
+Patients with PD
+expressed anger with
+lower mean pitch and
+narrower pitch range
+than happiness
+The results show that
+patients are able to
+control some aspects of
+the prosodic features of
+their emotional speech.
+Emotional processing
+Motor symptoms
+Notes: The table shows for each paper: the ﬁrst author of the study, the publication year, the number of subjects, the
+years of the disease, the emotions analyzed, the main result, and the hypothesized causes of prosodic impairment.
+NS stands for not speciﬁed, HC stands for healthy control, and PD for Parkinson’s disease.
+1.4. The Dynamic Architecture of Emotional Space
+The present study combines categorical and dimensional approaches to emotions
+within a theoretical framework. The categorical approach, inﬂuenced by the works of
+Ekman and Friesen [53], Johnson-Laird and Oatley [54], and Tomkins and McCarter [55],
+classiﬁes emotions into distinct categories. In contrast, the dimensional approach, inspired
+by Russell [56] and Bradley [57], maps emotions onto a dimensional space. For this study,
+we have chosen to consider three dimensions: arousal, potency, and valence. Valence
+represents the spectrum of pleasantness to unpleasantness, while potency captures feelings
+of power and control, and the inclination to act or refrain from action. Arousal reﬂects
+the overall sense of energy or inertia associated with mental and physical preparedness.
+Within this integrated model, discrete affective labels are incorporated into a multidimen-
+sional framework.
+The adoption of this integrated model aims to address the limitations of both categor-
+ical and dimensional accounts of emotions. The categorical approach provides familiar
+discrete categories but lacks direct acoustic cues that correspond to speciﬁc basic emotions.
+On the other hand, the dimensional approach suggests that variations in dimensions, partic-
+ularly arousal, manifest as variations in acoustic parameters, enabling listeners to interpret
+vocal expressions of emotion in relation to the emotional experience. However, previous
+research suggests that the dimensional approach alone is insufﬁcient for fully capturing the
+distinctions between emotions. While emotions can be described in terms of dimensions,
+incorporating a description in terms of discrete entities contributes to a better understand-
+ing of their structure and functions. For instance, even though guilt and shame may share
+similar evaluations along certain dimensions (such as high arousal, negative valence, and
+low potency), they are not qualitatively, conceptually, or phenomenologically identical.
+Regarding voice quality measures the results are inconclusive. However, it seems
+that these parameters may contribute to discriminating between valence and potency
+(see [58,59]). Speciﬁcally, shimmer, jitter, and HNR appear to be discriminative parame-
+ters for the potency dimension, while cepstrum peak prominence seems to be related to
+valence [60], even though a breathy voice (or lax voice), characterized by a lower CPPS,
+has been associated with low arousal emotions, such as sadness and boredom [44,61].
+By integrating the categorical approach (using emotional labels to describe recognized
+emotions in vocal expressions) and the dimensional paradigm (utilizing valence, arousal,
+
+--- PAGE 6 ---
+Societies 2023, 13, 157
+6 of 19
+and potency to describe variations in emotional experience), we can gain insights into the
+relationship between these properties in nonverbal vocal expressions of emotions (refer to
+Table 2). In summary, our goal is to utilize emotional dimensions in order to differentiate
+discrete emotions.
+Table 2.
+Pattern of vocal cues associated to the three emotional dimensions (readapted from
+[59,62,63]).
+Emotion Dimension
+Vocal Cues
+Arousal (high)
+High F0 mean, large F0 variability, high maximum F0, high mean
+intensity, precise articulation, high frequency energy, slow speech rate,
+and few pauses. The cepstrum peak prominence is low as well.
+Valence (positive)
+Low F0 mean, large F0 variability, low mean intensity, slackened
+articulation, fast speech rate, and high cepstrum peak prominence.
+Potency (high)
+Large F0 variability, large intensity variability, precise articulation, slow
+speech rate, high shimmer, jitter, and high HNR.
+1.5. Sex Differences in Prosody Production
+Signiﬁcant sex differences were observed in all main vocal parameters for healthy
+participants (speech rate, F0 mean, F0 variability, F0 range, etc.) due to the physiological
+differences in anatomical structures, such as the size of the vocal folds and the length of
+the vocal tract [64,65]. Moreover, sex differences have also been reported among those
+with PD in pausing and articulatory precision [66]. Generally, motor symptoms causing
+speech problems are more common in males with PD [67]. Some authors have described a
+speciﬁc male articulatory slurring demonstrated by a reduction in pauses [66]. However,
+Azevedo et al. [68] found that females with PD produced slower speech characterized
+by a narrow range of F0 variation (which likely accounts for the poor vocal tessiture
+typical of Parkinsonian speech) and higher vocal intensity in the repetition of ﬁve standard
+utterances. In contrast, in Bowen et al.’s study [69], females had signiﬁcantly greater F0
+variation values than males during running speech. Hertrich and Ackermann [65] examined
+sustained vowel production using electroglottography and found that females with PD
+presented an increased number of subharmonic segments (low-frequency segments) and
+more abrupt F0 shifts. On the other hand, Tykalova et al. [14] showed that males with
+PD have a lower ability to convey contrastive emphasis with F0, although they could
+still signiﬁcantly increase fundamental frequency, intensity, and duration to emphasize a
+sentence. Skodda et al. [66] described no difference in overall articulatory parameters or
+speech rate between PD and control groups matched for the sex variable. However, they
+found that all intonation parameters were notably higher in female patients with PD (but
+with an increased mean F0 and a relatively stronger reduction in F0 variability in male
+patients). Moreover, in a previous study, they found that F0 variability in female patients
+decreased over time, while F0 variability in male patients remained relatively stable [12].
+Therefore, participants’ speech performance may depend on the stage of the disease and
+illustrates the necessity of comparing participants at the same stage of the disease [70].
+Furthermore, research in the ﬁeld of emotional prosody has demonstrated that males and
+females may have distinct emotional responses and display different vocal expressions
+when conveying emotions [71]. These differences could potentially extend to individuals
+with PD in a different way. Indeed, when analyzing the role of sex in the vocal emotional
+production of patients with PD recent research has begun to include cepstral measures
+since they are sensitive to sex [72]. Cepstrum peak prominence smoothed (CPPS) is deﬁned
+as the peak prominence obtained from two smoothing processes before calculating the
+cepstrum, a measure (in dB) of the amplitude of the cepstral peak [73]. To date, there is
+evidence of the advantages of CPPS over cepstral peak prominence (CPP) in the evaluation
+of dysphonia [74] and sex identiﬁcation [72]. Most studies suggested that (both in the
+normal and dysphonic samples) CPPS values are higher in males than in females [75];
+
+--- PAGE 7 ---
+Societies 2023, 13, 157
+7 of 19
+however, evidence in continuous emotional speech is lacking. In conclusion, the causes of
+emotional prosodic sex-related differences in PD are still not fully understood.
+1.6. The Present Study
+Whereas it seems to be largely proven that ﬂat pitch is a typical feature of dysprosody
+in individuals with PD, few studies have examined this speech pattern considering sex-
+related differences [66,69,76,77] and only one study has explored the effects of sex in the
+production of emotional prosody [78].
+Studies investigating speech impairment in PD, particularly in patients whose native
+language is not English, are scant; to the best of our knowledge, only two Italian stud-
+ies have explored the dysprosody in PD using acoustic analysis [79,80]. Moreover, the
+exploration of sex differences in a task of emotional prosody production has never been
+investigated with native Italian patients. The present study adds to the previous literature
+by investigating the vocal emotional expression of patients with PD focusing on:
+-
+The impact of speech impairment on the expression of speciﬁc emotions;
+-
+The relationship between emotional dysprosody and sex (investigating both intra-sex
+differences (female with PD vs. female in HC and male with PD vs. male in HC) and
+inter-sex differences (female vs. male both for patients with PD and for HC);
+-
+An innovative focus on CPPS, that is considered a good indicator of the vocal tract
+health status and, particularly, a promising measure of dysphonia severity.
+We aimed at verifying two hypotheses:
+1.
+In accordance with Möbes et al. [29] that the impairment in emotional prosody may
+be explained considering alterations of emotional processing and not only by a motor
+disease, it is expected that speakers with PD and HCs produce emotional utterances
+with different acoustic patterns, whereas no differences in the acoustic patterns of ut-
+terances produced by patients with PD and HCs are reported for the neutral utterance.
+Moreover, based on prior evidence [5,7,40–42,81–84], it is expected that the emotional
+speech of patients with PD is different from the emotional speech of healthy subjects
+for all the investigated emotions;
+2.
+The second hypothesis posits that sex may be another variable that affects vocal emo-
+tional speech. In this regard, the pattern of impairment in the production of emotional
+speech in patients with PD is different not only as a function of the expressed emotion
+but also as a function of the sex of the speaker.
+2. Materials and Methods
+2.1. Participants
+Fourteen patients with PD (mean age = 69.93; SD = 7.12; 8 males, 6 females) and
+13 HC matched for age, sex, and years of education (mean age = 68.13; SD = 8.27; 5 males,
+8 females) participated in the study (Table 3). The inclusion criteria for the present study
+were: (1) diagnosis of PD according to the United Kingdom Parkinson’s Disease Society
+Brain Bank [85]; (2) positive dopamine transporter scan; (3) at least 8 years of education;
+(4) no decline in cognitive ability reported by either the patient or the clinician; (5) Italian
+native language; (6) Mini-Mental State Examination (MMSE) [86] with a score higher than
+or equal to 24; (7) stable drug therapy with L-Dopa (alone or in association with dopamine
+agonists, catechol-O-methyltransferase inhibitors, monoamine oxidase inhibitors, and
+anticholinergic drugs); and (8) right-handedness according to the Edinburgh Handedness
+Inventory [87].
+
+--- PAGE 8 ---
+Societies 2023, 13, 157
+8 of 19
+Table 3. Demographic and clinical characteristics.
+Variable
+PD (N = 15)
+HC (N = 15)
+Age (years)
+69.93 ± 7.12
+68.13 ± 8.27
+Sex (Males + Females)
+8 + 7
+6 + 9
+Education (years)
+12.20 ± 3.99
+13.20 ± 3.69
+UPDRS motor score
+H & Y
+27.80 ± 10.60
+1.7 ± 0.41
+Disease duration (years)
+41.80 ± 21.37
+LEDD
+174.31 ± 159.18
+MMSE
+27.64 ± 1.79
+27.85 ± 1.32
+Notes: Demographic and clinical characteristics of participants with PD and HC participants (mean ± standard
+deviation). H & Y: Hoehn and Yahr scale. UPDRS: Uniﬁed Parkinson Disease Rating Scale (UPDRS). LEDD:
+L-dopa equivalent daily dose. MMSE: Mini Mental State Examination.
+Exclusion criteria were: (1) clinical signs satisfying the criteria for other neurological
+disorders, including possible atypical, secondary, or iatrogenic parkinsonism, (2) major
+psychiatric illnesses excluding the presence of mild to moderate depression, and claustro-
+phobia, and (3) a structural magnetic resonance imaging (sMRI) (1.5 T Siemens Magnetom
+Avanto) with conventional anatomical scans (proton density—T2, FLAIR) was used to
+exclude patients with brain changes and/or white matter hyperintensities outside the
+normal range.
+The participants with PD underwent evaluation while in the “ON” medication con-
+dition. Participants in the control group were recruited from healthy family members
+or caretakers of patients from the neurology outpatient clinic ‘Fondazione Don Gnocchi’.
+None of the control group members had any previous neurological or psychiatric disorders.
+The MMSE was also administrated to the HC group (cut-off score 24).
+The present study was approved by the Ethical and Scientiﬁc Committee of ‘Fon-
+dazione Don Gnocchi’ in accordance with the articles of the Helsinki Declaration. Informed
+written consent was provided by the participants according to the local ethical requirements.
+2.2. Vocal Production Task
+The aim of the task was to record four vocal emotional expressions and one neutral
+utterance. To elicit the target emotions, all participants (PD and HC) read ﬁve narrative
+texts [88–90]. The texts met the following criteria: (1) no emotional labels were included
+in the narration; (2) information about the context and occurring events (antecedents)
+were included in the text; (3) information about the signiﬁcance of stimuli and responses
+considered were included to represent a prototypical picture of the applicable emotions,
+based on theoretical information available in the literature; (4) the description of prototypi-
+cal responses to the situation, such as physiological responses, behavior, and emotional
+expression, were provided by the text; and (5) the language used was common and of daily
+use. Each text contained the same standard phrase “non è possible non ora” (“it is not
+possible, not now”), which conveys no emotional sense by itself. The phrase was inlaid
+in four different emotional contexts: fear (F), anger (A), happiness (H), and sadness (S),
+as well as in one neutral context (N) to gain a speciﬁc emotional connotation (pragmatic
+function of the context), consistently with previous studies in the literature (see Anolli and
+Ciceri [88] and Anolli et al. [89]).
+The decision to use a single standard phrase intended to control any possible inﬂuence
+or interference of segmental phonemic differences that would occur in the case of sponta-
+neous speech collection, which is more sensitive to prosodic abnormalities. In Italian, the
+sentence is composed of nine syllables, and the multiple vowel sounds convey considerable
+prosodic information; the semantic structure includes two parts (“non è possible” and “non
+ora”), allowing the speaker to choose to pause or not pause in the middle. All the utterances
+were audio recorded using a low-noise AKG C 520 head-worn condenser microphone, with
+a 10 cm ﬁxed mouth-to-microphone distance used for all subjects. A standard calibration
+procedure was used. The audio recordings were calibrated for each participant prior to
+
+--- PAGE 9 ---
+Societies 2023, 13, 157
+9 of 19
+the recording of vocal production tasks. All subjects were asked to generate a sustained
+phonation for a minimum of 2 s at 70 dB sound pressure level on a sound level meter
+placed at 10 cm from the lips. The data were digitized at a sampling rate of 44.1 kHz. The
+recordings of three participants (one with PD and two HCs) were excluded since the target
+utterances were disturbed due to background noise. The emotional texts and the neutral
+text were presented in a randomized order.
+2.3. Measures
+The recorded audio tracks of the utterances were edited and analyzed using Praat
+software [90] (see Figure 1 for an example). All considered measures are acoustic pa-
+rameters: fundamental frequency-related, intensity-related, duration-related, and voice
+quality-related; the 13 most representative prosodic features were extracted (see Table 4
+for the description of the measures, along with their related perceptual correlates). Praat
+provides automated algorithms and functions speciﬁcally designed to calculate these mea-
+sures from voice recordings. The onset point T1 and the offset point T2 of each utterance
+were segmented manually. Speciﬁcally, the audio waveform was visually inspected to
+identify the start and end points of each utterance based on perceptual cues such as the
+presence of sound and silence. In relation to the fundamental frequency (F0), pitch ﬂoor
+and pitch ceiling were set; for males, the ﬂoor was set at 75 Hz, and the pitch ceiling was
+set at 300 Hz; for females, the ﬂoor was set at 100 Hz, and the ceiling was set at 500 Hz. The
+pause duration (≥200 ms) was excluded to calculate the articulation rate.
+Table 4. The acoustic measures used in the study.
+Parameter (Unit of Measure)
+Description
+Perceptual Correlate
+Main Reference
+Mean fundamental frequency
+(F0) (Hz), standard deviation,
+and max and min (Hz)
+F0 represents the estimated frequency of the
+(almost) regular pattern found in voiced
+speech signals. The SD captures the variation
+of F0 values, while the max and min reﬂect the
+highest and lowest F0 values observed. The
+fundamental frequency (F0) parameters are
+extracted by analyzing the pitch contour of a
+voice signal.
+Tone perception (from low to high).
+Two pitches generally have the same
+tone if they share the same F0. The
+standard deviation corresponds to
+variability of the tone.
+Frequency-related features are
+commonly considered the most salient
+in the detection of monotone speech
+or highly accented syllables.
+Pierrehumbert
+(1979) [91]
+Mean intensity (dB), standard
+deviation intensity, and max
+and min (dB)
+This group of features is commonly used to
+capture the voice power in speech. It is the
+perceived amplitude of a sound. The
+intensity’s parameters are determined by
+analyzing the amplitude of the voice
+waveform.
+Loudness of the sound. The standard
+deviation corresponds to variability of
+the volume.
+Lane et al. (1961) [92]
+Speech rate (syll/s)
+Speech rate refers to the measurement of how
+quickly an individual speaks. To calculate the
+speech rate, the number of words pronounced
+within a speciﬁc time period is counted and
+divided by the duration of that period.
+The speed or slowness of speech. This
+perception may vary depending on
+the listeners’ own speech habits.
+Speech that is perceived as fast by
+slow speakers may be interpreted
+differently by fast speakers and
+conversely.
+Dellwo (2008) [93]
+Articulation rate (sill/s)
+Articulation rate (sill/s) refers to the
+measurement of how quickly an individual
+articulates or produces speech sounds within a
+given time frame. To calculate the articulation
+rate, the number of syllables pronounced is
+counted and divided by the duration of the
+speech, resulting in the number of syllables
+pronounced per second.
+Speech rhythm and the style of
+speaking. The perceived articulatory
+effort can often be judged as a
+characteristic of faster speech.
+Koreman (2006) [94]
+Number and duration of
+pauses (s)
+The duration of breaks in the speech that are
+over 200 ms can be extracted. The pauses are
+identiﬁed by identifying segments in the
+waveform where the amplitude falls below a
+certain threshold for a speciﬁed duration,
+indicating the presence of a pause. By
+measuring the onset time, end time, and
+duration of silent segments, the number and
+duration of pauses can be calculated.
+Interpreted as silence.
+Ephratt (2008) [95]
+
+--- PAGE 10 ---
+Societies 2023, 13, 157
+10 of 19
+Table 4. Cont.
+Parameter (Unit of Measure)
+Description
+Perceptual Correlate
+Main Reference
+Cepstral peak prominence
+smoothed (CPPS) (dB)
+Harmonic to Noise Ratio
+(HNR) (dB)
+Jitter (µs) and Shimmer (dB)
+The outcome of taking the inverse Fourier
+transform (IFT) of the logarithm of the
+estimated signal spectrum that informs the
+rate of change in the different spectrum bands.
+A smoothing process is applied to the cepstral
+coefﬁcients prior to calculating the peak
+prominence.
+This measure estimates the level of noise in
+speech signals measuring the ratio between
+periodic and non-periodic components. HNR
+is calculated by analyzing the spectral
+properties of the voice signal and estimating
+the ratio of harmonics to noise.
+Jitter measures the perturbations of the period
+durations of the glottal wave while shimmer
+measures the perturbations of the amplitude of
+the glottal pulses. Jitter is calculated based on
+the differences between consecutive F0 values.
+Shimmer is computed based on the differences
+between consecutive intensity values.
+Measurement of perturbation in voice
+harmonics and perceived breathiness,
+i.e., the noise caused by the air
+passing between the vocal folds even
+in their occlusion phase. It correlates
+with the perception of dysphonia: the
+lower it is, the more the voice is
+compromised and described from
+listeners as hoarse and breathless
+(Theodoros and Ramig, 2011).
+It is perceived as breathiness or
+hoarseness. A voice characterized by a
+low HNR is a dysphonic or an
+asthenic voice.
+These measures are perceived as
+breathiness and roughness. Jitter is
+related with the lack of control of the
+vocal folds, while shimmer is related
+with noise emission and breathiness.
+Heman-Ackah et al.
+(2003) [74]
+Fernandes et al.
+(2018) [96]
+Shama et al.,
+(2006) [97]
+Teixiera et al.,
+2014 [98]
+Notes. Prosodic features (related to the fundamental frequency (F0), intensity (I) and speech rate, articulation rate,
+and number and duration of pauses) and acoustic correlates of voice quality (CPPS, jitter, shimmer, and HNR)”
+considered in the present study and their related perceptual correlates.
+2.4. Design
+A comparative cross-sectional study was conducted. Three independent variables
+were considered: sex (two levels: male vs. female), diagnosis (two levels: PD vs. HC), and
+emotional tone (neutral condition vs. emotional condition with four levels referring to
+four emotions: anger, fear, happiness, and sadness). The acoustic parameters, including all
+prosodic features and acoustic correlates of voice quality, were compared between patients
+with PD and HC using the Mann–Whitney U test in SPSS (version 25.0). The signiﬁcance
+level was set at p < 0.05.
+
+--- PAGE 11 ---
+Societies 2023, 13, 157
+11 of 19
+Figure 1. Oscillograms and spectrograms of utterances expressing happiness. Notes: extraction of F0
+(in blue), intensity (in yellow), and formants (in red).
+3. Results
+3.1. Neutral Speech
+For neutral speech, no statistically signiﬁcant differences emerged between the PD
+and HC subsamples for all parameters, nor intra-sex differences were reported. However,
+differences were found regarding inter-sex variable. Females with PD showed greater MF0
+(Hz) (U = 48; p = 0.001), MinF0 (Hz) (U = 33; p = 0.02) and MaxF0 (Hz) (U = 46; p = 0.02)
+than males with PD. In the HC group, females showed greater MF0 (Hz) (U = 36; p = 0.05),
+MaxF0 (Hz) (U = 33; p = 0.02) and HNR (dB) (U = 25; p = 0.03) compared to males. Jitter (µs)
+and shimmer (dB) were higher in the male group (U = 2; p = 0.021) and (U = 4; p = 0.031).
+3.2. Emotional Speech
+The four emotional conditions were analyzed individually, considering the effect of
+the two independent variables, “sex” and “diagnosis”. Regarding inter-sex comparison
+(female vs. male both for patients with PD and for HC), MF0 (Hz) was signiﬁcantly higher
+in females than in males with PD in all emotional conditions: anger (U = 42; p = 0.026)
+happiness (U = 45; p = 0.005), fear (U = 47; p = 0.002), and sadness (U = 47; p= 0.002).
+MaxF0 (Hz) was also higher in females than in males for happiness (U = 44; p = 0.01) and
+for sadness (U = 47; p = 0.002). In the HC sample, MF0 (Hz) was signiﬁcantly higher in
+females than in males with PD in anger (U = 36; p = 0.005), in fear (U = 36; p = 0.005), and in
+
+--- PAGE 12 ---
+Societies 2023, 13, 157
+12 of 19
+sadness (U = 36; p = 0.005). MaxF0 (Hz) was also greater in females than in males for anger
+(U = 31; p = 0.03) and for fear (U = 35; p = 0.006). HNR (dB) was signiﬁcantly different as a
+function of the speaker’s sex for anger (U = 0.34; p = 0.11), for happiness (U = 0.32; p =0.02),
+for fear (U = 0.32; p = 0.007), and for sadness (U = 32; p = 0.034), with females having
+higher HNR (dB) than males. The jitter (µs) was signiﬁcantly different as a function of the
+speaker’s sex for happiness (U = 3.5; p = 0.02) and for sadness (U = 3.00; p = 0.02), with men
+showing higher jitter than female. The MinF0 (Hz) was higher in fear for female (U = 34;
+p = 0.013). Regarding intra-sex comparison (female with PD vs. female HC and male with
+PD vs. male HC), considering all the emotional conditions one by one, several acoustic
+parameters showed signiﬁcant differences. Namely, in anger condition, PD and HC female
+subsamples showed a statistically signiﬁcant difference for CPPS (dB) mean values (U = 6;
+p = 0.013); the HC subsample recorded a CPPS (dB) mean value of 28.0 ± 1.08, and the
+corresponding value for the PD subsample was 22.7 (±3.91). There were no statistically
+signiﬁcant differences between the PD and HC male subsamples. In happiness condition,
+PD and HC female subsamples showed a statistically signiﬁcant difference for MaxF0 (Hz)
+(U = 7.5; p = 0.021); the mean value for MaxF0 (Hz) for the HC subsample was 301 (±31.7),
+while for the PD subsample it was 240.94 (±52.1). There were no statistically signiﬁcant
+differences for the male subsample. In fear condition, PD and HC female subsamples
+showed a statistically signiﬁcant difference for CPPS (dB) mean values (U = 5; p = 0.009);
+29.3 (±3.47) and 22.1 (±4.78) in the HC and PD subsample, respectively. Conversely, the
+PD and HC male subsamples showed a statistically signiﬁcant difference for the MinI
+(dB) (U = 12; p = 0.02); the HC subsample recorded a mean value of 59.83 ± 34.08, and
+the PD subsample had a mean value of 34.18 ± 9.96. In sadness condition, PD and HC
+female subsamples showed a statistically signiﬁcant difference for the SD of intensity (dB)
+(U = 4; p = 0.007); the mean value recorded for the HC subsample was 5.48 (±0.75), whereas
+for PD subsample was 6.78 (±0.61). There were no statistically signiﬁcant differences for
+male subsamples.
+4. Discussion
+This study aimed to better understand the proven dysfunctional vocal communication
+in patients with PD, investigating the possible effect of the “sex” variable with different
+expressed emotions in continuous speech. The emotional speech was investigated both
+intra-sex (females with PD vs. females HC and males with PD vs. males HC) and inter-sex
+(female vs. male both for patients with PD and for HC). The acoustical analysis examined
+two aspects: prosodic features and acoustic correlates of voice quality.
+Considering the neural utterance, there were no signiﬁcant differences between PD
+and HC, as well as between females and males. A possible interpretation suggests that
+the absence of noticeable differences between patients with PD and HC in the neutral
+condition could be associated with the stage of PD the patients are in [99]. Indeed, a global
+impairment in speech is frequently observed in the most advanced stages of the disease, but
+not in mild to moderate PD. The lack of differences even taking into account the sex variable
+is instead consistent with Sapir et al. [100], who found that speech impairment in PD did not
+correlate with sex. However, both within PD group and HC group, participants displayed
+different voice characteristics as a function of the sex. In both neutral and emotional speech,
+females in both groups exhibited higher parameters related to F0 compared to males. This
+ﬁnding aligns with our understanding of the inherent and distinct characteristics of female
+speech, which have been extensively studied and attributed to anatomical differences in the
+larynx and variations in the length of vocal folds [101,102]. A notable decline was observed
+for the jitter only in healthy female voices, as corroborated by other studies [85,98,101,103].
+Female speakers in the HC group reported also reduced shimmer and more breathy speech.
+All these results are consistent with a recent study on healthy Italian subjects of age
+comparable to our sample’s [104]. Moreover, in line with Deliyski et al. [105], our results
+suggest that the sex variable is among the characteristics that have the strongest impact on
+mean F0, jitter and shimmer. Conversely, no statistically signiﬁcant difference was found
+
+--- PAGE 13 ---
+Societies 2023, 13, 157
+13 of 19
+between male and female voices in the pathological group for jitter, shimmer, and HNR.
+Our interpretation is that the disease ﬂattens sex differences in voice production, resulting
+in more similarity between the two sexes regarding voice physiology. Therefore, the role of
+sex in the modiﬁcation of emotional speech caused by PD needs further clariﬁcation.
+Furthermore, the variable “emotional tone” and the interaction with the variables
+“diagnosis” and “sex” showed signiﬁcant effects. With regard to the variable “sex”, when
+comparing these results with those of neutral speech, we hypothesized that the increase
+of f0 parameters in all females was relatively independent of the effects of diagnosis and
+emotion but is distinctive of female speech. For the healthy females, also the HNR is
+independent of the emotion variable. Conversely, the high SD of the CPPS in the males
+with PD in happiness condition (but not in the neutral condition) might be a pattern of
+expression of the speciﬁc emotion or may disclose a loss of control of voice intensity. Indeed,
+although there are some sources in the literature suggesting that CPPS may be somewhat
+of a marker for the emotional valence dimension [60] and depression [106] it is possible
+to believe that the pronounced SD of this measure could indicate a loss of control, which
+relates to the ‘potency’ emotional dimension. Therefore, this result must be interpreted
+very carefully, also considering that no data in the literature emerged in this direction.
+When considering the intra-sex comparison (females with PD vs. females HC and
+males with PD vs. males HC), the utterances produced by female speakers with PD were
+characterized by lower maximum F0 (MaxF0) values than HC female speakers when
+expressing happiness and higher intensity variability (SDI) when expressing sadness.
+PD female speakers’ utterances were also characterized by lower CPPS than healthy fe-
+male speakers when expressing anger and fear. These ﬁndings suggest deviations from
+typical prosodic patterns associated with happiness and sadness expressions in healthy
+subjects [59,107]. In contrast, PD males exhibited lower minimum vocal intensity (MinI)
+when expressing fear, which is contrary to what is typically observed in healthy vocal
+expressions. The observed differences in vocal characteristics suggest a potential difference
+in the emotional valence dimension between PD and healthy individuals. For instance, the
+lower MaxF0 values in PD females when expressing happiness may indicate an altered
+production of hedonic valence compared to healthy females. Additionally, the lower values
+in CPPS during anger and fear expressions in PD females may suggest a reduced sensitivity
+to high arousal negative emotions (in line with Dara et al. [108]). Indeed, a breathy voice
+(or lax voice), the most important perceptual correlate of a low CPP and CPPS, has been
+associated with low arousal emotions, such as sadness and boredom [44,61,109], and the
+association of breathy voice with anger and fear is less supported [61]. However, it is
+important to note that this is just a tentative explanation and should be interpreted with
+caution, as further research is needed to fully understand the underlying mechanisms and
+potential confounding factors.
+To the best of our knowledge, no study on the variations of CPPS in emotional speech
+has been conducted with Italian speakers; however, some studies in different languages
+have proved that CPP (very similar to CPPS; both are considered to be measures of breathi-
+ness and roughness) may correlate with the emotional state [110]. This speciﬁc result may
+indicate a typical pattern of female speakers with PD. Since emotional expression in speech
+normally results in variations of the spectral energy and vocal quality parameters [111], it
+should also be considered that the alteration of the regularity or periodicity in the voice
+signal, which is typical in participants with PD due to the dysfunction in the physiology of
+vocal fold vibration, may impair the vocal expression of emotions. The low MinI shown in
+the male sample with PD is not coherent with the expression of fear, which is characterized
+by the high minimum of intensity, that reﬂects the urgency and novelty of the stimuli [63].
+In conclusion, the collected data show that individuals with PD exhibit signiﬁcant
+deﬁcits in vocal emotional expression, which may reduce their ability to communicate
+effectively. Moreover, our results suggest the possibility that the differences in prosodic
+and CPPS patterns found when comparing PD and HC speakers also bring into play a
+sex speciﬁcity, underlying emotional processing and speech disorders in patients with PD.
+
+--- PAGE 14 ---
+Societies 2023, 13, 157
+14 of 19
+This, in turn, may be determined by biological sex differences in brain organization and
+structure related to emotional expression in PD. Based on the collected data, we argue
+that the observed sex-related patterns of dysprosody are beyond sex differences in healthy
+adults. Namely, we assume that PD effects on vocal emotional expression and normal
+physiologic sex differences are interrelated with each other. Furthermore, the presented
+results are consistent with the current state of research on the role of sex on the effects
+of PD, suggesting a possible different pattern of neurodegeneration on the dopaminergic
+neuronal system in the basal ganglia that have repeatedly been linked to impairment in
+motor coordination and emotional processing.
+The analysis of the impact of the sex variable (both intra and inter group) on the vocal
+emotion productions with Italian patients and the use of CPPS to analyze emotional speech
+are the distinctive elements of the present study. At the best of our knowledge, previous
+research investigated sex differences in non-emotional speech e.g., [66] or the effects of
+PD on emotional speech without taking into account sex differences (e.g., Borod et al.,
+1990, [40]). Our work aims at providing an integrated overview of the effect of the variables
+“diagnosis” and “sex” and of their interrelation.
+Since intra-sex differences (female with PD vs. female HC and male with PD vs. male
+HC) did not emerge in the neutral condition, we postulate that these differences are due
+to a failure in emotional prosody processing in addition to (or beyond) the impairment of
+motor abilities, in accordance with Möbes and colleagues [29]. In the process to understand
+the aprosodic speech in PD, we strongly assume that future research should consider the
+variable “sex” when investigating emotional speech impairment. In addition, it is important
+to encourage research on this topic considering other languages. Actually, though there are
+universal emotional cues for vocal expression of emotions, culture and language inﬂuence
+how emotions are expressed [112]. Our data show a speciﬁc pattern of deterioration
+in dysarthric symptoms among Italian patients with PD and the heterogeneity across
+studies demonstrates that PD is associated with some voice changes that cannot always
+be extended to all languages (e.g., for different F0 contours language-speciﬁc) [78]. Thus,
+the interplay of several factors highlighting the variability among speakers (e.g., subjective
+cognitive/emotional differences, factors related to the patient history) may explain the
+differences in these results associated with the emotional performance. Regardless of the
+language and of the variability among speakers, however, the impairment in emotional
+expression can have important implications for a patient’s quality of life. The present
+study has some limitations. First, the sample was small, given the pilot nature of this
+study. The small sample size limits statistical approaches (we used a nonparametric
+test). Second, emotional speech has been investigated by analyzing short utterances
+(to control any possible inﬂuence or interference of segmental phonemic differences).
+Nonetheless, observing the possible effects of vocal emotional expression impairment
+related to PD in spontaneous conversation would provide a more complete overview
+of the problem. In addition to considering larger samples of speakers, future research
+should include patients with PD at different stages of the disease to control for the effect of
+disease severity on the impairment of vocal emotional expression in both female and male
+speakers. Furthermore, it would be intriguing to establish a correlation between the initial
+ﬁndings of this study and data concerning other disease-related impairments that manifest
+differently in female and male patients [42,113]. Additionally, examining the relationship
+between neuropsychological measures and speech performance could provide insights into
+identifying a vocal marker indicative of motor, cognitive, or emotional impairment [114].
+5. Conclusions
+The results of the present study showed that patients with PD exhibited deﬁcits in
+vocal emotional expression, as evidenced by variations in prosodic features (related to
+fundamental frequency (F0), intensity (I), speech rate, articulation rate, and number and
+duration of pauses) and acoustic correlates of voice quality (CPPS, jitter, shimmer, and
+HNR). Our hypothesis is that such differences are related to both emotional processing
+
+--- PAGE 15 ---
+Societies 2023, 13, 157
+15 of 19
+and speech disorders associated with motor symptoms. In addition, our results also
+highlighted a sex speciﬁcity in the impairment of vocal emotional expression in patients
+with PD, therefore suggesting that future research should consider the variable “sex” when
+investigating emotional speech impairment in PD.
+In conclusion, impairment in the expression of emotions in PD may have a signiﬁcant
+impact on the patients’ and caregivers’ quality of life; as such, speech disorder deeply
+affects and jeopardize the emotional attunement process. Moreover, the present study
+pinpointed a possible speciﬁcity of the impairment in relation to sex differences. Further
+research is required to explore the underlying factors contributing to such differences and
+to develop interventions that can effectively enhance the vocal emotional communication
+abilities of male and female patients with PD. This would improve social interactions and
+foster a stronger sense of connection among individuals affected by this condition.
+Author Contributions: Conceptualization, M.G., E.M. and F.B. (Federica Biassoni); methodology,
+M.G., E.M. and F.B. (Federica Biassoni); software, M.G., E.M. and F.B. (Federica Biassoni); formal
+analysis, M.G., E.M. and F.B. (Federica Biassoni); investigation, S.D.T., I.A. and F.B. (Francesca Baglio);
+data curation, M.G. and F.B. (Federica Biassoni); writing—original draft preparation, M.G. and F.B.
+(Federica Biassoni); writing—review and editing, M.G. and F.B. (Federica Biassoni); supervision,
+M.C.S. and F.B. (Federica Biassoni). All authors have read and agreed to the published version of
+the manuscript.
+Funding: This research received no external funding.
+Institutional Review Board Statement: The study was conducted in accordance with the Declaration
+of Helsinki and approved by the Institutional Review Board.
+Informed Consent Statement: Informed consent was obtained from all subjects involved in the study.
+Data Availability Statement: The data will be provided as they become available during the course
+of the review process.
+Conﬂicts of Interest: The authors declare no conﬂict of interest.
+References
+1.
+Rana, H.Q.; Balwani, M.; Bier, L.; Alcalay, R.N. Age-speciﬁc Parkinson disease risk in GBA mutation carriers: Information for
+genetic counseling. Genet. Med. 2013, 15, 146–149. [CrossRef] [PubMed]
+2.
+Hirtz, D.; Thurman, D.J.; Gwinn-Hardy, K.; Mohamed, M.; Chaudhuri, A.R.; Zalutsky, R. How common are the “common”
+neurologic disorders? Neurology 2007, 68, 326–337. [CrossRef] [PubMed]
+3.
+Miller, N.; Allcock, L.; Jones, D.; Noble, E.; Hildreth, A.J.; Burn, D.J. Prevalence and pattern of perceived intelligibility changes in
+Parkinson’s disease. J. Neurol. Neurosurg. Psychiatry 2007, 78, 1188–1190. [CrossRef]
+4.
+Schröder, C.; Nikolova, Z.T.; Dengler, R. Changes of emotional prosody in Parkinson’s disease. J. Neurol. Sci. 2010, 289, 32–35.
+[CrossRef] [PubMed]
+5.
+Biassoni, F.; Gnerre, M.; Malaspina, E.; Di Tella, S.; Anzuino, I.; Baglio, F.; Silveri, M.C. How does prosodic deﬁcit impact
+naïve listeners recognition of emotion? An analysis with speakers affected by Parkinson’s disease. Psychol. Lang. Commun.
+2022, 26, 102–125. [CrossRef]
+6.
+Duffy, J.R. (Ed.) Hyperkinetic dysarthrias. In Motor Speech Disorders: Substrates, Differential Diagnosis, and Management, 2nd ed.;
+Elsevier Mosby: St. Louis, MO, USA, 2005; pp. 275–289.
+7.
+Ludlow, C.L.; Bassich, C.J. Relationships between perceptual ratings and acoustic measures of hypokinetic speech. In The
+Dysarthrias: Physiology, Acoustics, Perception, Management; McNeil, M.R., Rosenbek, J.C., Aronson, A.E., Eds.; College-Hill Press:
+San Diego, CA, USA, 1984; pp. 163–195. [CrossRef]
+8.
+Pell, M.D.; Cheang, H.S.; Leonard, C.L. The impact of Parkinson’s disease on vocal-prosodic communication from the perspective
+of listeners. Brain Lang. 2006, 97, 123–134. [CrossRef]
+9.
+Skodda, S.; Schlegel, U. Speech rate and rhythm in Parkinson’s disease. Mov. Disord. 2008, 23, 985–992. [CrossRef]
+10.
+Kemmerer, D. Are the motor features of verb meanings represented in the precentral motor cortices? Yes, but within the context
+of a ﬂexible, multilevel architecture for conceptual knowledge. Psychon. Bull. Rev. 2015, 22, 1068–1075. [CrossRef]
+11.
+Raithel, V.; Hielscher-Fastabend, M. Emotional and Linguistic Perception of Prosody. Folia Phoniatr. Logop. 2004, 56, 7–13.
+[CrossRef]
+12.
+Skodda, S.; Rinsche, H.; Schlegel, U. Progression of dysprosody in Parkinson’s disease over time–A longitudi-nal study. Mov.
+Disord. 2009, 24, 716–722. [CrossRef]
+
+--- PAGE 16 ---
+Societies 2023, 13, 157
+16 of 19
+13.
+Holmes, R.J.; Oates, J.M.; Phyland, D.J.; Hughes, A.J. Voice characteristics in the progression of Parkinson’s disease. Int. J. Lang.
+Commun. Disord. 2000, 35, 407–418. [CrossRef] [PubMed]
+14.
+Tykalova, T.; Rusz, J.; Cmejla, R.; Ruzickova, H.; Ruzicka, E. Acoustic Investigation of Stress Patterns in Parkinson’s Disease.
+J. Voice 2014, 28, 129.e1–129.e8. [CrossRef]
+15.
+Monetta, L.; Grindrod, C.M.; Pell, M.D. Irony comprehension and theory of mind deﬁcits in patients with Parkinson’s disease.
+Cortex 2009, 45, 972–981. [CrossRef] [PubMed]
+16.
+Fatigante, M.; Biassoni, F.; Marazzini, F.; Diadori, P. Responsibility and Culpability in Apologies: Distinctive Uses of “Sorry”
+versus “I’m Sorry” in Apologizing. Discourse Process. 2016, 53, 26–46. [CrossRef]
+17.
+Chevallier, C.; Noveck, I.; Happé, F.; Wilson, D. What’s in a voice? Prosody as a test case for the Theory of Mind account of
+autism. Neuropsychologia 2011, 49, 507–517. [CrossRef] [PubMed]
+18.
+Polity´nska, B.; Pokorska, O.; Łukaszyk-Spryszak, A.; Kowalewicz, A. Altered communication in Parkinson’s disease, its role in
+stigmatisation of the condition and effect on social relationships. Prog. Health Sci. 2019, 1, 147–155. [CrossRef]
+19.
+Colombo, B.; Rigby, A.; Gnerre, M.; Biassoni, F. The Effects of a Dance and Music-Based Intervention on Parkinson’s Patients’
+Well-Being: An Interview Study. Int. J. Environ. Res. Public Health 2022, 19, 7519. [CrossRef]
+20.
+Jaywant, A.; Pell, M.D. Listener impressions of speakers with Parkinson’s disease. J. Int. Neuropsychol. Soc. 2010, 16, 49–57.
+[CrossRef]
+21.
+Pitcairn, T.K.; Clemie, S.; Gray, J.M.; Pentland, B. Impressions of parkinsonian patients from their recorded voices. Int. J. Lang.
+Commun. Disord. 1990, 25, 85–92. [CrossRef]
+22.
+Lipski, W.J.; Alhourani, A.; Pirnia, T.; Jones, P.W.; Dastolfo-Hromack, C.; Helou, L.B.; Crammond, D.J.; Shaiman, S.; Dickey, M.W.;
+Holt, L.L.; et al. Subthalamic Nucleus Neurons Differentially Encode Early and Late Aspects of Speech Production. J. Neurosci.
+2018, 38, 5620–5631. [CrossRef]
+23.
+Caligiore, D.; Helmich, R.C.; Hallett, M.; Moustafa, A.A.; Timmermann, L.; Toni, I.; Baldassarre, G. Parkinson’s disease as a
+system-level disorder. Npj Park. Dis. 2016, 2, 16025. [CrossRef] [PubMed]
+24.
+Alm, P.A. The Dopamine System and Automatization of Movement Sequences: A Review with Relevance for Speech and
+Stuttering. Front. Hum. Neurosci. 2021, 15, 11–17. [CrossRef] [PubMed]
+25.
+Ortiz, K.Z.; Brabo, N.C.; Minett, T.S.C. Sensorimotor speech disorders in Parkinson’s disease: Programming and execution deﬁcits.
+Dement. Neuropsychol. 2016, 10, 210–216. [CrossRef] [PubMed]
+26.
+Barbas, H.; García-Cabezas, M.; Zikopoulos, B. Frontal-thalamic circuits associated with language. Brain Lang. 2013, 126, 49–61.
+[CrossRef]
+27.
+Péron, J.; Dondaine, T.; Le Jeune, F.; Grandjean, D.; Vérin, M. Emotional processing in Parkinson’s disease: A systematic review.
+Mov. Disord. 2012, 27, 186–199. [CrossRef]
+28.
+Gandour, J.; Tong, Y.; Wong, D.; Talavage, T.; Dzemidzic, M.; Xu, Y.; Li, X.; Lowe, M. Hemispheric roles in the perception of
+speech prosody. Neuroimage 2004, 23, 344–357. [CrossRef]
+29.
+Möbes, J.; Joppich, G.; Stiebritz, F.; Dengler, R.; Schröder, C. Emotional speech in Parkinson’s disease.
+Mov.
+Disord.
+2008, 23, 824–829. [CrossRef]
+30.
+Pichon, S.; Kell, C.A. Affective and Sensorimotor Components of Emotional Prosody Generation. J. Neurosci. 2013, 33, 1640–1650.
+[CrossRef]
+31.
+Cancelliere, A.E.; Kertesz, A. Lesion localization in acquired deﬁcits of emotional expression and comprehension. Brain Cogn.
+1990, 13, 133–147. [CrossRef]
+32.
+Pell, M.D.; Leonard, C.L. Processing emotional tone from speech in Parkinson’s disease: A role for the basal ganglia. Cogn. Affect.
+Behav. Neurosci. 2003, 3, 275–288. [CrossRef]
+33.
+Vanlanckersidtis, D.; Pachana, N.; Cummings, J.L.; Sidtis, J.J. Dysprosodic speech following basal ganglia insult: Toward a
+conceptual framework for the study of the cerebral representation of prosody. Brain Lang. 2006, 97, 135–153. [CrossRef] [PubMed]
+34.
+Paulmann, S.; Ott, D.V.M.; Kotz, S.A. Emotional Speech Perception Unfolding in Time: The Role of the Basal Ganglia. PLoS ONE
+2011, 6, e17694. [CrossRef] [PubMed]
+35.
+Almeida, J.S.; Filho, P.P.R.; Carneiro, T.; Wei, W.; Damaševiˇcius, R.; Maskeli¯unas, R.; de Albuquerque, V.H.C. Detecting
+Parkinson&rsquo;s disease with sustained phonation and speech signals using machine learning techniques. Pattern Recognit.
+Lett. 2019, 125, 55–62. [CrossRef]
+36.
+Yang, S.; Wang, F.; Yang, L.; Xu, F.; Luo, M.; Chen, X.; Feng, X.; Zou, X. The physical signiﬁcance of acoustic parameters and its
+clinical signiﬁcance of dysarthria in Parkinson’s disease. Sci. Rep. 2020, 10, 11776. [CrossRef]
+37.
+Asgari, M.; Shafran, I. Predicting severity of Parkinson’s disease from speech. In Proceedings of the 2010 Annual Interna-
+tional Conference of the IEEE Engineering in Medicine and Biology, Buenos Aires, Argentina, 31 August–4 September 2010;
+pp. 5201–5204. [CrossRef]
+38.
+Di Tella, S.; Anzuino, I.; Biassoni, F.; Ciceri, M.R.; Gnerre, M.; Nemni, R.; Silveri, M.C. The role of the dorsal striatum in the
+recognition of emotions expressed by voice in Parkinson’s disease. Neurol. Sci. 2021, 42, 2085–2089. [CrossRef]
+39.
+Gray, H.M.; Tickle-Degnen, L. A meta-analysis of performance on emotion recognition tasks in Parkinson’s disease. Neuropsychol-
+ogy 2010, 24, 176–191. [CrossRef]
+40.
+Borod, J.C.; Welkowitz, J.; Alpert, M.; Brozgold, A.Z.; Martin, C.; Peselow, E.; Diller, L. Parameters of emotional processing in
+neuropsychiatric disorders: Conceptual issues and a battery of tests. J. Commun. Disord. 1990, 23, 247–271. [CrossRef]
+
+--- PAGE 17 ---
+Societies 2023, 13, 157
+17 of 19
+41.
+Blonder, L.X.; Gur, R.E.; Gur, R.C. The effects of right and left hemiparkinsonism on prosody. Brain Lang. 1989, 36, 193–207.
+[CrossRef]
+42.
+Hsu, C.C.T. Production and Perception of Emotional Prosody: The Case of Autism and Parkinson’s Disease. Ph.D. Thesis,
+University College London, London, UK, 2016.
+43.
+Biassoni, F.; Balzarotti, S.; Giamporcaro, M.; Ciceri, M.R. Hot or Cold Anger? Verbal and Vocal Expression of Anger While Driving
+in a Simulated Anger-Provoking Scenario. SAGE Open 2016, 6, 1–10. [CrossRef]
+44.
+Scherer, K.R. Vocal communication of emotion: A review of research paradigms. Speech Commun. 2003, 40, 227–256. [CrossRef]
+45.
+Scherer, K.R. Expression of emotion in voice and music. J. Voice 1995, 9, 235–248. [CrossRef]
+46.
+Caekebeke, J.F.; Jennekens-Schinkel, A.; van der Linden, M.E.; Buruma, O.J.; Roos, R.A. The interpretation of dysprosody in
+patients with Parkinson’s disease. J. Neurol. Neurosurg. Psychiatry 1991, 54, 145–148. [CrossRef]
+47.
+Darkins, A.W.; Fromkin, V.A.; Benson, D. A characterization of the prosodic loss in Parkinson’s disease.
+Brain Lang.
+1988, 34, 315–327. [CrossRef]
+48.
+Penner, H.; Miller, N.; Hertrich, I.; Ackermann, H.; Schumm, F. Dysprosody in Parkinson’s disease: An inves-tigation of intonation
+patterns. Clin. Linguist. Phon. 2001, 15, 551–566. [CrossRef]
+49.
+Scott, S.; Caird, F.; Williams, B. Evidence for an apparent sensory speech disorder in Parkinson’s disease. J. Neurol. Neurosurg.
+Psychiatry 1984, 47, 840–843. [CrossRef] [PubMed]
+50.
+Buck, R.; Duffy, R.J. Nonverbal Communication of Affect in Brain-Damaged Patients. Cortex 1980, 16, 351–362. [CrossRef]
+[PubMed]
+51.
+Benke, T.H.; Bösch, S.; Andree, B. A study of emotional processing in Parkinson’s disease. Brain Cogn. 1998, 38, 36–52. [CrossRef]
+52.
+Alhinti, L.; Christensen, H.; Cunningham, S. Acoustic differences in emotional speech of people with dysarthria. Speech Commun.
+2021, 126, 44–60. [CrossRef]
+53.
+Ekman, P.; Friesen, W.V. Constants across cultures in the face and emotion. J. Pers. Soc. Psychol. 1971, 17, 124–129. [CrossRef]
+54.
+Johnson-Laird, P.N.; Oatley, K. Basic emotions, rationality, and folk theory. Cogn. Emot. 1992, 6, 201–223. [CrossRef]
+55.
+Tomkins, S.S.; McCarter, R. What and Where are the Primary Affects? Some Evidence for a Theory. Percept. Mot. Ski.
+1964, 18, 119–158. [CrossRef] [PubMed]
+56.
+Russell, J.A. Core affect and the psychological construction of emotion. Psychol. Rev. 2003, 110, 145–172. [CrossRef] [PubMed]
+57.
+Bradley, M.M. Emotion and motivation. In Handbook of Psy-Chophysiology; Cacioppo, J.T., Tassinary, L.G., Berntson, G.G., Eds.;
+Cambridge University Press: Cambridge, UK, 2000; pp. 602–642.
+58.
+Patel, S.; Scherer, K.R.; Sundberg, J.; Björkner, E. Acoustic markers of emotions based on voice physiology. Speech Prosody
+2010, 87, 93–98. [CrossRef]
+59.
+Goudbeek, M.; Scherer, K. Beyond arousal: Valence and potency/control cues in the vocal expression of emotion. J. Acoust. Soc.
+Am. 2010, 128, 1322–1336. [CrossRef]
+60.
+Wang, T.; Ding, H.; Kuang, J.; Ma, Q. Mapping emotions into acoustic space: The role of voice quality. In Proceedings of the
+Fifteenth Annual Conference of the International Speech Communication Association, Singapore, 14–18 September 2014.
+61.
+Gobl, C.; Chasaide, A.N. The role of voice quality in communicating emotion, mood and attitude.
+Speech Commun.
+2003, 40, 189–212. [CrossRef]
+62.
+Laukka, P.; Juslin, P.; Bresin, R. A dimensional approach to vocal expression of emotion. Cogn. Emot. 2005, 19, 633–653. [CrossRef]
+63.
+Laukka, P.; Elfenbein, H.A. Emotion appraisal dimensions can be inferred from vocal expressions. Soc. Psychol. Personal. Sci.
+2012, 3, 529–536. [CrossRef]
+64.
+Perry, T.L.; Ohde, R.N.; Ashmead, D.H. The acoustic bases for gender identiﬁcation from children’s voices. J. Acoust. Soc. Am.
+2001, 109, 2988–2998. [CrossRef]
+65.
+Hertrich, I.; Ackermann, H. Gender-Speciﬁc Vocal Dysfunctions in Parkinson’s Disease: Electroglottographic and Acoustic
+Analyses. Ann. Otol. Rhinol. Laryngol. 1995, 104, 197–202. [CrossRef]
+66.
+Skodda, S.; Visser, W.; Schlegel, U. Gender-Related Patterns of Dysprosody in Parkinson Disease and Correlation Between Speech
+Variables and Motor Symptoms. J. Voice 2011, 25, 76–82. [CrossRef]
+67.
+Pavon, J.; Whitson, H.; Okun, M. Parkinson’s disease in women: A call for improved clinical studies and for comparative
+effectiveness research. Maturitas 2010, 65, 352–358. [CrossRef]
+68.
+Azevedo, L.L.; Cardoso, F.; Reis, C. Análise acústica da prosódia em mulheres com doença de Parkinson: Comparação com
+controles normais. Arq. Neuro-Psiquiatria 2003, 61, 999–1003. [CrossRef]
+69.
+Bowen, L.K.; Hands, G.L.; Pradhan, S.; Stepp, C.E. Effects of Parkinson’s disease on fundamental frequency varia-bility in running
+speech. J. Med. Speech-Lang. Pathol. 2013, 21, 235.
+70.
+Rusz, J.; Hlavniˇcka, J.; Novotný, M.; Tykalová, T.; Pelletier, A.; Montplaisir, J.; Šonka, K. Speech Biomarkers in Rapid Eye
+Movement Sleep Behavior Disorder and Parkinson Disease. Ann. Neurol. 2021, 90, 62–75. [CrossRef]
+71.
+Bachorowski, J.-A.; Owren, M.J. Vocal Expression of Emotion: Acoustic Properties of Speech Are Associated with Emotional
+Intensity and Context. Psychol. Sci. 1995, 6, 219–224. [CrossRef]
+72.
+Sujitha, P.S. Cepstral Analysis of Voice in Phononormic Adults. Masters’ Thesis, University of Mysore, Mysore, India, 2015.
+73.
+Castellana, A.; Carullo, A.; Corbellini, S.; Astolﬁ, A.; Bisetti, M.S.; Colombini, J. Cepstral peak prominence smoothed distribution as
+discriminator of vocal health in sustained vowel. In Proceedings of the 2017 IEEE International Instrumentation and Measurement
+Technology Conference (I2MTC), Turin, Italy, 22–25 May 2017; pp. 1–6. [CrossRef]
+
+--- PAGE 18 ---
+Societies 2023, 13, 157
+18 of 19
+74.
+Heman-Ackah, Y.D.; Michael, D.D.; Baroody, M.M.; Ostrowski, R.; Hillenbrand, J.; Heuer, R.J.; Horman, M.; Sataloff, R.T. Cepstral
+Peak Prominence: A More Reliable Measure of Dysphonia. Ann. Otol. Rhinol. Laryngol. 2003, 112, 324–333. [CrossRef] [PubMed]
+75.
+Hasanvand, A.; Salehi, A.; Ebrahimipour, M. A Cepstral Analysis of Normal and Pathologic Voice Qualities in Iranian Adults: A
+Comparative Study. J. Voice 2017, 31, 508–517. [CrossRef]
+76.
+Sonawane, B.; Sharma, P. Review of automated emotion-based quantiﬁcation of facial expression in Parkinson’s patients. Vis.
+Comput. 2021, 37, 1151–1167. [CrossRef]
+77.
+Galaz, Z.; Mekyska, J.; Mzourek, Z.; Smekal, Z.; Rektorova, I.; Eliasova, I.; Kostalova, M.; Mrackova, M.; Berankova, D. Prosodic
+analysis of neutral, stress-modiﬁed and rhymed speech in patients with Parkinson’s disease. Comput. Methods Programs Biomed.
+2016, 127, 301–317. [CrossRef]
+78.
+Cheang, H.S.; Pell, M.D. An acoustic investigation of Parkinsonian speech in linguistic and emotional contexts. J. Neurolinguist.
+2007, 20, 221–241. [CrossRef]
+79.
+Bandini, A.; Giovannelli, F.; Orlandi, S.; Barbagallo, S.; Cincotta, M.; Vanni, P.; Chiaramonti, R.; Borgheresi, A.; Zaccara, G.;
+Manfredi, C.
+Automatic identiﬁcation of dysprosody in idiopathic Parkinson’s disease.
+Biomed.
+Signal Process.
+Control
+2015, 17, 47–54. [CrossRef]
+80.
+Tykalová, T.; Rusz, J.; Švihlík, J.; Bancone, S.; Spezia, A.; Pellecchia, M.T. Speech disorder and vocal tremor in postural
+instability/gait difﬁculty and tremor dominant subtypes of Parkinson’s disease. J. Neural Transm. 2020, 127, 1295–1304. [CrossRef]
+81.
+Bunton, K. Fundamental Frequency as a Perceptual Cue for Vowel Identiﬁcation in Speakers with Parkinson’s Disease. Folia
+Phoniatr. Logop. 2006, 58, 323–339. [CrossRef] [PubMed]
+82.
+Harel, B.T.; Cannizzaro, M.S.; Cohen, H.; Reilly, N.; Snyder, P.J. Acoustic characteristics of Parkinsonian speech: A potential
+biomarker of early disease progression and treatment. J. Neurolinguist. 2004, 17, 439–453. [CrossRef]
+83.
+Kent, R.; Rosenbek, J.C. Prosodic disturbance and neurologic lesion. Brain Lang. 1982, 15, 259–291. [CrossRef]
+84.
+Ludlow, C.; Bassich, C.; Connor, N.; Coulter, D.; Lee, Y. The validity of using phonatory jitter and shimmer to detect laryngeal
+pathology. In Laryngeal Function in Phonation and Respiration; College-Hill Press: London, UK, 1987; pp. 492–508.
+85.
+Hughes, A.J.; Daniel, S.E.; Kilford, L.; Lees, A.J. Accuracy of clinical diagnosis of idiopathic Parkinson’s disease: A clinico-
+pathological study of 100 cases. J. Neurol. Neurosurg. Psychiatry 1992, 55, 181–184. [CrossRef]
+86.
+Folstein, M.F.; Folstein, S.E.; McHugh, P.R. Mini Mental State: A practical method for grading the cognitive state of patients for
+the clinician. J. Psychiatr. Res. 1975, 12, 189–198. [CrossRef] [PubMed]
+87.
+Oldﬁeld, R.C. The assessment and analysis of handedness: The Edinburgh inventory. Neuropsychologia 1971, 9, 97–113. [CrossRef]
+[PubMed]
+88.
+Anolli, L.; Ciceri, R. La voce delle emozioni. Verso una semiosi della comunicazione vocale non-verbale delle emozioni. Milano Fr.
+Angeli 1992. [CrossRef]
+89.
+Anolli, L.; Wang, L.; Mantovani, F.; De Toni, A. The Voice of Emotion in Chinese and Italian Young Adults. J. Cross-Cult. Psychol.
+2008, 39, 565–598. [CrossRef]
+90.
+Boersma, P.; Weenink, D. PRAAT, a System for Doing Phonetics by Computer. In Report of the Institute of Phonetic Sciences of the
+University of Amsterdam; University of Amsterdam: Amsterdam, The Netherlands, 1996.
+91.
+Pierrehumbert, J. The perception of fundamental frequency declination. J. Acoust. Soc. Am. 1979, 66, 363–369. [CrossRef]
+[PubMed]
+92.
+Lane, H.L.; Catania, A.C.; Stevens, S.S. Voice Level: Autophonic Scale, Perceived Loudness, and Effects of Sidetone. J. Acoust. Soc.
+Am. 1961, 33, 160–167. [CrossRef]
+93.
+Dellwo, V. The Role of Speech Rate in Perceiving Speech Rhythm. In Proceedings of the Speech Prosody 2008, Campina, Brazil,
+6–9 May 2008; pp. 375–378. [CrossRef]
+94.
+Koreman, J. Perceived speech rate: The effects of articulation rate and speaking style in spontaneous speech. J. Acoust. Soc. Am.
+2006, 119, 582–596. [CrossRef]
+95.
+Ephratt, M. The functions of silence. J. Pragmat. 2008, 40, 1909–1938. [CrossRef]
+96.
+Fernandes, J.; Teixeira, F.; Guedes, V.; Junior, A.; Teixeira, J.P. Harmonic to Noise Ratio Measurement—Selection of Window and
+Length. Procedia Comput. Sci. 2018, 138, 280–285. [CrossRef]
+97.
+Shama, K.; Krishna, A.; Cholayya, N.U. Study of Harmonics-to-Noise Ratio and Critical-Band Energy Spectrum of Speech as
+Acoustic Indicators of Laryngeal and Voice Pathology. EURASIP J. Adv. Signal Process. 2006, 2007, 85286. [CrossRef]
+98.
+Teixeira, J.P.; Fernandes, P.O. Jitter, Shimmer and HNR Classiﬁcation within Gender, Tones and Vowels in Healthy Voices. Procedia
+Technol. 2014, 16, 1228–1237. [CrossRef]
+99.
+Sapir, S. Multiple Factors Are Involved in the Dysarthria Associated with Parkinson’s Disease: A Review With Implications for
+Clinical Practice and Research. J. Speech Lang. Hear. Res. 2014, 57, 1330–1343. [CrossRef]
+100. Sapir, S.; Pawlas, A.; Ramig, L.; Countryman, S.; O’BRIEN, C.; Hoehn, M.; Thompson, L.A. Speech and voice ab-normalities
+in Parkinson disease: Relation to severity of motor impairment, duration of disease, medication, depression, gen-der and age.
+NCVS Status Prog. Rep. 1999, 14, 149–161.
+101. Sussman, J.E.; Sapienza, C. Articulatory, developmental, and gender effects on measures of fundamental frequency and jitter.
+J. Voice 1994, 8, 145–156. [CrossRef]
+102. Bishop, J.; Keating, P. Perception of pitch location within a speaker’s range: Fundamental frequency, voice quality and speaker
+sex. J. Acoust. Soc. Am. 2012, 132, 1100–1112. [CrossRef] [PubMed]
+
+--- PAGE 19 ---
+Societies 2023, 13, 157
+19 of 19
+103. Jafari, M.; Till, J.A.; Truesdell, L.F.; Law-Till, C.B. Time-shift, trial, and gender effects on vocal perturbation measures. J. Voice
+1993, 7, 326–336. [CrossRef] [PubMed]
+104. Gorris, C.; Maccarini, A.R.; Vanoni, F.; Poggioli, M.; Vaschetto, R.; Garzaro, M.; Valletti, P.A. Acoustic Analysis of Normal Voice
+Patterns in Italian Adults by Using Praat. J. Voice 2020, 34, 961.e9–961.e18. [CrossRef] [PubMed]
+105. Deliyski, D.D.; Shaw, H.S.; Evans, M.K.; Vesselinov, R. Regression Tree Approach to Studying Factors Inﬂuencing Acoustic Voice
+Analysis. Folia Phoniatr. Logop. 2006, 58, 274–288. [CrossRef]
+106. Silva, W.J.; Lopes, L.; Galdino, M.K.C.; Almeida, A.A. Voice Acoustic Parameters as Predictors of Depression. J. Voice 2021, in press.
+[CrossRef]
+107. Banse, R.; Scherer, K.R. Acoustic proﬁles in vocal emotion expression. J. Pers. Soc. Psychol. 1996, 70, 614–636. [CrossRef]
+108. Dara, C.; Monetta, L.; Pell, M.D. Vocal emotion processing in Parkinson’s disease: Reduced sensitivity to negative emotions. Brain
+Res. 2008, 1188, 100–111. [CrossRef]
+109. Park, Y.; Perkell, J.S.; Matthies, M.L.; Stepp, C.E. Categorization in the Perception of Breathy Voice Quality and Its Relation to
+Voice Production in Healthy Speakers. J. Speech Lang. Hear. Res. 2019, 62, 3655–3666. [CrossRef]
+110. Wang, T.; Lee, Y.-C.; Ma, Q. Within and Across-Language Comparison of Vocal Emotions in Mandarin and English. Appl. Sci.
+2018, 8, 2629. [CrossRef]
+111. Leyns, J.D.C. Vocal Quality in Theatre Actors. Ph.D. Thesis, Ghent University, Ghent, Belgium, 2017.
+112. Thompson, W.F.; Balkwill, L.-L. Decoding speech prosody in ﬁve languages. Semiotica 2006, 158, 407–424. [CrossRef]
+113. Lai, M.-C.; Lombardo, M.V.; Ruigrok, A.N.V.; Chakrabarti, B.; Wheelwright, S.J.; Auyeung, B.; Allison, C.; Baron-Cohen, S.
+MRC AIMS Consortium, Cognition in Males and Females with Autism: Similarities and Differences. PLoS ONE 2012, 7, e47198.
+[CrossRef] [PubMed]
+114. Smith, K.M.; Williamson, J.R.; Quatieri, T.F. Vocal markers of motor, cognitive, and depressive symptoms in Park-inson’s
+disease. In Proceedings of the 2017 Seventh International Conference on Affective Computing and Intelligent Interaction (ACII),
+San Antonio, TX, USA, 23–26 October 2017; pp. 71–78.
+Disclaimer/Publisher’s Note: The statements, opinions and data contained in all publications are solely those of the individual
+author(s) and contributor(s) and not of MDPI and/or the editor(s). MDPI and/or the editor(s) disclaim responsibility for any injury to
+people or property resulting from any ideas, methods, instructions or products referred to in the content.

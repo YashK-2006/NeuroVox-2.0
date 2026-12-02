@@ -1,0 +1,2209 @@
+
+--- PAGE 1 ---
+JOURNAL OF SELECTED TOPICS IN SIGNAL PROCESSING, VOL. XX, NO. YY, NOV 2024
+1
+Unveiling Interpretability in Self-Supervised Speech
+Representations for Parkinson’s Diagnosis
+David Gimeno-G´omez , Catarina Botelho , Anna Pompili , Alberto Abad , Carlos-D. Mart´ınez-Hinarejos
+Abstract—Recent works in pathological speech analysis have
+increasingly relied on powerful self-supervised speech representa-
+tions, leading to promising results. However, the complex, black-
+box nature of these embeddings and the limited research on their
+interpretability significantly restrict their adoption for clinical
+diagnosis. To address this gap, we propose a novel, interpretable
+framework specifically designed to support Parkinson’s Disease
+(PD) diagnosis. Through the design of simple yet effective cross-
+attention mechanisms for both embedding- and temporal-level
+analysis, the proposed framework offers interpretability from two
+distinct but complementary perspectives. Experimental findings
+across five well-established speech benchmarks for PD detection
+demonstrate the framework’s capability to identify meaningful
+speech patterns within self-supervised representations for a
+wide range of assessment tasks. Fine-grained temporal analyses
+further underscore its potential to enhance the interpretability
+of deep-learning pathological speech models, paving the way
+for the development of more transparent, trustworthy, and
+clinically applicable computer-assisted diagnosis systems in this
+domain. Moreover, in terms of classification accuracy, our method
+achieves results competitive with state-of-the-art approaches,
+while also demonstrating robustness in cross-lingual scenarios
+when applied to spontaneous speech production.
+Index Terms—Parkinson’s Disease, Deep Learning, Cross-
+Attention Mechanisms, Interpretability, Self-Supervised Speech.
+I. INTRODUCTION
+P
+ARKINSON’s Disease (PD) is the second most common
+neurodegenerative disorder after Alzheimer’s Disease [1].
+Furthermore, its prevalence has been observed to increase
+substantially over the past two decades, underscoring the
+growing impact of this chronic condition in our society [2].
+The disease is characterized by a progressive loss of neurons,
+especially in regions of the brain responsible for dopamine
+production [3], [4]. Among the primary consequences of this
+dopamine deficiency is a decline in motor control, often
+manifesting in symptoms such as muscular rigidity, tremors,
+and slowness of movement, alongside a variety of non-motor
+issues, predominantly related to cognitive, sleep, and sensory
+abnormalities [5], [6].
+It is estimated that 70% to 90% of individuals with PD de-
+velop vocal and speech impairments [7]–[9], including hoarse,
+breathy voice quality, reduced variation in pitch and loudness,
+D. Gimeno-G´omez and C.-D. Mart´ınez-Hinarejos are with the PRHLT
+research center, Universitat Polit`ecnica de Val`encia, Camino de Vera, s/n,
+46022, Val`encia, Spain (e-mail: dagigo1@dsic.upv.es; cmartine@dsic.upv.es)
+C. Botelho, A. Pompili, and A. Abad are with the INESC-ID research
+center, Instituto Superior T´ecnico, Universidade de Lisboa, 1049-001 Lis-
+boa, Portugal (e-mail: catarina.t.botelho@inesc-id.pt, anna.pompili@inesc-
+id.pt; alberto.abad@inesc-id.pt)
+weakened stress, imprecise slurred articulation, and rapid
+bursts of speech interrupted by inappropriate periods of si-
+lence [10]–[12]. Because speech production involves complex
+coordination between cognitive and physiological processes,
+these impairments represent valuable indicators that support an
+automated, cost-effective, and non-invasive diagnosis of PD,
+among other motor speech disorders [13].
+Numerous studies in pathological speech literature have
+demonstrated evidence of phonatory impairments [14]–[16],
+articulatory difficulties [11], [17], [18], and prosodic deficien-
+cies [10], [19], [20] in individuals with PD, and how these fac-
+tors affect their communication with others and quality of life
+[21]–[23]. Indeed, these broader, high-level concepts provide
+a practical and interpretable starting point for assessing speech
+impairments, enabling clinicians to subsequently address and
+refine their focus on specific dimensions of speech pathology
+as required for diagnosis, screening, and treatment.
+Unfortunately, traditional assessments in clinical settings
+can be highly subjective and time-consuming [24]–[27], high-
+lighting the need for more objective and automated methods
+for evaluating speech impairments. In this sense, a growing
+body of research [28], [29] proposes machine learning tech-
+niques for analyzing pathological speech patterns, aiming to
+improve both the efficiency and accuracy of these assessments.
+While a wide range of approaches has been explored in the
+field, recent works have shifted the focus from classical, clin-
+ically informed speech features [30], [31] to pre-trained self-
+supervised learned (SSL) speech representations [32]–[34].
+These SSL methods have shown notable advancements across
+various speech analysis tasks [35]–[37], offering promising
+potential to enhance the diagnostic process of PD [38]–[41].
+However, despite the improved performance, SSL-based
+speech representations present notable limitations in inter-
+pretability. Due to their complex, often opaque structure,
+understanding how these models capture specific speech char-
+acteristics — such as phonatory, articulatory, or prosodic
+features — remains particularly challenging. In clinical set-
+tings, this black-box nature of SSL models raises important
+concerns, as diagnostic support systems must be interpretable
+and explainable to promote trust, transparency, and compliance
+with ethical and legal standards [42]. While recent studies have
+started to explore interpretability in SSL models broadly [43]–
+[45], research specifically tailored to pathological speech is
+still quite limited [37], [40], [41]. In this line, although there is
+an ongoing debate regarding the reliability of attention mech-
+anisms for interpretability [46]–[48], attention-based model
+0000–0000/00$00.00 © 2024 IEEE
+arXiv:2412.02006v2  [cs.CV]  10 Feb 2025
+
+--- PAGE 2 ---
+JOURNAL OF SELECTED TOPICS IN SIGNAL PROCESSING, VOL. XX, NO. YY, NOV 2024
+2
+interpretations have recently shown promising achievements in
+studies on cleft lip and palate pathological speech [37], [49],
+[50]. Indeed, these methods not only provided interpretable
+insights, but also present a more resource-efficient alternative
+to their gradient-based counterparts, making them especially
+appealing for practical use in clinical settings.
+All the aforementioned considerations motivated our re-
+search, which aims to address the critical gaps in the in-
+terpretability of SSL-based speech models for pathological
+speech analysis, particularly in the context of Parkinson’s
+Disease. The key contributions are:
+• We propose a novel interpretable framework based on
+cross-attention mechanisms for PD diagnosis support1.
+This framework not only identifies meaningful speech
+patterns within SSL-based speech representations, but
+also achieves results competitive with the state-of-the-art.
+• By addressing model interpretability from two distinct
+perspectives, our framework uncovers first insights into
+the speech information encoded by these black-box rep-
+resentations when discerning pathological speech condi-
+tions. Besides, it provides fine-grained analyses of how
+different speech dimensions evolve over time, with a fo-
+cus on clinical relevance to guide diagnostic procedures.
+• We validate the effectiveness of our proposed inter-
+pretable method and its transparency in model decision-
+making through extensive experimentation on five well-
+established benchmarks for PD detection, encompassing
+a diverse range of speech assessment tasks and languages.
+• We extend our analysis to cross-language studies, demon-
+strating promising results in spontaneous speech produc-
+tion, particularly in monologue tasks. This finding under-
+scores the robustness of our attention-based approach and
+its potential for advancing multilingual PD assessment.
+II. RELATED WORK
+This section provides a brief overview of the current state
+of the art in PD speech analysis and discusses interpretable
+deep learning approaches in the field of pathological speech.
+Automatic PD Detection from Speech. Speech analysis
+for PD has been extensively studied over the past decades,
+resulting in a vast body of research [28], [29]. Despite the
+wide range of explored approaches, recent works in the field
+have increasingly adopted powerful self-supervised speech
+representations, achieving promising results. Favaro et al. [38]
+presented a thorough comparative study between the use of
+informed, knowledge-based features and SSL-based speech
+representations. Their findings concluded that, while both
+types of features exhibited robustness in cross-lingual scenar-
+ios, SSL-based representations consistently achieved superior
+detection accuracies. La Quatra et al. [39] took a further step
+by exploiting the potential of these foundational speech models
+and investigating the effects of speech enhancement techniques
+under real-world operating conditions, where acoustic factors
+may not be ideal. The diverse range of machine learning
+methods and deep SSL-based speech models studied make
+these works particularly representative of the current state of
+1https://github.com/david-gimeno/interpreting-ssl-parkinson-speech
+the art in the field, yielding an average F1-score of around 80%
+in their best-performing and most optimistic settings. However,
+the evaluation over specific subsets of speech assessment tasks
+or the varying task grouping strategies adopted in the literature
+hinders comparisons between methods. Hence, in our work, we
+propose a task-specific assessment framework. This approach
+not only facilitates direct comparisons with our method, but
+is also better suited for interpretability in clinical settings.
+Interpretability in Pathological Speech Analysis. A primary
+objective in this area has been to support the diagnosis of
+pathological speech conditions through the design of inter-
+pretable models [28]. While earlier approaches successfully
+relied on more classical, informed features [51], research on
+the interpretability of SSL-based speech representations re-
+mains limited. Here we discuss studies focusing on explaining
+deep representations from various perspectives. For instance,
+Abderrazek et al. [52] proposed a method based on phoneme-
+level neuron activation patterns in deep convolutional networks
+to assess intelligibility and phonetic alterations in patients
+with head and neck cancer. Other studies, similar to ours,
+utilized frame-level Wav2Vec latent representations to identify
+phonatory impairments at various linguistic granularity levels,
+as well as to examine the discriminative potential of different
+phonological classes (e.g., fricatives, nasals, plosives) for PD
+[40], [41]. However, unlike our work, these methods not only
+require phoneme-aligned annotated data for training, but also
+focus primarily on phonatory features, thus neglecting other
+clinically relevant speech dimensions. Baumann et al. [37],
+[50], in turn, explored, among other gradient-based techniques,
+the design of interpretable methods based on attention mecha-
+nisms in the context of cleft lip and palate speech. While their
+promising findings inspired our present work, their method
+still does not consider other relevant speech features, such as
+prosody or glottal articulation. The modeling of these char-
+acteristics poses several challenges when the interpretability
+mainly depends on phoneme-related information. The key
+difference and contribution of our proposed framework thus
+stems from the use of cross-attention mechanisms to integrate
+the knowledge encoded by informed speech features with the
+potential of SSL-based representations, thereby extending the
+applicability of this type of interpretable architectures.
+III. METHOD
+This section outlines the background and key concepts
+behind our approach, followed by a detailed description of
+the interpretable deep learning model designed to detect PD
+from voice and speech patterns. The overall framework and
+its underlying motivations are illustrated in Figure 1.
+A. Background
+Attention-Based Mechanisms. Attention-based mechanisms,
+introduced by Vaswani et al. [53], have demonstrated their
+powerful capabilities across a variety of tasks and domains,
+such as natural language processing, computer vision, speech
+processing, and healthcare, [54]. By allowing the model to cap-
+ture long-range dependencies and focus on the most relevant
+parts within the input sequential data, attention mechanisms
+
+--- PAGE 3 ---
+JOURNAL OF SELECTED TOPICS IN SIGNAL PROCESSING, VOL. XX, NO. YY, NOV 2024
+3
+Informed
+Features
+SSL-based
+Embeddings
+Embedding
+Cross-Attention
+Mechanism
+Temporal
+Cross-Attention
+Mechanism
+Classiﬁcation
+Module
+Parkinson’s 
+Disease
+Classiﬁcation
+Diagnosis Support
+How healthcare clinicians 
+would beneﬁt from our 
+accurate and interpretable 
+model architecture?
+Research Interest
+How can we interpret the 
+internal structure of black-box, 
+self-supervised speech 
+representations?
+Fig. 1. The overall architecture of our proposed framework for PD diagnosis support, as well as the motivations behind each interpretable module design.
+enhance the model’s ability to detect subtle patterns, making
+them particularly useful for speech processing tasks such as
+the one addressed in this study. Mathematically, the attention
+mechanism can be described as follows:
+Attention(Q, K, V ) = softmax
+QKT
+√dk
+
+V,
+(1)
+where Q, K, and V
+refer to the query, key, and value
+vectors, respectively, and dk is a normalization factor which
+corresponds to the dimensionality of the keys. These vectors
+are derived through linear projections of the input feature
+embeddings using learnable weights: WQ, WK, and WV . Once
+the input embeddings have been projected, the QKT operation
+enables each time step in the sequence to attend to all other
+time steps, thereby allowing the model to capture long-range
+dependencies. The resulting attention scores are then applied
+to the value vectors, focusing on the most relevant parts of
+what, in our study, would be the input speech sequence.
+Depending then on how the input to the attention-based
+module is setup, we can distinguish between:
+• Self-Attention. In this case, the same input sequence is
+used to compute the three entries of the attention module,
+thus capturing relationships within the input itself. This
+approach is employed for our baseline models, when only
+one type of speech representation is considered.
+• Cross-Attention. In contrast, when the input for the
+queries differs from the keys, the resulting attention
+scores represent the relationships between two distinct
+types of representations. These scores then complement
+and enrich the value vectors, V , which correspond to one
+of the representations used for the queries or keys. This
+mechanism is employed for our proposed interpretable
+framework, when both the SSL-based speech representa-
+tion and informed speech dimensions are considered.
+Although a multi-headed attention variant exists, which
+divides the computation of the attention scores across multiple
+attention heads, we opted to use the simpler yet effective
+single-head attention mechanism described above. The ra-
+tionale behind this choice is that having more independent
+attention heads could obscure and complicate our goal of
+interpretability, as each attention head may focus on different
+aspects of the input sequences. Baumann et al. [50] exemplifies
+the challenges of using multi-head attention in pathological
+speech analysis. Their findings indicate that each attention
+head tend to model speech patterns in diverse ways, occa-
+sionally resulting in overlapping attention focus, that some
+heads consistently showed low attention weights, and that the
+ablation of these heads could even improve model performance
+— observations that are misaligned with the interpretability
+and diagnostic support objectives of the present work.
+B. Interpretability through Cross-Attention Mechanisms
+Overview. Given a dataset of N samples, D = {(Xi, ˆyi)}N
+i=0,
+where Xi denotes the input speech feature representations and
+ˆyi their corresponding pathological label, the goal is to find
+the optimal parameters θ for a deep learning model, fθ, by
+minimizing the average cross entropy loss, L, over the entire
+dataset. Formally, this optimization process can be expressed
+as: ˆθ = arg minθ E1≤i≤n[L(fθ(Xi), ˆyi)], which is directly tied
+to the detection of PD at the utterance level.
+Interpretability Goals. Beyond model accuracy, our primary
+motivation was to design a novel framework based on cross-
+attention mechanisms capable of injecting interpretability into
+SSL-based speech embeddings, which, besides being powerful
+latent representations, often function as black boxes.
+To achieve this, our proposed model uses both SSL-based
+speech embedding sequences and informed speech feature sets
+as inputs. Specifically, each utterance sample is represented by
+an SSL embedding sequence, Xssl
+i
+∈RT ×D, which captures
+temporal speech patterns in the data, along with an informed
+feature set, Xinf
+i
+∈R1×F , which contains more interpretable
+but static speech characteristics. Here, T denotes the number
+of time steps, D is the embedding dimension, and F represents
+the number of clinically informed speech features.
+
+--- PAGE 4 ---
+JOURNAL OF SELECTED TOPICS IN SIGNAL PROCESSING, VOL. XX, NO. YY, NOV 2024
+4
+Our goal is therefore to obtain two attention score matrices
+that reflect the relationships between both speech represen-
+tations. The first attention matrix, Semb ∈RD×F , would
+address interpretability at the embedding level, where for
+each dimension of the SSL-based embedding, we quantify
+the contribution of each of the F knowledge-based, informed
+features. Similarly, we aim to obtain a second attention matrix,
+Stemp ∈RT ×F , which would offer a complementary temporal-
+level perspective, providing the contribution of each of the F
+informed features at each time step of the SSL sequence.
+Model Architecture. Having outlined the interpretability
+goals of our model, we now turn to the technical details of its
+architecture. As described above and illustrated in Figure 1,
+both speech representations are used to compute two types of
+cross-attention scores within separate and dedicated modules.
+The input to each attention-based module is defined as follows:
+Q = Xssl
+i
+· WQ,
+K = Xinf
+i
+· WK, WK = I,
+V = Xssl
+i
+· WV ,
+(2)
+where WQ, WV ∈RD×D denote learnable linear projections,
+while Wk corresponds to the identity matrix I, representing a
+non-transformative operation that leaves the informed features
+unchanged. This choice, along with the decision to preserve
+the dimensionality of the SSL-based representations intact,
+was made intentionally to support our goal of interpretability
+within the proposed framework. Therefore, in general terms,
+the clinically informed speech features act directly as the key
+values, providing a set of interpretable dimensions against
+which SSL-based embeddings are aligned. However, our dual-
+branch architecture was designed to investigate model inter-
+pretability from two distinct, yet complementary, perspectives.
+Here is where the static nature of our informed speech features
+plays a crucial role, offering flexibility to expand them along-
+side either the temporal or embedding feature dimensions. De-
+pending on the interpretability perspective addressed, different
+aspects, including slight modifications of the original attention
+mechanism — specifically matrix translations to align shapes
+for the derived dot products — were considered:
+• Embedding Cross-Attention. This module focuses on
+understanding the information embedded by SSL-based
+speech representations and their internal structure. To
+inject interpretability into these otherwise opaque, black-
+box SSL embeddings, we first repeated the F informed
+speech features T times, such that Xinf
+i
+∈RT ×F . We
+then compute the scaled dot-product attention, so all this
+knowledge is integrated across the temporal dimension.
+The resulting attention scores, Semb ∈RD×F , reveal the
+overall relationships of each dimension of the SSL-based
+embedding with each of the informed, more interpretable
+speech features. These scores are finally applied to the
+vector V to obtain the enriched representation Zemb ∈
+RT ×F . Ultimately, this module aims to address a critical
+research gap regarding the type and extent of information
+encoded within pre-trained, SSL-based representations in
+the context of pathological speech analysis.
+• Temporal Cross-Attention. This module, instead, fo-
+cuses on a fine-grained interpretation of the speech signal,
+providing insights at each time step. In this case, we first
+repeated the F informed speech features D times, such
+that Xinf
+i
+∈RD×F . We then compute the scaled dot-
+product attention, integrating all this knowledge across
+the embedding dimension. The resulting attention scores,
+Stemp ∈RT ×F , reveal the overall relationships of each
+temporal step of the SSL-based embedding sequence and
+the informed, more interpretable speech features. These
+scores are finally applied to the vector V to obtain the
+enriched representation Ztemp ∈RD×F . Ultimately, this
+module aims to provide valuable support for clinicians in
+diagnosing speech pathologies, such as PD.
+Once we obtain the enriched, conditioned SSL-based speech
+representation both at embedding (Zemb) and temporal (Ztemp)
+levels, we can proceed with the final classification. First,
+each conditioned latent sequence is reduced by averaging
+along its temporal and embedding dimension, respectively. The
+resulting embeddings are then concatenated, yielding a single
+embedding Z ∈R2∗F . This utterance-level representation is
+then processed by the classification module, which consists of
+a linear layer, preceded by layer normalization [55] and Swish
+activation [56], that projects data into a two-dimensional space
+to perform the target binary classification task.
+Discussion. The reliability of attention-based methods for
+interpretability remains an active area of research [46]–[48].
+Recent studies in pathological speech analysis, however, have
+demonstrated promising results, showing alignment between
+attention-based attributions and clinical expert decisions in
+cleft lip and palate speech [37], [50]. These studies, like our
+work, leverage attention weights to identify potential articu-
+latory and phonatory impairments, supporting the validity of
+attention mechanisms as a means to identify clinically relevant
+speech characteristics. Despite these promising insights, the
+interpretation of these methods entails several considerations.
+As our framework is trained using an objective loss function
+directly tied to the final classification of PD, the learned atten-
+tion scores in an individual sample likely embed information
+relevant to the presence (or absence) of the pathology, as
+we later discuss in Section VI-B. However, since these are
+attention scores, we cannot guarantee that a high (or low)
+attention for a specific speech dimension—such as the average
+duration of pauses—directly corresponds to higher (or lower)
+occurrence of that feature. Rather, attention scores indicate
+where the model is allocating more (or less) focus, providing
+a degree of transparency that clinicians can leverage to guide
+and support their diagnostic decisions.
+Another aspect to discuss is the inclusion or exclusion of
+linear projections within the cross-attention modules. Specif-
+ically, we chose to omit the linear layer for the key values,
+WK, in Eq. (2), given that applying this layer poses a risk of
+obfuscating or altering the structured, informed speech feature
+set — a concern directly tied to our goal of enhancing model
+interpretability. Conversely, we retained the linear projection
+for the query and value inputs, WQ and WV , respectively,
+to benefit from their adaptive flexibility. Since the reduced
+existing research on the internal structure of the SSL-based
+
+--- PAGE 5 ---
+JOURNAL OF SELECTED TOPICS IN SIGNAL PROCESSING, VOL. XX, NO. YY, NOV 2024
+5
+speech representation remains limited to layer-wise analysis
+[44], [45], we cannot assume that speech features are necessar-
+ily embedded as isolated values, but they may instead emerge
+from intricate, latent relationships. Thus, maintaining these
+projections not only aligns with established attention-based
+mechanisms [53], but also allows the model to adaptively learn
+and uncover relationships within the SSL-based embeddings.
+IV. FEATURE EXTRACTION
+This section outlines the two speech feature representations
+employed in our research study. We first introduce the black-
+blox, SSL-based speech embeddings to subsequently describe
+the set of more interpretable speech features, discussing and
+motivating their relevance within our proposed framework.
+A. Self-Supervised Speech Features
+In this work, we employed the 24-layer, 300M-parameter
+XLR-S Wav2Vec2.0 model [32] to extract our SSL-based
+speech representations2. Specifically, we extracted 1024-
+dimensional embeddings at a sample rate of 20ms from the 7th
+encoder layer. Notably, we used the pre-trained model with-
+out fine-tuning for any downstream tasks. Therefore, we are
+considering a SSL model trained on 436k hours of unlabeled
+typical-speech audio data from multiple datasets covering 128
+languages, including the ones considered in this study.
+Although other architectures have also been explored [38],
+[39], the choice of this foundational speech model was mo-
+tivated by its wide adoption in pathological speech analysis.
+This model, or its variants, were used to assess different speech
+affecting diseases, including PD [38], cleft lip and palate [37],
+speech impairments resulting from oral or laryngeal cancer
+[36], and detecting dysfluencies in stuttering [35]. The success
+and effectiveness of these latent speech representations across
+multiple domains reflects that this model is particularly well-
+suited to the task addressed in our work, providing robust,
+well-established support for interpretability studies.
+Furthermore, by preserving the pre-trained, general speech
+foundation model without any type of fine-tuning, we exploit
+its capacity to detect deviations and markers of speech impair-
+ments with respect to a healthy population—a crucial aspect
+in our present intepretability study. Moreover, its multilingual
+foundation enhances its suitability for our research, allowing
+us to assess how well such SSL models generalize when ap-
+plied to pathological speech analysis across diverse languages.
+Finally, existing literature on layer-wise analysis of SSL-
+based foundational speech models [43] suggests that these
+architectures exhibit an autoencoder-like behavior, with deeper
+layers becoming progressively more abstract, while the final
+layers start to resemble the input speech features, almost as
+if reconstructing them. These same studies also found that
+shallow, intermediate layers tend to capture more acoustic,
+phonetic, and linguistic information. Consistent with these
+findings, recent works in the context of pathological speech
+analysis [38], [57] have demonstrated that intermediate layer
+2https://pytorch.org/audio/main/generated/torchaudio.pipelines.
+WAV2VEC2 XLSR 300M.html
+representations can achieve performance comparable to fine-
+tuning the entire encoder architecture, thus providing a more
+parameter-cost efficient alternative. Our preliminary layer-wise
+analysis also revealed that using the 7th layer consistently
+outperformed using other layers, by a larger margin when
+compared to extreme layers (e.g., the first and last), and by
+a smaller margin to adjacent layers. In conclusion, all these
+findings further support our approach as an effective represen-
+tation for interpretability in the context of PD diagnosis.
+B. Interpretable Clinically Informed Speech Features
+As introduced throughout the paper, the primary objective
+of our research work consists of injecting interpretability
+into black-box, SSL speech features through cross-attention
+mechanisms. Therefore, the interpretability of our proposed
+deep-learning model architecture depends entirely on the inter-
+pretable, clinically informed speech dimensions we consider.
+Our first experiments utilized the full range of articulation,
+glottal, phonation, and prosody features provided by the Dis-
+Voice toolkit [30]. However, this initial feature set comprising
+655 features was considered excessively broad for practical
+interpretability, as the sheer volume of information would be
+challenging and overwhelming. Moreover, several of these
+features are not clinically meaningful, as they do not directly
+relate to anatomical or physiological mechanisms of speech
+production, thereby limiting their utility for clinical explain-
+ability. One example would be the Mel Frequency Cepstral
+Coefficients, which, despite attempts in some studies [58], [59]
+to interpret them through correlations with more interpretable
+features, remain inherently non-clinically interpretable.
+To provide a more straightforward yet comprehensive iden-
+tification of these pathological patterns within our proposed
+method, we selected a reduced set of 35 informed speech
+dimensions, focusing on those that are clinically meaningful
+or that are supported by studies that have demonstrated their
+effectiveness as speech biomarkers of PD. This selection
+emphasizes features that not only encapsulate a general speech
+characteristic but also provide a finer level of interpretability,
+enhancing their practical value for clinicians. Interestingly,
+reducing the feature set achieved comparable results without
+significant drops in model performance and, under certain
+conditions, even improved classification accuracy. Our selected
+features, thoroughly described in [30], can be broadly catego-
+rized into the following four high-level speech characteristics:
+• Articulation. Refers to the coordinated movement of the
+articulatory organs involved in speech production (e.g.,
+lips, tongue, jaw). Deficits may include imprecise stop
+consonants, produced as fricative, and difficulties with the
+rapid repetition of consonant-vowel combination [27]. We
+selected the average and standard deviation of the first
+(F1) and second (F2) formant frequencies, which have
+been used for PD detection, to encode information related
+to the stability of the vocal tract control [60].
+• Glottal. Related to the airflow passing through the glottis
+— the space between vocal folds — which influences
+the articulation of sounds. Glottal flow patterns analysis
+describes how the glottis behave during speech sound
+
+--- PAGE 6 ---
+JOURNAL OF SELECTED TOPICS IN SIGNAL PROCESSING, VOL. XX, NO. YY, NOV 2024
+6
+TABLE I
+DEMOGRAPHIC AND DISEASE SEVERITY STATISTICS OF THE DATASETS CONSIDERED IN OUR STUDY.
+NeuroVoz
+GITA
+FraLusoPark
+GermanPD
+CzechPD
+HC †
+PD
+HC
+PD
+HC
+PD
+HC
+PD
+HC
+PD
+No. Subjects
+Male
+28
+33
+25
+25
+31
+37
+44
+47
+30
+30
+Female
+26
+20
+25
+25
+34
+38
+44
+41
+20
+20
+Age
+Male
+61.6±7.4
+71.9±11.8
+60.5±11.6
+61.5±11.6
+66.9±14.4
+66.9±8.5
+63.8±12.7
+66.7±8.7
+60.3±11.5
+65.6±9.6
+Female
+66.4±12.3
+70.8±8.0
+61.4±7.0
+60.7±7.3
+62.4±12.4
+64.6±11.9
+62.6±15.2
+67.2±9.7
+63.7±10.8
+60.1±8.7
+Years Diagnosed
+Male
+-
+7.4±4.7
+-
+8.9±5.9
+-
+10.8±5.6
+-
+6.6±4.9
+-
+6.7±4.5
+Female
+-
+6.4±6.2
+-
+12.6±11.5
+-
+6.7±4.5
+-
+6.5±5.8
+-
+6.8±5.2
+H&Y Scale
+Male
+-
+2.2±0.6
+-
+2.3±0.5
+-
+2.0±0.8
+-
+2.6±0.6
+-
+2.2±0.4
+Female
+-
+2.3±0.8
+-
+2.3±0.5
+-
+1.9±0.6
+-
+2.6±0.8
+-
+2.1±0.5
+MDS-UPDRS-III
+Male
+-
+18.6±11.6
+-
+37.7±22.0
+-
+38.3±14.5
+-
+22.1±9.9
+-
+21.4±11.5
+Female
+-
+16.2±11.6
+-
+37.5±14.0
+-
+32.1±12.9
+-
+23.3±12.0
+-
+18.1±9.7
+† One HC participant in NeuroVoz whose gender was not provided. While not considered for the statistics reported in this table, the subject was included in the rest of our experiments.
+production, often independently of phonation type [61].
+We selected the average and standard deviation of seven
+descriptors to capture anomalies in glottal opening and
+closure patterns [61]: variability of time between consec-
+utive glottal closure instants (GCI), average and variabil-
+ity of the opening quotient (OQ) for consecutive glottal
+cycles, average and variability of normalized amplitude
+quotient (NAQ) for consecutive glottal cycle, and average
+and variability of the harmonic richness factor (HRF).
+• Phonation. Related to the process of vocal folds vibra-
+tion, influences the quality and pitch of sounds produced.
+Deficits in phonation can lead to a decreased loudness
+and an impaired ability to produce normal phrasing
+and intensity [62]. We selected the features average
+jitter, shimmer, amplitude perturbation quotient (APQ),
+pitch perturbation quotient (PPQ), and logarithmic en-
+ergy (logE), which have been shown to capture relevant
+information for the analysis of PD, namely anomalies in
+vocal fold vibration [63]. Furthermore, we included the
+average and standard deviation of the first derivative of
+the fundamental frequency (DF0), which may capture the
+monopitch characteristic of PD [63].
+• Prosody. Related to suprasegmental speech characteris-
+tics, prosody is typically conceptualized as perceptual
+variations in pitch, loudness, energy and pause durations
+[64]–[66]. We selected the average and standard devia-
+tion of F0 and the energy contour for voice segments
+(Evoiced), to capture monopitch and monoloudness char-
+acteristics [63]. Furthermore, we included features that
+encode information related to speech rate, syllable dura-
+tion, and pause duration, as those have been associated
+with PD progression [60], [67]. Concretely, we included
+the number of voiced segments per second (Vrate), the
+average and standard deviation of pause duration, and
+the ratios UVU, i.e., Unvoiced/(Voiced+Unvoiced), and
+VVU, i.e., Voiced/(Voiced+Unvoiced).
+Considering these informed features enables fine-grained
+interpretability across specific speech dimensions, while also
+serving as a preliminary proxy for clinicians when assessing
+speech impairments through broader categories like articula-
+tion and prosody. Clinicians can then focus on more detailed
+dimensions, such as fundamental frequency or pitch, guided
+by both the model’s insights and their clinical judgment to
+better assess the patient’s pathological condition.
+V. EXPERIMENTAL SETUP
+This section outlines the experimental design, covering
+data materials, model architectures, speech assessment tasks,
+implementation details, evaluation strategies, and limitations.
+A. Data Materials
+In this study, we consider five distinct speech corpora to
+demonstrate the effectiveness of our proposed method across
+different languages and dialects, namely Castillian Spanish
+(NeuroVoz [68]), Colombian Spanish (GITA [69]), European
+Portuguese (FraLusoPark [70]), German (GermanPD [71]),
+and Czech (CzechPD [72]). It is of relevance to highlight
+that the first two corpora in Spanish represent different ge-
+ographical and cultural contexts. All the datasets explored in
+this work adhered to protocols approved by ethics committees,
+as well as all participants provided informed consent prior to
+their involvement. Detailed demographic and disease severity
+statistics of the considered datasets, for both healthy controls
+(HC) and individuals with PD, are reported in Table I.
+All participants with PD were diagnosed by expert neu-
+rologists, evaluated using the Movement Disorder Society-
+Unified Parkinson’s Disease Rating Scale (MDS-UPDRS-
+III) [73] and the Hoehn and Yahr (H&Y) [74] scale, on
+pharmacological treatment, and recorded in their medication-
+optimized state. The experimental protocol followed in all
+these studies included a range of speech-based assessment
+tasks, namely sustained vowel phonations, diadochokinetic
+evaluations, phonetically-balanced reading passages, and spon-
+taneous, continuous speech.
+B. Model Architectures
+To support the effectiveness of our proposed interpretable
+framework, we compare it against two baseline models. While
+maintaining a similar attention-based structure, these baselines
+are designed to focus on a single type of speech representation
+at a time. This setup allows us to evaluate the performance of
+each individual representation and highlight the benefits of
+their combination within our interpretable framework.
+
+--- PAGE 7 ---
+JOURNAL OF SELECTED TOPICS IN SIGNAL PROCESSING, VOL. XX, NO. YY, NOV 2024
+7
+Informed-Speech Baseline (self inf). This baseline model
+utilizes only the informed speech feature set as input. Its
+architecture includes a linear projection layer, a self-attention
+mechanism, and a classification module. The linear projection
+generates a latent 1024-dimensional embedding, which is then
+processed by the remaining modules. This projection not only
+aims to exploit the potential of these interpretable features, but
+also maintains a comparable number of parameters with the
+other models. While the attention and classification modules
+followed the implementation details of our proposed frame-
+work to ensure consistency across comparisons, it is important
+to note that, due to the static nature of the informed speech
+features, the attention-based module is effectively equivalent
+to a linear projection of the features.
+SSL-Speech Baseline (self ssl). This baseline model utilizes
+only the SSL-based speech representation. Its architecture
+mirrors the Informed-Speech Baseline, but it omits the first
+linear projection to directly exploit the Wav2Vec embeddings’
+potential while also maintaining parameter parity.
+Interpretable Cross-Attention Model (cross attn). This
+model represents our proposed framework described above,
+which incorporates cross-attention mechanisms to combine
+both speech representations and provide interpretability. Ac-
+cording to the formulation in Section III, D and F were set to
+1024 and 35, respectively, aiming to preserve as much as pos-
+sible the original dimensionality of the speech representations.
+This model comprises around 4.2M parameters, a parameter
+count matched by the baseline models for fair comparison.
+C. Speech Assessment Tasks
+Unlike other works in the literature, we performed task-
+specific assessments rather than grouping them based on
+similarity. We argue that this tailored approach not only aligns
+with the protocols designed by speech therapists, but also aids
+the subsequent model interpretability analysis by providing a
+clear understanding of the speech dimensions evaluated.
+VOWELS. In the vowel phonation task, patients are instructed
+to sustain a vowel sound at a comfortable pitch and loudness
+for an extended period. This task enables clinicians to assess
+voice quality, vocal stability, and irregularities in vocal fold
+vibration and closure patterns — factors primarily associated
+with phonation and glottal speech dimensions.
+DDK. In the Diadochokinetic (DDK) task, patients are asked
+to repeat single or combinations of syllables as quickly and
+accurately as possible. This clinical evaluation measures the
+speed, rhythm, and coordination of rapid, repetitive speech
+movements, which are strongly associated with articulation.
+WORDS. This task involves articulating a set of isolated
+words. Unlike the continuous speech tasks, this assessment
+focuses on the ability to produce discrete speech units, pro-
+viding insights into articulation and phoneme accuracy.
+SENTENCES. This task uses phonetically balanced short
+sentences to assess continuous speech production, enabling
+the analysis of speech alterations across the four dimensions
+studied in this work. Notably, the GITA corpus included
+sentences specifically designed to evaluate prosodic loss in
+individuals with PD, with certain words marked for emphasis.
+READ-TEXT. In this task, participants are asked to read aloud
+a predefined passage, providing an opportunity to analyze
+continuous speech production. Like the SENTENCES task,
+this assessment aims to identify speech alterations across the
+four studied dimensions. However, the use of a longer reading
+passage allows for a evaluation where potential issues with
+pacing, fluency, and consistency over time can be highlighted.
+MONOLOGUE. Participants are involved in a monologue
+to assess not only continuous, but also spontaneous speech
+production. This task provides valuable insights into natural
+speech dynamics, as it captures variations in prosody, articula-
+tion, and phonation that may emerge in less structured speak-
+ing scenarios. Depending on the dataset, the task is elicited
+through daily-life questions or picture-guided storytelling.
+D. Implementation Details
+Audio Pre-processing. All audio samples were resampled
+at 16 kHz to subsequently apply the EBU R1283 loudness
+normalization, leading to a more uniform loudness level.
+Feature Normalization. In our experiments, input speech
+features were standardized during both training and evaluation
+using the transformation adapted from Kovac et al. [75]:
+fnorm = f −f med
+HC
+f std
+HC
+,
+(3)
+where for a given feature f, fnorm is the resulting normalized
+feature, while f med
+HC and f std
+HC represent the median and stan-
+dard deviation, respectively, of the HC group observations for
+that feature in the training data. This process scales the features
+to account for baseline variability in the HC population,
+improving comparison with pathological speech data.
+Training Settings. Experiments were conducted on GeForce
+GTX TITAN X GPUs with 12GB memory. Based on a
+preliminary hyper-parameter search, we employed the AdamW
+optimizer with a learning rate of 0.0004, decayed using a
+cosine scheduler over 5 epochs, and a batch size of 8 samples
+for all datasets. As a reference, in our most computationally
+demanding tasks, due to longer utterance durations, each
+training run averaged approximately 5 minutes.
+Nested
+Cross-Validation.
+We
+adopted
+a
+nested
+cross-
+validation strategy to ensure reliable training and evaluation
+in our experiments. Specifically, each dataset was split into
+5 outer folds, where one fold was held out for testing, and
+the remaining 4 folds were used for model training. The outer
+training set was further split into inner folds for training and
+validation, with the validation set used for hyperparameter op-
+timization and to mitigate overfitting. To address the potential
+variability in results often associated with limited datasets, we
+repeated each experiment 5 times with different random seeds.
+Final decisions were based on the average F1-score across all
+folds and runs of the validation set. After determining the
+best model configuration, the entire outer training set was
+used to train the model, and final results were reported as the
+average F1-score on the test sets across outer folds and runs.
+All splits were speaker-independent and stratified by condition
+and speech assessment type to ensure fairness and balance.
+3https://tech.ebu.ch/publications/r128/
+
+--- PAGE 8 ---
+JOURNAL OF SELECTED TOPICS IN SIGNAL PROCESSING, VOL. XX, NO. YY, NOV 2024
+8
+TABLE II
+F1-SCORE (%) PER SPEECH ASSESSMENT TASK. SIGNIFICANT DIFFERENCES W.R.T. THE INFORMED-SPEECH BASELINE HIGHLIGHTED IN BOLD.
+Dataset
+Model
+Speech Assessment Tasks
+Average
+VOWELS
+WORDS
+DDK
+SENTENCES
+READ-TEXT
+MONOLOGUE
+NeuroVoz
+self inf
+58.1±0.6
+-
+76.9±2.3
+66.5±0.5
+-
+74.6±2.0
+69.0±7.4
+self ssl
+67.5±1.2
+-
+84.6±1.6
+86.4±0.4
+-
+78.9±2.8
+79.4±7.4
+cross attn
+66.9±1.0
+-
+80.7±5.5
+85.7±0.6
+-
+76.3±1.5
+77.4±6.9
+GITA
+self inf
+64.8±0.6
+58.8±0.1
+65.4±0.8
+67.1±0.4
+67.0±1.8
+61.6±2.4
+64.1±3.0
+self ssl
+64.0±0.5
+72.8±0.5
+78.3±0.9
+79.2±0.2
+80.8±1.5
+79.0±2.2
+75.7±5.8
+cross attn
+65.4±0.6
+73.5±0.4
+78.8±0.7
+78.5±0.7
+74.0±3.9
+73.5±4.0
+74.0±4.4
+FraLusoPark
+self inf
+60.2±2.7
+58.4±2.1
+66.2±2.8
+58.9±0.9
+59.6±2.1
+60.2±1.6
+60.6±2.6
+self ssl
+57.4±3.7
+77.6±1.2
+78.1±1.9
+74.8±4.6
+79.9±1.6
+75.1±1.1
+73.8±7.5
+cross attn
+53.4±1.4
+69.1±1.8
+67.7±4.1
+70.6±1.6
+76.8±2.2
+70.0±4.6
+67.9±7.1
+GermanPD
+self inf
+61.8±2.5
+66.1±2.0
+66.6±0.7
+68.4±1.2
+68.1±1.9
+66.9±1.7
+66.3±2.2
+self ssl
+62.0±1.6
+73.3±2.3
+74.6±0.4
+74.3±0.4
+73.9±1.9
+78.3±2.0
+72.7±5.1
+cross attn
+61.1±2.3
+76.0±1.7
+74.9±0.8
+78.1±2.2
+77.3±2.3
+78.1±1.8
+74.3±6.0
+CzechPD
+self inf
+62.6±2.2
+-
+54.1±2.0
+-
+54.7±1.2
+59.7±2.3
+57.8±3.5
+self ssl
+66.4±2.6
+-
+63.3±1.3
+-
+76.8±1.8
+78.0±1.5
+71.1±6.4
+cross attn
+63.7±0.9
+-
+61.6±2.7
+-
+69.9±2.5
+67.4±5.1
+65.7±3.2
+Average
+self inf
+61.5±2.3
+61.1±3.5
+65.8±7.2
+65.2±3.7
+62.4±5.5
+64.6±5.6
+-
+self ssl
+63.5±3.6
+74.6±2.2
+75.8±7.0
+78.7±4.9
+77.9±2.7
+77.9±1.4
+-
+cross attn
+62.1±4.8
+72.9±2.9
+72.7±7.1
+78.2±5.3
+74.5±2.9
+73.1±3.9
+-
+TABLE III
+F1-SCORE (%) FOR THE SPONTANEOUS MONOLOGUE SPEECH ASSESSMENT TASK IN CROSS-LINGUAL SCENARIOS.
+Assessment Task
+Model
+Leave-One-Out Cross-Dataset Evaluation
+NeuroVoz
+GITA
+FraLusoPark
+GermanPD
+CzechPD
+MONOLOGUE
+self inf
+41.3±11.6
+39.9±8.2
+56.5±5.0
+65.4±2.0
+56.2±3.5
+self ssl
+74.1±1.1
+78.9±4.0
+76.3±2.8
+72.8±3.3
+73.7±4.9
+cross-attn
+74.3±3.8
+78.6±1.9
+77.6±2.9
+76.4±1.0
+73.6±3.8
+VI. RESULTS & DISCUSSION
+A. Effectiveness of our Proposed Framework
+Our main results are presented in Table II. From these
+results, it is possible to observe that our attention-based model
+achieves strong and competitive performance in most speech
+assessment tasks, particularly as they move closer to more con-
+tinuous and spontaneous speech production, despite lacking
+robustness in sustained vowel phonation. In line with recent
+studies [38], we also found that SSL-based representations sig-
+nificantly outperform their knowledge-based, informed coun-
+terparts in most cases. While no clear correlation was found
+between performance accuracy and the subject’s disease sever-
+ity, this may be attributed to several factors, including the
+previously discussed inherent subjectivity and inter-rater vari-
+ability of scale-based speech clinical assessments [24]–[27], as
+well as the variable effects of dopaminergic medication aimed
+at alleviating patients’ symptoms [76], [77]. Overall, regardless
+of the subject’s disease severity, robust performances are
+consistently observed across the languages considered in our
+study, which further supports the effectiveness of our method.
+Trade-Off Between Performance and Transparency. Our
+interpretable cross-attention model achieves performance gen-
+erally on par with the baseline model that relies solely on
+SSL-based speech representations. For some of the datasets,
+the proposed approach occasionally surpasses the baseline in
+certain tasks, such as those within GITA and GermanPD.
+However, in other cases, we observe substantial performance
+drops, such as FraLusoPark when considering its overall
+average performance, as well as CzechPD for the specific tasks
+of READ-TEXT and MONOLOGUE.
+A key strength of the baseline lies in its ability to model
+temporal self-relationships across the entire SSL-based em-
+bedding sequence, enabling it to capture subtle yet discrimi-
+native speech dependency patterns. Conversely, our proposed
+framework, while also utilizing SSL-based representations as
+its primary input, aligns these with static, informed features.
+The comparable performance observed in most cases suggests
+that, despite losing access to self-temporal dependencies,
+these SSL-based representations latently encode retrievable
+knowledge-based acoustic information in the context of patho-
+logical speech analysis.
+However, the performance drops also observed illustrate
+the trade-off between model transparency and performance
+addressed in our present work. Nonetheless, we argue that
+the ability to interpret and understand our model’s decision-
+making process offers critical advantages, particularly in clini-
+cal settings where trust and explainability are essential. Indeed,
+even in cases of incorrect predictions, clinicians are still
+provided with insights into the reasoning behind the model’s
+decisions, fostering greater confidence in using these type of
+assisted tools compared to their opaque, black-box alternative.
+Cross-Lingual Robustness for Spontaneous Speech. Al-
+though PD detection is generally expected to be language-
+independent, the same cannot be said for specific aspects such
+as prosody, whose structure varies across different cultures and
+
+--- PAGE 9 ---
+JOURNAL OF SELECTED TOPICS IN SIGNAL PROCESSING, VOL. XX, NO. YY, NOV 2024
+9
+avg F1std F1avg F2
+std F2
+avg var GCI
+avg avg NAQ
+avg std NAQ
+avg avg QOQ
+avg std QOQ
+avg avg HRF
+avg std HRF
+std var GCI
+std avg NAQ
+std std NAQ
+std avg QOQ
+std std QOQ
+std avg HRF
+std std HRF
+avg DF0
+avg Jitter
+avg Shimmer
+avg APQ
+avg PPQ
+avg logE
+std DF0
+avg F0
+std F0
+avg Evoiced
+std Evoiced
+Vrate
+avg durpause
+std durpause
+PVU
+UVU VVU
+20%
+40%
+60%
+SUSTAINED
+VOWELS
+High
+Level Speech Dimensions
+articulation
+glottal
+phonation
+prosody
+Condition
+HC
+PD
+Condition
+HC
+PD
+avg F1std F1avg F2
+std F2
+avg var GCI
+avg avg NAQ
+avg std NAQ
+avg avg QOQ
+avg std QOQ
+avg avg HRF
+avg std HRF
+std var GCI
+std avg NAQ
+std std NAQ
+std avg QOQ
+std std QOQ
+std avg HRF
+std std HRF
+avg DF0
+avg Jitter
+avg Shimmer
+avg APQ
+avg PPQ
+avg logE
+std DF0
+avg F0
+std F0
+avg Evoiced
+std Evoiced
+Vrate
+avg durpause
+std durpause
+PVU
+UVU VVU
+20%
+40%
+60%
+WORDS
+avg F1std F1avg F2
+std F2
+avg var GCI
+avg avg NAQ
+avg std NAQ
+avg avg QOQ
+avg std QOQ
+avg avg HRF
+avg std HRF
+std var GCI
+std avg NAQ
+std std NAQ
+std avg QOQ
+std std QOQ
+std avg HRF
+std std HRF
+avg DF0
+avg Jitter
+avg Shimmer
+avg APQ
+avg PPQ
+avg logE
+std DF0
+avg F0
+std F0
+avg Evoiced
+std Evoiced
+Vrate
+avg durpause
+std durpause
+PVU
+UVU VVU
+20%
+40%
+60%
+DDK
+avg F1std F1avg F2
+std F2
+avg var GCI
+avg avg NAQ
+avg std NAQ
+avg avg QOQ
+avg std QOQ
+avg avg HRF
+avg std HRF
+std var GCI
+std avg NAQ
+std std NAQ
+std avg QOQ
+std std QOQ
+std avg HRF
+std std HRF
+avg DF0
+avg Jitter
+avg Shimmer
+avg APQ
+avg PPQ
+avg logE
+std DF0
+avg F0
+std F0
+avg Evoiced
+std Evoiced
+Vrate
+avg durpause
+std durpause
+PVU
+UVU VVU
+20%
+40%
+60%
+SENTENCES
+avg F1std F1avg F2
+std F2
+avg var GCI
+avg avg NAQ
+avg std NAQ
+avg avg QOQ
+avg std QOQ
+avg avg HRF
+avg std HRF
+std var GCI
+std avg NAQ
+std std NAQ
+std avg QOQ
+std std QOQ
+std avg HRF
+std std HRF
+avg DF0
+avg Jitter
+avg Shimmer
+avg APQ
+avg PPQ
+avg logE
+std DF0
+avg F0
+std F0
+avg Evoiced
+std Evoiced
+Vrate
+avg durpause
+std durpause
+PVU
+UVU VVU
+20%
+40%
+60%
+READ
+TEXT
+avg F1std F1avg F2
+std F2
+avg var GCI
+avg avg NAQ
+avg std NAQ
+avg avg QOQ
+avg std QOQ
+avg avg HRF
+avg std HRF
+std var GCI
+std avg NAQ
+std std NAQ
+std avg QOQ
+std std QOQ
+std avg HRF
+std std HRF
+avg DF0
+avg Jitter
+avg Shimmer
+avg APQ
+avg PPQ
+avg logE
+std DF0
+avg F0
+std F0
+avg Evoiced
+std Evoiced
+Vrate
+avg durpause
+std durpause
+PVU
+UVU VVU
+20%
+40%
+60%
+MONOLOGUE
+Informed Speech Features
+F1: First formant frequency
+F2: Second formant frequency
+GCI: Glottal closure instants
+NAQ: Normalized amplitude quotient
+QOQ: Quasi-opening quotient
+HRF: Harmonic richness factor
+DF0: Fundamental frequency first derivative
+logE: Logaritmic energy
+PPQ: Pitch perturbation quotient
+APQ: Amplitude perturbation quotient
+Shimmer
+Jitter
+VVU: Duration ratio Voiced/(Voiced+Unvoiced)
+UVU: Duration ratio Unvoiced/(Voiced+Unvoiced)
+PVU: Duration ratio Pause/(Voiced+Unvoiced)
+durpause: Duration of pauses
+Vrate: Rate of voiced segments per second
+Evoiced: Energy-contour for voiced segments
+F0: Fundamental frequency
+Fig. 2. Attention-based relevance scores from the embedding interpretability perspective. For each assessment tasks considered in our study, the figure presents
+the averaged scores of the 35 selected informed speech features across Healthy Control (HC) and Parkinson’s Disease (PD) groups of the GITA test set.
+languages. Thus, designing methods that are robust to cross-
+lingual evaluations remains a significant challenge in the field
+[38], [78], [79]. Without such robustness, models risk learning
+dataset-specific characteristics rather than those genuinely
+associated with the health condition under analysis [80]. To
+address this, we also evaluated the cross-lingual capabilities
+of our proposed attention-based framework. Specifically, we
+adopted a leave-one-out strategy, using all available data from
+the datasets within a specific task. While cross-validation was
+not performed, we relied on the best hyperparameters found
+in mono-lingual settings, repeating each experiment multiple
+times with different random seeds to ensure reliability.
+Our findings reveal that, while the model reached subopti-
+mal results for most assessment tasks, it exhibited exceptional
+generalizability in one of the most challenging domains: the
+spontaneous and continuous speech production. For concise-
+ness, Table III details only the performances achieved for
+the MONOLOGUE task, where, in some cases — such as
+the FraLusoPark dataset — the results even surpassed mono-
+lingual benchmarks. Notably, though not significant, substan-
+tial improvements were observed in our proposed interpretable
+cross-attention model. Nonetheless, the lack of generalization
+by the informed speech features highlights the need for further
+investigation, marking it as a key avenue for future research.
+B. Interpretability at the Embedding Level
+The embedding cross-attention module of our proposed
+architecture addresses a core research interest: unveiling which
+speech characteristics are encoded by SSL-based representa-
+tions in the context of PD diagnosis.
+In this study, we focus on the GITA corpus as our primary
+dataset of reference. This choice is motivated by its balanced
+demographic and disease severity statistics, as Table I outlines,
+which make it particularly representative. Moreover, the results
+achieved with our framework on GITA demonstrate not only
+strong classification performance, but also a favorable reduced
+variability across speech assessment tasks. These attributes un-
+derscore GITA’s suitability as a robust dataset for conducting
+these interpretability studies. To ensure a focused and reliable
+analysis, we selected the best-performing random seed and
+considered only the test samples that were correctly predicted.
+Alignment with Expected Speech Dimensions. Figure 2
+illustrates the attention-based relevance scores for each speech
+assessment task, averaged across HC and PD groups for all
+the 35 selected informed speech dimensions. In the VOWELS
+task, our framework reveals higher attention to features such
+as log energy (avg logE), first formant frequency (avgF1), and
+several glottal-related attributes, which are closely associated
+with phonation and vocal fold dynamics — central factors
+evaluated in this task. Conversely, in the WORDS task, where
+participants articulate isolated words, the attention scores are
+more evenly distributed. This may be due to the difficulty of
+identifying meaningful patterns in the brevity of these speech
+samples. Moving to more complex tasks such as SENTENCES
+and READ-TEXT, attention shifts towards features related
+to prosody, particularly vowel rate (Vrate) and variability in
+pause durations (std durpause). This shift suggests that the
+model is identifying aspects related to pauses, a prominent
+characteristic in continuous speech production [65], [66].
+Interestingly, in the MONOLOGUE task, the attention
+scores do not place significant emphasis on silence, which
+may seem counterintuitive at first. However, considering that
+the HC group consists largely of elderly individuals, it is pos-
+sible that their natural speech also includes frequent silences,
+
+--- PAGE 10 ---
+JOURNAL OF SELECTED TOPICS IN SIGNAL PROCESSING, VOL. XX, NO. YY, NOV 2024
+10
+0
+3
+6
+9
+12
+15
+18
+21
+24
+27
+30
+33
+Informed Speech Features
+1000
+960
+920
+880
+840
+800
+760
+720
+680
+640
+600
+560
+520
+480
+440
+400
+360
+320
+280
+240
+200
+160
+120
+80
+40
+0
+Wav2Vec Embedding Dimension
+PD
+HC
+Fig. 3. Embedding-level cross-attention alignment showing the difference be-
+tween the averaged attention scores for Healthy Control (HC) and Parkinson’s
+Disease (PD) groups in the DDK task of the GITA test set.
+leading the model to focus more on other speech dimensions
+instead [81]. In contrast, the DDK task reveals a higher
+attention score for pauses, particularly in the PD group. This
+could reflect the increased difficulty of this task for individuals
+with PD, who may require more time to plan and execute these
+repetitive speech movements, thus resulting in more frequent
+pauses. Additionally, the model shows a heightened focus on
+the APQ (Amplitude Perturbation Quotient), which suggest
+that the model may be detecting instability or fluctuations in
+vocal pitch, common characteristics in individuals with PD.
+Overall, our proposed framework effectively identifies dis-
+tinct speech patterns within SSL-based speech representations
+that align with the expected speech dimensions of each assess-
+ment task, supporting its robustness. Further analyses across
+the rest of corpora, however, did not always show a consistent
+pattern between them, underscoring the known challenges of
+cross-dataset comparative studies [80]. These discrepancies
+likely arise not only from variations in recording conditions
+but also from differences in task protocol definitions and the
+severity of participant conditions.
+Model Sensitivity to Speech Condition. Another noteworthy
+aspect, which in this case is consistently observed across
+datasets, is the differentiation between HC and PD groups in
+this embedding-level attention analysis. Beyond the previously
+discussed accumulative score analysis, we also investigated
+how the attention scores themselves could shed light on the
+internal structure of these SSL-based embedding representa-
+tions. Figure 3 illustrates the attention scores averaged across
+HC and PD groups for the specific task of DDK. At first
+glance we can confirm how, consistent with our previous
+analysis, the model focused on different informed speech
+features depending on the group. For each one of these
+informed features, however, we find that in most cases, nearly
+all SSL embedding dimensions play a significant role. This
+supports the hypothesis that such latent representations do
+not encode interpretable speech features as isolated values,
+but they emerge from complex interactions and relationships
+between embedding dimensions.
+C. Interpretability at the Temporal Level
+The temporal cross-attention module of our proposed ar-
+chitecture is designed to assist clinicians in their diagnostic
+procedures by providing fine-grained, objective assessments
+that encompass both high-level speech dimensions and specific
+speech features relevant to PD.
+Similar to the embedding interpretability analysis, we fo-
+cused on the GITA corpus, selected the best-performing
+random seed, and excluded the test samples that were not
+correctly predicted. In this case, the attention scores across
+time were aggregated per each high-level speech dimension.
+However, inspired by Botelho et al. [82], this analysis incorpo-
+rates a contrastive approach, such that the averaged attention
+scores of the HC group are used as a reference and subtracted
+from each individual PD utterance sample within the same
+assessment task. This contrastive strategy highlights differ-
+ences that emerge in pathological speech relative to a healthy
+population. To handle variations in utterance durations, we
+applied dynamic time warping [83] within each task, aligning
+them against the shortest utterance. Additionally, phoneme-
+level forced alignments were performed using the Montreal
+Forced Aligner toolkit [84], providing detailed phonetic infor-
+mation that can be especially valuable for speech therapists.
+Clinician Diagnosis Support with Temporal Insights. Figure
+4 presents an example of our temporal contrastive analyses,
+covering an overall study of our four high-level speech dimen-
+sions across time. While a general emphasis on articulation-
+and phonation-related speech characteristics is observed across
+the whole utterance, our framework also provides a fine-
+grained temporal view aligned with phonetic annotations. This
+detailed analysis can guide clinicians in their identification
+of potential biomarkers within specific speech segments and
+examine their relationships with pronounced phonemes, as
+well as their interactions with other speech characteristics. For
+instance, in this example, we observe how glottal features,
+albeit subtly, emerge alongside articulation as key indicators
+during consonant production, while vowels are predominantly
+associated with phonation-related features.
+Another case study involves sentences specifically designed
+in GITA to assess the loss of prosodic features in individuals
+with PD. In these sentences, certain words were marked to be
+uttered with increased stress by the speaker, where prosody-
+related biomarkers are, therefore, presumptively expected.
+Figure 5 depicts a contrastive analysis similar to the previous
+example, but at word level. Stressed words are highlighted by
+the non-shaded regions in the figure. As observed in the figure,
+while articulation emerges as the overall most relevant feature,
+prosody — though subtly present throughout the utterance
+— shows its highest peaks in the marked emphasized words.
+Although not all samples reflect this expected behavior, we
+observed a general trend of increased attention to prosody-
+related features in emphasized sentences (median: 15.7, range:
+0.0–210.7) compared to non-emphasized ones (median: 5.3,
+range: 0.0–97.5), supporting our framework’s ability to iden-
+tify relevant speech markers within SSL-based representations.
+It is noteworthy that, across all these analyses, each subject
+exhibited distinct speech patterns, reflecting the heterogeneity
+
+--- PAGE 11 ---
+JOURNAL OF SELECTED TOPICS IN SIGNAL PROCESSING, VOL. XX, NO. YY, NOV 2024
+11
+/m/
+/i/
+/k/
+/a/
+/s/
+/a/
+/t/
+/j/
+/e/ /n/
+/e/
+/t/
+/ / /e/
+/s/
+/k/
+/w/
+/a/
+/r/
+/t/
+/o/
+/s/
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+Attention-based Relevance Score
+articulation
+glottal
+phonation
+prosody
+articulation
+glottal
+phonation
+prosody
+High-Level Speech Dimension
+0.0
+2.5
+5.0
+7.5
+10.0
+12.5
+15.0
+17.5
+20.0
+Attention-based Relevance Score
+Fig. 4. Temporal Contrastive Analysis of the GITA subject no. 15, diagnosed with Parkinson’s Disease, during the SENTENCES tasks. The analysis focuses
+on the phonetically balanced phrase “Mi casa tiene tres cuartos” (Spanish for “My house has three rooms”).
+/juan/
+/se/
+/rompió/
+/una/
+/pierna/
+/cuando/
+/iba/ /en/
+/la/
+/moto/
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+Attention-based Relevance Score
+articulation
+glottal
+phonation
+prosody
+articulation
+glottal
+phonation
+prosody
+High-Level Speech Dimension
+0
+5
+10
+15
+20
+25
+Attention-based Relevance Score
+Fig. 5. Temporal Contrastive Analysis of the GITA subject no. 3, diagnosed with Parkinson’s Disease, during the SENTENCES tasks. The analysis focuses
+on the phonetically balanced phrase “Juan se rompi´o una pierna cuando iba en la moto” (Spanish for “Juan broke his leg when was driving his motorcycle”).
+of PD. The disease affects individuals differently, with varying
+symptom combinations and progression stages, which hinders
+interpretation and generalization. However, the transparency
+and fine-grained insights of our framework highlight its poten-
+tial as a valuable tool to assist pathological speech clinicians
+in guiding and supporting their diagnostic procedures.
+D. Limitations
+Beyond the limitations of our attention-based interpretable
+framework already discussed in Section III — such as the fact
+that greater or smaller attention scores does not necessarily
+indicate the presence or severity of a speech impairment —
+one of our primary concerns is that these explanations have
+not undergone medical validation. While addressing this is
+part of our future work, several challenges, as highlighted in
+[50], must be considered, since these models do not always
+align completely with clinicians’ evaluations, occasionally
+depending on the speech dimension being assessed. This
+divergence may stem from the inherent subjectivity and inter-
+rater variability frequently noted in the literature [24]–[27].
+VII. CONCLUSIONS & FUTURE WORK
+In this paper, we proposed a novel framework for PD
+diagnosis that leverages the discriminatory power of SSL-
+based speech representations and integrates knowledge-based
+informed speech dimensions for improved interpretability. This
+injection of interpretability in SSL-based speech representa-
+tions allows for more transparent model decisions, providing
+valuable insights for deep learning-based pathological speech
+analysis. Experimental results demonstrated the framework’s
+effectiveness across different assessment tasks, both in terms
+of accuracy and explanations that are consistent with prior
+literature. Even when occasional unexpected explanations may
+arise, the transparency of the proposed framework still offers
+clinicians a clearer understanding of the factors influenc-
+ing model decisions, ultimately fostering trust in computer-
+assisted diagnosis systems.
+Regarding future work, we primarily aim to enhance our
+proposed framework to broaden its application to a wider range
+of pathological speech conditions. This includes exploring the
+evaluation of cognitive impairments, which are often more
+evident in tasks involving spontaneous speech production.
+Incorporating macro-descriptors such as coherence, lexical
+diversity, and word-finding difficulties — factors studied in
+dementia detection [85] — as additional interpretable features
+could expand our framework to disorders affecting both speech
+and cognition, such as aphasia [86]. Furthermore, Wav2Vec
+
+--- PAGE 12 ---
+JOURNAL OF SELECTED TOPICS IN SIGNAL PROCESSING, VOL. XX, NO. YY, NOV 2024
+12
+has been shown to capture the semantic meaning of spoken
+messages [43], making it well-suited to also analyze cognitive
+deficits related to speech. By integrating these features with
+our existing speech representations, we aim to enhance the
+diagnostic power of the framework, providing clinicians with
+a more comprehensive tool for assessing both speech and
+cognitive functions. Another interesting line of research would
+be the incorporation of gradient-based interpretation methods
+to offer insights more directly related to the model’s final
+classification, as recent studies in depression detection have
+explored [87]. Beyond these directions, we also plan to further
+investigate how the differences between correctly predicted
+samples and misclassifications, as well as between HC and
+PD groups, could provide complementary insights into the
+interpretability of our proposed framework. We also propose
+to involve clinicians more actively in the evaluation process
+to better validate our findings and ensure the framework’s
+applicability in real-world diagnostic settings.
+ACKNOWLEDGMENTS
+The work of Gimeno-G´omez and Mart´ınez-Hinarejos was
+partially supported by GVA through Grants CIACIF/2021/295
+and CIBEFP/2023/167, by Grant PID2021-124719OB-I00 un-
+der project LLEER funded by MCIN/AEI and ERDF, EU “A
+way of making Europe”. The work of Botelho, Pompili, and
+Abad was supported by Portuguese national funds through
+Fundac¸˜ao para a Ciˆencia e a Tecnologia, with reference DOI:
+10.54499/UIDB/50021/2020, and in part by Portuguese Re-
+covery and Resilience Plan and NextGenerationEU European
+Union Funds under Project C644865762-00000008 (Accel-
+erat.AI). Funding for open access charge: CRUE-Universitat
+Polit`ecnica de Val`encia. Finally, we extend our special thanks
+to the authors of the corresponding data materials for providing
+us with access.
+REFERENCES
+[1] R. L. Nussbaum and C. E. Ellis, “Alzheimer’s Disease and Parkinson’s
+Disease,” New England Journal of Medicine, vol. 348, no. 14, pp. 1356–
+1364, 2003.
+[2] J. Zhu, Y. Cui, J. Zhang, R. Yan, D. Su, D. Zhao, A. Wang, and T. Feng,
+“Temporal trends in the prevalence of Parkinson’s disease from 1980
+to 2023: a systematic review and meta-analysis,” The Lancet Healthy
+Longevity, vol. 5, no. 7, pp. e464–e479, 2024.
+[3] O. Hornykiewicz, “Biochemical Aspects of Parkinson’s Disease,” Neu-
+rology, vol. 51, no. 2 suppl 2, pp. S2–S9, 1998.
+[4] D. Aarsland, B. Creese, M. Politis, K. R. Chaudhuri, D. H. Ffytche,
+D. Weintraub, and C. Ballard, “Cognitive Decline in Parkinson Disease,”
+Nature Reviews Neurology, vol. 13, no. 4, pp. 217–231, 2017.
+[5] J. Jankovic, “Parkinson’s Disease: Clinical Features and Diagnosis,”
+Journal of Neurology, Neurosurgery & Psychiatry, vol. 79, no. 4, pp.
+368–376, 2008.
+[6] W. Poewe, K. Seppi, C. M. Tanner, G. M. Halliday, P. Brundin,
+J. Volkmann, A.-E. Schrag, and A. E. Lang, “Parkinson Disease,” Nature
+Reviews Disease Primers, vol. 3, no. 1, pp. 1–21, 2017.
+[7] J. A. Logemann, H. B. Fisher, B. Boshes, and E. R. Blonsky, “Frequency
+and Cooccurrence of Vocal Tract Dysfunctions in the Speech of a
+Large Sample of Parkinson Patients,” Journal of Speech and Hearing
+Disorders, vol. 43, no. 1, pp. 47–57, 1978.
+[8] L. Hartelius and P. Svensson, “Speech and Swallowing Symptoms
+Associated with Parkinson’s Disease and Multiple Sclerosis: A Survey,”
+Folia Phoniatrica et Logopaedica, vol. 46, no. 1, pp. 9–17, 1994.
+[9] N. Miller, L. Allcock, D. Jones, E. Noble, A. J. Hildreth, and D. J.
+Burn, “Prevalence and Pattern of Perceived Intelligibility Changes in
+Parkinson’s Disease,” Journal of Neurology, Neurosurgery & Psychiatry,
+vol. 78, no. 11, pp. 1188–1190, 2007.
+[10] G. J. Canter, “Speech Characteristics of Patients with Parkinson’s Dis-
+ease: I. Intensity, Pitch, and Duration,” Journal of Speech and Hearing
+Disorders, vol. 28, no. 3, pp. 221–229, 1963.
+[11] ——, “Speech characteristics of patients with parkinson’s disease: Iii.
+articulation, diadochokinesis, and over-all speech adequacy,” Journal of
+Speech and Hearing Disorders, vol. 30, no. 3, pp. 217–224, 1965.
+[12] F. L. Darley, A. E. Aronson, and J. R. Brown, “Clusters of Deviant
+Speech Dimensions in the Dysarthrias,” Journal of Speech and Hearing
+Research, vol. 12, no. 3, pp. 462–496, 1969.
+[13] J. R. Duffy, Motor Speech Disorders: Substrates, Differential Diagnosis,
+and Management.
+Elsevier Health Sciences, 2012.
+[14] D. G. Hanson, B. R. Gerratt, and P. H. Ward, “Cinegraphic Observations
+of Laryngeal Function in Parkinson’s Disease,” The Laryngoscope,
+vol. 94, no. 3, pp. 348–353, 1984.
+[15] P. Zwirner and G. J. Barnes, “Vocal Tract Steadiness: A Measure
+of Phonatory and Upper Airway Motor Control During Phonation
+in Dysarthria,” Journal of Speech, Language, and Hearing Research,
+vol. 35, no. 4, pp. 761–768, 1992.
+[16] M. J. Hammer and S. M. Barlow, “Laryngeal Somatosensory Deficits in
+Parkinson’s Disease: Implications for Speech Respiratory and Phonatory
+Control,” Experimental Brain Research, vol. 201, pp. 401–409, 2010.
+[17] J. A. Logemann and H. B. Fisher, “Vocal Tract Control in Parkinson’s
+Disease,” Journal of Speech and Hearing Disorders, vol. 46, no. 4, pp.
+348–352, 1981.
+[18] H. Ackermann and W. Ziegler, “Articulatory Deficits in Parkinsonian
+Dysarthria: An Acoustic Analysis,” Journal of Neurology, Neurosurgery
+& Psychiatry, vol. 54, no. 12, pp. 1093–1098, 1991.
+[19] S. Skodda and U. Schlegel, “Speech Rate and Rhythm in Parkinson’s
+Disease,” Movement Disorders: Official Journal of the Movement Dis-
+order Society, vol. 23, no. 7, pp. 985–992, 2008.
+[20] H. N. Jones, “Prosody in Parkinson’s Disease,” Perspectives on Neuro-
+physiology and Neurogenic Speech and Language Disorders, vol. 19,
+no. 3, pp. 77–82, 2009.
+[21] A. K. Ho, R. Iansek, C. Marigliani, J. L. Bradshaw, and S. Gates,
+“Speech Impairment in a Large Sample of Patients with Parkinson’s
+Disease,” Behavioural Neurology, vol. 11, no. 3, pp. 131–137, 1999.
+[22] E. Schalling, K. Johansson, and L. Hartelius, “Speech and Communi-
+cation Changes Reported by People with Parkinson’s Disease,” Folia
+Phoniatrica et Logopaedica, vol. 69, no. 3, pp. 131–141, 2018.
+[23] N. Miller, E. Noble, D. Jones, and D. Burn, “Life With Communication
+Changes in Parkinson’s Disease,” Age and Ageing, vol. 35, no. 3, pp.
+235–239, 2006.
+[24] A. Ginanneschi, F. Degl’Innocenti, S. Magnolfi, M. T. Maurello,
+L. Catarzi, P. Marini, and L. Amaducci, “Evaluation of Parkinson’s
+Disease: Reliability of Three Rating Scales,” Neuroepidemiology, vol. 7,
+no. 1, pp. 38–41, 1988.
+[25] M. Richards, K. Marder, L. Cote, and R. Mayeux, “Interrater Reliability
+of the Unified Parkinson’s Disease Rating Scale Motor Examination,”
+Movement Disorders, vol. 9, no. 1, pp. 89–91, 1994.
+[26] C. F. L. O. Ramig and S. Sapir, “Speech Treatment for Parkinson’s
+Disease,” Expert Review of Neurotherapeutics, vol. 8, no. 2, pp. 297–
+309, 2008.
+[27] J. C. V´asquez-Correa, J. R. Orozco-Arroyave, T. Bocklet, and E. N¨oth,
+“Towards an Automatic Evaluation of the Dysarthria Level of Patients
+with Parkinson’s Disease,” Journal of communication disorders, vol. 76,
+pp. 21–36, 2018.
+[28] L. Moro-Velazquez, J. A. Gomez-Garcia, J. D. Arias-Londo˜no, N. De-
+hak, and J. I. Godino-Llorente, “Advances in Parkinson’s Disease
+Detection and Assessment using Voice and Speech: A Review of the
+Articulatory and Phonatory Aspects,” Biomedical Signal Processing and
+Control, vol. 66, p. 102418, 2021.
+[29] J. Rusz, P. Krack, and E. Tripoliti, “From Prodromal Stages to Clin-
+ical Trials: The Promise of Digital Speech Biomarkers in Parkinson’s
+Disease,” Neuroscience & Biobehavioral Reviews, p. 105922, 2024.
+[30] J.
+C.
+V´asquez-Correa,
+“DisVoice,”
+https://github.com/charlespwd/
+project-title, 2013.
+[31] F. Eyben, K. R. Scherer, B. W. Schuller, J. Sundberg, E. Andr´e, C. Busso,
+L. Y. Devillers, J. Epps, P. Laukka, S. S. Narayanan, and K. P. Truong,
+“The Geneva Minimalistic Acoustic Parameter Set (GeMAPS) for Voice
+Research and Affective Computing,” IEEE Transactions on Affective
+Computing, vol. 7, no. 2, pp. 190–202, 2016.
+[32] A. Babu, C. Wang, A. Tjandra, K. Lakhotia, Q. Xu, N. Goyal, K. Singh,
+P. von Platen, Y. Saraf, J. Pino, A. Baevski, A. Conneau, and M. Auli,
+“XLS-R: Self-supervised Cross-lingual Speech Representation Learning
+at Scale,” in Proc. of Interspeech, 2022, pp. 2278–2282.
+
+--- PAGE 13 ---
+JOURNAL OF SELECTED TOPICS IN SIGNAL PROCESSING, VOL. XX, NO. YY, NOV 2024
+13
+[33] J. Shor and S. Venugopalan, “TRILLsson: Distilled Universal Paralin-
+guistic Speech Representations,” in Proc. of Interspeech, 2022, pp. 356–
+360.
+[34] W.-N. Hsu, B. Bolte, Y.-H. H. Tsai, K. Lakhotia, R. Salakhutdinov, and
+A. Mohamed, “HuBERT: Self-Supervised Speech Representation Learn-
+ing by Masked Prediction of Hidden Units,” IEEE/ACM Transactions on
+Audio, Speech, and Language Processing, vol. 29, pp. 3451–3460, 2021.
+[35] S. P. Bayerl, D. Wagner, E. Noeth, and K. Riedhammer, “Detecting
+Dysfluencies in Stuttering Therapy Using wav2vec 2.0,” in Proc. of
+Interspeech, 2022, pp. 2868–2872.
+[36] D. Wagner, I. Baumann, F. Braun, S. P. Bayerl, E. N¨oth, K. Riedhammer,
+and T. Bocklet, “Multi-Class Detection of Pathological Speech with
+Latent Features: How does it Perform on Unseen Data?” in Proc. of
+Interspeech, 2023, pp. 2318–2322.
+[37] I. Baumann, D. Wagner, M. Schuster, E. N¨oth, and T. Bocklet, “Towards
+Interpretability of Automatic Phoneme Analysis in Cleft Lip and Palate
+Speech,” in Proc. of ICASSP, 2024, pp. 12 602–12 606.
+[38] A. Favaro, Y.-T. Tsai, A. Butala, T. Thebaud, J. Villalba, N. Dehak,
+and L. Moro-Vel´azquez, “Interpretable speech features vs. DNN embed-
+dings: What to use in the automatic assessment of Parkinson’s disease in
+multi-lingual scenarios,” Computers in Biology and Medicine, vol. 166,
+p. 107559, 2023.
+[39] M. La Quatra, M. F. Turco, T. Svendsen, G. Salvi, J. R. Orozco-
+Arroyave, and S. M. Siniscalchi, “Exploiting Foundation Models and
+Speech Enhancement for Parkinson’s Disease Detection from Speech in
+Real-World Operative Conditions,” in Proc. of Interspeech, 2024, pp.
+1405–1409.
+[40] J. D. Gallo-Aristiz´abal, D. Escobar-Grisales, C. D. R´ıos-Urrego, E. N¨oth,
+and J. R. Orozco-Arroyave, “Automatic Classification of Parkinson’s
+Disease Using Wav2Vec Embeddings at Phoneme, Syllable, and Word
+Levels,” in Text, Speech, and Dialogue.
+Springer Nature Switzerland,
+2024, pp. 313–323.
+[41] D. Escobar-Grisales, C. R´ıos-Urrego, and J. Orozco-Arroyave, “On the
+Use of a Foundation Acoustic Model to Identify Highly Relevant Pho-
+netic Information of Parkinson’s Speech,” in Workshop on Engineering
+Applications.
+Springer, 2024, pp. 71–81.
+[42] K. Rasheed, A. Qayyum, M. Ghaly, A. Al-Fuqaha, A. Razi, and
+J. Qadir, “Explainable, Trustworthy, and Ethical Machine Learning for
+Healthcare: A Survey,” Computers in Biology and Medicine, vol. 149,
+p. 106043, 2022.
+[43] A. Pasad, J.-C. Chou, and K. Livescu, “Layer-Wise Analysis of a Self-
+Supervised Speech Representation Model,” in Proc. of IEEE ASRU,
+2021, pp. 914–921.
+[44] A. Pasad, B. Shi, and K. Livescu, “Comparative Layer-Wise Analysis
+of Self-Supervised Speech Models,” in Proc. of ICASSP.
+IEEE, 2023,
+pp. 1–5.
+[45] Y. K. Singla, J. Shah, C. Chen, and R. R. Shah, “What Do Audio Trans-
+formers Hear? Probing Their Representations For Language Delivery &
+Structure,” in Proc. of ICDMW, 2022, pp. 910–925.
+[46] S. Jain and B. C. Wallace, “Attention Is Not Explanation,” in Proceed-
+ings of NCACL.
+Association for Computational Linguistics, 2019, pp.
+3543–3556.
+[47] S. Wiegreffe and Y. Pinter, “Attention is not not Explanation,” in Proc.
+of EMNLP-IJCNLP.
+Association for Computational Linguistics, 2019,
+pp. 11–20.
+[48] A. Bibal, R. Cardon, D. Alfter, R. Wilkens, X. Wang, T. Franc¸ois, and
+P. Watrin, “Is Attention Explanation? An Introduction to the Debate,”
+in Proc. of the 60th ACL.
+Association for Computational Linguistics,
+2022, pp. 3889–3900.
+[49] T. Arias-Vergara, E. Londo˜no-Mora, P. A. P´erez-Toro, M. Schuster,
+E. N¨oth, J. R. Orozco-Arroyave, and A. Maier, “Measuring Phonological
+Precision in Children with Cleft Lip and Palate,” in Interspeech, 2023,
+pp. 4638–4642.
+[50] I. Baumann, D. Wagner, M. Schuster, K. Riedhammer, E. Noeth,
+and T. Bocklet, “Towards Self-Attention Understanding for Automatic
+Articulatory Processes Analysis in Cleft Lip and Palate Speech,” in Proc.
+of Interspeech, 2024, pp. 2430–2434.
+[51] J. R. Orozco-Arroyave, J. C. V´asquez-Correa, J. F. Vargas-Bonilla,
+R. Arora, N. Dehak, P. Nidadavolu, H. Christensen, F. Rudzicz,
+M. Yancheva, H. Chinaei, A. Vann, N. Vogler, T. Bocklet, M. Cernak,
+J. Hannink, and E. N¨oth, “NeuroSpeech: An Open-Source Software for
+Parkinson’s Speech Analysis,” Digital Signal Processing, vol. 77, pp.
+207–221, 2018, digital Signal Processing & SoftwareX - Joint Special
+Issue on Reproducible Research in Signal Processing.
+[52] S. Abderrazek, C. Fredouille, A. Ghio, M. Lalain, C. Meunier, and
+V. Woisard, “Interpreting Deep Representations of Phonetic Features via
+Neuro-Based Concept Detector: Application to Speech Disorders Due
+to Head and Neck Cancer,” IEEE/ACM Transactions on Audio, Speech,
+and Language Processing, vol. 31, pp. 200–214, 2023.
+[53] Vaswani, A. and Shazeer, N. and Parmar, N. and Uszkoreit, J. and Jones,
+L. and Gomez, A. N and Kaiser, L. and Polosukhin, I., “Attention Is
+All You Need,” Proc. of NeurIPS, vol. 30, pp. 6000–6010, 2017.
+[54] S. Islam, H. Elmekki, A. Elsebai, J. Bentahar, N. Drawel, G. Rjoub, and
+W. Pedrycz, “A Comprehensive Survey on Applications of Transformers
+for Deep Learning Tasks,” Expert Systems with Applications, vol. 241,
+p. 122666, 2024.
+[55] J. L. Ba, J. R. Kiros, and G. Hinton, “Layer Normalization,” arXiv
+preprint arXiv:1607.06450, 2016.
+[56] P. Ramachandran, B. Zoph, and Q. V. Le, “Searching for Activation
+Functions,” arXiv preprint arXiv:1710.05941, 2017.
+[57] T. Purohit, B. Ruvolo, J. R. Orozco-Arroyave, and M. M. Doss,
+“Automatic Parkinson’s disease detection from speech: Layer selection
+vs adaptation of foundation models,” in ICASSP, 2025.
+[58] V. Illner, P. Kr`yˇze, J. ˇSvihl´ık, M. Sousa, P. Krack, E. Tripoliti, R. Jech,
+and J. Rusz, “Which aspects of motor speech disorder are captured
+by mel frequency cepstral coefficients? evidence from the change in
+STN-DBS conditions in parkinson’s disease,” in Proc. of Interspeech.
+ISCA-International Speech Communication Association, 2023.
+[59] B. Tracey, D. Volfson, J. Glass, R. Haulcy, M. Kostrzebski, J. Adams,
+T. Kangarloo, A. Brodtmann, E. R. Dorsey, and A. Vogel, “Towards
+interpretable speech biomarkers: exploring mfccs,” Scientific Reports,
+vol. 13, no. 1, p. 22787, 2023.
+[60] A. Favaro, A. Butala, T. Thebaud, J. Villalba, N. Dehak, and L. Moro-
+Vel´azquez, “Unveiling Early Signs of Parkinson’s Disease via a Lon-
+gitudinal Analysis of Celebrity Speech Recordings,” npj Parkinson’s
+Disease, vol. 10, no. 1, p. 207, 2024.
+[61] E. A. Belalc´azar-Bola˜nos, J. R. Orozco-Arroyave, J. F. Vargas-Bonilla,
+T. Haderlein, and E. N¨oth, “Glottal Flow Patterns Analyses for Parkin-
+son’s Disease Detection: Acoustic and Nonlinear Approaches,” in Text,
+Speech, and Dialogue, P. Sojka, A. Hor´ak, I. Kopeˇcek, and K. Pala, Eds.
+Cham: Springer International Publishing, 2016, pp. 400–407.
+[62] T. Arias-Vergara, J. C. V´asquez-Correa, and J. R. Orozco-Arroyave,
+“Parkinson’s Disease and Aging: Analysis of Their Effect in Phonation
+and Articulation of Speech,” Cognitive Computation, vol. 9, no. 6, pp.
+731–748, 2017.
+[63] A. Ma, K. K. Lau, and D. Thyagarajan, “Voice changes in Parkinson’s
+disease: What are they telling us?” Journal of Clinical Neuroscience,
+vol. 72, pp. 1–7, 2020.
+[64] N. Dehak, P. Dumouchel, and P. Kenny, “Modeling Prosodic Features
+With Joint Factor Analysis for Speaker Verification,” IEEE Transactions
+on Audio, Speech, and Language Processing, vol. 15, no. 7, pp. 2095–
+2103, 2007.
+[65] T. Bocklet, E. N¨oth, G. Stemmer, H. Ruzickova, and J. Rusz, “Detection
+of Persons with Parkinson’s Disease by Acoustic, Vocal, and Prosodic
+Analysis,” in IEEE Workshop on Automatic Speech Recognition &
+Understanding, 2011, pp. 478–483.
+[66] J. R. Orozco-Arroyave, F. H¨onig, J. D. Arias-Londo˜no, J. F. Vargas-
+Bonilla, S. Skodda, J. Rusz, and E. N¨oth, “Voiced/Unvoiced Transitions
+in Speech as a Potential Bio-Marker to Detect Parkinson’s Disease,” in
+Interspeech, 2015, pp. 95–99.
+[67] F. Mart´ınez-S´anchez, J. Meil´an, J. Carro, C. G. ´I˜niguez, L. Millian-
+Morell, I. P. Valverde, T. L´opez-Alburquerque, and D. L´opez, “Speech
+rate in Parkinson’s disease: a controlled study,” Neurolog´ıa (English
+Edition), vol. 31, no. 7, pp. 466–472, 2016.
+[68] J. Mendes-Laureano, J. A. G´omez-Garc´ıa, A. Guerrero-L´opez, E. Luque-
+Buzo, J. D. Arias-Londo˜no, F. J. Grandas-P´erez, and J. I. Godino-
+Llorente, “NeuroVoz: A Castillian Spanish Corpus of Parkinsonian
+Speech,” Scientific Data, vol. 11, no. 1, p. 1367, 2024.
+[69] J. R. Orozco-Arroyave, J. D. Arias-Londo˜no, J. F. Vargas-Bonilla, M. C.
+Gonzalez-R´ativa, and E. N¨oth, “New Spanish Speech Corpus Database
+for the Analysis of People Suffering from Parkinson’s Disease.” in Proc.
+of LREC, 2014, pp. 342–347.
+[70] S. Pinto, R. Cardoso, J. Sadat, I. Guimar˜aes, C. Mercier, H. Santos,
+C. Atkinson-Clement, J. Carvalho, P. Welby, P. Oliveira, M. D’Imperio,
+S. Frota, A. Letanneux, M. Vigario, M. Cruz, I. P. Martins, F. Viallet,
+and J. J. Ferreira, “Dysarthria in individuals with parkinson’s disease: A
+protocol for a binational, cross-sectional, case-controlled study in french
+and european portuguese (fralusopark),” BMJ open, vol. 6, no. 11, p.
+e012885, 2016.
+[71] T. Bocklet, S. Steidl, E. N¨oth, and S. Skodda, “Automatic evaluation
+of parkinson’s speech — acoustic, prosodic and voice related cues,” in
+Proc. of Interspeech, 2013, pp. 1149–1153.
+[72] C. D. Rios-Urrego, J. Rusz, and J. R. Orozco-Arroyave, “Automatic
+speech-based assessment to discriminate Parkinson’s disease from es-
+
+--- PAGE 14 ---
+JOURNAL OF SELECTED TOPICS IN SIGNAL PROCESSING, VOL. XX, NO. YY, NOV 2024
+14
+sential tremor with a cross-language approach,” NPJ Digital Medicine,
+vol. 7, no. 1, p. 37, 2024.
+[73] C. G. Goetz, B. C. Tilley, S. R. Shaftman, G. T. Stebbins, S. Fahn,
+P. Martinez-Martin, W. Poewe, C. Sampaio, M. B. Stern, R. Dodel,
+B. Dubois, R. Holloway, J. Jankovic, J. Kulisevsky, A. E. Lang, A. Lees,
+S. Leurgans, P. A. LeWitt, D. Nyenhuis, C. W. Olanow, O. Rascol,
+A. Schrag, J. A. Teresi, J. J. van Hilten, and N. LaPelle, “Movement
+Disorder Society-Sponsored Revision of the Unified Parkinson’s Dis-
+ease Rating Scale (MDS-UPDRS): Scale Presentation and Clinimetric
+Testing Results,” Movement Disorders: Official Journal of the Movement
+Disorder Society, vol. 23, no. 15, pp. 2129–2170, 2008.
+[74] C. G. Goetz, W. Poewe, O. Rascol, C. Sampaio, G. T. Stebbins,
+C. Counsell, N. Giladi, R. G. Holloway, C. G. Moore, G. K. Wenning,
+M. D. Yahr, and L. Seidl, “Movement Disorder Society Task Force
+Report on the Hoehn and Yahr Staging Scale: Status and Recommen-
+dations the Movement Disorder Society Task Force on Rating Scales
+for Parkinson’s Disease,” Movement Disorders: Official Journal of the
+Movement Disorder Society, vol. 19, no. 9, pp. 1020–1028, 2004.
+[75] D. Kovac, J. Mekyska, V. Aharonson, P. Harar, Z. Galaz, S. Rapcsak,
+J. R. Orozco-Arroyave, L. Brabenec, and I. Rektorova, “Exploring
+Digital Speech Biomarkers of Hypokinetic Dysarthria in a Multilingual
+Cohort,” Biomedical Signal Processing and Control, vol. 88, p. 105667,
+2024.
+[76] E. K. Plowman-Prine, M. S. Okun, C. M. Sapienza, R. Shrivastav, H. H.
+Fernandez, K. D. Foote, C. Ellis, A. D. Rodriguez, L. M. Burkhead, and
+J. C. Rosenbek, “Perceptual Characteristics of Parkinsonian Speech: A
+Comparison of the Pharmacological Effects of Levodopa Across Speech
+and Non-Speech Motor Systems,” NeuroRehabilitation, vol. 24, no. 2,
+pp. 131–144, 2009.
+[77] S. Skodda, W. Gr¨onheit, and U. Schlegel, “Intonation and Speech Rate in
+Parkinson’s Disease: General and Dynamic Aspects and Responsiveness
+to Levodopa Admission,” Journal of Voice, vol. 25, no. 4, pp. e199–e205,
+2011.
+[78] E. J. Ibarra, J. D. Arias-Londo˜no, M. Za˜nartu, and J. I. Godino-Llorente,
+“Towards a Corpus (and Language)-Independent Screening of Parkin-
+son’s Disease from Voice and Speech through Domain Adaptation,”
+Bioengineering, vol. 10, no. 11, p. 1316, 2023.
+[79] E. Ibarra-Sulbaran, J. Arias-Londo˜no, M. Za˜nartu, and J. Godino-
+Llorente, “Domain Adversarial Convolutional Neural Network for
+Parkinson’s Disease Detection from Speech,” in Proc. of MAVEBA, 2023,
+pp. 69–72.
+[80] C. Botelho, T. Schultz, A. Abad, and I. Trancoso, “Challenges of Using
+Longitudinal and Cross-Domain Corpora on Studies of Pathological
+Speech,” in Proc. of Interspeech, 2022, pp. 1921–1925.
+[81] T. Arias-Vergara, J. C. V´asquez-Correa, and J. R. Orozco-Arroyave,
+“Parkinson’s Disease and Aging: Analysis of their Effect in Phonation
+and Articulation of Speech,” Cognitive Computation, vol. 9, pp. 731–
+748, 2017.
+[82] C. Botelho and A. Abad and T. Schultz and I. Trancoso, “Towards
+Reference Speech Characterization for Health Applications,” in Proc.
+of Interspeech, 2023, pp. 2363–2367.
+[83] M. M¨uller, “Dynamic Time Warping,” Information Retrieval for Music
+and Motion, pp. 69–84, 2007.
+[84] M. McAuliffe, M. Socolof, S. Mihuc, M. Wagner, and M. Sonderegger,
+“Montreal Forced Aligner: Trainable Text-Speech Alignment Using
+Kaldi,” in Proc. Interspeech, 2017, pp. 498–502.
+[85] C. Botelho, J. Mendonc¸a, A. Pompili, T. Schultz, A. Abad, and I. Tran-
+coso, “Macro-Descriptors for Alzheimer’s Disease Detection Using
+Large Language Models,” in Proc. of Interspeech, 2024, pp. 1975–1979.
+[86] Giulia Sanguedolce and Sophie Brook and Dragos C. Gruia and Patrick
+A. Naylor and Fatemeh Geranmayeh, “When Whisper Listens to Apha-
+sia: Advancing Robust Post-Stroke Speech Recognition,” in Proc. of
+Interspeech, 2024, pp. 1995–1999.
+[87] D. Gimeno-G´omez, A.-M. Bucur, A. Cosma, C.-D. Mart´ınez-Hinarejos,
+and P. Rosso, “Reading Between the Frames: Multi-modal Depression
+Detection in Videos from Non-verbal Cues,” in Advances in Information
+Retrieval (ECIR).
+Springer Nature Switzerland, 2024, pp. 191–209.
+David Gimeno-G´omez received the B.Sc. degree in
+computer science and the M.Sc. degree in artificial
+intelligence, pattern recognition, and digital image
+from the Universitat Polit`ecnica de Val`encia, Spain,
+in 2019 and 2020, respectively. He has been a
+visiting research at HLT group of INESC-ID in
+Lisbon, Portugal. He is currently working towards
+a thesis for the Ph.D. degree. His research topics
+focus on human language technologies, with par-
+ticular interest in silent speech interfaces, affective
+computing, and multimodal learning.
+Catarina Botelho received her B.Sc. and M.Sc.
+degrees in Biomedical Engineering from Instituto
+Superior T´ecnico (IST), University of Lisbon, in
+2018. She completed her Ph.D. in Electrical and
+Computer Engineering at IST and INESC-ID in
+2024. Currently, she is a researcher at INESC-ID,
+contributing to the Accelerat.AI project. She has held
+positions as a research intern at Google AI, Toronto,
+and as a visitor researcher at the Cognitive Systems
+Lab, University of Bremen. She was involved in
+the student advisory committee of the International
+Speech Communication Association (ISCA-SAC), since 2020 to 2023, acting
+as Coordinator in 2022. Her scientific interests focus on speech and language
+technology for healthcare.
+Anna Pompili received the Information Systems
+and Computer Engineering degree from Instituto
+Superior T´ecnico (IST), Lisbon, in 2013, and a
+Ph.D. degree from IST in 2019. She spent three
+years working in the industry and currently holds
+a position as a researcher at INESC-ID, working
+on the Accelerat.AI project. Her current research
+interests focus on human language technologies,
+particularly speech-based solutions for healthcare
+applications, including the diagnosis and therapy of
+neurodegenerative diseases.
+Alberto Abad received the Telecommunication En-
+gineering degree from the Technical University of
+Catalonia (UPC), Barcelona, Spain, in 2002 and the
+Ph.D. degree from UPC, in 2007. Currently, he is
+an Associate Professor at the Department of Com-
+puter Science and Engineering (DEI) of Instituto
+Superior T´ecnico (IST) and a researcher at INESC-
+ID. He is the coordinator of the Human Language
+Technologies laboratory at INESC-ID and the deputy
+coordinator of the Master in Computer Science and
+Engineering of IST. He is also an IEEE Senior
+member. His research interests include robust speech recognition, speaker and
+language characterization, applied machine learning, healthcare applications,
+and privacy-preserving speech processing and machine learning.
+Carlos-D. Mart´ınez-Hinarejos received the B.Sc.
+degree in computer science, the Ph.D. degree in
+pattern recognition and artificial intelligence, and the
+B.Sc. degree in biotechnology from the Universi-
+tat Polit`ecnica de Val`encia (UPV), Valencia, Spain,
+in 1998, 2003, and 2012, respectively. He joined
+the UPV staff in the Computation and Computer
+Systems Department, UPV, in 2000. He pertains
+to the Pattern Recognition and Human Language
+Technology Research Center, where he develops his
+research on the topics of speech recognition, dia-
+logue systems, multimodal systems, and text classification. He has participated
+in many European and Spanish projects, and is an active member of the
+Spanish Network for Speech Technologies.

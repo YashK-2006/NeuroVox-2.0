@@ -1,0 +1,1828 @@
+
+--- PAGE 1 ---
+1
+Enhancing Speaker-Independent Dysarthric Speech Severity
+Classification with DSSCNet and Cross-Corpus Adaptation
+Arnab Kumar Roy, Hemant Kumar Kathania, and Paban Sapkota
+Abstract—Dysarthric speech severity classification is crucial
+for objective clinical assessment and progress monitoring in
+individuals with motor speech disorders. Although prior methods
+have addressed this task, achieving robust generalization in
+speaker-independent (SID) scenarios remains challenging. This
+work introduces DSSCNet, a novel deep neural architecture that
+combines Convolutional, Squeeze-Excitation (SE), and Resid-
+ual network, helping it extract discriminative representations
+of dysarthric speech from mel spectrograms. The addition of
+SE block selectively focuses on the important features of the
+dysarthric speech, thereby minimizing loss and enhancing overall
+model performance. We also propose a cross-corpus fine-tuning
+framework for severity classification, adapted from detection-
+based transfer learning approaches. DSSCNet is evaluated on two
+benchmark dysarthric speech corpora: TORGO and UA-Speech
+under speaker-independent evaluation protocols: One-Speaker-
+Per-Severity (OSPS) and Leave-One-Speaker-Out (LOSO) proto-
+cols. DSSCNet achieves accuracies of 56.84% and 62.62% under
+OSPS and 63.47% and 64.18% under LOSO setting on TORGO
+and UA-Speech respectively outperforming existing state-of-the-
+art methods. Upon fine-tuning, the performance improves sub-
+stantially, with DSSCNet achieving up to 75.80% accuracy on
+TORGO and 68.25% on UA-Speech in OSPS, and up to 77.76%
+and 79.44%, respectively, in LOSO. These results demonstrate
+the effectiveness and generalizability of DSSCNet for fine-grained
+severity classification across diverse dysarthric speech datasets.
+Index
+Terms—Dysarthria,
+multi-class
+severity
+classifica-
+tion, transfer-learning, convolutional neural network, squeeze-
+excitation, residual network
+I. INTRODUCTION
+D
+YSARTHRIA is a motor speech disorder caused by
+impaired muscle control, often affecting articulation,
+phonation, prosody, and overall speech clarity. [44]. It is
+commonly associated with neurological conditions such as
+stroke, cerebral palsy, Parkinson’s disease, and amyotrophic
+lateral sclerosis (ALS) [47]. The severity of dysarthria can
+differ significantly from one individual to another ranging
+from mild cases, where speech remains largely intelligible, to
+severe forms that render speech nearly incomprehensible. This
+wide spectrum presents serious communication challenges and
+can contribute to social withdrawal and a reduced quality
+of life for those affected. Accurate assessment of dysarthria
+severity is critical for both clinical practice and technological
+applications. In clinical settings, it enables speech-language
+pathologists (SLPs) to design individualized therapy plans,
+monitor patient progress, and optimize rehabilitation strate-
+gies [33], [34]. From a technological standpoint, severity
+Arnab Kumar Roy is with Sikkim Manipal Institute of Technology (SMIT),
+Sikkim, India - 737136 (e-mail: arnab 202000152@smit.smu.edu.in).
+Hemant Kumar Kathania, and Paban Sapkota are with National Institute
+of Technology Sikkim, India - 737139 (e-mail: hemant.ece@nitsikkim.ac.in,
+phec230006@nitsikkim.ac.in).
+classification helps improve the adaptability of Automatic
+Speech Recognition (ASR) systems to dysarthric speech [37],
+making these systems more accessible and user-friendly. It
+also supports the development of real-time assistive tools
+such as speech synthesizers, communication aids, and voice
+interfaces which are crucial in making technology more in-
+clusive for people with speech impairments [35], [36]. De-
+spite its importance, dysarthric speech severity classification
+remains a complex challenge. High inter-speaker variability,
+class imbalance, and the scarcity of large, labeled datasets
+continue to limit the effectiveness of existing approaches.
+As a result, there is a growing need for more robust and
+generalizable models that can better capture the nuances of
+dysarthric speech and improve classification accuracy across
+diverse user demographics.
+Recent advancements in dysarthric speech severity classifi-
+cation have been largely fueled by progress in deep learning
+and speech processing methodologies. Earlier approaches pri-
+marily relied on handcrafted acoustic features, such as Mel-
+Frequency Cepstral Coefficients (MFCCs), Linear Predictive
+Coding (LPC), and prosodic attributes. These features were
+used to train classical machine learning models including Sup-
+port Vector Machines (SVMs) [46], Hidden Markov Models
+(HMMs) [9], Random Forests (RF) [46], and Gaussian Mix-
+ture Models (GMMs) [45]. Although these models achieved
+reasonable performance, they were heavily dependent on man-
+ual feature engineering and struggled with challenges such as
+speaker variability, noise sensitivity, and poor generalization
+across different severity levels [39]–[42].
+To overcome these limitations, recent studies have increas-
+ingly turned to deep learning-based models for dysarthric
+speech severity classification. Convolutional Neural Networks
+(CNNs) have proven effective in capturing hierarchical spectral
+representations, as demonstrated in [32], where a CNN-GRU
+model was used to learn patterns specific to dysarthric speech.
+Other techniques such as multi-head attention and multi-task
+learning have also been explored to model severity-related
+dependencies more effectively [12]. Temporal modeling has
+benefited from Recurrent Neural Networks (RNNs) and Long
+Short-Term Memory (LSTM) networks, which improve clas-
+sification by leveraging sequential context [13]–[15]. More
+recently, self-supervised learning (SSL) approaches such as
+wav2vec 2.0 [16] and HuBERT [17] have shown promising
+results by pretraining models on large-scale unlabeled speech
+corpora, thereby enhancing feature representation and enabling
+more effective transfer to downstream classification tasks.
+Transformer-based architectures have also been explored for
+dysarthric speech, particularly in ASR tasks. For instance, [18]
+demonstrated that transformer and attention-based models can
+arXiv:2509.13442v1  [eess.AS]  16 Sep 2025
+
+--- PAGE 2 ---
+2
+effectively recognize severely impaired speech using depth
+optimization and transfer learning. These results suggest the
+potential of such architectures for severity classification as
+well.
+Despite these advancements, several limitations persist.
+Generalization across speakers remains a significant challenge,
+as many models perform well on seen speakers but struggle
+with unseen individuals, particularly in speaker-independent
+(SID) settings. The scarcity of dysarthric speech datasets
+further amplifies this issue. Moreover, class imbalance remains
+a critical concern, with severe dysarthria cases being under-
+represented, leading to biased predictions and reduced model
+reliability. To mitigate these issues, researchers have investi-
+gated domain adaptation [20], multi-task learning [19], and
+adversarial training [20]. However, ensuring robust speaker-
+independent models that generalize well across diverse speech
+characteristics remains an open research problem, necessitat-
+ing further advancements in transfer learning, cross-corpus
+learning, and speaker-adaptive training strategies.
+In this paper, we propose DSSCNet (Dysarthric Speech
+Severity Classification Network), a deep learning model de-
+signed to enhance dysarthric speech severity classification.
+Unlike traditional approaches that rely on dataset-specific
+training, DSSCNet leverages pretraining on one dysarthric
+speech corpus and fine-tune on another. This approach enables
+the model to extract more robust and transferable speech
+representations, mitigating speaker dependence and enhancing
+classification accuracy.
+Our main contributions are as follows:
+• Developed a novel deep learning model: DSSCNet com-
+prising of convolutional, squeeze-excitation (SE), and
+residual network for minimizing misclassification and
+enhancing performance.
+• Comprehensive
+evaluation
+of
+our
+proposed
+DSSC-
+Net across SID settings: both one-speaker-per-severity
+(OSPS) and leave-one-speaker-out (LOSO), ensuring a
+rigorous assessment of model robustness.
+• DSSCNet achieved state-of-the-art performance and fur-
+ther improved classification accuracy by leveraging trans-
+fer learning, including pretraining and fine-tuning strate-
+gies, to enhance generalization across datasets.
+• Benchmarking on TORGO and UA-Speech datasets,
+demonstrating state-of-the-art performance compared to
+existing methods, with significant improvements in mis-
+classification reduction.
+II. METHODOLOGY
+A. Proposed Classification Network: DSSCNet
+The Dysarthric Speech Severity Classification Network
+(DSSCNet) comprises three main components: a convolu-
+tional backbone for initial feature extraction, a Squeeze-and-
+Excitation (SE) block for adaptive channel-wise recalibration,
+and a Residual Network to capture complex hierarchical
+representations. This architectural composition enhances the
+model’s ability to minimize training loss and effectively learn
+discriminative features for accurate severity classification. The
+overall architecture of DSSCNet is depicted in Fig. 1.
+1) Simple Feature Extraction: Convolutional Neural Net-
+works (CNNs) are widely used for low-level feature extraction
+in speech and audio processing tasks due to their ability to
+capture localized spectral and temporal patterns. In DSSCNet,
+a CNN module is employed to enhance learning stability and
+training efficiency. It consists of three convolutional layers
+with filter sizes of 64, 128, and 256, enabling progressive
+abstraction of feature representations. Each convolutional layer
+is followed by batch normalization to stabilize the learning
+process and a ReLU activation to introduce non-linearity.
+Subsequently, max-pooling is applied to reduce spatial dimen-
+sions, thereby decreasing computational overhead and intro-
+ducing translational invariance. Together, these layers form the
+foundation of the feature extraction pipeline in DSSCNet.
+The feature extraction process can be expressed using the
+CNN module represented as CNet as follows:
+XFE = CNet(X)
+(1)
+where X is the mel spectrogram of a speech sample, and XFE
+is the output feature map obtained from CNet. This feature
+map serves as input to the subsequent Squeeze and Excitation
+(SE) network, which further refines the representations by
+dynamically reweighting feature channels. This ensures that
+the most discriminative speech features are emphasized.
+2) Loss Reduction using Squeeze and Excitation Network:
+The Squeeze-and-Excitation (SE) network [6] is a lightweight
+architectural module designed to improve a neural network’s
+sensitivity to channel-wise feature importance. Originally pro-
+posed for image classification tasks, SE blocks have since been
+successfully applied to a range of speech-related applications,
+including emotion recognition [48], [49], voice-based disease
+detection [50] and even dysarthric speech severity classifi-
+cation [43], due to their ability to emphasize task-relevant
+spectral characteristics.
+Following these works, we incorporate the SE mechanism
+into DSSCNet to enhance feature representation and improve
+channel discriminability. The SE block is positioned after
+the initial feature extraction module and operates by dynam-
+ically re-calibrating channel-wise feature responses, enabling
+the model to focus on the most informative aspects of the
+input speech signal while suppressing irrelevant or redundant
+features.
+The SE Network comprises two primary operations: squeeze
+and excitation. The squeeze operation utilizes Global Average
+Pooling (GAP) [38] to aggregate spatial data across each
+feature map, thereby generating a global feature descriptor that
+encapsulates channel-wise activations.
+The squeeze operation with XFE as an input can be ex-
+pressed as:
+XSQ =
+1
+H × W
+H
+X
+i=1
+W
+X
+j=1
+XFE(i, j)
+(2)
+Here, H and W are the height and width of the feature map,
+respectively, and XFE(i, j) denotes the activation at position
+(i, j).
+In the excitation operation, the global descriptor, denoted
+as XSQ, undergoes a transformation through two fully con-
+nected (FC) layers. The initial layer employs a dimensionality
+
+--- PAGE 3 ---
+3
+Mel Spectrogram
+Conv2D
+BatchNorm2D
+ReLU
+MaxPool2D
+Simple Feature
+Extraction
+GAP
+Fully Connected
+Scale
+Squeeze and Excitation
+Network
+Weight Layer
+ReLU
+Weight Layer
+ReLU
+Residual Network
+Fully Connected
+ReLU
+Fully Connected
+Sigmoid
+S
+E
+Fig. 1. Overview of DSSCNet for dysarthria speech severity classification. S and E refers to squeeze and excitation operations.
+reduction technique, followed by a dimensionality expansion
+layer, with a rectified linear unit (ReLU) activation function
+interposed. The subsequent FC layer is followed by a sigmoid
+activation function to generate per-channel attention weights,
+represented as:
+s = σ(W2δ(W1XSQ))
+(3)
+where W1 and W2 are the weight matrices from the FC
+layers, δ(·) denotes the ReLU activation function, and σ(·) rep-
+resents the sigmoid activation. The output s contains channel-
+wise scaling factors, which are used to rescale the original
+feature maps, reinforcing important speech representations
+while diminishing irrelevant components:
+XSE = s · XFE
+(4)
+where XSE is the reweighted feature map. This adaptive
+weighting mechanism enhances the model’s sensitivity to
+dysarthric speech cues by prioritizing features that contribute
+significantly to severity classification.
+By integrating an SE module, DSSCNet improves its ability
+to capture subtle variations in dysarthric speech, leading to
+more accurate severity classification. The combination of the
+CNN-based feature extractor with the squeeze-and-excitation
+(SE) mechanism forms our baseline model, referred to as CNN
++ SE similar to [43], which serves as a comparative reference
+against the proposed DSSCNet architecture throughout our
+experiments. The refined feature maps from the SE network
+are subsequently passed into the Residual Network Module,
+where hierarchical speech patterns are further modeled to
+enhance robustness and generalization.
+3) Residual Network: DSSCNet integrates a Residual Net-
+work (ResNet) module [5] to refine the feature representations
+obtained from earlier stages of the architecture. Residual learn-
+ing has proven particularly effective in deep networks, as it
+preserves essential input information, facilitates gradient prop-
+agation, and alleviates issues related to vanishing gradients
+during training. By incorporating skip connections, DSSCNet
+is able to model both low-level and high-level dysarthric
+speech characteristics, which strengthens its ability to discrim-
+inate between severity levels in a speaker-independent context.
+The residual module comprises a sequence of weight layers
+interleaved with ReLU activation and skip connections, fa-
+cilitating direct information transmission. Mathematically, the
+residual learning operation can be formulated as:
+XRes = f(XSE) + XSE
+(5)
+where XSE is the input feature map from the Squeeze and
+Excitation (SE) network, f(XSE) represents the transformed
+feature output of the residual block, and XRes is the final
+output. The addition of the skip connection ensures that the
+original information is retained while allowing the network to
+learn additional transformations through weight layers. Each
+residual block in DSSCNet consists of:
+• Weight layers: Fully Connected (FC) layer that learn ad-
+ditional transformations while preserving essential speech
+features.
+• ReLU Activation: Introduces non-linearity, enabling the
+model to capture complex dysarthric speech variations.
+• Skip Connections: Enable feature reuse, reducing degra-
+dation in deeper layers and improving generalization
+across speakers and severity levels.
+The residual block is repeated three times, forming a hier-
+archical structure that improves representational depth without
+incurring excessive computational cost. This design is based on
+empirical validation, where three blocks provided a balanced
+trade-off between model performance and efficiency, while
+shallower or deeper variants led to marginal or inconsistent
+gains. The final output of the residual module is forwarded
+to a classification layer, which predicts one of four severity
+levels: Low, Medium, High, or Very High.
+B. Framework for Cross-Corpus Fine-Tuning using proposed
+DSSCNet
+TORGO or UA-Speech
+Source Data
+DSSCNet
+pre-training
+Low
+Medium
+High
+Very High
+TORGO or UA-Speech
+Target Data
+Pre-trained
+DSSCNet
+Low
+Medium
+High
+Very High
+Pre-trained Weights
+(Knowledge Transfer)
+Fine-tuning
+Fig. 2. Block diagram of the DSSCNet fine-tuning framework for dysarthric
+speech severity classification.
+
+--- PAGE 4 ---
+4
+TABLE I
+SPEAKER-WISE UTTERANCE COUNT AND SEVERITY LEVEL DESCRIPTION FOR BOTH TORGO AND UA-SPEECH DATASET.
+Severity
+Low
+Medium
+High
+Very High
+TORGO
+Speaker
+F03
+F04
+M03
+-
+-
+F01
+M05
+-
+M01
+M02
+M04
+-
+-
+-
+-
+No. of Utterances
+1075
+667
+800
+-
+-
+228
+573
+-
+739
+766
+652
+-
+-
+-
+-
+UA-Speech
+Speaker
+F05
+M08
+M09
+M10
+M14
+F04
+M05
+M11
+F02
+M07
+M16
+F03
+M04
+M01
+M12
+No. of Utterances
+5355
+5355
+5354
+5355
+5355
+5251
+5354
+4590
+5354
+5354
+4590
+5182
+3825
+2805
+4590
+Building upon the foundational concepts of cross-corpus
+transfer learning explored in prior studies on dysarthria detec-
+tion [2], [3], we propose a novel adaptation of this paradigm
+for the task of dysarthric speech severity classification. The
+framework, illustrated in Fig. 2, leverages the pre-training and
+fine-tuning strategy to improve generalization and robustness
+of the proposed DSSCNet model across diverse speech cor-
+pora.
+In the pre-training phase, DSSCNet is trained on a source
+corpus to acquire dysarthric speech features that are generaliz-
+able. Under speaker-generic constraints, the model can capture
+the typical patterns associated with severity from the source
+data. During the fine-tuning process, the pre-trained weights
+are initially transferred into the target dataset, and then the
+model is further refined against the dataset’s own features.
+This approach allows the model to leverage prior knowledge
+and enhance its generalization capabilities to new speakers and
+datasets. The final layer of the fine-tuned model is employed
+to classify the observed dysarthric speech into one of the four
+severity levels: Low, Medium, High, and Very High.
+III. DATASET AND EXPERIMENTAL SETUP
+A. Dataset Description
+This paper employs the TORGO [4] and UA-Speech [1]
+datasets, two publicly available dysarthric speech corpora com-
+prising recordings of individuals exhibiting varying degrees
+of speech impairment. The speaker-wise severity levels and
+utterance distribution utilized in this study are presented in
+Table I.
+The TORGO [4] dataset comprises recordings from eight
+dysarthric speakers (three female and five male) exhibit-
+ing varying degrees of severity, accompanied by seven age-
+matched healthy control speakers. Duration of dysarthric
+speech is ∼6.2 hours. The dataset encompasses a diverse
+range of speech samples, including isolated words, sentences,
+and sustained vowels, captured utilizing both head-mounted
+and directional microphones at a sampling rate of 16 kHz.
+The UA-Speech [1] dataset comprises recordings from 15
+dysarthric speakers (4 female, 11 male), providing a larger
+and more diverse corpus for dysarthric speech assessment.
+Total dysarthric speech duration amounts to ∼66 hours. We
+remove leading and trailing silences from each speech sample
+as part of preprocessing, resulting in a total usable duration
+of 35.88 hours. The dataset contains a total of 765 unique
+words, including 300 distinct isolated words, 455 phonetically
+balanced words, and digit sequences. Each speaker produced
+multiple repetitions of these words, which were recorded
+simultaneously using an 8-channel microphone array. Speech
+samples include isolated words and short phrases, recorded at
+a 16 kHz sampling rate.
+B. Dataset Distribution Across Experimental Settings
+Assessment of DSSCNet’s ability to generalize across un-
+seen speakers is carried out using SID evaluation protocols,
+where the test speakers are strictly disjoint from the training
+set. This evaluation is structured into two configurations: a)
+One-Speaker-per-Severity (OSPS), and b) Leave-One-Speaker-
+Out (LOSO).
+1) One-Speaker-per-Severity: The OSPS configuration is a
+SID evaluation protocol designed to assess a model’s ability
+to generalize to unseen speakers, while ensuring that both the
+train and test set contains representatives from all severity
+levels. Specifically, each severity level in the test set is
+represented by a distinct speaker, and no speaker from the test
+set appears in the training set, thereby ensuring strict speaker
+independence.
+For OSPS configuration in the TORGO dataset, the dataset
+was divided into 18 unique speaker combinations using the
+configurations in [25]. 5 dysarthric speakers were allocated
+for training, while 3 were allocated for testing for each split.
+This method maintains a balanced severity distribution while
+preventing speaker overlap between the training and testing
+sets. The control speakers were excluded from the severity
+classification task.
+For the UA-Speech dataset, out of the total 15 speakers,
+12 were selected for the OSPS configuration. This was done
+to ensure an equitable distribution of speakers across various
+severity levels. This dataset was divided into 81 unique speaker
+combinations similar to [25], with 8 dysarthric speakers for
+training and 4 for testing in each split. This setup enables the
+model to learn generalized dysarthric speech patterns while
+minimizing the impact of speaker variability.
+2) Leave-One-Speaker-Out: For a more nuanced general-
+ization assessment, we employ the LOSO evaluation method.
+In this approach, the model is trained on all but one speaker in
+the dataset and subsequently tested on the excluded speaker.
+This procedure is repeated such that each speaker in the dataset
+serves as the test subject once. Accordingly, this results in 8
+distinct speaker-based evaluations for the TORGO dataset and
+12 for the UA-Speech dataset, corresponding to the number
+of dysarthric speakers in each corpus. The final performance
+is computed as the average across all speaker-specific evalua-
+tions, providing a robust estimation of the model’s ability to
+generalize to entirely unseen speakers, a scenario reflective of
+real-world deployment conditions.
+
+--- PAGE 5 ---
+5
+C. Data Preprocessing and Feature Extraction
+A consistent and structured preprocessing pipeline is applied
+to all speech recordings to maintain uniformity in feature
+extraction and optimize model training. In contrast to previous
+approaches that averaged feature vectors across frames within
+each utterance to obtain a fixed-length representation [19],
+the current study does not impose explicit truncation or
+zero-padding, enabling the model to learn from the natural
+variability in utterance lengths. The speech signal is then
+transformed into a Mel spectrogram using the Short-Time
+Fourier Transform (STFT) with an FFT size proportional to a
+16 ms window and a 4 ms hop length, ensuring fine-grained
+temporal resolution.
+Log transformation is applied to the extracted Mel spec-
+trograms to stabilize feature distributions and reduce dynamic
+range, while preserving key spectral distinctions relevant to
+dysarthric speech. Each spectrogram is then resized to a fixed
+128 × 128 resolution using bilinear interpolation, maintaining
+uniform input dimensions across the dataset. The choice of
+128 × 128 strikes a balance between temporal resolution
+and spectral detail, providing sufficient granularity to capture
+dysarthria-specific articulatory and prosodic patterns, while
+remaining computationally efficient for training deep convo-
+lutional architectures. To match the DSSCNet input format,
+the single-channel spectrogram is expanded to three channels
+by replicating the feature maps across three dimensions. This
+preprocessing strategy ensures that input features are standard-
+ized while preserving critical dysarthric speech characteristics,
+enabling the model to effectively learn severity-related patterns
+and generalize across speakers with varying speech impair-
+ments.
+The DSSCNet model is trained using a batch size of
+16, a learning rate of 1 × 10−3, optimizer of Adam [22],
+and for 10 epochs. To optimize the performance of severity
+classification, the model is trained with the CrossEntropy
+loss function [21], with class-specific weighting applied to
+address class imbalance. The weights are computed based
+on the number of samples in each severity class, ensuring
+that underrepresented classes contribute proportionally to the
+loss and improving the model’s ability to learn from all
+severity levels. The CrossEntropy loss measures the difference
+between the predicted class probabilities and the ground-truth
+labels, ensuring that the model effectively learns discriminative
+severity-related features. The loss function is formulated as:
+LCE = −
+C
+X
+i=1
+yi log(ˆyi)
+(6)
+where C represents the number of severity classes, yi is
+the ground-truth label, and ˆyi is the predicted probability for
+class i. The Adam optimizer is used to update model weights,
+leveraging adaptive learning rates to improve convergence
+speed and stability. This training strategy enables DSSCNet
+to learn robust dysarthric speech representations, ultimately
+enhancing classification performance.
+D. Transfer Learning with proposed DSSCNet
+To improve performance in SID configurations such as
+OSPS and LOSO, we adopt a cross-corpus transfer-learning
+strategy as discussed in Section II-B. DSSCNet is first pre-
+trained on the complete training dataset of one corpus either
+TORGO or UA-Speech to learn generalized representations of
+dysarthric speech across diverse severity levels and speaker
+characteristics. The pre-train model is then fine-tuned and
+evaluated on the SID sets of the other corpus, enabling us
+to assess the model’s ability to generalize to unseen speakers
+under different recording and linguistic conditions.
+To ensure clarity and reproducibility, the following two
+cross-corpus configurations are evaluated:
+1) UA-Speech →TORGO: DSSCNet is pre-trained on
+the full UA-Speech dataset and subsequently fine-tuned and
+evaluated on the SID sets of TORGO. This configuration
+assesses the model’s ability to adapt to a smaller corpus with
+distinct articulation patterns and recording environments.
+2) TORGO →UA-Speech: In the reverse configuration,
+DSSCNet is pre-trained on the TORGO dataset and then fine-
+tuned on the SID sets of UA-Speech. This setting presents a
+more challenging generalization task due to the larger speaker
+pool and greater variability in severity levels within UA-
+Speech.
+This two-stage framework enables systematic evaluation of
+cross-corpus generalization and provides a strong initialization
+that enhances convergence and classification performance in
+both OSPS and LOSO settings.
+IV. RESULTS AND DISCUSSION
+This section presents a detailed analysis of the perfor-
+mance of the proposed DSSCNet for SID dysarthric speech
+severity classification, evaluated under two distinct config-
+urations: OSPS and LOSO. We examine and compare the
+model’s performance across both settings and benchmark it
+against other methods. Furthermore, we conduct an ablation
+study to evaluate the contribution of individual architectural
+components to the overall performance. Also, we discuss the
+effectiveness of cross-corpus transfer learning, supported by
+t-SNE visualizations that illustrate the learned feature space
+and highlight DSSCNet’s ability to generalize across speakers
+and datasets.
+A. For One-Speaker-Per-Severity Setting
+The generalization ability of DSSCNet in SID conditions
+is examined under the OSPS configuration using the TORGO
+and UA-Speech datasets. As shown in Fig. 3, the normalized
+confusion matrices highlight the model’s capacity to main-
+tain consistent severity classification across unseen speakers.
+DSSCNet demonstrates strong generalization in this setting,
+attributed to its architectural components such as residual con-
+nections and squeeze-excitation block which facilitate robust
+representation learning. Even prior to fine-tuning, the model
+achieves competitive performance, highlighting the strength
+of its architecture in capturing severity-related features. Fine-
+tuning further amplifies this capability, reinforcing DSSCNet’s
+
+--- PAGE 6 ---
+6
+Low
+Medium
+High
+Predicted Label
+Low
+Medium
+High
+True Label
+0.48
+0.00
+0.52
+0.32
+0.01
+0.67
+0.44
+0.00
+0.56
+Test Accuracy: 44.04%
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+(a) CNN + SE (Baseline) on TORGO
+Low
+Medium
+High
+Predicted Label
+Low
+Medium
+High
+True Label
+0.69
+0.03
+0.28
+0.59
+0.04
+0.37
+0.38
+0.02
+0.60
+Test Accuracy: 56.84%
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+(b) Proposed DSSCNet on TORGO
+Low
+Medium
+High
+Predicted Label
+Low
+Medium
+High
+True Label
+0.78
+0.06
+0.16
+0.15
+0.71
+0.14
+0.18
+0.04
+0.78
+Test Accuracy: 75.80%
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+(c) Fine-tuned DSSCNet on TORGO
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+Low
+Medium
+High
+Very High
+Predicted Label
+Low
+Medium
+High
+Very High
+True Label
+0.45
+0.09
+0.12
+0.34
+0.18
+0.29
+0.18
+0.35
+0.17
+0.10
+0.51
+0.22
+0.15
+0.10
+0.10
+0.65
+Test Accuracy: 47.91%
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+(d) CNN + SE (Baseline) on UA-Speech
+Low
+Medium
+High
+Very High
+Predicted Label
+Low
+Medium
+High
+Very High
+True Label
+0.66
+0.06
+0.05
+0.23
+0.11
+0.44
+0.10
+0.35
+0.14
+0.05
+0.62
+0.19
+0.04
+0.08
+0.09
+0.80
+Test Accuracy: 62.62%
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+(e) Proposed DSSCNet on UA-Speech
+Low
+Medium
+High
+Very High
+Predicted Label
+Low
+Medium
+High
+Very High
+True Label
+0.71
+0.07
+0.10
+0.12
+0.05
+0.55
+0.07
+0.33
+0.10
+0.06
+0.71
+0.13
+0.10
+0.07
+0.10
+0.73
+Test Accuracy: 68.25%
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+(f) Fine-tuned DSSCNet on UA-Speech
+Fig. 3. Normalized confusion matrices illustrating multi-class dysarthric speech severity classification performance on the OSPS sets of TORGO using: (a)
+CNN + SE (Baseline), (b) DSSCNet, (c) DSSCNet with fine-tuning averaged across 18 sets, and of UA-Speech using: (d) CNN + SE (Baseline), (e) DSSCNet,
+(f) DSSCNet with fine-tuning averaged across 81 sets.
+effectiveness for dysarthric speech severity classification in
+real-world, SID scenarios.
+On the TORGO dataset, the CNN + SE (baseline) model
+as discussed in Section II-A2 achieves an accuracy of 44.04%
+(Fig. 3(a)), demonstrating substantial difficulties in classify-
+ing dysarthric speech severities under unseen speakers. This
+relatively low performance can be attributed to the limited
+capacity of the baseline architecture, which lacks the depth
+and complexity required to capture nuanced acoustic patterns
+associated with varying severity levels. Furthermore, frequent
+misclassification of the Medium severity class is observed,
+largely due to class imbalance within the dataset as evident
+from Table I, which skews the model’s predictions toward
+more represented classes and reduces its sensitivity to Medium
+severity distinctions.
+The proposed DSSCNet achieves an accuracy of 56.84%
+(Fig. 3(b)), an absolute improvement of 12.80% over the
+baseline configuration. Key observations include:
+• Low Severity:
+– 69% of dysarthric speech samples labeled as Low
+severity were correctly classified.
+– Only 3% were misclassified as Medium severity.
+– 28% were misclassified as High severity, suggesting
+that Low and High severity speech patterns may
+share overlapping spectral characteristics in SID set-
+tings.
+• Medium Severity:
+– Only 4% of speech samples labeled as Medium
+severity were correctly classified.
+– The majority of Medium severity samples were mis-
+classified as Low (59%) or High (37%), indicating
+significant confusion.
+– This poor performance is primarily attributed to the
+limited number of Medium severity samples in the
+dataset (Table I), which impedes the model’s ability
+to learn class-specific features.
+• High Severity:
+– 60% of speech samples labeled as High severity were
+correctly classified.
+– Only 2% were misclassified as Medium severity.
+– 38% of High severity samples were misclassified as
+Low, reflecting the inherent challenge of distinguish-
+ing severely impaired speech from milder forms in
+the absence of speaker-specific cues.
+DSSCNet demonstrates strong capacity to model dysarthric
+speech severity, leveraging its residual architecture and chan-
+nel recalibration mechanisms to capture both fine-grained
+spectral features and high-level severity patterns enabling the
+model achieve state-of-the-art performance under SID settings
+as presented in Table V. Despite this, performance under SID
+settings particularly in the presence of inter-speaker variability
+and class imbalance reveals persistent challenges in establish-
+ing clear decision boundaries, especially for underrepresented
+severity levels. To address these limitations, we adopt the
+cross-corpus transfer learning strategy outlined in Section II-B.
+Specifically, as detailed in Section III-D1, a DSSCNet model
+trained on the UA-Speech dataset is fine-tuned on the TORGO
+dataset. By transferring knowledge from a larger and more
+
+--- PAGE 7 ---
+7
+diverse corpus, the model gains a stronger foundation for
+generalizing to the data-scarce target domain, resulting in
+improved discrimination across severity levels even under SID
+constraints.
+With fine-tuning, DSSCNet achieves an accuracy of 75.80%
+on TORGO (Fig. 3(c)), representing an absolute improvement
+of 18.96% over our proposed network and 31.76% over the
+baseline CNN + SE model. Notable improvements include:
+• Low severity:
+– 78% of speech samples labeled as Low severity were
+correctly classified.
+– Only 6% were misclassified as Medium severity.
+– 16% misclassified as High severity: A reduction from
+28%, indicating enhanced discrimination between
+Low and High severities.
+• Medium severity:
+– Remarkable improvement in classifying the speech
+samples as Medium severity: improved from 4% →
+71%.
+– Misclassification reduces in both Low severity (59%
+→15%) and High severity (37% →14%).
+– Improvement attributed to spectral feature transfer
+from pre-training, compensating for limited Medium
+severity samples (Table I).
+• High severity:
+– 78% of speech samples labeled as High severity were
+correctly classified.
+– Only 4% were misclassified as Medium severity.
+– Misclassification reduces in Low severity (38% →
+18%).
+On the UA-Speech dataset, the CNN + SE (baseline) model
+achieves an accuracy of 47.91% (Fig. 3(d)), highlighting
+overall low performance under unseen speaker classification of
+dysarthric speech severity. The proposed DSSCNet achieves an
+accuracy of 62.62% (Fig. 3(e)) with an absolute improvement
+of 14.71% over the baseline configuration. The findings are
+summarized as:
+• Low severity:
+– 66% of speech samples labeled as Low severity were
+correctly classified.
+– Only 6% and 5% were misclassified as Medium and
+High severity respectively.
+– 23% were misclassified as Very High severity, sug-
+gesting spectral similarities between mild and severe
+dysarthric speech patterns.
+• Medium severity:
+– 44% of speech samples labeled as Medium sever-
+ity were correctly classified, indicating considerable
+difficulty in differentiating Medium severity.
+– 11% and 10% were misclassified as Low and High
+severity respectively.
+– 35% were misclassified as Very High severity.
+• High severity:
+– 62% of speech samples labeled as High severity were
+correctly classified.
+– Only 5% were misclassified as Medium severity.
+– 14% and 19% were misclassified as Low and Very
+High severity respectively, demonstrating confusion
+between adjacent severity levels.
+• Very High severity:
+– 80% of speech samples labeled as Very High sever-
+ity.
+– Only 4% were misclassified as Low severity.
+– 8% and 9% were misclassified as Medium and High
+severity respectively.
+DSSCNet exhibits strong capability in modeling dysarthric
+speech severity, effectively utilizing its residual connections
+and squeeze-and-excitation mechanisms to extract discrimina-
+tive features across varying severity levels aiding the model
+achieve state-of-the-art performance (Table V). The model per-
+forms particularly well for the most distinct severity classes,
+capturing both subtle and pronounced articulatory deviations.
+However, under SID conditions, classification performance
+is affected by inter-speaker variability and the overlapping
+acoustic characteristics between adjacent severity levels.
+To overcome the limitations observed in severity classifica-
+tion under SID settings, particularly for the Medium severity
+level, we apply the cross-corpus fine-tuning strategy described
+in Section II-B. In this configuration, the DSSCNet model
+trained on the TORGO dataset is fine-tuned and evaluated
+on the SID sets of UA-Speech as detailed in Section III-D2.
+The pre-training phase allows the model to learn generalized
+dysarthric speech representations from a different corpus,
+which aids in capturing acoustic variability and improving
+class discrimination when transferred to the target domain.
+Following fine-tuning, DSSCNet achieves a significantly
+improved accuracy of 68.25% on UA-Speech (Fig. 3(f)),
+marking an 5.63% absolute improvement over over DSSCNet
+without fine-tuning and an 20.34% absolute improvement over
+the baseline. Detailed improvements observed in severity-level
+classification include:
+• Low severity:
+– 71% of speech samples labeled as Low severity were
+correctly classified.
+– 7% and 10% were misclassified as Medium and High
+severity respectively.
+– Misclassification reduces in Very High severity (23%
+→12%), indicating improved severity differentia-
+tion.
+• Medium severity:
+– 55% of speech samples labeled as Medium severity
+were correctly classified.
+– Only 5% and 7% were misclassified as Low and
+High severity respectively.
+– Misclassification reduces in Very High severity (35%
+→33%).
+• High severity:
+– 71% of speech samples labeled as High severity were
+correctly classified.
+– Only 6% were misclassified as Medium severity.
+– 10% and 13% were misclassified as Low and Very
+High severity respectively.
+
+--- PAGE 8 ---
+8
+• Very High severity:
+– 73% of speech samples labeled as Very High severity
+were correctly classified.
+– Only 7% were misclassified as Medium severity.
+– 10% were misclassified in both Low and High sever-
+ity respectively.
+These outcomes emphasize the effectiveness of cross-corpus
+fine-tuning in improving the generalizability of DSSCNet,
+particularly addressing challenges related to inter-speaker vari-
+ability and severity-class imbalance.
+B. For Leave-One-Speaker-Out Setting
+Table II presents the average accuracy of the CNN + SE
+(baseline) model and the proposed DSSCNet under the LOSO
+evaluation protocol for both TORGO and UA-Speech datasets.
+The results are aggregated across 8 speakers for TORGO and
+12 speakers for UA-Speech, each corresponding to a held-out
+speaker in the test set.
+TABLE II
+PERFORMANCE OF DSSCNET ON LOSO SETTING OF DYSARTHRIC
+SPEECH SEVERITY CLASSIFICATION ON BOTH TORGO AND UA-SPEECH
+DATASET. ✓REFERS TO FINE-TUNED PERFORMANCE.
+Method
+Accuracy (%) on
+TORGO
+UA-Speech
+CNN + SE (baseline)
+54.66
+56.84
+Proposed DSSCNet
+63.47
+64.18
+Proposed DSSCNet ✓
+77.76
+79.44
+The CNN + SE (baseline) achieves 54.66% accuracy on
+TORGO and 56.84% on UA-Speech. These results reflect
+the limited ability of the baseline model to generalize to
+unseen speakers, largely due to its shallow architecture and
+lack of mechanisms for capturing long-range dependencies or
+adapting to inter-speaker variability.
+In contrast, the proposed DSSCNet demonstrates substan-
+tially improved performance, achieving 63.47% on TORGO
+and 64.18% on UA-Speech, an absolute improvement of
+8.81% and 7.34%, respectively. This gain reflects DSSCNet’s
+enhanced capacity to extract informative features through its
+residual blocks, which preserve hierarchical representations,
+and its squeeze-and-excitation modules, which recalibrate
+channel-wise activations to focus on salient speech charac-
+teristics. The model shows strong generalization to unseen
+speakers, underscoring the effectiveness of its architectural
+design in handling inter-speaker variability and capturing
+severity-specific patterns in dysarthric speech.
+The performance further improves significantly after cross-
+corpus fine-tuning, reaching 77.76% on TORGO and 79.44%
+on UA-Speech, an absolute improvement of 14.29% and
+15.26% respectively. These gains underscore the effectiveness
+of leveraging learned dysarthric speech representations from a
+separate corpus to enhance model generalization.
+Overall, the results confirm that while the baseline model
+provides a minimal benchmark, it lacks the architectural depth
+and transferability needed for robust severity classification
+in SID settings. The proposed DSSCNet, particularly when
+enhanced through cross-corpus fine-tuning, demonstrates sub-
+stantial improvements and better suitability for real-world
+dysarthric speech applications.
+C. Ablation Study
+We conducted a component-wise ablation study under the
+OSPS setting on the TORGO dataset to examine the individ-
+ual contributions of each architectural module in DSSCNet.
+Specifically, we evaluate the performance impact of removing
+or modifying the Convolutional Neural Network (CNN) lay-
+ers, the Squeeze-and-Excitation (SE) block, and the Residual
+Blocks (RB). Each configuration (C2 to C6) represents a
+variant of the full model (C1) with one or more components
+altered. The results for these experiments are tabulated in
+Table III. This analysis helps determine which components are
+critical for effective dysarthric speech severity classification.
+TABLE III
+COMPONENT-WISE STUDY OF DSSCNET USING OSPS SETTING ON
+TORGO DATASET. NOTE THAT CONFIG C1 DENOTES OUR BEST
+DSSCNET; CNN STANDS FOR CONVOLUTIONAL NEURAL NETWORK, SE
+STANDS FOR SQUEEZE-AND-EXCITATION BLOCK, RB STANDS FOR
+RESIDUAL BLOCK RESPECTIVELY.
+Config
+Components
+Removed
+Component(s)
+Accuracy (%)
+Loss
+CNN
+SE
+RB
+C1
+64, 128, 256
+256
+256, 512, 1024
+-
+56.84
+0.82
+C2
+64, 128, 256
+-
+256, 512, 1024
+SE (256)
+51.99 (-4.85)
+1.20 (+0.38)
+C3
+128, 256
+256
+256, 512, 1024
+CNN (64)
+49.63 (-7.21)
+1.09 (+0.27)
+C4
+256
+256
+256, 512,
+CNN (64, 128)
+50.47 (-6.37)
+0.94 (+0.12)
+C5
+64, 128, 256
+256
+512, 1024
+RB (256)
+43.26 (-13.58)
+1.03 (+0.23)
+C6
+64, 128, 256
+256
+1024
+RB (256, 512)
+46.36 (-10.48)
+0.98 (+0.16)
+As shown in Table III, the full DSSCNet configuration
+(C1) achieves the highest accuracy of 56.84% and the lowest
+cross-entropy loss of 0.82, confirming the effectiveness of its
+combined architecture. Removing the SE block (C2) leads
+to a significant performance drop to 51.99%, highlighting
+the importance of channel-wise recalibration in focusing the
+network on salient speech features. A more drastic reduction in
+accuracy is observed when initial convolutional layers are re-
+moved (C3 and C4), demonstrating their role in capturing low-
+level spectral patterns essential for downstream classification.
+Similarly, configurations C5 and C6 show that the absence
+of either residual block stack leads to substantial declines in
+accuracy (43.26% and 46.36%, respectively), indicating that
+residual learning is crucial for preserving and transforming
+feature hierarchies.
+To further analyze the impact of SE block on model
+optimization, Fig. 4 presents the loss curves across epochs for
+various configurations, including CNN, CNN + SE, DSSCNet
+without SE (DSSCNet - SE), and the full DSSCNet architec-
+ture. The plot clearly shows that architectures incorporating
+the SE block: CNN + SE and full DSSCNet, exhibit faster
+and more stable convergence compared to their counterparts
+without SE. Notably, the full DSSCNet achieves the lowest
+loss throughout training, underscoring the synergy between
+residual learning and channel-wise recalibration. In contrast,
+the version of DSSCNet without SE converges more slowly
+and maintains a consistently higher loss, reinforcing the impor-
+tance of the SE block in improving optimization efficiency and
+
+--- PAGE 9 ---
+9
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+Epochs
+1.05
+1.10
+1.15
+1.20
+1.25
+1.30
+1.35
+Loss
+Training Loss vs. Epoch
+CNN
+CNN + SE
+DSSCNet - SE
+DSSCNet
+Fig. 4. Training loss curves comparing CNN, CNN + SE, DSSCNet without
+SE (DSSCNet - SE), and the full DSSCNet configuration on the TORGO
+dataset.
+facilitating better feature discrimination for dysarthric speech
+severity classification.
+We also conducted another experiment to assess the effec-
+tiveness of transfer learning as depicted in Fig. 2 within our
+network. In this experiment, we compare DSSCNet against
+a baseline CNN + SE model on the OSPS setting of both
+TORGO and UA-Speech. The CNN + SE network, illustrated
+and discussed in Fig. 1 and Section II-A2, consists of a series
+of convolutional layers for hierarchical feature extraction, fol-
+lowed by SE blocks to refine channel-wise feature importance.
+The evaluation was performed both with and without fine-
+tuning, and the results are summarized in Table IV.
+TABLE IV
+COMPARISON OF CLASSIFICATION ACCURACIES BETWEEN DSSCNET AND
+A SIMPLE CNN NETWORK WITH SE BLOCK ON SID SETS OF BOTH
+TORGO (T) AND UA-SPEECH (U) DATASET. ✓REFERS TO FINE-TUNED
+PERFORMANCE.
+Method
+Accuracy (%)
+Precision
+Recall
+F1-score
+CNN + SE (T)
+44.04
+0.56
+0.35
+0.28
+CNN + SE (T) ✓
+52.37
+0.55
+0.41
+0.35
+DSSCNet (T)
+56.84
+0.44
+0.44
+0.37
+DSSCNet (T) ✓
+75.80
+0.76
+0.75
+0.76
+CNN + SE (U)
+47.91
+0.48
+0.47
+0.46
+CNN + SE (U) ✓
+54.12
+0.56
+0.53
+0.52
+DSSCNet (U)
+62.62
+0.66
+0.62
+0.63
+DSSCNet (U) ✓
+68.25
+0.68
+0.67
+0.68
+The results presented in Table IV highlight the influence
+of architectural design and transfer learning on dysarthric
+speech severity classification, evaluated across accuracy, pre-
+cision, recall, and F1-score. The baseline CNN + SE model,
+which incorporates channel-wise recalibration via SE blocks,
+achieves accuracies of 44.04% on TORGO and 47.91% on
+UA-Speech. However, its performance remains suboptimal in
+terms of recall (0.35 and 0.47) and F1-score (0.28 and 0.46),
+indicating poor sensitivity and weak class-level balance. These
+limitations reflect the inability of shallow convolutional models
+to fully capture the nuanced acoustic variability inherent in
+dysarthric speech.
+Fine-tuning the CNN + SE model yields modest improve-
+ments across both datasets. On TORGO, accuracy rises to
+52.37% and F1-score to 0.35, while on UA-Speech, accuracy
+improves to 54.12% with an F1-score of 0.52. Although these
+gains suggest that transfer learning aids generalization, the
+baseline architecture continues to struggle with SID variability.
+In contrast, DSSCNet consistently outperforms the baseline
+across all metrics and datasets. The proposed network achieves
+56.84% accuracy on TORGO and 62.62% on UA-Speech, with
+corresponding F1-scores of 0.37 and 0.63, highlighting the
+benefits of residual learning and deeper hierarchical structures
+in modeling severity-specific patterns. Fine-tuning further am-
+plifies this performance: DSSCNet reaches 75.80% accuracy
+and 0.76 F1-score on TORGO, and 68.25% accuracy with 0.68
+F1-score on UA-Speech. These results underscore the value
+of combining architectural depth with cross-corpus transfer
+learning for robust and generalizable severity classification in
+dysarthric speech.
+These results collectively underscore the complementary
+benefits of deep residual architectures and cross-corpus trans-
+fer learning. While squeeze-and-excitation mechanisms con-
+tribute to improved feature weighting, it is the synergy between
+architectural depth and knowledge transfer that enables DSSC-
+Net to achieve state-of-the-art performance across diverse eval-
+uation metrics. The consistent improvements across accuracy,
+precision, recall, and F1-score reinforce the robustness and
+generalizability of the proposed approach in SID dysarthric
+speech severity classification.
+D. Effects of Cross-Corpus Learning
+Fig. 5 presents the t-SNE visualizations of learned feature
+embeddings from the penultimate layer of the respective
+models for both the TORGO and UA-Speech datasets. These
+plots provide an interpretable representation of how the models
+internally represent dysarthric speech severity levels under
+various architectural configurations and training strategies.
+Notably, the spatial separation among data points of different
+severity classes indicates the model’s capacity to learn discrim-
+inative embeddings, while the extent of overlap corresponds
+to confusion across severity levels.
+For the TORGO dataset, Fig. 5(a) shows that the CNN + SE
+(baseline) model yields poorly separated clusters, with signif-
+icant overlap among the severity classes, indicating limited
+capacity for feature discrimination. In Fig. 5(b), DSSCNet
+without fine-tuning demonstrates improved class-wise cluster-
+ing, although considerable overlap remains, especially between
+Medium and High severity classes. After applying cross-
+corpus fine-tuning, Fig. 5(c) shows that DSSCNet achieves
+markedly improved separability, with clearer boundaries be-
+tween severity classes and denser within-class grouping. This
+enhanced embedding structure aligns with the improved classi-
+fication performance observed in the confusion matrices (Fig.
+3(b) and 3(c)), where misclassifications particularly for the
+Medium class are significantly reduced after fine-tuning.
+A similar trend is observed on the UA-Speech dataset.
+The CNN + SE model (Fig. 5(d)) exhibits widespread inter
+class overlap among the different severity levels. DSSCNet
+without fine-tuning (Fig. 5(e)) begins to separate classes more
+
+--- PAGE 10 ---
+10
+60
+40
+20
+0
+20
+40
+60
+80
+t-SNE Component 1
+40
+30
+20
+10
+0
+10
+20
+30
+40
+t-SNE Component 2
+t-SNE visualization for TORGO
+Low
+Medium
+High
+(a) CNN + SE (Baseline)
+20
+0
+20
+40
+60
+t-SNE Component 1
+60
+40
+20
+0
+20
+40
+60
+t-SNE Component 2
+t-SNE visualization for TORGO
+Low
+Medium
+High
+(b) Proposed DSSCNet
+60
+40
+20
+0
+20
+40
+60
+t-SNE Component 1
+30
+20
+10
+0
+10
+20
+30
+40
+t-SNE Component 2
+t-SNE visualization for TORGO
+Low
+Medium
+High
+(c) Fine-tuned DSSCNet
+. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+100
+50
+0
+50
+100
+t-SNE Component 1
+100
+75
+50
+25
+0
+25
+50
+75
+t-SNE Component 2
+t-SNE visualization for UA-Speech
+Low
+Medium
+High
+Very High
+(d) CNN + SE (Baseline)
+75
+50
+25
+0
+25
+50
+75
+100
+t-SNE Component 1
+100
+75
+50
+25
+0
+25
+50
+75
+100
+t-SNE Component 2
+t-SNE visualization for UA-Speech
+Low
+Medium
+High
+Very High
+(e) Proposed DSSCNet
+100
+50
+0
+50
+100
+t-SNE Component 1
+100
+75
+50
+25
+0
+25
+50
+75
+100
+t-SNE Component 2
+t-SNE visualization for UA-Speech
+Low
+Medium
+High
+Very High
+(f) Fine-tuned DSSCNet
+Fig. 5.
+t-SNE plots of learned feature embeddings for dysarthria severity classification on TORGO using: (a) CNN + SE (Baseline), (b) DSSCNet, (c)
+DSSCNet with fine-tuning, and on UA-Speech using: (d) CNN + SE (Baseline), (e) DSSCNet, (f) DSSCNet with fine-tuning.
+clearly, although Medium severity samples remain dispersed
+and intermingled with adjacent levels. Fine-tuned DSSCNet
+embeddings shown in Fig. 5(f), demonstrate substantially more
+compact and well separated clusters, especially for the Low,
+High and Very High classes. This qualitative improvement in
+feature space organization is corroborated by the confusion
+matrices in Fig. 3(e) and 3(f), where fine-tuning improves
+classification accuracy and reduces cross-class confusion, par-
+ticularly in the Medium and High categories.
+These visualizations confirm that cross-corpus learning not
+only enhances classification metrics but also leads to more
+structured and semantically meaningful internal representa-
+tions, which are crucial for speaker-independent generalization
+in dysarthric speech severity classification.
+E. Comparison with Previous Works
+The performance of the proposed DSSCNet is evaluated
+against state-of-the-art architectures to assess its effectiveness
+in dysarthric speech severity classification. The comparison
+highlights DSSCNet’s ability to capture severity-related speech
+patterns, leveraging transfer learning and cross-corpus adapta-
+tion for improved SID performance.
+Table V compares DSSCNet with existing approaches under
+SID settings. Even without fine-tuning, DSSCNet demon-
+strates strong generalization capabilities under SID settings
+when compared to existing methods. On the TORGO dataset,
+it achieves an accuracy of 56.84%, outperforming CNN (Mel-
+Spectrogram) [25] at 54.00% and CNN with HuBERT [23] at
+49.83%, with absolute improvements of 2.84% and 7.01%, re-
+spectively. On UA-Speech, DSSCNet attains 62.62%, marking
+a gain of 8.72% over CNN with DeepSpeech [24] at 53.90%
+and 13.40% over CNN with HuBERT [23]. These findings
+underscore the effectiveness of DSSCNet’s architectural de-
+sign in capturing severity-specific speech characteristics and
+generalizing across unseen speakers.
+Upon fine-tuning, DSSCNet achieves an accuracy of
+75.80% on the TORGO dataset, representing an absolute
+improvement of 21.80% over CNN (Mel-Spectrogram) [25],
+which attains 54.00%, and a 25.97% gain over CNN with
+HuBERT [23], which achieves 49.83%. On the UA-Speech
+dataset, DSSCNet reaches 68.25%, surpassing CNN with
+DeepSpeech [24] by 14.35% (from 53.90%) and outperform-
+ing CNN with HuBERT by 20.24%. It also exceeds the
+performance of a DNN model utilizing MFCC-based i-vectors
+[26], which records an accuracy of 49.22%, by 19.03%.
+These results highlight the effectiveness of the proposed fine-
+tuning strategy in enhancing model generalization and improv-
+ing severity classification across different dysarthric speech
+datasets.
+V. CONCLUSION
+In this work, we proposed DSSCNet, a deep learning
+framework for dysarthric speech severity classification under
+SID scenarios. The model incorporates residual connections
+and squeeze-and-excitation (SE) blocks to enhance spectral
+feature discrimination and representation learning. DSSCNet
+was evaluated under two SID configurations: OSPS and LOSO
+across two benchmark datasets: TORGO and UA-Speech. To
+further improve generalization, we employed a cross-corpus
+transfer learning strategy, enabling the model to effectively
+adapt to unseen speakers and dataset-specific characteristics.
+Extensive experiments demonstrate that DSSCNet consis-
+
+--- PAGE 11 ---
+11
+TABLE V
+SPEAKER-INDEPENDENT CLASSIFICATION ACCURACY COMPARISON OF THE PROPOSED DSSCNET WITH STATE-OF-THE-ART METHODS ON TORGO
+AND UA-SPEECH.
+Methods
+Feature
+Data usage
+Results
+Remarks
+CNN [25]
+Mel-Spectrogram
+TORGO: 1358 words used for training and
+- For UA-Speech and TORGO, all the samples
+339 used for testing
+TORGO: 54.00% (OSPS)
+were not used
+UA-Speech: Only 455 words of each speaker
+UA-Speech: 54.10% (OSPS)
+- LOSO cross-validation was not used for
+used with LOSO cross-validation
+TORGO
+CNN [23]
+HuBERT features
+TORGO: All the samples from all 8
+- TORGO: the accuracy represents the average
+dysarthric speaker used
+TORGO: 49.83% (OSPS)
+accuracy of 18 rounds
+UA-Speech: all the samples from only 12
+UA-Speech: 48.01% (OSPS)
+- UA-Speech: the accuracy represents the average
+dysarthric speakers used
+accuracy of 81 rounds
+DNN [26]
+MFCC-based
+Common words used for training and
+UA-Speech: 49.22% (OSPS)
+- Study utilized only the UA-Speech corpus
+uncommon words used for testing
+i-vectors
+with LOSO cross-validation
+SVM [24]
+Common words used for training and
+UA-Speech:
+- Study utilized only the UA-Speech corpus
+Deep Speech
+uncommon words for testing for SD
+53.90% (OSPS),
+posteriors
+round-robin LOSO cross-validation
+65.20% (LOSO),
+for SID case
+SECNN [43]
+Mel-Spectrogram
+Training: 455 common words of 8
+- Study utilized only the UA-Speech corpus
+speakers
+UA-Speech: 57.23% (OSPS)
+Testing: uncommon words of the left
+and 67.25% (LOSO)
+out speakers
+DSSCNet (Proposed)
+Mel-Spectrogram
+TORGO: All the samples from all 8
+TORGO: 56.84% (OSPS),
+- TORGO: the accuracy represents the average
+dysarthric speaker used
+and 63.47% (LOSO)
+accuracy of 18 rounds
+UA-Speech: all the samples from 12
+UA-Speech: 62.62% (OSPS),
+- UA-Speech: the accuracy represents the average
+dysarthric speakers used
+and 64.18% (LOSO)
+accuracy of 81 rounds
+DSSCNet (Proposed)
+Mel-Spectrogram
+TORGO: All the samples from all 8
+TORGO: 75.80% (OSPS),
+- TORGO: the accuracy represents the average
+dysarthric speaker used
+and 77.76% (LOSO)
+accuracy of 18 rounds
++ fine-tuning
+UA-Speech: all the samples from 12
+UA-Speech: 68.25% (OSPS),
+- UA-Speech: the accuracy represents the average
+dysarthric speakers used
+and 79.44% (LOSO)
+accuracy of 81 rounds
+tently outperforms baseline and existing state-of-the-art mod-
+els across multiple performance metrics. The improvements
+are particularly significant for intermediate severity levels,
+which are commonly misclassified due to spectral overlap.
+These findings, reinforced through confusion matrix analysis
+and t-SNE visualizations, highlight the model’s robustness,
+generalization capability, and architectural efficiency for real-
+world dysarthric speech applications.
+This study offers practical value in clinical assessment and
+assistive speech technologies. Accurate severity classification
+supports SLPs in developing personalized therapy plans and
+monitoring patient progress. Furthermore, the DSSCNet, a
+severity aware classification model, can enhance user adaptive
+ASR, ASV systems for users with dysarthria by dynamically
+adjusting model behavior based on severity. The cross-corpus
+transfer learning approach employed here promotes model
+scalability to new clinical datasets, enhancing robustness in
+real-world deployments where speaker characteristics and
+recording conditions are highly variable. Consequently, this
+work contributes towards the development of accessible, data-
+driven solutions that support individuals with speech impair-
+ments.
+REFERENCES
+[1] H. Kim, M. Hasegawa-Johnson, A. Perlman, J. R. Gunderson, T. S.
+Huang, K. L. Watkin, and S. Frame, “Dysarthric speech database for
+universal access research.,” in Proc. Interspeech, pp. 1741–1744, 2008.
+[2] D. Wang, L. Deng, Y. T. Yeung, X. Chen, X. Liu, and H. Meng,
+“Unsupervised Domain Adaptation for Dysarthric Speech Detection via
+Domain Adversarial Training and Mutual Information Minimization,” in
+Proc. Interspeech, pp. 2956–2960, 2021.
+[3] F. Javanmardi, S. R. Kadiri, and P. Alku, “Exploring the Impact
+of Fine-Tuning the Wav2vec2 Model in Database-Independent De-
+tection of Dysarthric Speech,” IEEE Journal of Biomedical and
+Health Informatics, vol. 28, no. 8, pp. 4951–4962, 2024. doi:
+10.1109/JBHI.2024.3392829.
+[4] F. Rudzicz, A. K. Namasivayam, and T. Wolff, “The TORGO database
+of acoustic and articulatory speech from speakers with dysarthria,”
+Language resources and evaluation, vol. 46, pp. 523–541, 2012.
+[5] K. He, X. Zhang, S. Ren, and J. Sun, “Deep residual learning for
+image recognition,” in Proc. Proceedings of the IEEE conference on
+computer vision and pattern recognition, pp. 770–778, 2016. doi:
+10.1109/CVPR.2016.90.
+[6] J. Hu, L. Shen, and G. Sun, “Squeeze-and-excitation networks,” in Proc.
+Proceedings of the IEEE conference on computer vision and pattern
+recognition, pp. 7132–7141, 2018.
+[7] S. Liu, L. Qi, H. Qin, J. Shi, and J. Jia, “Path aggregation network for
+instance segmentation,” in Proc. Proceedings of the IEEE conference
+on computer vision and pattern recognition, pp. 8759–8768, 2018. doi:
+10.1109/CVPR.2018.00913.
+[8] M. A. Hearst, S. T. Dumais, E. Osuna, J. Platt, and B. Scholkopf, “Sup-
+port vector machines,” IEEE Intelligent Systems and their applications,
+vol. 13, no. 4, pp. 18–28, 1998.
+[9] L. Rabiner, and B. Juang, “An introduction to hidden Markov mod-
+els,” IEEE ASSP Magazine, vol. 3, no. 1, pp. 4–16, 1986. doi:
+10.1109/MASSP.1986.1165342.
+[10] L. Breiman, “Random forests,” Machine learning, vol. 45, pp. 5–32,
+2001.
+[11] D. A. Reynolds, and others, “Gaussian Mixture Models,” Encyclopedia
+of biometrics, vol. 741, no. 659-663, 2009.
+[12] A. A. Joshy, and R. Rajan, “Dysarthria severity classification using
+multi-head attention and multi-task learning,” Speech Communication,
+vol. 147, pp. 1–11, 2023.
+[13] C. Bhat, and H. Strik, “Automatic assessment of sentence-level
+
+--- PAGE 12 ---
+12
+dysarthria intelligibility using BLSTM,” IEEE Journal of Selected Topics
+in Signal Processing, vol. 14, no. 2, pp. 322–330, 2020.
+[14] A. Al-Ali, S. Al-Maadeed, M. Saleh, R. C. Naidu, Z. C. Alex, P.
+Ramachandran, R. Khoodeeram, and R. Kumar, “The Detection of
+Dysarthria Severity Levels Using AI Models: A Review,” IEEE Access,
+2024.
+[15] A. A. Joshy, and R. Rajan, “Automated dysarthria severity classification
+using deep learning frameworks,” in Proc. 2020 28th European Signal
+Processing Conference (EUSIPCO), pp. 116–120, 2021.
+[16] A. Baevski, Y. Zhou, A. Mohamed, and M. Auli, “wav2vec 2.0: A frame-
+work for self-supervised learning of speech representations,” Advances
+in neural information processing systems, vol. 33, pp. 12449–12460,
+2020.
+[17] W. Hsu, B. Bolte, Y. H. Tsai, K. Lakhotia, R. Salakhutdinov, and A.
+Mohamed, “HuBERT: Self-supervised speech representation learning by
+masked prediction of hidden units,” IEEE/ACM transactions on audio,
+speech, and language processing, vol. 29, pp. 3451–3460, 2021.
+[18] S. R. Shahamiri, V. Lal, and D. Shah, “Dysarthric speech transformer:
+A sequence-to-sequence dysarthric speech recognition system,” IEEE
+Transactions on Neural Systems and Rehabilitation Engineering, 2023.
+[19] Y. Xiong, V. Berisha, J. Liss, and C. Chakrabarti, “Improving Speech-
+Based Dysarthria Detection using Multi-task Learning with Gradient
+Projection,” in Proc. Interspeech, pp. 902–906, 2024.
+[20] D. Woszczyk, S. Petridis, and D. Millard, “Domain Adversarial Neural
+Networks for Dysarthric Speech Recognition,” in Proc. Interspeech, pp.
+3875–3879, 2020. doi: 10.21437/Interspeech.2020-2845.
+[21] Z. Zhang, and M. Sabuncu, “Generalized cross entropy loss for training
+deep neural networks with noisy labels,” Advances in neural information
+processing systems, vol. 31, 2018.
+[22] D. P. Kingma, “Adam: A method for stochastic optimization,” arXiv
+preprint arXiv:1412.6980, 2014.
+[23] F. Javanmardi, S. R. Kadiri, and P. Alku, “Pre-trained models for
+detection and severity level classification of dysarthria from speech,”
+Speech Communication, vol. 158, pp. 103047, 2024.
+[24] A. Tripathi, S. Bhosale, and S. K. Kopparapu, “Improved Speaker
+Independent
+Dysarthria
+Intelligibility
+Classification
+Using
+Deep-
+speech Posteriors,” in Proc. ICASSP, pp. 6114–6118, 2020. doi:
+10.1109/ICASSP40776.2020.9054492.
+[25] H. M. Chandrashekar, V. Karjigi, and N. Sreedevi, “Spectro-Temporal
+Representation of Speech for Intelligibility Assessment of Dysarthria,”
+IEEE Journal of Selected Topics in Signal Processing, vol. 14, no. 2,
+pp. 390–399, 2020. doi: 10.1109/JSTSP.2019.2949912.
+[26] A. A. Joshy, and R. Rajan, “Automated dysarthria severity classification:
+A study on acoustic features and deep learning techniques,” IEEE
+Transactions on Neural Systems and Rehabilitation Engineering, vol.
+30, pp. 1147–1157, 2022.
+[27] A. Pusuluri, and H. A. Patil, “Linear Frequency Residual Cepstral
+Features for Dysarthria Severity Classification,” in Proc. International
+Conference on Pattern Recognition, pp. 316–331, 2025.
+[28] H. Chandrashekar, V. Karjigi, and N. Sreedevi, “Spectro-temporal rep-
+resentation of speech for intelligibility assessment of dysarthria,” IEEE
+Journal of Selected Topics in Signal Processing, vol. 14, no. 2, pp.
+390–399, 2019.
+[29] A. Tripathi, S. Bhosale, and S. K. Kopparapu, “Improved Speaker
+Independent Dysarthria Intelligibility Classification Using Deepspeech
+Posteriors,” in Proc. ICASSP, pp. 6114–6118, 2020.
+[30] C. H M, V. Karjigi, and N. Sreedevi, “Investigation of Different Time-
+Frequency Representations for Intelligibility Assessment of Dysarthric
+Speech,” IEEE Transactions on Neural Systems and Rehabilitation
+Engineering, vol. 28, no. 12, pp. 2880–2889, 2020.
+[31] K. Gurugubelli, and A. K. Vuppala, “Perceptually enhanced single
+frequency filtering for dysarthric speech detection and intelligibility
+assessment,” in Proc. ICASSP, pp. 6410–6414, 2019.
+[32] D. Shih, C. Liao, T. Wu, X. Xu, and M. Shih, “Dysarthria speech
+detection using convolutional neural networks with gated recurrent unit,”
+in Proc. Healthcare, pp. 1956, 2022.
+[33] K. L. Stipancic, K. M. Palmer, H. P. Rowe, Y. Yunusova, J. D. Berry,
+and J. R. Green, ““You say severe, I say mild”: Toward an empirical
+classification of dysarthria severity,” Journal of Speech, Language, and
+Hearing Research, vol. 64, no. 12, pp. 4718–4735, 2021.
+[34] D. K. Jayaraman, and J. M. Das, “Dysarthria,” 2023. StatPearls Pub-
+lishing.
+[35] S. Sajiha, K. Radha, D. Venkata Rao, N. Sneha, S. Gunnam, and D. P.
+Bavirisetti, “Automatic dysarthria detection and severity level assessment
+using CWT-layered CNN model,” EURASIP Journal on Audio, Speech,
+and Music Processing, vol. 2024, no. 1, pp. 33, 2024.
+[36] M. B. Mustafa, S. S. Salim, N. Mohamed, B. Al-Qatab, and C. E. Siong,
+“Severity-based adaptation with limited data for ASR to aid dysarthric
+speakers,” PloS one, vol. 9, no. 1, pp. e86285, 2014.
+[37] E. J. Yeo, K. Choi, S. Kim, and M. Chung, “Automatic severity
+classification of dysarthric speech by using self-supervised model with
+multi-task learning,” in Proc. ICASSP, pp. 1–5, 2023.
+[38] M. Lin, Q. Chen, and S. Yan, “Network in Network,” arXiv preprint
+arXiv:1312.4400, 2013.
+[39] R. D. Kent, J. F. Kent, G. Weismer, and J. R. Duffy, “What dysarthrias
+can tell us about the neural control of speech,” Journal of Phonetics,
+vol. 28, no. 3, pp. 273–302, 2000.
+[40] B. B. J. Wilson, “Acoustic variability in dysarthria and computer speech
+recognition,” Clinical Linguistics & Phonetics, vol. 14, no. 4, pp.
+307–327, 2000.
+[41] R. J. Morris, “VOT and dysarthria: a descriptive study,” Journal of
+communication disorders, vol. 22, no. 1, pp. 23–33, 1989.
+[42] E. Fosler-Lussier, “A tutorial on pronunciation modeling for large
+vocabulary speech recognition,” Text-and Speech-Triggered Information
+Access: 8th ELSNET Summer School, Chios Island, Greece, July 15-30
+2000. Revised Lectures, pp. 38–77, 2003.
+[43] A. A. Joshy, and R. Rajan, “Dysarthria severity assessment using
+squeeze-and-excitation networks,” Biomedical Signal Processing and
+Control, vol. 82, pp. 104606, 2023.
+[44] “Dysarthria
+(Slurred
+Speech):
+Symptoms,
+Causes
+&
+Treatment,”
+2023.
+[Online].
+Available:
+https://my.clevelandclinic.org/health/diseases/17653-dysarthria.
+[45] P. Saravanan, E. Sri Ram, S. Jangiti, E. Ponmani, L. Ravi, V. Sub-
+ramaniyaswamy, V. Varadarajan, P. Kommers, V. Piuri, and V. Subra-
+maniyaswamy, “Ensemble Gaussian mixture model-based special voice
+command cognitive computing intelligent system,” J. Intell. Fuzzy Syst.,
+vol. 39, no. 6, pp. 8181–8189, 2020. doi: 10.3233/JIFS-189139.
+[46] M. Suresh, R. Rajan, and J. Thomas, “Dysarthria Speech Disorder Clas-
+sification Using Traditional and Deep Learning Models,” in Proc. 2023
+Second International Conference on Electrical, Electronics, Information
+and Communication Technologies (ICEEICT), pp. 01–06, 2023. doi:
+10.1109/ICEEICT56924.2023.10157285.
+[47] B. Tomik, and R. J. Guiloff, “Dysarthria in amyotrophic lateral sclerosis:
+A review,” Amyotrophic Lateral Sclerosis, vol. 11, no. 1-2, pp. 4–15,
+2010.
+[48] M. Li, Y. Zheng, D. Li, Y. Wu, Y. Wang, and H. Fei, “Ms-senet: Enhanc-
+ing speech emotion recognition through multi-scale feature fusion with
+squeeze-and-excitation blocks,” in Proc. ICASSP, pp. 12271–12275,
+2024.
+[49] K. Liu, C. Wang, J. Chen, and J. Feng, “Time-Frequency Attention
+for Speech Emotion Recognition with Squeeze-and-Excitation Blocks,”
+in Proc. MultiMedia Modeling: 28th International Conference, MMM
+2022, Phu Quoc, Vietnam, June 6–10, 2022, Proceedings, Part I, pp.
+533–543, 2022. doi: 10.1007/978-3-030-98358-1 42.
+[50] J. Wang, J. Zhou, and B. Zhang, “Voice-AttentionNet: Voice-Based
+Multi-Disease Detection with Lightweight Attention-Based Tempo-
+ral Convolutional Neural Network,” AI, vol. 6, no. 4, 2025. doi:
+10.3390/ai6040068.

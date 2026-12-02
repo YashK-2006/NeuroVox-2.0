@@ -1,0 +1,1111 @@
+
+--- PAGE 1 ---
+Cross-Lingual Parkinson’s Disease Severity
+Assessment Using Pre-trained Speech Embeddings:
+A Multi-Class Evaluation
+Simon Pals
+Centre for Language Studies
+Radboud University
+Nijmegen, the Netherlands
+simon.pals@ru.nl
+0009-0008-0947-4305
+Cristian Tejedor-Garcia
+Centre for Language Studies
+Radboud University
+Nijmegen, the Netherlands
+cristian.tejedorgarcia@ru.nl
+0000-0001-5395-0438
+Abstract—Parkinson’s disease (PD) often manifests through
+speech impairments, facilitating accessible, non-invasive, and
+cost-effective severity assessment for early diagnosis and pro-
+gression tracking. Despite advances in speech foundation models
+(SFMs), their cross-lingual generalization for PD severity multi-
+class classification remains underexplored due to limited labeled
+data, a lack of explainable methods and variability across
+languages and datasets. In this work, we evaluate pre-trained
+embeddings from four state-of-the-art open-source SFMs across
+three datasets in zero-shot and k-shot cross-lingual settings
+for multi-class PD severity assessment. Our results show that
+pre-trained speech embeddings enable meaningful cross-lingual
+transfer, although performance is sensitive to dataset properties,
+preprocessing, and adaptation strategy. Misclassifications under
+these conditions related to inter-speaker variability and atypical
+speech patterns highlight the need for more robust feature extrac-
+tion and modeling for PD severity assessment while emphasizing
+the importance of explainability for reliable clinical insights.
+Index Terms—Parkinson’s disease, cross-lingual severity as-
+sessment, speech foundation model (SFM), speech embeddings,
+multi-class evaluation
+I. INTRODUCTION
+Parkinson’s disease (PD), the second most prevalent neu-
+rodegenerative disorder worldwide, is characterized by pro-
+gressive dopaminergic degeneration and is typically diagnosed
+after substantial irreversible damage [1]. With a projected
+prevalence of more than 25 million cases by 2050 [2], scalable
+and objective methods for assessing disease severity and
+progression are urgently needed [3].
+Speech impairment affects up to 90% of patients with PD
+[4] and manifests itself as hypophonia, monoprosody, reduced
+articulation rate, and imprecise phonation, often emerging
+early and evolving with disease progression and medication
+state [5]. Because speech production relies on fine motor
+control, its degradation reflects underlying neurophysiological
+dysfunction and provides a sensitive marker of disease severity
+This publication is part of the project Responsible AI for Voice Diagnostics
+(RAIVD) with file number NGF.1607.22.013 of the research programme NGF
+AiNed Fellowship Grants which is financed by the Dutch Research Council
+(NWO).
+[6]. Unlike traditional assessments based on neurological ex-
+amination or imaging, which can be subjective, variable across
+raters, and resource-intensive [7], [8], speech analysis offers a
+non-invasive, cost-effective, and scalable biomarker [9].
+Beyond early detection, artificial intelligence (AI)-driven
+speech analysis provides objective and quantitative measures
+for tracking disease progression and treatment-related changes
+over time (e.g., early, mid, and late stages of PD), thereby
+complementing conventional clinical scales, which are inher-
+ently subjective [10]. Importantly, these tools are not intended
+to replace clinical expertise or guide treatment decisions;
+rather, they are designed to support the diagnostic process,
+particularly for less experienced clinicians, and to enable
+standardized, repeatable assessments [11].
+In parallel, developments in AI have strengthened the
+clinical relevance of speech-based biomarkers by enabling
+the detection of subtle deviations from healthy control (HC)
+speech patterns and supporting early identification of PD,
+including during prodromal or mild stages [12], [13]. This
+capability is particularly important for recruiting patients into
+clinical trials targeting early disease stages and for facilitating
+large-scale screening in settings where expert evaluation is
+not readily available. Besides, from a clinical perspective,
+cross-lingual modeling is essential for enabling scalable and
+accessible monitoring of disease progression across diverse
+linguistic populations [14].
+AI has also driven the adoption of embedding-based ap-
+proaches for speech-based PD assessment [15], where fixed-
+dimensional acoustic embeddings are extracted from speech
+signals and used as input to downstream classifiers [16].
+Compared to clinically motivated hand-crafted feature sets
+such as eGeMAPS [17], embedding-based representations
+have demonstrated superior performance in both monolingual
+and cross-lingual scenarios [18]–[20]. However, these gains
+often come at the cost of reduced explainability due to the
+opaque nature of deep neural architectures, motivating ongoing
+research into hybrid and explainable approaches [21], [22].
+Despite this progress, most existing studies remain confined
+arXiv:2609.20875v1  [eess.AS]  16 Sep 2026
+
+--- PAGE 2 ---
+to single-language settings, limiting their applicability in real-
+world clinical contexts characterized by substantial linguistic
+diversity.
+Progress in speech-based PD severity classification, par-
+ticularly in multi-class settings, remains constrained by the
+limited availability of publicly accessible datasets with reliable
+severity annotations. Most existing corpora are designed for
+binary PD versus HC classification, and only a small subset
+provides raw speech recordings labeled by disease severity
+[16]. Consequently, prior work often derives discrete severity
+classes by binning continuous clinical scores, such as the
+MDS-UPDRS-S [23], [24] or the Hoehn and Yahr (HY) scale
+[25], typically within monolingual frameworks.
+From a clinical perspective, the ability to generalize across
+languages is essential, as many patients lack access to spe-
+cialized centers or language-specific diagnostic tools. Con-
+sequently, cross-lingual PD severity assessment represents a
+critical step toward equitable, scalable, and clinically meaning-
+ful speech-based biomarkers that support both early detection
+and longitudinal monitoring across diverse populations [26].
+Within this context, several studies have explored multi-class
+classification of PD speech patients with varying methodolo-
+gies and performance. On the PC-GITA dataset, [27] employed
+SVM classifiers with acoustic features to discriminate HC,
+mild, and severe PD, reporting an accuracy of 63 ± 12%,
+with a bias toward HC predictions. Using the same class
+configuration, [23] applied a multilayer perceptron (MLP)
+with clinically informed features and achieved 58% accuracy.
+Other approaches include combining acoustic features with
+fine-tuned Whisper-derived character error rate features on
+the InhaPD dataset to classify HY stages 1–3, achieving
+97.08% accuracy in the OFF-medication condition [28]; train-
+ing separate binary classifiers on PC-GITA to obtain an overall
+multi-class accuracy of 72% [29]; and fine-tuning ImageNet-
+pretrained convolutional neural networks (CNNs) on log-mel
+spectrograms from the ItalianPVS dataset, yielding 91.8%
+accuracy for HC, mild, and severe classes [30].
+In this work, we address two key methodological gaps in
+the literature. First, cross-lingual speech-based PD severity
+assessment using large pre-trained speech foundation mod-
+els (SFMs) remains largely unexplored. These models learn
+language-agnostic acoustic representations from large multilin-
+gual corpora and are therefore well suited for PD assessment
+in scenarios where labeled clinical speech data are limited
+[31]. Second, existing cross-lingual studies primarily focus
+on binary PD versus HC classification rather than multi-
+class severity stratification [18], [19]. In contrast, monolingual
+studies using SFMs such as WavLM, Wav2Vec 2.0, Whisper,
+and OpenL3 have demonstrated strong performance for binary
+classification, with reported accuracies between 81% and 87%
+on datasets such as PC-GITA and NeuroVoz [20], [32], [33].
+This gap limits the generalizability and external validity of
+current approaches. While binary classification is sufficient
+for screening, it does not support stage-specific assessment
+or longitudinal tracking of disease progression.
+To address these limitations, we present, to the best of
+our knowledge, the first systematic evaluation of multi-class
+PD severity assessment using pre-trained speech embeddings
+derived from open-source SFMs in a cross-lingual context,
+which constitutes the main novelty of this work. Our con-
+tributions include (1) a systematic evaluation across three
+publicly available datasets and four SFMs, (2) an open-source
+preprocessing pipeline for converting raw speech of any length
+into embeddings suitable for PD severity classification, and (3)
+a detailed post-hoc analysis of misclassified and hard cases
+to explain model behavior and cross-lingual generalization
+constraints. We also highlight key methodological pitfalls and
+provide practical guidance for the research community. In
+particular, our research questions (RQs) are: RQ1. To what
+extent can multi-class PD-severity be classified with pre-
+trained speech embeddings from SFMs in a cross-lingual
+context, under zero-shot and k-shot conditions?, and RQ2.
+Which patterns from post-hoc analysis of hard-to-classify
+cases reveal limitations in PD severity classification with pre-
+trained speech embeddings?
+II. METHOD
+A. Datasets
+Three public speech datasets of different languages were
+selected for this study: ItalianPVS (Italian) [24], MDVR-
+KCL (English) [34], and PC-GITA (Colombian Spanish) [35].
+They were chosen due to their widespread use in prior PD
+research, their shared reading-speech task (where participants
+read phonetically balanced sentences or passages), and the
+inclusion of PD speakers across a range of MDS-UPDRS-S
+speech severity scores, thereby enabling fair and meaningful
+cross-dataset comparisons.
+Following [23], [27], [36], we performed binning of the
+severity scores to formulate a three-class multi-class classifica-
+tion problem. Participants diagnosed with PD were categorized
+as Mild for scores of 0 (no clinicallly observable speech
+impairment) or 1, and as Severe for scores of 2 or higher,
+whereas independently identified healthy participants formed
+the HC class. Accordingly, a score of 0 indicates normal
+speech in the presence of PD, and the HC class indicates the
+absence of PD.
+After labelling the speakers with a severity score, the audio
+recordings in the datasets were preprocessed following the
+protocol visualized in Figure 1. First, label standardization
+was performed using severity labels derived from the MDS-
+UPDRS-S scores provided in the metadata of the datasets.
+Second, recordings were segmented to obtain comparable
+speech samples of similar duration. To address variability in
+recording lengths and ensure that the extracted embeddings
+represent approximately the same amounts of information, we
+segmented the speech files using the Silero VAD model [37]
+to extract comparable speech segments of similar duration,
+thereby balancing the input samples for subsequent processing
+and classification. Segments shorter than 1000 milliseconds
+were discarded from the dataset. Third, loudness normalization
+was applied to reduce variability in recording conditions. Each
+dataset was divided into K speaker-disjoint and Stratified folds,
+
+--- PAGE 3 ---
+Fig. 1. Flowchart of the preprocessing steps for each speech file of the source datasets.
+to train the models using speaker independent cross-validation
+and ensure speakers of all classes are represented in each fold
+by at least one speaker. In our work, we chose K=4 to handle
+the ’Severe’ class imbalance.
+Figure 2 shows that segmentation (right) preserves the orig-
+inal distribution (left); however, the Severe PD class remains
+underrepresented, resulting in class imbalance.
+Fig. 2. Distribution of original and segmented speech files.
+B. Modeling
+We employed four open-source, state-of-the-art SFMs to
+extract embeddings for PD classification, using language-
+specific fine-tuned versions retrieved from Hugging Face.1
+The models include Wav2Vec 2.0 XLS-R [38], a multilingual
+self-supervised ASR model pretrained via contrastive learning;
+WavLM [39], trained with denoising and masked prediction
+objectives; Whisper-v3 [40], a weakly supervised multilingual
+ASR and speech translation model; and OpenL3 [41], an
+audio-visual self-supervised embedding model. The extracted
+embeddings were used to train four multi-class classifiers
+commonly adopted in prior work: ERT, SVM, XGB, and
+MLP. Features were standardized using scikit-learn’s [42]
+StandardScaler, and hyperparameters were optimized via Grid-
+SearchCV over a constrained search space. The MLP was
+trained with AdamW and early stopping (maximum 25 epochs,
+patience = 5).
+1https://huggingface.co/models, last visited: 2026-06-16.
+C. Experimental Procedure
+In this study, a systematic evaluation was conducted under
+16 classification pipelines, each defined by a combination
+of an SFM and a ML classifier. The code2 was run on a
+PC with a Ryzen 9950X CPU, an Nvidia 4060 Ti GPU
+with 16 GB VRAM, and 128 GB system RAM. The overall
+procedure is illustrated in Figure 3. From left to right, the raw
+speech recordings from the three datasets were preprocessed
+in the three main steps (standardization, segmentation and
+normalization) already described in Figure 2.
+After preprocessing, embeddings were extracted from a
+specific encoder layer of each SFM, as layer choice can
+substantially influence performance on downstream tasks [33].
+For each dataset–SFM pair, the layer resulting in the highest
+validation accuracy for that dataset was selected. Frame-
+level embeddings were then aggregated via average pooling
+[43] to obtain a fixed-length segment representation, whose
+dimensionality corresponds to the encoder’s embedding size.
+Table I shows the encoder layers chosen for each dataset-
+SFM pair. OpenL3 is not included in this layer-selection
+analysis because it directly outputs audio embeddings rather
+than exposing a comparable set of encoder layers for selection.
+These representations were used to train the ML classifiers.
+Following hyperparameter optimization, models were refitted
+on the combined training and validation data and evaluated
+on a held-out test set under speaker-disjoint K-fold cross-
+validation.
+TABLE I
+SELECTED ENCODER LAYERS FOR EACH MODEL AND DATASET
+Dataset
+Wav2vec 2.0
+WavLM
+Whisper
+PC-GITA
+9
+12
+32
+ItalianPVS
+7
+8
+12
+MDVR-KCL
+3
+6
+7
+Finally, the performance of the assessment of PD severity
+was evaluated using accuracy and macro-averaged precision,
+recall, and F1-score, together with macro one-vs-rest ROC-
+AUC. Implementations in scikit-learn were used for each
+metric. First, performance was evaluated in a zero-shot setting,
+training on only the base language and testing on both base and
+2https://github.com/simon-hjp/pd-speech-embedding-severity-classification,last
+visited: 2026-09-15.
+
+--- PAGE 4 ---
+Fig. 3. Overview of the experimental steps.
+target languages; and then in k-shot, where the classification
+head was retrained on a combined set of embeddings in both
+the source and target languages. This combined set was created
+by extending it with k target-language segments per-class from
+the target-language training fold. The classification pipeline
+was then tested on the base language and the target language.
+The value of k was set to the minimum per-class number of
+available segments observed across all folds and datasets (49),
+to ensure the same k-shot setting in all experiments.
+III. RESULTS AND DISCUSSION
+A. Cross-lingual Analysis
+In order to answer RQ1, we first evaluated the impact
+of using zero-shot and k-shot cross-lingual adaptation on
+multi-class PD-severity assessment, for each dataset. Addi-
+tionally, we evaluated the effect per severity class within each
+dataset. Table II reports the detailed performance of the best-
+performing configuration for each source-target pair, selected
+by target-language F1-score. Table III summarizes the target-
+language F1-score changes and the corresponding source-
+language F1-changes for each source →target dataset pair.
+In this table, F1T arget
+0−shot and F1T arget
+k−shot denote the best zero-
+shot and k-shot target language F1-scores for the same source
+→target dataset pair, respectively. ∆F1T arget is computed
+as the difference between these variables, while ∆F1Source
+denotes the source-language F1 change for the selected k-shot
+pipeline, computed with and without adding target-language
+samples during training. Positive values indicate an F1 increase
+after adaptation, negative values indicate the reverse. Target-
+language F1 increased in all cases, while source-language
+F1 remained comparatively stable. We also observe that the
+performance varies with classifier, embedding type, and met-
+ric, but the dominant factor is the target dataset rather than
+the source. ItalianPVS shows the highest scores, followed by
+MDVR-KCL, while PC-GITA remains the most challenging.
+Therefore, we do not designate an overall best pipeline, since
+there is no configuration that consistently performs best across
+experimental conditions.
+In particular, for target language ItalianPVS, using MDVR-
+KCL as source outperforms PC-GITA as source across all
+metrics except ROC-AUC, and k-shot adaptation consistently
+improves target performance with minimal impact on the
+source language. Zooming into the three severity classes,
+Figure 4 shows that after k-shot adaptation, the Severe class is
+predominantly confused with the Mild class (59.7% of cases),
+while the other two classes achieve high recognition rates
+(80.1% and 96.8%, respectively).
+Fig. 4. Confusion matrix of the ItalianPVS dataset.
+In the case of MDVR-KCL as the target, PC-GITA as the
+source yields the best performance (except for accuracy), and
+the k-shot adaptation improves all metrics over the zero-shot
+model while maintaining stable source-language performance.
+Figure 5 reflects improved HC and Mild PD recognition after
+adaptation, at the cost of a slight reduction in Severe PD recall,
+with Severe cases more frequently misclassified as Mild.
+Fig. 5. Confusion matrix of the MDVR-KCL dataset.
+Finally, for PC-GITA as target, ItalianPVS as source out-
+performs MDVR-KCL, and k-shot adaptation improves all
+metrics compared to zero-shot; however, PC-GITA remains
+the most challenging dataset, with only ROC-AUC exceeding
+60%. Figure 6 shows improved Severe class assessment in re-
+lation to the other two classes, although it remains moderately
+
+--- PAGE 5 ---
+TABLE II
+CLASSIFICATION PERFORMANCE FOR EACH SOURCE →TARGET DATASET PAIR WITH THE HIGHEST F1-SCORE OF THE TARGET LANGUAGE
+Target
+Source
+Pipeline
+Condition
+Language
+Accuracy (%)
+Precision (%)
+Recall (%)
+F1 (%)
+ROC-AUC (%)
+WavLM + XGB
+Zero-shot
+Target
+58.14 ± 8.50
+58.18 ± 7.54
+57.73 ± 7.64
+53.69 ± 6.38
+75.03 ± 6.63
+WavLM + SVM
+Adapted (k-shot)
+Target
+81.73 ± 6.36
+75.02 ± 7.99
+72.38 ± 2.52
+71.02 ± 4.74
+86.25 ± 8.74
+WavLM + SVM
+Zero-shot
+Source
+79.19 ± 6.09
+64.64 ± 15.81
+60.62 ± 8.81
+60.93 ± 11.95
+88.30 ± 2.07
+MDVR-KCL
+WavLM + SVM
+Adapted (k-shot)
+Source
+78.07 ± 7.42
+66.44 ± 13.57
+60.05 ± 7.35
+61.01 ± 10.09
+89.00 ± 2.59
+WavLM + ERT
+Zero-shot
+Target
+43.85 ± 2.88
+42.26 ± 4.66
+43.86 ± 8.08
+37.75 ± 4.65
+63.35 ± 7.05
+WavLM + ERT
+Adapted (k-shot)
+Target
+77.38 ± 7.10
+70.76 ± 4.81
+72.96 ± 3.99
+67.66 ± 6.75
+87.17 ± 4.05
+WavLM + ERT
+Zero-shot
+Source
+59.79 ± 2.60
+57.96 ± 3.81
+49.20 ± 2.05
+48.96 ± 2.56
+73.62 ± 7.27
+ItalianPVS
+PC-GITA
+WavLM + ERT
+Adapted (k-shot)
+Source
+60.01 ± 5.67
+57.42 ± 9.19
+50.02 ± 5.29
+50.02 ± 6.64
+74.65 ± 5.81
+Whisper + MLP
+Zero-shot
+Target
+59.91 ± 2.23
+48.89 ± 8.71
+50.71 ± 9.63
+47.08 ± 7.90
+73.73 ± 4.76
+Whisper + SVM
+Adapted (k-shot)
+Target
+78.80 ± 5.64
+65.80 ± 11.05
+64.00 ± 7.61
+63.98 ± 9.34
+86.04 ± 4.15
+Whisper + SVM
+Zero-shot
+Source
+82.09 ± 7.75
+69.73 ± 11.05
+67.75 ± 4.55
+65.40 ± 6.28
+83.35 ± 7.17
+ItalianPVS
+Whisper + SVM
+Adapted (k-shot)
+Source
+82.53 ± 7.75
+70.26 ± 11.19
+68.87 ± 5.05
+66.18 ± 6.71
+82.82 ± 7.98
+OL3 + SVM
+Zero-shot
+Target
+58.34 ± 7.13
+54.65 ± 6.60
+63.07 ± 2.09
+52.71 ± 5.09
+76.29 ± 3.67
+W2V + XGB
+Adapted (k-shot)
+Target
+74.06 ± 4.27
+66.70 ± 3.39
+71.81 ± 3.60
+66.91 ± 3.36
+86.88 ± 1.64
+W2V + XGB
+Zero-shot
+Source
+62.00 ± 5.94
+59.00 ± 6.63
+55.30 ± 4.36
+56.10 ± 5.04
+76.28 ± 3.93
+MDVR-KCL
+PC-GITA
+W2V + XGB
+Adapted (k-shot)
+Source
+62.56 ± 6.67
+58.69 ± 6.98
+56.56 ± 6.02
+57.00 ± 6.23
+76.27 ± 3.21
+OL3 + MLP
+Zero-shot
+Target
+38.52 ± 4.65
+44.89 ± 8.52
+35.09 ± 3.29
+35.21 ± 3.08
+49.52 ± 8.02
+W2V + SVM
+Adapted (k-shot)
+Target
+58.19 ± 2.61
+58.02 ± 5.35
+56.13 ± 3.35
+56.46 ± 4.00
+75.47 ± 5.45
+W2V + SVM
+Zero-shot
+Source
+81.86 ± 9.84
+64.37 ± 7.93
+69.37 ± 6.87
+65.04 ± 6.52
+82.79 ± 10.20
+ItalianPVS
+W2V + SVM
+Adapted (k-shot)
+Source
+81.30 ± 10.93
+64.68 ± 9.40
+69.74 ± 8.51
+65.21 ± 7.41
+85.60 ± 9.94
+OL3 + MLP
+Zero-shot
+Target
+49.66 ± 4.92
+57.37 ± 7.47
+44.40 ± 4.81
+42.39 ± 4.66
+64.79 ± 3.90
+WavLM + SVM
+Adapted (k-shot)
+Target
+57.01 ± 5.80
+54.70 ± 4.99
+52.91 ± 5.62
+52.88 ± 4.75
+72.80 ± 4.81
+WavLM + SVM
+Zero-shot
+Source
+79.19 ± 6.09
+64.64 ± 15.81
+60.62 ± 8.81
+60.93 ± 11.95
+88.30 ± 2.07
+PC-GITA
+MDVR-KCL
+WavLM + SVM
+Adapted (k-shot)
+Source
+78.51 ± 6.43
+63.41 ± 14.05
+58.68 ± 6.49
+59.25 ± 9.36
+88.59 ± 1.09
+TABLE III
+TARGET- AND SOURCE-LANGUAGE F1-SCORE CHANGES FOR EACH
+SOURCE →TARGET DATASET PAIR
+Target
+Source
+F1T arget
+0−shot
+F1T arget
+k−shot
+∆F1T arget
+∆F1Source
+ItalianPVS
+MDVR-KCL
+53.69
+71.02
++17.33
++0.08
+ItalianPVS
+PC-GITA
+37.75
+67.66
++29.91
++1.06
+MDVR-KCL
+ItalianPVS
+47.08
+63.98
++16.90
++0.78
+MDVR-KCL
+PC-GITA
+52.71
+66.91
++14.20
++0.90
+PC-GITA
+ItalianPVS
+35.21
+56.46
++21.25
++0.17
+PC-GITA
+MDVR-KCL
+42.39
+52.88
++10.49
+-1.68
+confused with the Mild class. A similar confusion pattern of
+HC being predicted as Mild is observed in both settings.
+Fig. 6. Confusion matrix for the PC-GITA dataset.
+Answering RQ1, the performance gap between zero-shot
+and k-shot pipelines is markedly larger on the target dataset
+than on the source dataset. The analysis of confusion matrices
+indicates that zero-shot models predominantly misclassify
+Mild and Severe PD, and occasionally Severe PD as HC,
+whereas adapted models mainly confuse Mild with Severe/HC,
+consistent with observations by [23]. Increasing the represen-
+tation of Severe PD during adaptation improved its assessment,
+albeit sometimes at the expense of other classes. These find-
+ings suggest that SFM embeddings encode cross-lingual PD-
+severity information; however, effective exploitation of these
+representations requires exposure to target-language samples
+[18], which does not degrade source-language performance,
+as metrics and variability remain stable.
+B. Post-hoc Analysis
+To answer RQ2, we first analyzed inter-speaker error pat-
+terns quantitatively across all pipelines and datasets. Due to
+space constraints, only the results for the ItalianPVS dataset
+are shown in Figure 7, where the grid displays speakers
+(columns) and pipelines (rows), ordered by speaker hardness
+and segment-level F1-score, respectively. A speaker is labeled
+as hard if at least 50% of their segments are misclassified
+by a given pipeline (and coloured according to most-frequent
+misclassification), and easy (green) otherwise, inspired by
+[20]. The top row indicates the ground-truth MDS-UPDRS-
+S speech scores, or HC where applicable.
+Fig. 7. Speaker hardness grid of the ItalianPVS dataset.
+Across datasets, a subset of speakers with MDS-UPDRS-S
+score 2 (Severe PD) were consistently hard cases, with most
+segments misclassified by all pipelines, indicating speaker-
+specific factors that limit reliable severity assessment. This
+concentration near the Mild–Severe boundary suggests label
+ambiguity and motivates a potential intermediate category
+
+--- PAGE 6 ---
+(e.g., Moderate PD), consistent with the clinical interpretation
+of score 2 [24], [29]. Besides this, there is variability between
+pipelines, likely due to limited target-language data that differ-
+ent pipelines handle unevenly. This highlights the importance
+of pipeline selection in cross-lingual PD-severity assessment,
+especially under low-resource conditions [20], [33].
+Because Table II ranks pipelines by segment-level F1, the
+best segment-level model does not necessarily yield the highest
+speaker-level accuracy, as shown in Figure 7. This discrepancy
+reflects the differing aggregation of errors at the speaker level.
+Therefore, for clinical decision support, pipeline selection
+should prioritize speaker-level performance or integrate both
+evaluation levels, as speaker-level aggregation better reflects
+patient-level decision-making in clinical PD assessment [44].
+Finally, qualitatively listening to the recordings of hard
+speakers identified in the grids revealed speech-related insights
+about misclassification patterns. Although PD speech is typ-
+ically associated with hoarseness, reduced speech intensity
+and rate, monopitch, and imprecise articulation [45], these
+features were not consistently perceptible and varied substan-
+tially across speakers, even within the same severity level. In
+particular, several speakers with an MDS-UPDRS-S score of
+2 exhibited heterogeneous speech characteristics, suggesting
+variability near the Mild–Severe boundary. Also, we found
+that consistently misclassified speakers with Mild PD (score
+0–1) showed little or no audible abnormalities, indicating
+that distinguishing HC from Mild PD remains particularly
+challenging for the classification pipelines. These finding are
+in line with the current challenges of diagnosing PD [46], in
+which individuals with other neurological conditions may be
+misdiagnosed as PD, as some PD labels may be incorrect, and
+some control participants may be in the PD prodromal phase.
+Furthermore, comparing the original recordings with prepro-
+cessed segments revealed additional insights. Several speakers
+with an MDS-UPDRS-S speech score of 2 exhibited frequent
+unnatural silences or short, effortful speech bursts, and sub-
+stantial variability in speech volume across datasets. However,
+segmentation via VAD and subsequent loudness normaliza-
+tion removed much of the silence structure and inter-speaker
+volume differences from the input data. Given that unnatural
+silences and reduced speech intensity are characteristic of PD
+speech [45], the loss of these cues during preprocessing may
+have contributed to persistent misclassifications.
+A key limitation of this work is that, while the same speech
+task was employed across three languages, each language
+was drawn from a different dataset; as a result, cross-lingual
+adaptation may have captured dataset-specific properties, such
+as recording conditions and channel variability, rather than
+purely linguistic differences [47]. Second, multi-class sever-
+ity modeling was based on binning MDS-UPDRS-S speech
+scores due to the limited availability of Severe PD speakers;
+while methodologically necessary, this discretization is less
+clinically grounded than the full continuous UPDRS scale
+and may obscure subtle gradations of disease severity. Finally,
+preprocessing decisions, including VAD-based segmentation
+and segment-level loudness normalization, likely attenuated
+prosodic and speech volume cues relevant to PD severity, po-
+tentially constraining the models’ ability to capture clinically
+meaningful variation.
+Future work should therefore evaluate preprocessing strate-
+gies that preserve prosodic information and inter-speaker in-
+tensity differences in the embeddings, while systematic vari-
+ation of the k-shot target-language set size would clarify the
+necessary quantity of labelled target data for cross-lingual PD
+severity assessment. Furthermore, complementary explainable
+approaches could be investigated to potentially relate SFM
+embeddings to clinically interpretable acoustic features [21]
+[22].
+IV. CONCLUSIONS
+In this study, we have conducted the first systematic multi-
+class cross-lingual PD-severity assessment using open-source
+SFM embeddings. Our results showed that a k-shot adaptation
+strategy, in which the model is exposed to a small, balanced set
+of target-language segments, consistently improves accuracy
+and F1-score over zero-shot classification and can achieve
+strong performance on the target language without substan-
+tially degrading source-language results. However, outcomes
+remain strongly dependent on the dataset and severity class,
+particularly for the PC-GITA dataset and Severe PD class, in-
+dicating that data characteristics substantially influence perfor-
+mance. These results support cross-lingual training with SFM
+embeddings as an effective solution for limited labeled PD
+severity speech data, enabling robust cross-language transfer
+and scalable deployment in multilingual clinical settings.
+Our work also revealed a subset of consistently hard-to-
+classify speakers, indicating that misclassifications are influ-
+enced by inter-speaker-specific patterns, potential label am-
+biguity near severity boundaries, and preprocessing steps
+that may attenuate clinically relevant cues such as pausing
+behavior and speech intensity. Future work should prioritize
+the development of balanced, standardized multilingual PD-
+severity datasets and systematic cross-lingual and explainable
+modeling strategies to better align speech embeddings with
+clinically meaningful PD characteristics. Advancing robust
+and generalizable speech-based PD assessment will require
+the research community to rigorously evaluate cross-lingual
+SFM embeddings under clinically grounded severity modeling
+settings.
+V. AI-GENERATED CONTENT DISCLOSURE
+Generative AI tools were used for language editing and pol-
+ishing, including grammar and phrasing. All scientific content,
+experimental design, analyses, results, and conclusions were
+developed, verified, and approved by the authors. The authors
+take full responsibility for the content of this paper, and no
+generative AI tool is listed as a co-author.
+REFERENCES
+[1] F. L. Pagan, “Improving outcomes through early diagnosis of Parkinson’s
+disease,” American Journal of Managed Care, vol. 18, no. 7, p. S176,
+2012. [Online]. Available: https://pubmed.ncbi.nlm.nih.gov/23039866/
+
+--- PAGE 7 ---
+[2] B. R. Bloem, M. S. Okun, and C. Klein, “Parkinson’s disease,”
+The Lancet, vol. 397, no. 10291, pp. 2284–2303, 6 2021. [Online].
+Available: https://doi.org/10.1016/S0140-6736(21)00218-X
+[3] D. Su, Y. Cui, C. He, P. Yin, R. Bai, J. Zhu, J. S. T. Lam, J. Zhang,
+R. Yan, X. Zheng, J. Wu, D. Zhao, A. Wang, M. Zhou, and T. Feng,
+“Projections for prevalence of Parkinson’s disease and its driving
+factors in 195 countries and territories to 2050: modelling study of
+Global Burden of Disease Study 2021,” BMJ, p. e080952, Mar. 2025.
+[Online]. Available: https://doi.org/10.1136/bmj-2024-080952
+[4] A. Favaro, A. Butala, T. Thebaud, J. Villalba, N. Dehak, and
+L. Moro-Vel´azquez, “Unveiling early signs of parkinson’s disease via
+a longitudinal analysis of celebrity speech recordings,” npj Parkinson’s
+Disease, vol. 10, no. 1, p. 207, Oct. 2024. [Online]. Available:
+https://doi.org/10.1038/s41531-024-00817-9
+[5] C.
+Moreau
+and
+S.
+Pinto,
+“Misconceptions
+about
+speech
+impairment
+in
+Parkinson’s
+disease,”
+Movement
+Disorders,
+vol.
+34,
+no.
+10,
+pp.
+1471–1475,
+2019.
+[Online].
+Avail-
+able:
+https://movementdisorders-onlinelibrary-wiley-com.ru.idm.oclc.
+org/doi/abs/10.1002/mds.27791
+[6] A.
+Ma,
+K.
+K.
+Lau,
+and
+D.
+Thyagarajan,
+“Voice
+changes
+in
+Parkinson’s disease: What are they telling us?” Journal of Clinical
+Neuroscience, vol. 72, pp. 1–7, 2020. [Online]. Available: https:
+//www.sciencedirect.com/science/article/pii/S0967586819317631
+[7] T. G. Beach and C. H. Adler, “Importance of low diagnostic
+Accuracy
+for
+early
+Parkinson’s
+disease,”
+Movement
+Disorders,
+vol. 33, no. 10, pp. 1551–1554, 2018. [Online]. Available: https:
+//doi-org.ru.idm.oclc.org/10.1002/mds.27485
+[8] M.
+Clinic,
+“Parkinson’s
+disease
+-
+Diagnosis
+and
+treatment
+-
+Mayo
+Clinic,”
+Sep.
+2024.
+[On-
+line].
+Available:
+https://www.mayoclinic.org/diseases-conditions/
+parkinsons-disease/diagnosis-treatment/drc-20376062
+[9] C. Botelho, A. Abad, T. Schultz, and I. Trancoso, “Speech as a biomarker
+for disease detection,” IEEE Access, vol. 12, pp. 184 487–184 508, 2024.
+[Online]. Available: https://doi.org/10.1109/ACCESS.2024.3506433
+[10] R. Chauhan, U. Sharma, and D. Singh, “AI-powered speech analysis
+for early prediction of Parkinson’s disease: [Quantitative hypokinetic
+dysarthria as a biomarker for early Parkinson’s detection: A machine
+learning approach],” Digital Health, vol. 12, p. 20552076261432053,
+2026.
+[11] B.
+Twala,
+“Ai-driven
+precision
+diagnosis
+and
+treatment
+in
+parkinson’s
+disease:
+a
+comprehensive
+review
+and
+experimental
+analysis,”
+Frontiers
+in
+Aging
+Neuroscience,
+vol.
+Volume
+17
+-
+2025, 2025. [Online]. Available: https://www.frontiersin.org/journals/
+aging-neuroscience/articles/10.3389/fnagi.2025.1638340
+[12] J. R. Orozco-Arroyave, J. C. V´asquez-Correa, P. Klumpp, and E. N¨oth,
+“Recent advances in the automatic detection of parkinson’s disease from
+speech,” IEEE Journal of Biomedical and Health Informatics, vol. 24,
+no. 12, pp. 3381–3393, 2020.
+[13] J. C. V´asquez-Correa, J. R. Orozco-Arroyave, and E. N¨oth, “Towards
+an automatic evaluation of parkinson’s disease from speech,” Current
+Opinion in Neurology, vol. 33, no. 4, pp. 442–448, 2020.
+[14] W. S. Lim, S.-I. Chiu, P.-L. Peng, J.-S. R. Jang, S.-H. Lee,
+C.-H. Lin, and H.-J. Kim, “A cross-language speech model for
+detection of Parkinson’s disease,” Journal of Neural Transmission,
+vol.
+132,
+no.
+4,
+pp.
+579–590,
+apr
+2025.
+[Online].
+Available:
+https://doi.org/10.1007/s00702-024-02874-z
+[15] M. A. Hossain, E. Traini, and F. Amenta, “Machine Learning
+Applications for Diagnosing Parkinson’s Disease via Speech, Language,
+and Voice Changes: A Systematic Review,” Inventions, vol. 10, no. 4,
+2025. [Online]. Available: https://www.mdpi.com/2411-5134/10/4/48
+[16] L. van Gelderen and C. Tejedor-Garcia, “Innovative Speech-Based
+Deep Learning Approaches for Parkinson’s Disease Classification: A
+Systematic Review,” Applied Sciences, vol. 14, no. 17, p. 7873, 2024.
+[Online]. Available: https://www.mdpi.com/2076-3417/14/17/7873
+[17] F. Eyben, K. R. Scherer, B. W. Schuller, J. Sundberg, E. Andr´e, C. Busso,
+L. Y. Devillers, J. Epps, P. Laukka, S. S. Narayanan, and K. P. Truong,
+“The Geneva Minimalistic Acoustic Parameter Set (GeMAPS) for Voice
+Research and Affective Computing,” IEEE Transactions on Affective
+Computing, vol. 7, no. 2, pp. 190–202, 2016.
+[18] A. Favaro, Y.-T. Tsai, A. Butala, T. Thebaud, J. Villalba, N. Dehak,
+and L. Moro-Vel´azquez, “Interpretable speech features vs. DNN
+embeddings: What to use in the automatic assessment of Parkinson’s
+disease
+in
+multi-lingual
+scenarios,”
+Computers
+in
+Biology
+and
+Medicine, vol. 166, p. 107559, 2023. [Online]. Available: https:
+//www.sciencedirect.com/science/article/pii/S0010482523010247
+[19] M. La Quatra, J. R. Orozco-Arroyave, and M. S. Siniscalchi, “Bilin-
+gual Dual-Head Deep Model for Parkinson’s Disease Detection from
+Speech,” in ICASSP 2025 - 2025 IEEE International Conference on
+Acoustics, Speech and Signal Processing (ICASSP), 2025, pp. 1–5.
+[20] E. Postma and C. Tejedor-Garcia, “Evaluating the Effectiveness of Pre-
+Trained Audio Embeddings for Classification of Parkinson’s Disease
+Speech Data,” in Interspeech 2025, 2025, pp. 4603–4607.
+[21] D. Gimeno-Gomez, C. Botelho, A. Pompili, A. Abad, and C.-
+D. Martinez-Hinarejos, “Unveiling Interpretability in Self-Supervised
+Speech Representations for Parkinson’s Diagnosis,” IEEE Journal of
+Selected Topics in Signal Processing, pp. 1–14, 2025.
+[22] T. Y. Zhong, C. Tejedor-Garcia, M. Larson, and B. R. Bloem, RECA-
+PD: A Robust Explainable Cross-Attention Method for Speech-Based
+Parkinson’s Disease Classification.
+Springer Nature Switzerland,
+Aug. 2025, p. 343–355. [Online]. Available: http://dx.doi.org/10.1007/
+978-3-032-02548-7 29
+[23] M. Kodali, S. R. Kadiri, and P. Alku, “Automatic classification
+of
+the
+severity
+level
+of
+parkinson’s
+disease:
+A
+comparison
+of
+speaking
+tasks,
+features,
+and
+classifiers,”
+Computer
+Speech
+&
+Language, vol. 83, p. 101548, 2024. [Online]. Available: https:
+//www.sciencedirect.com/science/article/pii/S0885230823000670
+[24] G. Dimauro and F. Girardi, “Italian Parkinson’s Voice and Speech,”
+2019. [Online]. Available: https://dx.doi.org/10.21227/aw6b-tg17
+[25] M. M. Hoehn and M. D. Yahr, “Parkinsonism: onset, progression, and
+mortality,” Neurology, vol. 17, no. 5, pp. 427–427, 1967.
+[26] A. Hernandez, E. Yeo, K. Choi, C.-J. Li, Z. Yue, R. K. Das, J. Rusz,
+M. M. Doss, J. R. Orozco-Arroyave, T. Arias-Vergara et al., “Adapting
+Self-Supervised Speech Representations for Cross-lingual Dysarthria
+Detection in Parkinson’s Disease,” arXiv preprint arXiv:2603.22225,
+2026.
+[27] S. R. Kadiri, M. Kodali, and P. Alku, “Severity Classification of
+Parkinson’s Disease from Speech using Single Frequency Filtering-
+based Features,” in INTERSPEECH 2023. ISCA, 8 2023, p. 2393–2397.
+[Online]. Available: http://dx.doi.org/10.21437/Interspeech.2023-2531
+[28] S. I. M. M. R. Mondol, R. Kim, and S. Lee, “Advanced optimization
+strategies for combining acoustic features and speech recognition error
+rates in multi-stage classification of parkinson’s disease severity,”
+Biomedical Engineering Letters, vol. 15, no. 3, pp. 497–511, May
+2025. [Online]. Available: https://doi.org/10.1007/s13534-025-00465-9
+[29] G. C. Oliveira, N. D. Pah, Q. C. Ngo, A. Yoshida, N. B. Gomes, J. P.
+Papa, and D. Kumar, “A pilot study for speech assessment to detect the
+severity of Parkinson’s disease: An ensemble approach,” Computers in
+Biology and Medicine, vol. 185, p. 109565, 2025. [Online]. Available:
+https://www.sciencedirect.com/science/article/pii/S0010482524016500
+[30] H. S. Malekroodi, N. Madusanka, B.-i. Lee, and M. Yi, “Leveraging
+Deep
+Learning
+for
+Fine-Grained
+Categorization
+of
+Parkinson’s
+Disease Progression Levels through Analysis of Vocal Acoustic
+Patterns,” Bioengineering, vol. 11, no. 3, 2024. [Online]. Available:
+https://www.mdpi.com/2306-5354/11/3/295
+[31] P. Plantinga, B. Cordelle, D. Lou¨er, M. Ravanelli, and D. Klein,
+“Does Language Matter for Early Detection of Parkinson’s Disease
+from Speech?” in 2025 IEEE 35th International Workshop on Machine
+Learning for Signal Processing (MLSP), 2025, pp. 1–6. [Online].
+Available: https://doi.org/10.1109/MLSP62443.2025.11204272
+[32] M. La Quatra, M. F. Turco, T. Svendsen, G. Salvi, J. R. Orozco-
+Arroyave, and S. M. Siniscalchi, “Exploiting Foundation Models and
+Speech Enhancement for Parkinson’s Disease Detection from Speech in
+Real-World Operative Conditions,” in Interspeech 2024.
+ISCA, Sep.
+2024, p. 1405–1409.
+[33] T. Purohit, B. Ruvolo, J. R. Orozco-Arroyave, and M. Magimai.-Doss,
+“Automatic Parkinson’s disease detection from speech: Layer selection
+vs adaptation of foundation models,” in ICASSP 2025 - 2025 IEEE
+International Conference on Acoustics, Speech and Signal Processing
+(ICASSP), 2025, pp. 1–5.
+[34] H.
+Jaeger,
+D.
+Trivedi,
+and
+M.
+Stadtschnitzer,
+“Mobile
+Device
+Voice Recordings at King’s College London (MDVR-KCL) from
+both early and advanced Parkinson’s disease patients and healthy
+controls,” 2019. [Online]. Available: https://data.niaid.nih.gov/resources?
+id=zenodo 2867215
+[35] J. R. Orozco-Arroyave, J. D. Arias-Londono, J. F. Vargas-Bonilla,
+M. C. Gonzalez-Rativa, and E. Noth, “New Spanish speech corpus
+database
+for
+the
+analysis
+of
+people
+suffering
+from
+Parkinson’s
+
+--- PAGE 8 ---
+disease,” in LREC’14’), N. Calzolari, K. Choukri, T. Declerck,
+H. Loftsson, B. Maegaard, J. Mariani, A. Moreno, J. Odijk, and
+S. Piperidis, Eds.
+Reykjavik, Iceland: European Language Resources
+Association (ELRA), May 2014, pp. 342–347. [Online]. Available:
+https://aclanthology.org/L14-1549/
+[36] S. I. M. M. R. Mondol, R. Kim, and S. Lee, “Hybrid Machine
+Learning Framework for Multistage Parkinson’s Disease Classification
+Using Acoustic Features of Sustained Korean Vowels,” Bioengineering,
+vol. 10, no. 8, 2023. [Online]. Available: https://www.mdpi.com/
+2306-5354/10/8/984
+[37] S. Team, “Silero VAD: pre-trained enterprise-grade Voice Activity
+Detector (VAD), Number Detector and Language Classifier,” https:
+//github.com/snakers4/silero-vad, 2024.
+[38] A. Babu, C. Wang, A. Tjandra, K. Lakhotia, Q. Xu, N. Goyal, K. Singh,
+P. von Platen, Y. Saraf, J. Pino, A. Baevski, A. Conneau, and M. Auli,
+“Xls-r: Self-supervised cross-lingual speech representation learning at
+scale,” in Interspeech 2022, 2022, pp. 2278–2282.
+[39] S. Chen, C. Wang, Z. Chen, Y. Wu, S. Liu, Z. Chen, J. Li, N. Kanda,
+T. Yoshioka, X. Xiao, J. Wu, L. Zhou, S. Ren, Y. Qian, Y. Qian, J. Wu,
+M. Zeng, and F. Wei, “Wavlm: Large-scale self-supervised pre-training
+for full stack speech processing,” CoRR, vol. abs/2110.13900, 2021.
+[Online]. Available: https://arxiv.org/abs/2110.13900
+[40] A. Radford, J. W. Kim, T. Xu, G. Brockman, C. McLeavey,
+and I. Sutskever, “Robust speech recognition via large-scale weak
+supervision,” 2022. [Online]. Available: https://arxiv.org/abs/2212.04356
+[41] A. L. Cramer, H.-H. Wu, J. Salamon, and J. P. Bello, “Look, listen, and
+learn more: Design choices for deep audio embeddings,” in ICASSP
+2019 - 2019 IEEE International Conference on Acoustics, Speech and
+Signal Processing (ICASSP), 2019, pp. 3852–3856.
+[42] F. Pedregosa, G. Varoquaux, A. Gramfort, V. Michel, B. Thirion,
+O. Grisel, M. Blondel, P. Prettenhofer, R. Weiss, V. Dubourg, J. Vander-
+plas, A. Passos, D. Cournapeau, M. Brucher, M. Perrot, and E. Duch-
+esnay, “Scikit-learn: Machine learning in Python,” Journal of Machine
+Learning Research, vol. 12, pp. 2825–2830, 2011.
+[43] O. Klempir, J. G. Mullerova, and R. Krupicka, “Statistical, multi-
+scale
+and
+attention-based
+layer
+pooling
+of
+wav2vec-2
+speech
+embeddings
+for
+parkinson’s
+disease
+detection,”
+medRxiv,
+2025.
+[Online]. Available: https://www.medrxiv.org/content/early/2025/09/15/
+2025.09.13.25335694
+[44] I. Tougui, M. Zakroum, and M. Ghogho, “Cross-lingual multi-
+granularity framework for interpretable parkinson’s disease diagnosis
+from speech,” 2025. [Online]. Available: https://arxiv.org/abs/2510.
+03758
+[45] A. M. Goberman and C. Coelho, “Acoustic analysis of Parkinsonian
+speech I: Speech characteristics and L-Dopa therapy,” NeuroRehabilita-
+tion, vol. 17, no. 3, pp. 237–246, 2002, pMID: 12237505.
+[46] E. Tolosa, A. Garrido, S. W. Scholz, and W. Poewe, “Challenges in the
+diagnosis of Parkinson’s disease,” The Lancet Neurology, vol. 20, no. 5,
+pp. 385–397, 2021.
+[47] C. Botelho, T. Schultz, A. Abad, and I. Trancoso, “Challenges of
+using longitudinal and cross-domain corpora on studies of pathological
+speech,” in Interspeech 2022, 2022, pp. 1921–1925.

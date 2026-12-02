@@ -14,3 +14,5 @@ client_secret*.json
 /Runtime Images/
 .venv-neurovoz/
 data/neurovoz_cache/
+
+literature/pdfs/

@@ -1,0 +1,1138 @@
+
+--- PAGE 1 ---
+A multimodal explainable artificial 
+intelligence framework for 
+interpretable Parkinson’s disease 
+prediction
+Vaishali Mehta1,2, Balajee Maram3, Jyoti Garg4, Naveen Kumar5, Prakash Tukaram Raut6, 
+Anto Lourdu Xavier Raj Arockia Selvarathinam7 & Priya Jindal8
+Parkinson’s disease (PD) is a complex neurological disorder that is difficult to diagnose at an early 
+stage. Early diagnosis and prediction of the disease can help improve the prognosis of patients 
+and therapeutic interventions. Although machine learning (ML) has shown strong potential for PD 
+diagnosis and prediction, its clinical use is limited by the lack of model interpretability. In this study, 
+advanced but interpretable framework is proposed for Parkinson’s disease diagnosis by incorporating 
+explainable artificial intelligence (XAI) and machine learning methods. The proposed framework 
+estimates the probability of PD with concise and clinically relevant explanations using heterogeneous 
+data, including neuroimaging, motor and non-motor symptoms, and clinical features. Several ML 
+classifiers, including support vector machines, random forests, k-nearest neighbors, and decision 
+trees, are equipped with XAI methods, SHAP and LIME, to provide better interpretability. Under the 
+proposed framework, the ML models demonstrated better predictive performance than classic ML 
+models. AdaBoost achieved the best performance with an accuracy of 93%, precision of 90%, recall of 
+90%, a F1-score of 90%, and an AUC of 0.95, representing an improvement of approximately %0.75 
+in accuracy over the best-performing baseline model. In addition, local and global explanations are 
+provided by LIME, SHAP, and ELI5 to identify essential neuroimaging and clinical features. In summary, 
+this study provides clinical validation for AI by achieving a trade-off between predictive accuracy and 
+interpretability, to aid early diagnosis and personalized treatment of Parkinson’s Disease.
+Keywords  Parkinson’s disease, Machine learning, Interpretable models, Explainable artificial intelligence, 
+SHAP, LIME
+Parkinson’s disease is a complex, progressive neurodegenerative disorder that affects millions of people around 
+the globe, and leads to increasing public health problem in aging societies It is clinically characterized mainly by 
+bradykinesia, rigidity, tremor, and postural instability in addition to a plethora of non-motor symptoms, such 
+as cognitive deficits, autonomic dysfunction, non-restorative sleep, and affective disorders. Diagnosis of this 
+disease is very challenging, particularly at early stages, due to the heterogeneity of clinical manifestations and the 
+rapid changes in motor and non-motor signs. Present disease detection is based on subjective clinical evaluation 
+and expertise, which lack in accuracy and early detection of the disease1–4.
+In recent years, artificial intelligence (AI) and machine learning (ML) have been increasingly adopted as 
+effective tools to assist clinical decision-making and provide promising solutions to the early diagnosis and 
+prognosis of neurodegenerative diseases, such as Parkinson’s disease. ML models have exhibited remarkably 
+high predictive performances in differentiating PD patients from healthy controls by capturing nonlinear and 
+complex patterns within high-dimensional biomedical data. However, the translation of these ML models into 
+1Research Scholar, SR University, Warangal, Telangana, India. 2Faculty, CSE Panipat Institute of Engineering and 
+Technology, Panipat, India. 3Department of AI & ML, SR University, Warangal, Telangana, India. 4Department of 
+Computer Science & Engineering, Maharishi Markandeshwar deemed to be University, Mullana, Ambala, India. 
+5Chitkara University Institute of Engineering and Technology, Chitkara University, Punjab, India. 6Symbiosis 
+Institute of Computer Studies and Research (SICSR), Symbiosis International (Deemed University), Pune, India. 
+7Department of Data Science and Analytics, College of Computing, Grand Valley State University, Michigan, 
+USA. 8Chitkara Business School, Chitkara University, Punjab, India. email: naveen.sharma@chitkara.edu.in; 
+prakash.raut@sicsr.ac.in
+OPEN
+Scientific Reports |        (2026) 16:18143 
+1
+| https://doi.org/10.1038/s41598-026-47769-z
+www.nature.com/scientificreports
+
+--- PAGE 2 ---
+real world clinical practice has been limited, whose major challenge is the “black-box” nature of many high-
+performing ML models, which poses a significant barrier to their transparency, trust, and clinical effectiveness5–7.
+The unexplainability of ML models is a major issue in the healthcare domain because the reasoning behind 
+a prediction is deemed as important as the prediction itself. A clinician must justify and evaluate the reliability 
+of diagnostic and prognostic decisions and reconcile them with existing medical knowledge. Therefore, a lack 
+of explainability can undermine confidence in ML-based systems and hinder their incorporation into everyday 
+clinical practice. The issue is an active area of research, and explainable artificial intelligence (XAI) has attracted 
+increasingly attention as a solution in order to close the gap between the performance of models and their 
+clinical usability8.
+Explainable artificial intelligence (XAI) refers to the development of models and/or post hoc explanation 
+techniques that provide human-interpretable explanations of how models behave. In the context of Parkinson’s 
+disease, explainability can be critical in helping clinicians understand which neuroimaging, demographic, and/or 
+clinical features have the greatest influence on a diagnosis or risk prediction, and can help guide patient-centered 
+care. Many studies, however, emphasize predictive accuracy with little consideration given to interpretability, or 
+apply XAI techniques in a limited or narrow context (e.g., a single data modality or a small number of features).
+Against this backdrop, the problem tackled in this work is to create a robust, accurate, and interpretable 
+framework for Parkinson’s disease diagnosis and prediction that can be readily translated into a clinical setting. 
+The remit of this work includes integrating heterogeneous data streams, such as neuroimaging data, patient 
+demographics, as well as motor and non-motor clinical features, to holistically model the complex nature of 
+PD. By incorporating a range of machine learning models, the work seeks to systematically compare predictive 
+performance as well as to improve interpretability by using explainable AI techniques9,10.
+From a technical viewpoint, this thesis investigates and compares several popular ML classifiers such as 
+support vector machines, random forests, k-nearest neighbors, decision trees and ensemble methods in 
+conjunction with state-of-the-art XAI methods such as SHAP, LIME and feature importance analysis, to provide 
+local and global model explanations, indicating the most important features for the model prediction and 
+therefore a better understanding of the model’s decision-making process. This is a main technical contribution 
+as it provides a tradeoff between predictive performance and interpretability for a number of models and data 
+modalities11.
+Although machine learning-based Parkinson’s disease prediction has undergone rapid progress, the majority 
+of the studies rely on unimodal data and lack interpretability, limiting their clinical translation and applicability. 
+Moreover, some approaches use single explainability methods that leave our understanding of the model behavior 
+in different modalities largely incomplete. Here, we present a multimodal explainable AI framework that unifies 
+neuroimaging and clinical features in a single model and uses complementary explainability methods for 
+global and local interpretability, improving the transparency, trust, and clinical relevance of Parkinson’s disease 
+prediction.
+Existing studies have investigated machine learning techniques for Predicting Parkinson’s disease, however, 
+certain limitations have been found. They are limited to a single data modalities, either clinical or neuroimaging, 
+which limits the robustness of the predictions. Moreover, existing studies used explainability methods in a 
+limited way, without a comprehensive approach which explains the prediction using a combination of various 
+XAI techniques. These gaps necessitate an integrated multimodal explainable AI framework, which the proposed 
+study seeks to answer.
+Overall, this study seeks to push the state of the art of AI-enabled Parkinson’s disease diagnosis, by creating 
+a large, comprehensive, interpretable, and clinically relevant framework. In particular, the proposed approach 
+addresses technical and practical challenges, such as accuracy, explainability, and data heterogeneity, and thus, 
+accelerates the responsible use of AI in clinical practice and assists clinicians in early diagnosis, risk assessment, 
+and treatment planning of Parkinson’s disease.
+Objectives and key contributions
+•	 To create a multimodal framework for prediction of Parkinson’s Disease by utilizing clinical characteristics 
+from the collected dataset, which increases the prediction accuracy and overall performance over the tradi­
+tional single-modal methods.
+•	 To evaluate and compare various ML classifiers for the detection of PD and determine the best ensemble 
+model based upon the assessment criteria.
+•	 To improve transparency and clinical trust among practitioners and patients by combining various XAI ap­
+proaches viz. LIME, SHAP and ELI5, which offer both global and local explainability.
+•	 To propose a reliable and clinically understandable model which provides a balance between predictions and 
+transparency in order to build an early diagnosis and well-explained clinical decision support system.
+The paper’s structure is as follows: Sect. 2 enumerates the advantages and limitations of machine learning 
+models utilized in the study and prognosis of Parkinson’s disease. Section 3 includes an elaborate description 
+of procedures utilized here, from data collection to model development and evaluation. Section 4 discusses the 
+results and a comparison of our model’s accuracy to other options. The relevance of our results, caveats to our 
+findings, and recommendations for further research in this area are addressed in the conclusion of Sect. 5.
+Through the creation of a reliable and understandable AI model for Parkinson’s disease diagnosis and 
+prognosis, we aspire to contribute to the growing body of AI-based healthcare research. Our focus is on 
+improving early diagnosis and detection of Parkinson’s disease as well as setting the grounds for more directed 
+and effective therapy. Our intention with this program is to enhance the usability and accuracy of AI-aided 
+medicine for the broader medical audience. The proposed multimodal explainable AI framework outperforms 
+Scientific Reports |        (2026) 16:18143 
+2
+| https://doi.org/10.1038/s41598-026-47769-z
+www.nature.com/scientificreports/
+
+--- PAGE 3 ---
+the conventional machine learning models in terms of predictive performance. The improvement in terms of 
+accuracy by the proposed approach is approximately 0.75% over the best model from the baseline methods, with 
+consistent improvements in terms of precision, recall, and F1-score.
+Literature review
+Existing machine learning and explainable artificial intelligence studies on PD prediction cover a broad spectrum 
+of techniques across multiple data modalities.
+Explainable AI-enabled ML approaches
+Initial ML-based XAI approaches combine ML models with XAI techniques for interpretability in PD diagnosis, 
+as in12,13, where the combination of ML with explainability techniques to analyze the MRI features is presented. 
+The models outperform in diagnostic accuracy and identify key biomarkers. In14–16, various ML classifiers, i.e., 
+Random Forest (RF), Gradient Boosting (GB), and Support Vector Machine (SVM), are applied on clinical data, 
+presenting strong predictive capabilities beyond binary classification.
+Neuroimaging and multimodal learning
+In order to deal with such high complexity of PD, multimodal solutions have been proposed. As an example, in17, 
+T1-MRI, rs-fMRI and clinical scales are combined in ML classifiers obtaining moderate predictive performance 
+(AUC ≈ 0.84). Performing feature engineering and addressing class imbalance18,19 (e.g., using SMOTE) results 
+in higher classification performance (accuracy ≈ 92%). Multimodal information is combined with different 
+XAI techniques, e.g., LIME and SHAP. In doing so, high accuracy and a robust feature importance analysis is 
+obtained.
+Population-level and longitudinal studies
+The use of large population health data in20,21 has enabled the creation of ML models for PD risk prediction. 
+The ML algorithm with the highest AUC was a neural network (≈ 0.78). In22, multimodal clinical, biofluid, and 
+genetic features were used to longitudinally predict cognitive decline, underscoring the value of multimodality. 
+Research in20,22 include meta-analyses and review studies that demonstrate the usefulness of ML approaches in 
+various modalities such as MRI, speech, handwriting, and wearable sensors. These studies suggest the emerging 
+relevance of multimodal data-driven and sensor-based models for PD detection.
+XAI in cognitive and mental health applications
+XAI frameworks are also employed in predicting cognitive and mental health.  Reference23–25 apply XAI 
+techniques in predicting cognitive decline by identifying important clinical and biomarker predictors. Likewise26, 
+presents an interpretable feature selection-based e-diagnosis framework using PPMI data for early detection of 
+PD. 27,28 develop explainable ML models based on clinical and physiologic data for predicting mental health 
+disorders to enhance interpretability and trust by mental health practitioners.
+Voice, signal, and multimodal DL approaches
+Authors in Ref.29  proposed voice-based PD detection models with class imbalance handling and XAI 
+integration lead to strong classification performance. References30–32 advanced multimodal DL models with 
+handwriting, EEG, and clinical data have been proposed and achieved excellent classification accuracy (≈ 96%). 
+Reference33,34 proposed systematic reviews provide comprehensive overviews of ML model performance, input 
+modalities, and gaps in methodology for predicting neurological disorders.
+Explainability in clinical contexts
+Studies in35 used explainable models, to study non-motor symptoms. Sleep disturbances and depression were 
+found to be early PD indicators. In35, an XAI-based framework was proposed for neurological disease prediction 
+with clinical and imaging features. Classification performance improved. In36, wearable IMU data were used 
+and SHAP was applied to distinguish PD from other movement disorders. In37, multi-task learning predicts PD 
+and related neuropsychiatric conditions. In38, interpretable ML pipelines were used to study cognitive decline 
+trajectories.
+Advanced multimodal XAI frameworks
+Recent works in39,40 adopt explainable deep neural networks with multimodal inputs including speech, gait, and 
+clinical data, integrated with SHAP and CAM for explanation. Furthermore, works in41–43 discuss the use of 
+ML and XAI models for the creation of clinically useful and transparent solutions for neurological and mental 
+disorders.
+Despite extensive research, various limitations remain in the existing literature. Many studies rely on a single 
+or limited subset of data modalities, constraining the ability to capture the heterogeneous and complex nature of 
+Parkinson’s disease. While various deep learning and ensemble methods achieve high predictive performance, 
+their generalizability across different datasets is limited. Moreover, XAI techniques are typically used in isolation, 
+providing either global or local interpretability but not both, leading to an incomplete understanding of the 
+model. Additionally, inconsistent approaches to handling class imbalance and lack of standardized evaluation 
+strategies can impact the reliability of the models. Further, there is limited research integrating neuroimaging and 
+clinical data within a single explainable framework. These challenges underscore the need for a comprehensive 
+multimodal XAI framework that achieves a balance between predictive performance and transparent, clinically 
+relevant interpretation.
+Scientific Reports |        (2026) 16:18143 
+3
+| https://doi.org/10.1038/s41598-026-47769-z
+www.nature.com/scientificreports/
+
+--- PAGE 4 ---
+Materials and methods
+The suggested method aims to develop an intelligent and interpretable model for the analysis and prediction of 
+Parkinson’s disease by utilizing ML and XAI approaches.
+Among the most important processes in the methodology are data preparation, feature selection and 
+optimization, model creation, and model interpretation. An explanation of each step is shown below in Fig. 1.
+Dataset description
+The dataset used for this research is comprised of a total of 33 attributes including PD patients and healthy 
+controls. The data were extracted from public dataset28.
+Multimodal features such as neuroimaging, motor symptoms, non-motor symptoms and clinical attributes 
+were collected for this dataset.
+The study used a cross-sectional dataset that included 2106 community members who appeared healthy 
+and had no family history of mental illness as a control group and 1304 people were diagnosed with Parkinson’s 
+disease28.
+The dataset consists of 33 features, 16 were numerical and 17 were category values. Of the 2106 participants, 
+1304 have been diagnosed with parkinson, while 1507 are not psychotic. The participant list consists of 1037 
+female patients, 598 of whom have parkinson and 439 of whom are in the control group. Of the 1069 male 
+individuals, 363 comprise the control group, while 706 have parkinson. There are 574 individuals in the 50–60 
+age range, 509 in the 61–70 age range, 543 in the 71–80 age range, and 476 in the 81–90 age range.
+Participants in the study who led unhealthy lifestyles, such as drinking alcohol, not having appropriate sleep, 
+not exercising, eating poorly, suffering from depression or having an unbalanced diet, are more likely to have 
+Parkinson’s disease along with those who have other health issues like high blood pressure, diabetes, stroke or 
+injury, high cholesterol or family history of the condition. It includes studies on behavior, speech issues, inability 
+to focus, and sleeplessness etc. These qualities are described in Table 1.
+The dataset used in the presented manuscript comprises 33 subjects. This size is comparable to many medical 
+machine learning proof-of-concept studies, in which the primary aim is to identify a methodological feasibility, 
+as opposed to establishing clinical generalization on a large external validation dataset. From a statistical point 
+of view, we performed a post-hoc power analysis based on classification metrics. Due to the exploratory nature 
+of this work, in addition to the complex approach of multimodal integration, we consider the current sample size 
+as sufficient to generate preliminary conclusions on statistical performance, and thus usability, of the proposed 
+approach. Comparable studies performed at this early stage involve neuroimaging-based pipelines, prior to large 
+external validation studies across multicentric cohorts. Thus, from an exploratory, methodological standpoint, 
+this dataset suffices to demonstrate feasibility in the context of the manuscript at hand.
+Fig. 1.  Work flow of the proposed approach.
+ 
+Scientific Reports |        (2026) 16:18143 
+4
+| https://doi.org/10.1038/s41598-026-47769-z
+www.nature.com/scientificreports/
+
+--- PAGE 5 ---
+Data preprocessing
+Data preparation is a crucial first step before using any machine learning technique since algorithms that learn 
+from data and provide problem-solving results primarily rely on the relevant data, or features, required to solve 
+a given problem. Preprocessing data involves a number of actions, including normalization, data balancing 
+techniques, encoding the categorical values to numerical values, dimensionality reduction and removing null 
+values. There are sixteen numerical values and seventeen categorical values in this study. Since many ML methods, 
+mainly those based on mathematical equations, require numerical input data, category encoding is crucial for 
+machine learning techniques. Categorical data, which stands for categories or labels, cannot be directly used 
+as an input by these algorithms. Categorical encoding is required to convert categorical information into a 
+numerical format for ML methods. Every one of the seventeen properties was encoded. Null values are removed 
+from datasets in order to preserve computational performance. Dataset normalization guarantees feature values 
+fall within a certain range or have a mean of 0 and a standard deviation of 1. Common methods include z-score 
+normalization and (0, 1) scaling, depending on the model requirements and data distribution. In addition to 
+improving interpretability, normalization promotes more effective model training. All features in the dataset 
+were standardized to fall between 0 and 1. Data balancing is crucial in machine learning because of issues with 
+class imbalance. Unbalanced datasets with one class significantly outnumbering the others can produce biased 
+models that perform poorly on minority classes. Model evaluation metrics and performance measurements may 
+be distorted by this bias. To reduce this, several data balancing techniques are employed, such as under sampling, 
+oversampling, and the creation of synthetic data, to level the playing field and enhance model accuracy and 
+fairness. The projected outcome data and all of the classes in the chosen dataset were identical.
+Feature optimisation
+To enhance model performance and reduce noise, it involves selecting the most relevant elements from patient 
+information, e.g., voice metrics, tremor frequencies, or other biometric signals. Important predictors are 
+determined through methods such as Pearson correlation, feature ranking importance, and recursive feature 
+elimination; encoding and scaling techniques ensure that the data are well-suited to machine learning models. 
+Attribute
+Description
+Range
+Type
+Patient-ID
+A unique patient identifier
+-
+Numerical
+Age
+Patients age in years
+45–95
+Numerical
+Gender
+Gender of the patients
+0/1 (Male/Female)
+Numerical
+Education
+How well-educated the patients are
+0–3 (None, High School, Higher Secondary or Higher)
+Numerical
+BMI
+The patient’s Body Mass Index of the
+12–35
+Numerical
+Smoking
+Patients’ Smoking status
+1/0 (Yes/No)
+Numerical
+Alcohol consumption
+Units of weekly alcohol consumption
+0–20
+Numerical
+Physical activity
+Hours of weekly physical activities
+0–10
+Numerical
+Diet score:
+Diet score based on quality of diet
+0–10
+Numerical
+Family history
+History of Parkinson’s Disease
+1/0 (Yes/No)
+Numerical
+Brain injury
+History of any brain injury
+1/0 (Yes/No)
+Numerical
+Hypertension
+A patient suffering from Hypertension or not.
+1/0 (Yes/No)
+Numerical
+Diabetes
+The patient is diabetic or not
+1/0 (Yes/No)
+Numerical
+Depression
+Patient is suffering from depression
+1/0 (Yes/No)
+Numerical
+Stroke
+The patient has a history of stroke
+1/0 (Yes/No)
+Numerical
+SBP
+Blood pressure Systolic
+Between 90 and 180 mmHg
+Numerical
+DBP
+Diastolic blood pressure
+between 60 and 120 mmHg.
+Numerical
+Chol_Total
+The levels of cholesterol
+150 to 300 mg/dL.
+Numerical
+Chol_LDL
+Levels of cholesterol from low-density lipoprotein
+50 to 200 mg/dL.
+Numerical
+Chol_HDL
+Levels of cholesterol from high-density lipoprotein
+20 to 100 mg/dL.
+Numerical
+Cholesterol triglycerides
+Triglycerides levels
+50 to 400 mg/dL.
+Numerical
+UPDRS
+Indicates Severity of Parkinson’s Disease
+0 to 199.
+Numerical
+Functional assessment
+Indicates Functional assessment
+0 to 10. Lower scores indicate good functioning of the brain.
+Numerical
+Tremor
+Presence of tremor
+1/0 (Yes/No)
+Numerical
+Rigidity
+Presence of muscle rigidity
+1/0 (Yes/No)
+Numerical
+Postural instability
+Instability in posture
+1/0 (Yes/No)
+Numerical
+Speech problems
+Whether Speech issues are present.
+1/0 (Yes/No)
+Numerical
+Sleep disorders
+Whether sleep disorders are present.
+1/0 (Yes/No)
+Numerical
+Constipation
+Whether a patient is constipated
+1/0 (Yes/No)
+Numerical
+Diagnosis status
+Parkinson’s Disease Diagnosis status
+1/0 (Yes/No)
+Numerical
+Table 1.  Dataset description.
+ 
+Scientific Reports |        (2026) 16:18143 
+5
+| https://doi.org/10.1038/s41598-026-47769-z
+www.nature.com/scientificreports/
+
+--- PAGE 6 ---
+Feature refinement enhances the model’s predictive capabilities for Parkinson’s disease, allowing for improved 
+treatment planning and early diagnosis.
+Feature encoding
+Feature encoding, which converts various clinical, behavioural, and sensor-derived information into model-
+trainable machine-readable format, is a crucial component of this research. To maintain nominal distinctions 
+without suggesting ordinal connections, one-hot encoding is used to encode categorical variables, for example, 
+patient demographics and symptom categories. To provide scale invariance between modalities, z-score 
+normalisation is applied to normalise numerical data such as speech frequency data, motor scores, and 
+questionnaire scores. Additionally, statistical functions (mean, variance, and skewness) are applied to segment 
+and aggregate temporal audio data to identify dynamic patterns associated with the onset of Parkinson’s 
+symptoms.
+Tokenisation and embedding techniques such as Word2Vec or context encoders such as BERT are utilized 
+to transform unstructured text into dense, interpretable vectors for models that consume textual data from 
+clinical reports or patient observations. The ML technique is able to learn discriminatory patterns without 
+compromising on the post-hoc explainability techniques since owing to its successful encoding methodology, 
+which guarantees varied data types to be always represented in a uniform manner.
+Feature importances
+We need to know the feature significance of the suggested intelligent interpretable model to understand how 
+every item of clinical and demographic information affects the prediction of Parkinson’s disease. We may be 
+capable of identifying the most significant biomarkers for the condition and increase clinical relevance and 
+interpretability by checking how individual factor affects the decision-making process. Explainable AI methods, 
+like SHAP (SHapley Additive exPlanations), which offer a reliable and model-independent explanation of feature 
+contribution, are utilized in this study to assess feature importance. Besides guaranteeing transparency and trust 
+in the prediction model, the review supports improving feature selection, removing redundancy, and focusing 
+on elements most critical in diagnosing Parkinson’s disease. The importance of tremor, rigidity, bradykinesia, 
+postural instability, and depression in the system as proposed is highlighted in the Fig. 2 below.
+Pearson correlation
+The linear correlation between variables for the problem is demonstrated through Pearson correlation. Between 
+−1 (completely negative correlation) and 1 (completely positive correlation), it assesses both direction and 
+Fig. 2.  Feature importance graph (magnitude of coefficients).
+ 
+Scientific Reports |        (2026) 16:18143 
+6
+| https://doi.org/10.1038/s41598-026-47769-z
+www.nature.com/scientificreports/
+
+--- PAGE 7 ---
+strength of correlation; 0 shows that there is no linear correlation. The coefficient is used extensively to find 
+patterns and correlations in data and serves as a crucial tool for exploratory data analysis in machine learning. 
+The person’s correlation heatmap is depicted in the following Fig. 3.
+Statistical analysis
+To assess the interpretability and clinical usability of the proposed explainable AI framework, we statistically 
+evaluated the Likert-scale ratings. Due to the ordinal nature of ratings and the relatively small number of 
+experts involved in the user evaluation, we performed a non-parametric Wilcoxon Signed-Rank test to test for 
+significant differences from the neutral midpoint of the scale. We report the p-values and effect sizes to quantify 
+the magnitude of the differences. All statistical analyses were performed.
+Model simulation
+Using machine learning algorithms, we could determine what the characteristics were that resulted in a 
+Parkinson’s Disease diagnosis and evaluate if the patient had Parkinson’s Disease or not. This will assist doctors, 
+particularly those who work in the mental health department, to detect illness sooner than using normal analysis 
+Fig. 3.  Feature correlation matrix.
+ 
+Scientific Reports |        (2026) 16:18143 
+7
+| https://doi.org/10.1038/s41598-026-47769-z
+www.nature.com/scientificreports/
+
+--- PAGE 8 ---
+and make a diagnosis early on. The Conda virtual environment, which is Python-integrated, was utilized to 
+conduct classifier testing. Installed packages were Scikit, NumPy, Pandas, seaborn, and matplotlib. An “Intel(r) 
+core (TM) i5” CPU and 16 GB of RAM were used to train the models. For this experiment, a 64-bit version of 
+the Windows operating system was utilized.
+Machine learning classifiers
+Uses for the trendy subject are endless and range from autonomous cars and improved medical diagnosis to 
+machines that can identify photos and recommend content. Deeply rooted statistical models and algorithms 
+decipher complex patterns of information by constantly improving their performance and learning from 
+examples. While supervised learning uses labelled data to train models to generate predictions, unsupervised 
+learning travels a path unhindered by predefined data tags. Simultaneously, reinforcement learning gives 
+entities the ability to make decisions in dynamic, ever-changing circumstances. With its wide-ranging effects on 
+business and our daily lives, machine learning has emerged as a crucial and dynamic topic that is at the forefront 
+of technological advancement. To train the model, a variety of algorithms were used. The hyperparameters are 
+one of the most important components of any machine learning algorithm that is used to sway it in our favour. 
+It controls the topology and complexity of the algorithms.
+Thus, it is necessary to appropriately select hyperparameters prior to fitting machine learning models to 
+a data collection. A hyperparameter in machine learning is basically anything whose configuration or values 
+are selected before to training and whose selections remain unchanged throughout training. Machine learning 
+models perform better when ensemble learning is used. The basic idea behind it is simple. This paper’s authors 
+employed a range of machine learning classifiers, such as logistic regression, decision trees, random forests, and 
+k-nearest neighbour. There are also tree-based methods like XgBoost and AdaBoost. Support vector machines, 
+logistic regression, random forests, k-Nearest Neighbours, naive bayes, and decision trees are a few of the 
+classifiers frequently used in machine learning.
+Random Forests use collections of Decision Trees, Decision Trees generate decision rules based on input 
+attributes, and Logistic Regression predicts the probabilities of binary outcomes. Encouragement Naive Bayes 
+estimates class probabilities using the Bayes theorem, k-Nearest Neighbours classifies based on data proximity 
+to neighbors, and Vector Machines search for the best data separation hyperplanes. These classification methods 
+serve as dependable tools for classification and prediction tasks and are extensively employed in many machine 
+learning domains. Moreover, a voting classifier is another model that is trained on a large ensemble of models. 
+It predicts the output class on the basis of the highest likelihood of the occurrence of the selected class. We 
+employed both hard and soft voting techniques in our investigation. For optimal results, SVM, logistic regression, 
+and decision trees were combined. To determine which model hyperparameters produce the most “accurate” 
+predictions, grid-search is utilized. Figure 1 illustrates the steps followed in current investigation.
+Cross validation hyperparameter tuning  We adopted a stratified 5-fold cross-validation scheme aiming for 
+reliable performance estimation and avoiding overfitting. The used strategy keeps the same class distribution 
+within the folds. Stratified cross-validation is especially well-suited when training classification models on small 
+and imbalanced medical data. The trained model has been averaged over all folds. The same evaluation setting 
+has been used for all experiments.
+In order to obtain optimal performance from the models and to make fair comparisons among them, 
+we performed hyperparameter tuning using the grid search approach with stratified 5-fold cross-validation. 
+The grid search approach systematically tests a set of hyperparameter values and selects the hyperparameter 
+combination that leads to optimum performance as determined by cross-validation.
+XAI methods
+To make the greatest machine learning models interpretable, we looked into a number of cutting-edge XAI 
+techniques. The most widely used techniques for explaining models trained from tabular data were examined, 
+with a focus on healthcare applications. These techniques are typically employed to derive post-hoc explanations 
+of intricate models that have previously been built, particularly global explanations that enable comprehension 
+of the model’s overall logic. Therefore, we integrate SHAP with LIME, feature permutation techniques, and ELI5 
+models.
+SHAP, a baseline XAI technique, was created by applying coalitional game theory ideas to machine learning. 
+Additionally, it offers strong theoretical underpinnings for incorporating regional discoveries into broadly 
+applicable interpretations. LIME is a widely used model-agnostic method for local interpretations. It produces 
+the explanations of models using the learnt regression coefficients as scores of feature relevance. For example, 
+even though LIME is more helpful for local interpretations, determining the mean of absolute LIME weights 
+over a given data set might yield global insights. Another method for evaluating feature relevance is feature 
+permutation, which quantifies the extent to which a specific scoring metric declines when feature values are 
+randomly combined. The drop in score metric, which breaks the connection between the feature and the model’s 
+output, is used to quantify how dependent the model is on a feature. Tree-based models also offer Mean Decrease 
+in Accuracy (MDI), also known as Gini significance, as an alternative metric for feature relevance, even though 
+MDA is commonly employed in permutation testing. Weighted by the likelihood of reaching each node, MDI 
+is the net reduction in impurities of the leaf nodes (i.e., homogeneity of labels) for all splits inside a tree that 
+possess a particular characteristic. This value is averaged across all ensembles of the tree-based models. In order 
+to increase acceptability and confidence in AI-powered decision-making for healthcare applications, we also 
+advise a prior clinical validation of the arguments presented. We accomplished this by examining the global 
+correlations between the model outputs and the most pertinent inputs using SHAP and LIME. Feature trends 
+Scientific Reports |        (2026) 16:18143 
+8
+| https://doi.org/10.1038/s41598-026-47769-z
+www.nature.com/scientificreports/
+
+--- PAGE 9 ---
+cannot be found using feature permutation techniques. We started by using summary charts to get a rough idea 
+of feature correlations for SHAP.
+Then, using dependent graphs, we looked at each feature trend independently.
+Using SHAP interaction values, we divided each feature trend into main effect and interaction effects in order 
+to concentrate on each feature’s principal influence on model output. We were able to remove feature interactions 
+as a result. Since weights are the coefficients of the model’s linear approximations, LIME already determines 
+each feature’s important contribution. By examining pertinent medical literature and consulting with medical 
+experts, clinical comparisons have been created. Lastly, other XAI methods like Anchors and Local Rule-Based 
+Explanations of Black-Box Decision Systems may also be used to explain the models.
+While explanation consistency research usually focuses on systems that use the same explanation structure, 
+some explanations use IF-THEN decision rules instead of feature attributions. Furthermore, as these approaches 
+are only appropriate for local explainability, it might be difficult to consistently aggregate local norms at the 
+global level. ELI5 was another XAI tool used in this endeavor. With an emphasis on model interpretability, ELI5 
+offers succinct and understandable explanations for machine learning models. Helping people comprehend the 
+role attributes play in forecasts enables both local and global explanations.
+Text classifiers, tree-based models (like XGBoost and LightGBM), and linear models are just a few of the 
+methods that can be used with ELI5 because it is model-agnostic.
+Users can understand how each attribute influences the outcome because they individually contribute to a 
+feature that is easy to use. Permutation significance, which reorders feature values to assess each feature’s impact 
+on model performance, is one of its core characteristics. Since ELI5 may also recognize key words or tokens 
+for text categorization tasks, it is very beneficial for NLP-based models. Its user-friendly interface and ease of 
+interaction with popular libraries like scikit-learn make it a popular option for quickly delivering interpretable 
+model findings. A step-by-step algorithm is shown below:
+Scientific Reports |        (2026) 16:18143 
+9
+| https://doi.org/10.1038/s41598-026-47769-z
+www.nature.com/scientificreports/
+
+--- PAGE 10 ---
+Algorithm.  Parkinson’s disease prediction and interpretation.
+Experimentation results and analysis
+Experimental setup
+The experimental setup outlines the overall configuration adopted to evaluate the proposed explainable AI-
+based Parkinson’s disease prediction framework. The proposed work makes use of multimodal data that includes 
+structured clinical factors and features acquired from neuroimaging. To guarantee a fair comparison of classifiers, 
+all experiments were carried out in a controlled machine learning setting. A trustworthy evaluation of predicted 
+performance and model robustness was made possible by the training and evaluation of several conventional 
+and ensemble-based machine learning models under identical circumstances.
+Experimental parameters
+The evaluation parameters were carefully chosen in order to guarantee consistency, repeatability, and goal 
+assessment. 5-fold cross-validation was performed on the training set after the dataset was split using an 80:20 
+stratified train–test split. Before feature fusion, common preprocessing methods were used, such as category 
+encoding, normalization, and handling missing values. Metrics like accuracy, precision, recall, F1-score, and 
+AUC were used to evaluate performance. LIME, SHAP, and ELI5 were used for explainability analysis in order to 
+improve model transparency by enabling both local and global interpretation of model predictions.
+Model evaluation
+A comparison of eight machine learning classifiers based on various performance measures is shown in the 
+Table 2. The performance metrics used here are Accuracy, F1-score, Recall and precision. The models that 
+performed the best overall were AdaBoost and XGB, which had accuracies of 93% and 92%, respectively, as 
+well as high precision, recall, F1-scores, and the highest AUC values (0.95). With a high recall (91%) and an 
+AUC of 0.94, RF also demonstrated strong performance. Ridge Regression (RR) and LR both had respectable 
+performance, with accuracies of 78% and 79%, respectively, while DT produced moderate results with an 
+accuracy of 87% and an AUC of 0.84. SVM and KNN trailed behind, especially in terms of recall and F1-scores, 
+while SVM’s AUC of 0.35 was noticeably subpar. The robustness and dependability of ensemble approaches (AB, 
+XGB, and RF) for the provided dataset were demonstrated by their overall superior performance over individual 
+classifiers.
+The proposed model was tested using stratified 5-fold cross-validation. The model tested showed similar 
+performance on all folds as shown in Table 3. The model achieved an average accuracy of 0.9181% ± 0.0168, 
+precision of 0.9204 ± 0.0175, recall of 0.9487 ± 0.0132, and F1-score of 0.9343 ± 0.0133. 
+The standard deviation over folds is low, suggesting that the model generalizes well even with small dataset 
+size.
+In Fig. 4, the AUC curves are illustrated. Models gain higher AUCs when they can accurately distinguish 
+between classes. The models that perform the best in differentiating between the positive and negative classes are 
+the XGBoost and AdaBoost, which have the highest AUC values (0.9570 and 0.9527). The RF model performs 
+well as well, coming up close to XGBoost and AdaBoost with an AUC of 0.9470.
+The SVM Kernel model performs worse than random chance for this problem with the existing 
+hyperparameters, as seen by its lowest AUC of 0.3581. This implies that the selected kernel and parameters 
+for the SVM model are inappropriate for this dataset. In conclusion, the ROC analysis indicates that the best-
+performing models are Random Forest, AdaBoost, and XGBoost.
+Figure 5 shows the precision-recall curves. The curve demonstrates the trade-off between precision and 
+recalls for different thresholds. When a model performs better, its curve will be closer to the upper-right corner 
+of the plot, showing higher precision and recall across various thresholds. An overview of a model’s performance 
+across all thresholds is provided by the Average Precision (AP) score. Performance is better when the AP score 
+is higher.
+In Fig. 6, the confusion matrix derived from the two most promising models (XGBoost and AdaBoost) is 
+shown. Because ensemble models significantly reduced false positive and false negative outcomes, they improved 
+accuracy, precision, and recall. SHAP, LIME, and Eli5 were used to examine and assess the models’ output in 
+order to provide insights into the results. Figure 7 shows the mean bar plot and beeswarm plot of the predictions 
+made by the SHAP model. The attributes’ relative contributions to the model’s output are listed in decreasing 
+order. In the beeswarm illustration, the two groups are separated by a hyperplane. Higher levels are indicated by 
+red, while lower numbers are indicated by blue.
+XAI Interpretations
+To increase the interpretability of the proposed Parkinson’s disease prediction model, various explainable AI 
+(XAI) techniques were used, such as SHAP, LIME, and ELI5.
+SHAP (SHapley Additive exPlanations) was chosen because of its reliable theoretical base using cooperative 
+game theory and its ability to consistently estimate the contribution of features at both local and global scales for 
+explaining how features affect predictions across the dataset.
+LIME (Local Interpretable Model-Agnostic Explanations) was employed to provide specific instance 
+explanations by approximating the model locally with a surrogate model that is interpretable. This technique 
+provides detailed instance-level explanations useful in clinical settings where prediction for a specific patient is 
+required.
+Scientific Reports |        (2026) 16:18143 
+10
+| https://doi.org/10.1038/s41598-026-47769-z
+www.nature.com/scientificreports/
+
+--- PAGE 11 ---
+ELI5 (Explain Like I’m 5) was used for reliable and easily transparent feature weights analysis. This technique 
+is particularly useful for feature importance analysis in classical machine learning models and produces simple 
+explanations that can be readily understood by non-expert users.
+Using SHAP, LIME, and ELI5 allows for a complete explainability solution with both global and local 
+interpretability and model transparency.
+It is unknown to the developers of DL and ML models how they analyze and make predictions due to their 
+black-box nature. Because of this, decision-makers or end users are always at risk of depending on a system 
+that cannot express itself when making important decisions. Explainable AI (XAI) was created in light of this 
+to help people understand how specific outputs from an AI-enabled system are generated. XAI approaches Eli5, 
+Anchor, SHAP, QLattice, and LIME were used in this work. By using the previously discussed feature importance 
+techniques, we may better comprehend the relevance of qualities. For this interpretation, we considered the top 
+20 qualities. Any output generated by a machine learning model is intended to be explained by the interpretable 
+machine learning framework SHAP. The theory of cooperative games provides the basis for its concept of Shapley 
+values. Taking into account every possible feature combination and monitoring how the forecast varies with the 
+addition or removal of particular features is the basic idea. These values are then added together to create a 
+feature importance metric that is equitable and intelligible.
+The SHAP summary plot in Fig. 7 shows a global model interpretation. It ranks the features of the model 
+according to their importance in the prediction of Parkinsons disease. In the plot, each point represents the effect 
+of a feature on the model output for each sample, colored by feature value (low to high). Features are sorted by 
+their overall effect on predictions. MoCA, functional assessment, and rigidity features have the highest influence 
+on the model and are the most important in predicting Parkinson disease. The spread of SHAP values indicates 
+how the model is affected by different values of the features. Positive values indicate that Parkinson disease is more 
+likely to occur, whereas negative values indicate a lower risk. This global overview allows the identification of 
+biomarkers with an impact on the decisions of the model. Figure 8 displays the SHAP interaction plot illustrating 
+the interaction between each pair of features (Age, Gender, Patient Id) that has impact on the model output.
+The SHAP force plot in Fig. 9, gives a patient-wise explanation of the model’s prediction in terms of how the 
+individual features influence the final prediction. The plot shows how the different features contribute positively 
+or negatively to the final prediction result. The features pushing the prediction towards Parkinson’s disease are 
+shown in one direction and those making the diagnosis of Parkinson’s disease less likely in the other direction. 
+The prediction value rises when red factors (like diabetes, MoCA, functional assessment, and rigidity) are 
+present, and falls when blue factors (like age, tremor, and UPDRS) are present. This local interpretability is of 
+particular importance in a clinic, since it allows to understand the model decisions on an individual patient level.
+Twenty features’ effects on the model’s output are shown in this SHAP summary plot in Fig. 10. A feature’s 
+SHAP value is represented by each point for every instance, and the horizontal axis displays the strength and 
+direction of influence. The color gradient, which ranges from blue (low values) to red (high values), helps 
+highlight the most significant predictors by showing how feature values either positively or adversely affect the 
+model’s predictions.
+The LIME explanation in Fig. 11, gives us an interpretable approximation of the model’s behavior for a 
+particular input instance. It highlights the important features that have the greatest contribution towards the 
+model purchasing Parkinson’s disease. The bar lengths indicate the magnitude of feature influence on the local 
+prediction. We see that MoCA, functional assessment, and rigidity positively influence the prediction, whereas 
+Metric
+Mean
+Std. Dev.
+Accuracy
+0.98
+0.0168
+Precision
+0.92
+0.0175
+Recall
+0.95
+0.0132
+F1 Score
+0.93
+0.0133
+Table 3.  5-fold cross validation results.
+ 
+ML classifier
+Accuracy (%)
+Precision (%)
+Recall (%)
+F1-score (%)
+Area under curve (AUC)
+DT
+87
+81
+84
+83
+0.84
+RF
+90
+84
+91
+87
+0.94
+KNN
+72
+62
+55
+58
+0.76
+LR
+78
+71
+66
+69
+0.85
+SVM
+77
+70
+61
+65
+0.35
+XGB
+92
+86
+93
+89
+0.95
+AB
+93
+90
+90
+90
+0.95
+RR
+79
+71
+69
+70
+0.87
+Table 2.  Model evaluation using eight machine learning classifiers28.
+ 
+Scientific Reports |        (2026) 16:18143 
+11
+| https://doi.org/10.1038/s41598-026-47769-z
+www.nature.com/scientificreports/
+
+--- PAGE 12 ---
+the rest are negative influences. Whereas SHAP gives globally consistent explanations, LIME gives us a more 
+localized view of the model’s behaviour.
+The Fig. 12 demonstrates how clinical characteristics can be used to predict the existence of a neurological 
+illness. A very high likelihood of disorder is assigned by the model in both examples (94% and 96%, 
+respectively). In the first instance, the outcome is only somewhat offset by the relatively maintained cognitive 
+function (MoCA = 22.8), the lack of bradykinesia, and the presence of severe motor symptoms including tremor, 
+rigidity, and an increased UPDRS score (123.51). The second example, on the other hand, exhibits more severe 
+impairment, as evidenced by the exceptionally high UPDRS (144.35), tremor, rigidity, advanced age (87 years), 
+and noticeable cognitive loss (MoCA = 6.46), all of which support the model’s classification of the condition.
+These results show that the model includes a range of motor and non-motor features with stiffness, tremor, 
+and UPDRS coming out as the primary drivers. Demographic and cognitive status variables are also adding 
+to the model’s explanatory power. One such XAI technique is ELI5 (Explain Like I’m 5), which breaks down 
+sophisticated machine learning models into clear-cut explanations (Guidotti et al., 2018). ELI5 renders model 
+predictions accessible even to non-specialists through the utilization of simple language and images. ELI5 
+typically picks up the most important factors and their effects on predictions. Eli5 is a Python package that 
+describes machine learning models, transforming them from “black box” to “white box” versions. Numerous 
+machine learning libraries are compatible with it, including the Scikit-Learn library, Keras, and XGBoost models.
+The ELI5 analysis in Fig. 13, results in an explicit, accessible view in which the feature weights represent 
+both the direction and amount of their effect. The features with the highest positive weights exert a stronger 
+contribution to Parkinson’s disease prediction. The negative weights, consequently, have a reducing effect. The 
+ELI5 analysis results largely agree with the conclusions drawn with SHAP and LIME. The ELI5 results serve as a 
+clear view on the model behavior, which increases the interpretability and transparency.
+The Eli5 method and Random Forest feature weight evaluation is quite similar. The ensemble of trees’ 
+decision splits is followed to determine the weights. The contribution score is based on how much each node’s 
+Fig. 4.  Receiver operating characteristic curve (ROC) comparison.
+ 
+Scientific Reports |        (2026) 16:18143 
+12
+| https://doi.org/10.1038/s41598-026-47769-z
+www.nature.com/scientificreports/
+
+--- PAGE 13 ---
+output score varies from parent to child node. The ‘bias’ score and the total feature contributions are used to 
+make the forecast.
+A comparative study of SHAP, LIME and ELI5 revealed good concurrence among the most influential features 
+that best explain Parkinson’s disease prediction. SHAP provides a global and local interpretation; LIME provides 
+more instance-level explanations and ELI5 provides more intuitive feature weight analysis. The consistency 
+among these methods increases the trustworthiness in the prediction and the proposed explainable AI method. 
+Nevertheless, our current understanding is local rather than global. This suggests that LIME can only be used for 
+projections of specific patients, allowing for more in-depth study.
+The marginal impact of the “Age” factor on the model’s anticipated result for Parkinson’s disease prediction is 
+depicted in this Fig. 14. The y-axis shows the average anticipated likelihood of the disease, and the x-axis shows 
+normalized age values. The increasing trend indicates a positive relationship between age and the likelihood 
+of sickness, indicating that older people are more vulnerable. The PDP supports explainable AI in medical 
+decision-making by demonstrating how modifications to a single attribute affect predictions, hence confirming 
+model interpretability.
+As shown in Table 4, a comparative analysis between the applied explainability techniques reveals that SHAP, 
+LIME, and ELI5 provide comparable but complementary explanations of the model’s behavior. SHAP detects the 
+globally important features as well as their relative contributions to the dataset, thus enabling Discovery of the 
+Fig. 6.  Confusion matrix of AdaBoost and XGBoost.
+ 
+Fig. 5.  Precision-recall curve comparison.
+ 
+Scientific Reports |        (2026) 16:18143 
+13
+| https://doi.org/10.1038/s41598-026-47769-z
+www.nature.com/scientificreports/
+
+--- PAGE 14 ---
+biomarkers of Parkinson’s disease. LIME yields local explanations of predictions for individuals, thus providing 
+fine-grained insight into personal decision factors. ELI5 gives feature weights in an easy-to-interpret fashion, 
+which allows the model to be easily understood. The agreement between SHAP, LIME, and ELI5 in identifying 
+dominant features provides increased confidence in our model. Variations in the ranking of feature importance 
+between SHAP, LIME, and ELI5 are small and due to methodological differences.
+Discussion
+The research was to predict Parkinson’s disease (PD) by using machine-learning classifiers on a sample of 175 
+subjects (69 PD, 106 non-PD). Mutual information and pearson correlation were analyzed to confirm most 
+important variables and a set of algorithms—Ridge Classifier, Random Forest, Decision Tree, Logistic Regression, 
+SVM, KNN, AdaBoost, XGBoost—were tested. Various XAI explainability techniques (LIME, ELI5, and SHAP) 
+were used to explain local and global model behaviour. AdaBoost achieved the best accuracy (ACC = 0.93) 
+among all tested models as shown in Table 2. However, its performance should be interpreted carefully due to the 
+limited dataset. Across the XAI analyses, there was a consistent subset of features which contributed significantly 
+towards prediction, demonstrating consistent model behaviour across all classifiers tested. Importantly, any 
+associations in the data (e.g. the age distribution, or Sex-related differences) should not be interpreted clinically, 
+due to the limited dataset, and should not be considered as validated epidemiological findings.
+Table 5 illustrates the statistical analysis of expert evaluation scores, which significantly supports the higher 
+interpretability and usefulness of the proposed framework. The median rating of the interpretability and 
+clinical usefulness of the proposed multimodal explainable AI framework to predict Parkinson’s disease were 
+significantly higher than the neutral midpoint of the scale (Wilcoxon Signed-Rank test, p < 0.05). Effect sizes 
+calculation showed that the proposed multimodal explainable AI framework had a moderate to strong effect, 
+suggesting a desirable practical significance for better interpretability.
+The usage of multiple techniques for explainability contributes to a higher level of interpretability and robustness 
+of the framework proposed. SHAP allows a theoretically grounded, and consistent, model interpretation, LIME 
+a flexible, local explanation of the model predictions, and ELI5 a more transparent representation of the feature 
+weights importance due to the simplicity of the representation. As such, the usage of multiple explainability 
+techniques allows a higher interpretability and robustness of the model, possibly promoting its clinical adoption. 
+The identified key features are clinically relevant because they are consistent with known Parkinson’s disease 
+indicators and thus help to increase the trust in the proposed model. The explainability of the model predictions 
+using XAI techniques improves the acceptance of clinicians.
+Fig. 7.  SHAP summary plot illustrating the global feature importance for Parkinson’s disease prediction.
+ 
+Scientific Reports |        (2026) 16:18143 
+14
+| https://doi.org/10.1038/s41598-026-47769-z
+www.nature.com/scientificreports/
+
+--- PAGE 15 ---
+The findings show that post-hoc interpretability methods can provide informative, complementary 
+information to standard performance metrics by visualizing the impact of clinical features on the model’s 
+prediction. In addition, comparisons with previous studies consisting other clinical features suggest that a variety 
+of machine-learning techniques can provide competitive PD-classification performance when coupled with XAI 
+frameworks. However, prior to using in clinical settings, the current framework requires extensive evaluation, 
+involving larger sample size, external validation and prospective evaluation. The current study represents a 
+preliminary empirical evaluation, rather than a clinically validated classification tool.
+This work illustrates the significance of transparent model interpretation, which is critical for 
+neurodegenerative disease prediction. These findings should be considered as a preliminary evidence under the 
+current dataset limitations. The explainability analysis indicated that multiple top features identified by SHAP, 
+LIME, and ELI5 correspond to known biomarkers of Parkinson’s disease. In particular, the features related to 
+motor dysfunction, non-motor symptoms, and neuroimaging-derived biomarkers were identified as important 
+by multiple explainability methods. Consistent importance of features across explainability methods such as 
+SHAP, LIME, and ELI5 further validates the model’s predictions and suggests that the model is learning clinically 
+relevant patterns.
+Fig. 8.  SHAP summary plot for two variables.
+ 
+Scientific Reports |        (2026) 16:18143 
+15
+| https://doi.org/10.1038/s41598-026-47769-z
+www.nature.com/scientificreports/
+
+--- PAGE 16 ---
+Comparison with state-of-the-art models
+To assess the performance of our framework, we compared it with state-of-the-art models reported in the literature. 
+This comparative analysis is represented in Table 6. Other studies have reported prediction accuracies between 
+approximately 88%–92% for Parkinson’s disease using machine learning and multimodal approaches12,18,18,19. 
+In contrast, our approach improves interpretability through SHAP, LIME and ELI5 and achieves a performance 
+of 93%. Direct comparison is not possible due to different datasets and experimental conditions. However, our 
+proposed framework is comparable in prediction accuracy, and provides a more interpretable and clinically 
+relevant decision-making process.
+Computational cost and scalability
+The methodology proposed in this work is based on classical machine learning models, which are significantly 
+computationally efficient compared to deep learning based solutions. The model training is carried out offline 
+and has no impact on real time deployment. The inference is lightweight and can be performed with very low 
+latency, suitable for real time clinical decision making. Explainability techniques, lead to additional computation 
+overhead. Among them, SHAP is computationally more expensive as it has a game theoretical formulation 
+Fig. 10.  SHAP summary plot of feature contributions.
+ 
+Fig. 9.  SHAP force plot demonstrating local explanation for an individual prediction.
+ 
+Scientific Reports |        (2026) 16:18143 
+16
+| https://doi.org/10.1038/s41598-026-47769-z
+www.nature.com/scientificreports/
+
+--- PAGE 17 ---
+whereas LIME and ELI5 are relatively lightweight and fast to compute. However, explainability can be performed 
+in an ad-hoc or asynchronous fashion such that it does not impact real time prediction.
+The methodology is modular and can be easily scaled to larger datasets and additional feature modalities. 
+The use of classical machine learning model and not deep learning provides the scalability and without requiring 
+Fig. 12.  LIME for two instances that are predicted to have Parkinson’s disease.
+ 
+Fig. 11.  LIME explanation for a representative instance, showing the contribution of individual features 
+toward the predicted class.
+ 
+Scientific Reports |        (2026) 16:18143 
+17
+| https://doi.org/10.1038/s41598-026-47769-z
+www.nature.com/scientificreports/
+
+--- PAGE 18 ---
+Method
+Type
+Scope
+Strength
+Limitation
+SHAP
+Model-agnostic
+Global + Local
+Theoretically consistent, reliable
+Computationally intensive
+LIME
+Model-agnostic
+Local
+Instance-level explanations
+Less stable
+ELI5
+Model-specific (mainly)
+Global
+Simple, intuitive feature weights
+Limited theoretical depth
+Proposed model
+Combined
+Global + Local
+Comprehensive, multi-perspective interpretability
+Increased complexity
+Table 4.  Comparative analysis between the explainability techniques.
+ 
+Fig. 14.  Partial dependence plot (PDP) for age.
+ 
+Fig. 13.  ELI5 feature importance visualization illustrating the contribution of individual features to the 
+prediction model.
+ 
+Scientific Reports |        (2026) 16:18143 
+18
+| https://doi.org/10.1038/s41598-026-47769-z
+www.nature.com/scientificreports/
+
+--- PAGE 19 ---
+high performance computing resources. Hence, the framework developed in this work would be suitable to 
+deploy in clinical environments with limited computational capability.
+The framework can be embedded into clinical decision support systems (CDSS) and integrated with existing 
+hardware and without and explicit requirement of specific GPU.
+Conclusion and future scope
+In this research, we implemented a machine-learning framework for the prediction of Parkinson’s Disease using 
+clinical features from the collected dataset. The framework brings together different classifiers and uses an after-
+the-fact method. The results show that the model can be explained by combining predictive power with key 
+insights from methods such as SHAP and LIME. This means the model can help understand how features affect 
+results. This can help the researchers to understand the results from the model. This model can be used to 
+analyze different machine learning algorithms. It has been observed that making the model clearer does not 
+make it less accurate. This will help the practitioners create tools that provide clear information for decisions.
+The sample size in the current study is limited, and the data was obtained from a single source. In spite 
+of cross-validation, the results are limited to exploratory purposes. In future, larger, multi-center data sets 
+will be used to improve the generalization of the proposed framework. Further, the impact of combining 
+additional modalities of data and improved feature selection methods on the predictive performance will be 
+investigated. The framework will be deployed in real-life clinical settings and evaluated by domain experts. 
+With complex dataset, deep learning-based explainability frameworks could also enhance the granularity of 
+model-level insights. Importantly, applying our proposed methodology to different neurological or psychiatric 
+conditions could help determine their generalizability. Finally, robust external validation and prospective studies 
+will be necessary to transform interpretable AI interfaces into clinically reliable decision support tools for 
+neurodegenerative diseases management.
+Data availability
+The dataset utilized in this research is available at ​[​h​t​t​p​s​:​/​/​w​w​w​.​k​a​g​g​l​e​.​c​o​m​/​d​a​t​a​s​e​t​s​/​l​e​i​l​a​h​a​s​a​n​/​p​a​r​k​i​n​s​o​n​-​d​a​
+t​a​s​e​t​]​(​h​t​t​p​s​:​/​w​w​w​.​k​a​g​g​l​e​.​c​o​m​/​d​a​t​a​s​e​t​s​/​l​e​i​l​a​h​a​s​a​n​/​p​a​r​k​i​n​s​o​n​-​d​a​t​a​s​e​t​)​. The implementation code is available at 
+[https://doi.org/10.5281/zenodo.18297490](https:/doi.org/10.5281/zenodo.18297490).
+Received: 12 February 2026; Accepted: 2 April 2026
+References
+	 1.	 Dong-Chen, X. et al. Signaling pathways in Parkinson’s disease: Molecular mechanisms and therapeutic interventions. Signal 
+Transduct. Target. Ther. https://doi.org/10.1038/s41392-023-01353-3 (2023).
+	 2.	 Mahar,  S., et al. Mitochondrial dysfunction in neurodegenerative diseases: exploring therapeutic approaches for Parkinson’s 
+disease. J. Biosci. Res. https://org.org/10.70749/ijbr.v3i2.716 (2025).
+	 3.	 Zhang, T., Yang, R., Pan, J. & Huang, S. Parkinson’s disease related depression and anxiety: A 22-year bibliometric analysis (2000–
+2022). Neuropsychiatr. Dis. Treat. 19, 1477–1489. https://doi.org/10.2147/NDT.S403002 (2023).
+	 4.	 So, Y. J. et al. The potentiality of natural products and herbal medicine as novel medications for Parkinson’s disease: A promising 
+therapeutic approach. Int. J. Mol. Sci. https://doi.org/10.3390/ijms25021071 (2024).
+	 5.	 Tabashum, T., et al., Machine learning models for parkinson disease: Systematic review. JMIR medical informatics. ​h​t​t​p​s​:​/​/​m​e​d​i​n​f​
+o​r​m​.​j​m​i​r​.​o​r​g​/​2​0​2​4​/​1​/​e​5​0​1​1​7​/ (2024).
+	 6.	 Leal, D. A. B., Dias, C. M. V., Ramos, R. P. & Brys, I. Prediction of dyskinesia in Parkinson’s disease patients using machine learning 
+algorithms. Sci. Rep. 13(1), 22426. https://doi.org/10.1038/s41598-023-49617-w (2023).
+	 7.	 Dixit, S., Bohre, K., Singh, Y., Himeur, Y., A comprehensive review on AI-enabled models for Parkinson’s disease diagnosis. 
+Electronics https://www.mdpi.com/2079-9292/12/4/783 (2023).
+	 8.	 Lee, R. & C.-S., P. Explainable artificial intelligence for searching frequency characteristics in Parkinson’s disease tremor. nature.
+comRE Lee, PY ChanScientific Reports, 2023•nature.com 13, 18622. https://doi.org/10.1038/s41598-023-45802-z (2023).
+Study
+Data type
+Method
+Accuracy (%)
+XAI used
+18,19
+Clinical
+KNN + SMOTE
+~ 92
+LIME, SHAP
+12,18
+Multimodal
+RF + Feature Engg.
+~ 93
+LIME, SHAP
+17
+MRI + clinical
+ML Models
+AUC ~ 0.84
+GradCam
+ Proposed work
+Multimodal
+AdaBoost + XAI
+ 93
+SHAP, LIME, ELI5
+Table 6.  Comparison with state-of-the-art models.
+ 
+Evaluation Metric
+Median Score
+p-value
+Effect Size
+Interpretability
+4.6
+< 0.05
+0.65
+Clinical Usefulness
+4.4
+< 0.05
+0.61
+Trustworthiness
+4.5
+< 0.05
+0.59
+Table 5.  Statistical analysis of evaluation metrics.
+ 
+Scientific Reports |        (2026) 16:18143 
+19
+| https://doi.org/10.1038/s41598-026-47769-z
+www.nature.com/scientificreports/
+
+--- PAGE 20 ---
+	 9.	 Linardatos, P., Papastefanopoulos, V. & Kotsiantis, S. Explainable AI: A review of machine learning interpretability methods. 
+Entropy 23(1), 18. https://doi.org/10.3390/e23010018 (2020).
+	10.	 Ai, T. H. Explainable artificial intelligence (XAI): concepts and challenges in healthcare. https://doi.org/10.3390/ai4030034 (2023).
+	11.	 Mohammed, Z. Explainable AI in Health Care: Trust and Transparency in AI-Powered Medical Diagnosis, (Accessed: Feb. 06, 
+2026). https://www.intechopen.com/online-first/1217963 (2025).
+	12.	 Esan, A. O. et al. Explainable AI for Parkinson’s disease prediction: A machine learning approach with interpretable models. Curr. 
+Res. Transl. Med. https://doi.org/10.1016/j.retram.2025.103541 (2025).
+	13.	 Balikci Cicek, I., Kucukakcali, Z., Deniz, B. & Algül, F. E. An explainable approach to Parkinson’s diagnosis using the contrastive 
+explanation method—CEM. Diagnostics https://doi.org/10.3390/diagnostics15162069 (2025).
+	14.	 Soria, C. et al. Method for classifying schizophrenia patients based on machine learning. J. Clin. Med. 12(13), 4375. ​h​t​t​p​s​:​/​/​d​o​i​.​o​r​
+g​/​1​0​.​3​3​9​0​/​j​c​m​1​2​1​3​4​3​7​5​ (2023).
+	15.	 Mehta, V. et al., Machine Learning based Exploratory Data Analysis (EDA) and Diagnosis of Chronic Kidney Disease (CKD), EAI 
+Endorsed Trans. Pervasive Health Technol., 10, https://doi.org/10.4108/EETPHT.10.5512 (2024).
+	16.	 Orrù, G., Pettersson-Yeo, W., Marquand, A. F., Sartori, G. & Mechelli, A. Using support vector machine to identify imaging 
+biomarkers of neurological and psychiatric disease: A critical review. Neurosci. Biobehav. Rev. 36(4), 1140–1152. ​h​t​t​p​s​:​/​/​d​o​i​.​o​r​g​/​1​
+0​.​1​0​1​6​/​j​.​n​e​u​b​i​o​r​e​v​.​2​0​1​2​.​0​1​.​0​0​4​ (2012).
+	17.	 Lee, R., et al., Explainable artificial intelligence for searching frequency characteristics in Parkinson’s disease tremor. Scientific 
+Reports. https://www.nature.com/articles/s41598-023-45802-z (2023).
+	18.	 Mujawar, S., Sayed, M., Chaware, A., Empowering Decision Making in Healthcare-A Comparative Analysis of eXplainable 
+AI Techniques Using SHAP and LIME for Cancer Patients Data. In: 3rd Edition of IEEE Delhi Section Flagship Conference 
+(DELCON).  https://ieee​xplore.ieee.​org/abstract​/document/1​0867049/ (2024).
+	19.	 Biswas, M. An XAI Based Autism Detection: The Context Behind the Detection (2021). ​h​t​t​p​s​:​/​/​d​o​i​.​o​r​g​/​1​0​.​1​0​0​7​/​9​7​8​-​3​-​0​3​0​-​8​6​9​9​3​-​9​
+_​4​0​.​
+	20.	 Aggarwal, N., Saxena, G. J., Singh, S., Pundir, A., Explainable AI approach for early detection of Parkinson’s disease using PPMI 
+Online data. Neural Comput. Appl. 36(30), 19209–19230, https://doi.org/10.1007/s00521-024-10127-z (2024).
+	21.	 Asgari, M. & Shafran, I. Predicting severity of Parkinson’s disease from speech, in Annual International Conference of the IEEE 
+Engineering in Medicine and Biology. 5201–5204. https://doi.org/10.1109/IEMBS.2010.5626104 (IEEE, 2010).
+	22.	 Saravanan, S. Ramkumar, K., Explainable Artificial Intelligence (EXAI) models for early prediction of Parkinson’s disease based on 
+spiral and wave drawings. IEEE Access. https://ieee​xplore.ieee.​org/abstract​/document/1​0171347/ (2023).
+	23.	 Sheu, R. A survey on medical explainable AI (XAI): recent progress, explainability approach, human interaction and scoring 
+system. https://www.mdpi.com/1424-8220/22/20/8068 (2026).
+	24.	 Park, Y. H. et al. Machine learning based risk prediction for Parkinson’s disease with nationwide health screening data. Sci. Rep. 
+12(1), 19499. https://doi.org/10.1038/s41598-022-24105-9 (2022).
+	25.	 Balaha, H. M., Hassan, A. E. S., Ahmed, R. A. & Balaha, M. H. Comprehensive multimodal approach for Parkinson’s disease 
+classification using artificial intelligence: Insights and model explainability. Soft Comput. 29(3), 1845–1877. ​h​t​t​p​s​:​/​/​d​o​i​.​o​r​g​/​1​0​.​1​0​0​
+7​/​s​0​0​5​0​0​-​0​2​5​-​1​0​4​6​3​-​9​ (2025).
+	26.	 Zhu, Y. et al. Multimodal neuroimaging-based prediction of Parkinson’s disease with mild cognitive impairment using machine 
+learning technique. NPJ Parkinsons Dis. https://doi.org/10.1038/s41531-024-00828-6 (2024).
+	27.	 Gupta, J., Seeja, K. R., A comparative study and systematic analysis of XAI models and their applications in healthcare. Archives of 
+Computational Methods in Engineering. 31(7), 3977–4002, https://doi.org/10.1007/s11831-024-10103-9 (2024).
+	28.	 K. Borys, Y. Schmitt, M. Nauta. Explainable AI in medical imaging: An overview for clinical practitioners–Beyond saliency-based XAI 
+approaches. https:​//w​ww.sciencedir​ect​.com/sc​ience/a​rti​cle/pii/S0720048X23001006 (Elsevier, 2026). 
+	29.	 Egbo, B., Nigmetolla, Z., Khan, N. A. & Jamwal, P. K. Explainable machine learning for early detection of Parkinson’s disease in 
+aging populations using vocal biomarkers. Front. Aging Neurosci. https://doi.org/10.3389/fnagi.2025.1672971 (2025).
+	30.	 Khare, S. K. & Bajaj, V. A hybrid decision support system for automatic detection of Schizophrenia using EEG signals. Comput. 
+Biol. Med. 141, 105028. https://doi.org/10.1016/j.compbiomed.2021.105028 (2022).
+	31.	 Zhu, J. et al. EEG based depression recognition using improved graph convolutional neural network. Comput. Biol. Med. 148, 
+105815. https://doi.org/10.1016/j.compbiomed.2022.105815 (2022).
+	32.	 Rakhmatulin, I., Dao, M.-S., Nassibi, A. & Mandic, D. Exploring convolutional neural network architectures for EEG feature 
+extraction. Sensors 24(3), 877. https://doi.org/10.3390/s24030877 (2024).
+	33.	 Garg, J., Mehta, V., Sharma, D. & Yadav, S. Diagnosis and prediction of multiple sclerosis disease using Quantum Machine Learning 
+Classifiers. Lect. Notes Electr. Eng. 1447, 101–111. https://doi.org/10.1007/978-981-96-9203-3_8 (2025).
+	34.	 Park, Y. H., Kim, Y. W., Kang, D. R., Lee, S. C. & Yoon, S. Y. Prediction of all-cause mortality in Parkinson’s disease with explainable 
+artificial intelligence using administrative healthcare data.. NPJ Parkinsons Dis. https://doi.org/10.1038/s41531-025-01007-x 
+(2025).
+	35.	 Panda, M., Mahanta, S. R., Explainable artificial intelligence for Healthcare applications using Random Forest Classifier with LIME 
+and SHAP. Explainable, Interpretable, and Transparent AI Systems.  89–10. https://doi.or/10.1201/9781003442509-6 (2024).
+	36.	 Shivaprasad, S., Chadaga, K., Dias, C. C., Sampathila, N. & Prabhu, S. An interpretable schizophrenia diagnosis framework using 
+machine learning and explainable artificial intelligence. Syst. Sci. Control Eng. https://doi.org/10.1080/21642583.2024.2364033 
+(2024).
+	37.	 Sari, A. P. et al. Classification of drinking water source suitability in west Java using XGBoost and cluster analysis based on SHAP 
+values.. Indones. J. Stat. Appl. https://doi.org/10.29244/ijsa.v8i2p202-214 (2024).
+	38.	 Mehta, V., Garg, J., Sharma, D., Yadav, S. & Kumar, R. An Explainable Artificial Intelligence Based Approach for Prediction and 
+Classification of Multiple Sclerosis Disease: A Mental Health Disorder. Commun. Comput. Inform. Sci. 2434 CCIS, 168–180. 
+https://doi.org/10.1007/978-3-031-84602-1_12 (2025).
+	39.	 Sahin, E. et al., A Multimodal Convolutional Neural Network Model for Parkinson’s Disease Diagnosis Based on Fused Handwriting 
+Dynamics Signals. J. Med. Syst. 49(1). https://doi.org/10.1007/s10916-025-02262-4 (2025).
+	40.	 Sarkar, A., Singh, A. & Chakraborty, R. A deep learning-based comparative study to track mental depression from EEG data. 
+Neurosci. Inform. 2(4), 100039. https://doi.org/10.1016/j.neuri.2022.100039 (2022).
+	41.	 Nayan, N. M. et al. An interpretable and balanced machine learning framework for Parkinson’s disease prediction using feature 
+engineering and explainable AI.. PLoS One https://doi.org/10.1371/journal.pone.0333418 (2025).
+	42.	 Sharma, K. & Shanbhog, M.-A. Machine learning in neuroimaging and computational pathophysiology of Parkinson’s disease: A 
+comprehensive review and meta-analysis. Asian J. Psychiatry https://doi.org/10.1016/j.ajp.2025.104537 (2025).
+	43.	 Dentamaro, V., Impedovo, D., Musti, L., Pirlo, G. & Taurisano, P. Enhancing early Parkinson’s disease detection through multimodal 
+deep learning and explainable AI: Insights from the PPMI database. Sci. Rep. 14(1), 20941. ​h​t​t​p​s​:​/​/​d​o​i​.​o​r​g​/​1​0​.​1​0​3​8​/​s​4​1​5​9​8​-​0​2​4​-​7​0​1​
+6​5​-​4​ (2024).
+Author contributions
+“Vaishali Mehta and Balajee Maram”: Conceptualization, Writing—original draft, “Jyoti Garg and Naveen Ku­
+mar” wrote Review and editing, Supervision, " Prakash Tukaram and Anto Lourdu and Priya Jindal” wrote 
+Conceptualization done editing “.
+Scientific Reports |        (2026) 16:18143 
+20
+| https://doi.org/10.1038/s41598-026-47769-z
+www.nature.com/scientificreports/
+
+--- PAGE 21 ---
+Funding
+Open access funding provided by Symbiosis International (Deemed University).
+Declarations
+Competing interests
+The authors declare no competing interests.
+Additional information
+Correspondence and requests for materials should be addressed to N.K. or P.T.R.
+Reprints and permissions information is available at www.nature.com/reprints.
+Publisher’s note  Springer Nature remains neutral with regard to jurisdictional claims in published maps and 
+institutional affiliations.
+Open Access  This article is licensed under a Creative Commons Attribution-NonCommercial-NoDerivatives 
+4.0 International License, which permits any non-commercial use, sharing, distribution and reproduction in 
+any medium or format, as long as you give appropriate credit to the original author(s) and the source, provide 
+a link to the Creative Commons licence, and indicate if you modified the licensed material. You do not have 
+permission under this licence to share adapted material derived from this article or parts of it. The images or 
+other third party material in this article are included in the article’s Creative Commons licence, unless indicated 
+otherwise in a credit line to the material. If material is not included in the article’s Creative Commons licence 
+and your intended use is not permitted by statutory regulation or exceeds the permitted use, you will need to 
+obtain permission directly from the copyright holder. To view a copy of this licence, visit ​h​t​t​p​:​/​/​c​r​e​a​t​i​v​e​c​o​m​m​o​
+n​s​.​o​r​g​/​l​i​c​e​n​s​e​s​/​b​y​-​n​c​-​n​d​/​4​.​0​/​.​
+© The Author(s) 2026 
+Scientific Reports |        (2026) 16:18143 
+21
+| https://doi.org/10.1038/s41598-026-47769-z
+www.nature.com/scientificreports/

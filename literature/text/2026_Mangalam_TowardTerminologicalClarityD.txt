@@ -1,0 +1,1455 @@
+
+--- PAGE 1 ---
+EDITED BY  
+Thomas Martin Deserno,  
+Technical University of Braunschweig, 
+Germany
+REVIEWED BY  
+Mostafa Haghi,  
+Heidelberg University, Germany  
+Shai Mulinari,  
+Lunds Universitet, Sweden
+*CORRESPONDENCE  
+Madhur Mangalam  
+mmangalam@unomaha.edu
+RECEIVED 26 January 2026 
+REVISED 02 March 2026 
+ACCEPTED 03 March 2026 
+PUBLISHED 13 March 2026
+CITATION 
+Mangalam M and Kiyono K (2026) 
+Toward terminological clarity in digital 
+biomarker research.  
+Front. Digit. Health 8:1796008. 
+doi: 10.3389/fdgth.2026.1796008
+COPYRIGHT 
+© 2026 Mangalam and Kiyono. This is an 
+open-access article distributed under 
+the terms of the Creative Commons 
+Attribution License (CC BY). The use, 
+distribution or reproduction in other 
+forums is permitted, provided the 
+original author(s) and the copyright 
+owner(s) are credited and that the 
+original publication in this journal is 
+cited, in accordance with accepted 
+academic practice. No use, distribution 
+or reproduction is permitted which does 
+not comply with these terms.
+Toward terminological clarity in 
+digital biomarker research
+Madhur Mangalam
+1* and Ken Kiyono
+2
+1Department of Biomechanics, University of Nebraska at Omaha, Omaha, NE, United States, 2Graduate 
+School of Engineering Science, University of Osaka, Toyonaka, Osaka, Japan
+Digital biomarker research has 
+generated thousands 
+of publications 
+demonstrating associations between sensor-derived measures and clinical 
+conditions, yet clinical adoption remains negligible. We identify a foundational 
+problem: the ﬁeld lacks consensus on what constitutes a digital biomarker, 
+applying 
+identical 
+terminology 
+to 
+direct 
+physiological 
+measurement 
+(continuous glucose monitoring), algorithmic prediction of biological 
+substrates (voice analysis for dopaminergic function), and purely behavioral 
+correlates (GPS mobility and depression scores). This terminological ambiguity 
+obscures validation requirements and prevents evidence synthesis. We argue 
+that the “bio-” in “digital biomarker” refers to a property of the measurement 
+itself—the marker must be derived from biology, not merely predictive of 
+biological or clinical outcomes. Under this restrictive deﬁnition, behavioral 
+correlates without demonstrated biological grounding, however statistically 
+robust or clinically useful, should be designated as digital phenotypes or 
+digital health indicators rather than biomarkers. This distinction clariﬁes 
+validation pathways: biologically derived markers require technical accuracy 
+validation against established biological reference standards; candidate 
+biomarkers inferred from behavior require biological criterion validation before 
+that status is claimed; behavioral indicators require outcome prediction 
+validation. We demonstrate how this framework resolves current validation 
+confusion and accelerates translation by aligning evidence standards with 
+measurement types.
+KEYWORDS
+behavioral phenotypes, biological measurement, clinical translation, digital biomarker, 
+mechanistic criteria comparison
+The paradox of abundance without adoption
+Consider what should be a success story. A smartphone application uses the device’s 
+motion sensors to analyze how someone walks across their living room—the rhythm of 
+their footfalls, the variability in stride timing, the subtle asymmetries in left–right 
+patterns. Machine learning algorithms detect patterns invisible to clinical observation. 
+The app distinguishes people with Parkinson’s disease from healthy controls with 85%
+accuracy. The ﬁnding is statistically robust, published in a respected journal, and 
+covered by scientiﬁc media. It also arrives in a ﬁeld where the very label “digital 
+biomarker” has expanded well beyond direct biological measurement. This expansive 
+framing is reinforced by inﬂuential reviews that emphasize convergence between digital 
+health technologies and biomarkers, often without clearly distinguishing between 
+biological measurement and behavioral correlation (1).
+Years later, no neurologist uses this approach for diagnosis, and no clinical care 
+pathway incorporates it for monitoring or prevention.
+TYPE Perspective 
+PUBLISHED 13 March 2026 
+DOI 10.3389/fdgth.2026.1796008
+Frontiers in Digital Health
+01 
+frontiersin.org
+
+--- PAGE 2 ---
+Now multiply this story by hundreds. Smartphone keystroke 
+patterns predicting depression (2, 3). GPS mobility correlating 
+with psychotic symptoms (4, 5). Social media activity tracking 
+manic episodes (6, 7). Wearable heart rate variability monitoring 
+stress (8, 9). Screen time associated with anxiety (10, 11). Each 
+study shows statistically signiﬁcant associations. Each promises 
+clinical utility. Few deliver.
+The digital biomarker ﬁeld presents a paradox: explosive 
+research growth paired with negligible clinical adoption. We 
+count publications in thousands, commercial investment in 
+billions, yet evidence-based clinical guidelines rarely incorporate 
+these measures. The gap between research enthusiasm and 
+clinical reality continues widening.
+Standard explanations blame technical challenges (12). 
+Sensors are not accurate enough (13–15). Algorithms do not 
+generalize (16–18). Privacy concerns limit data collection (19, 
+20). Regulatory pathways remain unclear (21, 22). These 
+obstacles are real, but they may not be fundamental. We 
+propose the translational failure runs deeper—to confusion 
+about what we are actually measuring.
+When the same word means different 
+things
+The term “digital biomarker” now encompasses such breadth 
+that two studies using identical terminology may be investigating 
+categorically different phenomena. One measures interstitial 
+glucose concentration via enzymatic reaction (23, 24). Another 
+reports associations between smartphone app usage and self- 
+reported depression scores (25–27). In the broader digital health 
+literature, both kinds of measures are frequently discussed under 
+the umbrella of “digital biomarkers” and are often considered 
+alongside one another in review articles (21, 22). Yet they 
+measure different types of variables, require different validation 
+approaches, and merit different regulatory consideration. Indeed, 
+this ambiguity is increasingly acknowledged within the ﬁeld 
+itself, with recent work explicitly questioning how much 
+biological grounding is required for a measure to qualify as a 
+digital biomarker (28).
+This would matter less if the distinctions were merely 
+semantic. But terminology shapes how research is designed, 
+evaluated, 
+and 
+translated. 
+When 
+validation 
+standards 
+appropriate for one measurement type are misapplied to 
+another, we get studies that appear rigorous while missing the 
+essential evidence their claims require. When meta-analyses pool 
+incompatible measures, we get systematic reviews that obscure 
+rather than clarify. When regulatory agencies encounter 
+measures that do not ﬁt existing frameworks, translation stalls 
+regardless of scientiﬁc quality.
+The confusion stems from an unresolved question lurking 
+beneath deﬁnitional debates: what makes a biomarker biological? 
+This question proves less obvious than it ﬁrst appears. Prior 
+scholarship has explicitly raised these deﬁnitional concerns. 
+Mulinari (29, 30) has argued for a restrictive deﬁnition in which 
+“digital biomarker” is reserved for measures biologically derived 
+at the level of measurement—a position broadly consistent with 
+how “biomarker” is used across the non-digital ﬁeld and with 
+the FDA–NIH Working Group deﬁnition (31). Our contribution 
+builds on and extends this line of argument by operationalizing 
+the deﬁnitional distinction into a three-category validation 
+framework and demonstrating its practical consequences for 
+study design, evidence synthesis, and clinical translation.
+Biology is not behavior—or is it?
+The FDA-NIH Biomarkers Deﬁnitions Working Group 
+deﬁned biomarkers as “a characteristic that is objectively 
+quantiﬁed and assessed as an indicator of normal biological 
+functions, pathological states, or pharmacological responses to 
+therapeutic interventions” (31) to deliberately distinguish these 
+from clinical outcome assessments (COAs). The distinction 
+seems clear in principle: biomarkers reﬂect an objective 
+biological property of the measurement itself, while COAs— 
+which the FDA further subdivides into patient-reported 
+outcome (PRO), observer-reported outcome (ObsRO), clinician- 
+reported outcome (ClinRO), and performance outcome (PerfO) 
+measures—describe “how a patient feels, functions, or survives” 
+(32). Yet this taxonomy is more complex than it ﬁrst appears. 
+ClinRO measures can incorporate biologically anchored clinical 
+ﬁndings—for example, stroke, myocardial infarction conﬁrmed 
+by electrocardiography (ECG) and creatine phosphokinase 
+(CPK) blood test results), and PerfO measures—such as timed 
+gait speed tests or word recall tasks—overlap substantially with 
+measures sometimes presented as digital biomarkers (32). The 
+biomarker/COA boundary turns not on a simple biology-vs.- 
+behavior opposition, but on whether the measurement itself is 
+derived from a biological process or instead captures a 
+behavioral output used to predict biological or clinical states.
+Yet this clarity dissolves under scrutiny. Behavior emerges 
+from biological systems. When someone walks, neural circuits 
+ﬁre, 
+neurotransmitters 
+cross 
+synapses, 
+muscles 
+contract, 
+metabolic processes fuel activity. Behavior is the output of 
+biology. So why isn’t behavioral measurement automatically 
+biological measurement?
+The answer lies not in whether behavior is biological—it 
+obviously is—but in what information the measurement 
+provides. Traditional biomarkers derive clinical utility from 
+revealing biological processes that cannot be observed directly 
+(12). HbA1c matters not merely because it correlates with 
+diabetes outcomes, though it does, but because it reﬂects a 
+speciﬁc biochemical process: the non-enzymatic glycation of 
+hemoglobin in the presence of chronically elevated glucose (33, 
+34). This measurement provides information about underlying 
+metabolic exposure that cannot be inferred reliably from 
+symptoms or clinical observation alone.
+Troponin is diagnostic for myocardial infarction not simply 
+because elevated concentrations associate with heart attacks, but 
+because cardiac troponins are released into the circulation 
+following injury and necrosis of cardiac myocytes (35, 36). 
+Measuring troponin therefore reveals a speciﬁc biological event 
+—cellular injury and death—that becomes detectable in blood 
+before, and sometimes in the absence of, deﬁnitive clinical 
+symptoms (36).
+The biological grounding is not incidental; it is what enables 
+these biomarkers to work when symptoms are ambiguous, to 
+detect disease before clinical manifestation, to distinguish 
+Mangalam and Kiyono                                                                                                                                            
+10.3389/fdgth.2026.1796008
+Frontiers in Digital Health
+02 
+frontiersin.org
+
+--- PAGE 3 ---
+different 
+pathologies 
+producing 
+similar 
+symptoms. 
+The 
+mechanistic connection between measure and biology is what 
+makes them useful.
+We should be careful not to oversimplify the biology–behavior 
+distinction. Biological measures are themselves context-dependent 
+and require careful interpretation. Cortisol provides a useful 
+example: often described as a “stress biomarker,” cortisol levels 
+vary substantially between individuals, follow circadian rhythms, 
+and respond to numerous psychophysiological stimuli. A single 
+cortisol measurement may provide less insight into an 
+individual’s stress state than repeated self-report or behavioral 
+observation. The distinction we propose is not that biological 
+measures are inherently superior or more “objective,” but rather 
+that they provide different types of information—direct 
+measurement 
+of 
+a 
+biological 
+substrate 
+vs. 
+behavioral 
+manifestation of a state that may have multiple biological and 
+environmental determinants. Both can be context-dependent; 
+both require careful interpretation; both can be valuable 
+depending on the clinical question.
+This suggests a criterion aligned with usage across the broader 
+biomarker ﬁeld (29, 30): the “bio-” in “biomarker” refers to a 
+property of the measurement itself—the marker must be derived 
+from biology—rather than merely to the nature of the outcome 
+being predicted. A biomarker is not simply a “marker of 
+biology” but a biologically derived marker. A behavioral 
+correlate of a biological state, however statistically robust, does 
+not qualify as a biomarker under this restrictive interpretation 
+unless the measurement itself is grounded in a biological 
+process. The question is not whether behavior is biological, but 
+whether measuring behavior tells us about biology beyond what 
+the behavior itself communicates.
+Three kinds of digital measures
+We note that “digital” in this context refers to the mode of 
+data acquisition and processing rather than deﬁning a 
+fundamentally different category of biomarker. Continuous 
+glucose monitoring, photoplethysmography, and emerging 
+spectroscopic measurements of molecular markers are all 
+“digital” in their implementation. The meaningful distinction is 
+therefore not digital vs. non-digital, but whether the measure 
+directly 
+assesses 
+a 
+biological 
+variable 
+(molecular 
+or 
+physiological), attempts to infer biological substrates from 
+behavioral signals, or correlates behaviors with outcomes 
+without biological intermediation. The “digital” modiﬁer simply 
+indicates 
+that 
+contemporary 
+sensor 
+and 
+computational 
+technologies enable these measurements. It does not alter the 
+fundamental question of what, at a biological level, is actually 
+being measured.
+Seen through this lens, digital health measures fall along a 
+spectrum from direct biological measurement to pure behavioral 
+correlation (Figure 1; Table 1). At one end sit measures that are 
+simply 
+digital 
+instantiations 
+of 
+established 
+biological 
+assessments. 
+Continuous 
+glucose 
+monitoring 
+measures 
+interstitial glucose via the same enzymatic reactions as 
+laboratory assays, just continuously and remotely (23, 24). 
+Photoplethysmography captures blood volume changes from 
+which heart rate can be derived (37, 38), providing the same 
+physiological variable as electrocardiography through different 
+sensing modality. These measures are biological measurements 
+that happen to use digital technology. They inherit validation 
+standards from their non-digital counterparts: agreement with 
+gold standard methods, accuracy speciﬁcations, reproducibility 
+requirements.
+The translation question for these measures is primarily 
+technical: is the digital measurement sufﬁciently accurate for 
+clinical use? The Apple Watch ECG achieved FDA clearance not 
+by proving atrial ﬁbrillation is detectable, but by demonstrating 
+their speciﬁc device detects it with sufﬁcient sensitivity and 
+speciﬁcity compared to 12-lead ECG (39, 40). The biological 
+grounding was never in question; only the measurement quality 
+required validation.
+At the opposite end sit measures capturing behaviors that 
+correlate with clinical states without established biological 
+mechanism. GPS mobility patterns associate with depression 
+severity (4, 5) and have increasingly been proposed as candidate 
+clinical trial endpoints (41, 42). Indeed, people who are 
+depressed move less, visit fewer locations, show reduced location 
+diversity (25–27). This association is real, replicable, and 
+potentially useful. But it reveals nothing about depression’s 
+biological substrates. Reduced mobility might reﬂect depression’s 
+motivational symptoms, or social withdrawal, or unemployment, 
+or transportation access, or weather, or any combination of 
+contextual factors. The measurement captures behavioral 
+manifestation, not biological cause.
+Such behavioral correlates can be valuable. They may predict 
+clinical outcome assessments. They may trigger interventions. 
+They may monitor symptom severity. But their validation 
+requirements differ from biological markers. They need not 
+demonstrate biological mechanism; they must prove predictive 
+validity in relevant populations. They need not reveal hidden 
+pathology; they must improve on existing assessment methods. 
+They are outcome measures captured passively rather than 
+biological markers sensed digitally.
+For longitudinal monitoring applications—particularly in 
+slowly progressive conditions like dementia—the framework 
+accommodates trajectory-based approaches. A measure tracking 
+deviation from an individual’s baseline gait pattern over months 
+or years may serve as a valuable clinical indicator whether or 
+not it validates against cross-sectional biological substrates. The 
+key distinction remains: if the measure claims to reﬂect speciﬁc 
+biological 
+changes 
+(e.g., 
+white 
+matter 
+deterioration, 
+dopaminergic loss), biological criterion validation is required. If 
+it claims to detect clinically meaningful functional decline 
+regardless of mechanism, outcome prediction validation is 
+appropriate. Both purposes are legitimate; the framework simply 
+requires clarity about which claim is being made.
+Between these extremes lies the most conceptually interesting 
+category: measures that capture behavior but claim to reﬂect 
+underlying biology. These are candidate biomarkers—measures 
+aspiring 
+to 
+biological 
+derivation 
+whose 
+status 
+remains 
+contingent on biological criterion validation rather than already 
+conferred by it. Voice analysis detecting Parkinson’s disease (43, 
+44). Keystroke dynamics predicting cognitive decline (45–47). 
+Gait variability monitoring neurodegeneration or detecting early 
+functional changes (48–50). These measures observe behavioral 
+outputs—speech patterns, typing rhythms, walking dynamics— 
+Mangalam and Kiyono                                                                                                                                            
+10.3389/fdgth.2026.1796008
+Frontiers in Digital Health
+03 
+frontiersin.org
+
+--- PAGE 4 ---
+FIGURE 1 
+The digital health measurement spectrum and category-speciﬁc validation pathways. (A) Digital health measures span a spectrum from direct 
+biological measurements (left, blue), through candidate biological measures inferred from behavior (center, green), to behavioral indicators that 
+correlate with health outcomes without established biological mechanism (right, orange). Direct biological measures—such as continuous glucose 
+monitoring—sense an actual physiological variable, providing a reading that maps onto an established biological quantity. Candidate biological 
+measures combine behavioral signals (e.g., diet, activity, sleep) with the claim that these signals reﬂect speciﬁc biological substrates (e.g., 
+dopamine receptor density, white matter integrity, neural processing speed); this claim requires validation before biomarker status is conferred. 
+Behavioral indicators correlate passively sensed behaviors with clinical outcomes (e.g., ECG waveform predicting cardiovascular ﬁtness, dietary 
+pattern predicting weight) without requiring a mechanistic biological account. Moving rightward along the spectrum increases behavioral 
+relevance while widening the validation gap in biological speciﬁcity. (B) Validation pathways differ by measurement type. Direct biological 
+measures are validated against biological reference standards using accuracy metrics (sensitivity/speciﬁcity, limits of agreement). Candidate 
+biological measures face a central validation gap: behavioral signals must be shown to correlate with biological criterion measures (e.g., 
+neuroimaging, ﬂuid biomarkers) before biological inference is warranted; correlation alone does not establish biological speciﬁcity. Behavioral 
+indicators bypass biological validation entirely, instead requiring external outcome validation and demonstration of implementation performance 
+in real clinical settings. (C) Under current practice (left), validation strategies are mismatched to measurement types—direct biological, candidate 
+biological, and behavioral measures are validated interchangeably, producing systematic claim–validation mismatches and a persistent translation 
+gap. The proposed framework (right) assigns category-speciﬁc validation pathways to each measurement type, aligning evidence standards with 
+what each measure asserts and thereby ensuring that the evidence required for clinical adoption is appropriate to the measurement type and 
+sufﬁcient to support the decisions it is intended to inform.
+Mangalam and Kiyono                                                                                                                                            
+10.3389/fdgth.2026.1796008
+Frontiers in Digital Health
+04 
+frontiersin.org
+
+--- PAGE 5 ---
+but argue these behaviors are tightly coupled to speciﬁc biological 
+substrates: 
+dopaminergic 
+function, 
+processing 
+speed, 
+cerebellar integrity.
+The argument is plausible. Vocal production requires precise 
+motor control dependent on basal ganglia function, which is 
+disrupted by dopaminergic loss in Parkinson’s disease (51, 52). 
+Similarly, typing speed and error patterns plausibly depend on 
+processing speed and executive function linked to frontal- 
+cortical integrity (53). Gait control involves multiple interacting 
+neural systems whose dysfunction produces characteristic, 
+measurable patterns.
+But plausibility is not proof. The critical question is whether 
+these behavioral measures provide information about biology 
+beyond what clinical observation already reveals. Does voice 
+analysis 
+detect 
+dopaminergic 
+dysfunction 
+before 
+clinical 
+symptoms emerge? Does it distinguish Parkinson’s from other 
+conditions affecting motor control? Does it track biological 
+disease progression independently of symptom severity?
+Without validation against biological criterion measures— 
+imaging, ﬂuid biomarkers, direct neural recordings—we cannot 
+know whether these measures capture biology or merely 
+behavioral symptoms. The same gait variability might reﬂect 
+cerebellar damage, vestibular dysfunction, peripheral neuropathy, 
+muscle weakness, joint pain, fear of falling, or simple 
+inattention. For applications targeting diagnosis or biological 
+inference, demonstrating speciﬁc and independently veriﬁable 
+relationships to underlying biological substrates is essential. For 
+applications 
+targeting 
+longitudinal 
+monitoring 
+or 
+early 
+functional decline detection, rigorous outcome prediction 
+validation 
+across 
+time 
+and 
+populations 
+may 
+be 
+more 
+appropriate. The framework clariﬁes which validation pathway 
+best matches the scientiﬁc and clinical purpose of the application.
+Why the distinction matters
+This conceptual framework is not taxonomic pedantry. It has 
+immediate practical consequences for how research should be 
+designed, evaluated, and translated.
+Consider validation requirements. A measure claiming to 
+directly assess a biological variable must prove accuracy against 
+gold standard measurement of that variable. Continuous glucose 
+monitoring required demonstration that interstitial glucose 
+correlates tightly with laboratory blood glucose (23, 24). 
+Photoplethysmography-derived heart rate required agreement 
+with ECG-measured heart rate (13–15). The validation question 
+is technical: does the digital measurement agree with the 
+established biological measurement?
+A measure claiming to predict biological substrates from 
+behavioral signals faces a different validation burden. It must 
+ﬁrst demonstrate correlation with biological criterion measures. 
+Voice features must correlate with dopamine imaging or 
+autopsy-conﬁrmed pathology. Gait patterns claiming to reﬂect 
+white matter integrity must associate with quantiﬁed white 
+matter disease or cerebellar volume. However, gait measures 
+designed for longitudinal monitoring of functional decline need 
+not validate against biological substrates if they make no claim 
+to biological speciﬁcity. Only measures claiming biological 
+grounding require biological validation before biomarker status 
+can be asserted.
+Without this biological validation, candidate measures remain 
+behavioral indicators. They may still be useful—perhaps more 
+useful than biological markers for certain applications. They 
+may predict outcomes, monitor symptoms, trigger interventions. 
+But they should be evaluated as outcome prediction methods, 
+not biological markers. They need prospective validation against 
+clinical events, not correlation with biological substrates.
+The validation burden differs, and conﬂating these categories 
+enables weak studies to claim strong conclusions. A study showing 
+GPS mobility correlates with self-reported depression has not 
+validated a biological marker. It has shown behavioral 
+correlation with subjective symptoms—valuable information, but 
+not biological measurement. Treating it as biomarker validation 
+obscures what evidence remains missing.
+We acknowledge that reference standards themselves can be 
+layered, and validation pathways are not always linear. In 
+myocardial infarction, ECG reﬂects physiological change, 
+troponin reﬂects biochemical injury, and clinical diagnosis 
+integrates both alongside presentation and outcomes. A digital 
+method claiming to detect elevated troponin non-invasively 
+should 
+validate 
+primarily 
+against 
+laboratory 
+troponin 
+measurement—the biological substrate being claimed—with 
+TABLE 1 Validation requirements by measurement type.
+Category
+What it measures
+Validation needed
+Success criteria
+Examples
+Direct biological 
+markers
+Physiological variables via 
+digital sensors
+Technical accuracy against 
+gold-standard biological 
+measurements
+High correlation with reference 
+method; low bias; acceptable 
+limits of agreement
+Continuous glucose monitoring; wearable ECG; 
+photoplethysmography-derived heart rate
+Candidate 
+biological 
+markers
+Behavioral signals claiming to 
+reﬂect speciﬁc biological 
+substrates
+Correlation with biological 
+criterion measures (imaging, 
+ﬂuid biomarkers, neural 
+recordings)
+Moderate-to-high correlation 
+with biological substrate; 
+mechanistic validation; 
+information beyond clinical 
+observation
+Voice features validated against dopamine 
+imaging; gait patterns correlated with white 
+matter integrity; keystroke dynamics linked to 
+neural processing
+Behavioral 
+indicators
+Behaviors correlating with 
+clinical outcome assessments 
+without established biological 
+mechanism
+Prospective outcome 
+prediction; incremental 
+validity beyond self-report
+Predicts clinical events; 
+improves on existing assessment 
+methods; generalizes across 
+populations
+GPS mobility and depression; smartphone 
+usage and anxiety; social media activity and 
+mood episodes
+Mangalam and Kiyono                                                                                                                                            
+10.3389/fdgth.2026.1796008
+Frontiers in Digital Health
+05 
+frontiersin.org
+
+--- PAGE 6 ---
+concordance to ECG ﬁndings and clinical diagnosis serving as 
+supporting evidence. The framework’s principle is that the 
+validation standard should match the biological claim being 
+made. If claiming to measure a speciﬁc biological variable, 
+validate against direct measurement of that variable; if claiming 
+to predict a clinical syndrome, validate against clinical diagnosis; 
+if claiming to forecast outcomes, validate against outcomes. In 
+practice, 
+comprehensive 
+validation 
+may 
+require 
+multiple 
+reference standards in a logical sequence, with the primary 
+validation target determined by the measure’s central claim.
+The distinction also shapes technical challenges differently. 
+Device heterogeneity presents fundamentally different problems 
+across measurement types. For direct biological measurements, 
+different devices sensing the same physiological signal should 
+converge after calibration. Systematic differences between 
+photoplethysmography devices measuring heart rate reﬂect 
+sensor quality, algorithm differences, or placement effects— 
+technical problems requiring engineering solutions.
+For behavioral correlates, device effects confound with user 
+demographics and behavioral possibilities. iPhone vs. Android 
+users differ in income, age, education. iOS vs. Android app 
+ecosystems create different behavioral repertoires. “Device 
+effects” are not merely measurement error but reﬂect different 
+populations engaging in different behaviors through different 
+platforms. Cross-device validation may be meaningless because 
+devices do not measure equivalent constructs.
+Similarly, context-dependence manifests differently. Biological 
+measures are modulated by context in predictable ways amenable 
+to modeling. Cortisol follows circadian rhythms and responds to 
+stress; measuring at standardized times or modeling temporal 
+patterns enables biological inference despite contextual variation.
+Behavioral indicators are often inseparable from context. GPS 
+mobility reﬂects employment status, caregiving responsibilities, 
+weather, transportation access, and pandemic restrictions as 
+much as mental state. Attempting to “control” for these factors 
+to isolate depression-speciﬁc mobility changes may eliminate the 
+signal entirely. The behavioral indicator captures lifestyle 
+changes that accompany, cause, or result from depression. 
+Behavioral and contextual factors are the variable of interest, not 
+confounds to be removed.
+This is precisely why validation frameworks must match what 
+a measure claims to provide. As summarized in Table 2, 
+mismatches 
+between 
+claims 
+and 
+validation 
+standards 
+systematically 
+produce 
+measures 
+that 
+appear 
+statistically 
+successful yet fail to translate clinically.
+The success stories are biological
+Examining which digital measures have achieved clinical 
+translation 
+reveals 
+a 
+pattern. 
+The 
+successes 
+are 
+direct 
+biological measurements.
+Continuous glucose monitoring has transformed diabetes 
+management (23, 24). These devices directly measure glucose 
+concentration through enzymatic reactions identical in principle 
+to laboratory assays. They required validation against blood 
+glucose 
+measurements, 
+accuracy 
+speciﬁcations, 
+and 
+demonstration of clinical utility when used to guide insulin 
+dosing. But the biological grounding was never in question— 
+only technical execution required proof.
+The Apple Watch ECG received FDA clearance for atrial 
+ﬁbrillation detection (39, 40). Again, this is direct measurement 
+of cardiac electrical activity, the same biological signal captured 
+by traditional ECG through different 
+sensing modality. 
+Validation required demonstrating sufﬁcient sensitivity and 
+speciﬁcity compared to 12-lead ECG in relevant populations. 
+Technical validation, not biological justiﬁcation.
+These examples succeeded because their path to clinical use 
+was clear. They inherited validation frameworks from their non- 
+digital counterparts. Regulatory agencies knew how to evaluate 
+them. Clinicians understood what they measured. The biological 
+grounding was transparent, making clinical utility assessable.
+In contrast, measures claiming to infer biology from behavior 
+remain largely research methods. Voice analysis for Parkinson’s 
+TABLE 2 Common claim–validation mismatches in digital biomarker research and their translational consequences.
+Claim being made
+Required reference standard
+Common (incorrect) 
+validation used
+Consequence of mismatch
+“Digital sensor measures a 
+biological variable”
+Gold-standard biological measurement of the 
+same variable (e.g., ECG for heart rate; lab 
+glucose for CGM)
+Correlation with symptoms, 
+self-report, or diagnostic labels
+Apparent accuracy without biological validity; 
+device appears useful but fails regulatory and 
+clinical scrutiny
+“Behavioral signal reﬂects a 
+speciﬁc biological substrate”
+Direct biological criterion measure (e.g., PET/ 
+SPECT imaging, neuroimaging, bioﬂuid 
+biomarkers, neural recordings)
+Association with clinical 
+diagnosis or symptom severity
+Biological claims remain unsubstantiated; measure 
+cannot distinguish mechanism from behavioral 
+manifestation
+“Digital measure detects 
+disease earlier than clinical 
+assessment”
+Longitudinal biological change preceding 
+symptom onset
+Cross-sectional group 
+classiﬁcation (case–control 
+accuracy)
+Illusion of early detection; temporal ordering 
+remains untested, limiting clinical trust
+“Behavioral measure 
+functions as a biomarker”
+Demonstrated linkage to biological pathology 
+beyond observable behavior
+Prediction of self-reported 
+outcomes or scale scores
+Measure is misclassiﬁed; appropriate outcome- 
+prediction utility is obscured by biomarker framing
+“Algorithm generalizes across 
+devices and populations”
+Validation across heterogeneous devices with 
+biological equivalence preserved
+Performance replication 
+within a single device 
+ecosystem
+Hidden population and context confounds; failures 
+emerge at deployment
+Mangalam and Kiyono                                                                                                                                            
+10.3389/fdgth.2026.1796008
+Frontiers in Digital Health
+06 
+frontiersin.org
+
+--- PAGE 7 ---
+disease shows promise but lacks the biological validation that 
+would enable clinical adoption. Keystroke dynamics for 
+cognitive assessment correlate with neuropsychological tests but 
+have not been validated against neuroimaging or bioﬂuid 
+markers conﬁrming they capture neural integrity rather than 
+behavioral compensation. Without this biological grounding, 
+clinical translation stalls regardless of statistical performance.
+The pattern suggests that direct biological measurement, even 
+using novel technologies, follows clearer paths to clinical adoption 
+than behavioral inference, even when statistically robust. This is 
+not because behavioral measures cannot be useful—they can— 
+but because their utility requires different evidence and serves 
+different functions than biological markers.
+The path through clarity
+The digital health ﬁeld stands at a critical juncture. Two 
+decades of research have demonstrated technical feasibility and 
+revealed associations between digital measures and clinical 
+conditions (21, 22). Investment continues growing. Regulatory 
+frameworks are developing. The question is whether this 
+momentum translates into clinical impact or dissipates into 
+another cycle of promising research without practical outcomes.
+We propose that progress requires conceptual clarity before 
+technical advancement. The ﬁeld must decide what it is 
+measuring and hold itself to standards appropriate for those 
+measurements. This does not mean abandoning behavioral 
+research or restricting innovation. It means being explicit about 
+measurement types and honest about what evidence each requires.
+For measures claiming direct biological assessment, the path is 
+relatively clear: prove accuracy against established biological 
+measurements, demonstrate clinical utility, secure regulatory 
+approval. These are technical challenges with established 
+precedents. Success requires rigorous execution but follows 
+known pathways.
+For measures claiming to predict biology from behavior, the 
+requirement is biological validation before clinical translation. 
+Show that behavioral signals correlate with biological criterion 
+measures. Demonstrate mechanistic links between observed 
+behaviors and biological substrates. Prove that digital measures 
+provide information about biology beyond what clinical 
+observation reveals. Only then can behavioral measures become 
+biological markers.
+For measures that correlate behaviors with outcomes without 
+biological grounding, the appropriate framework is outcome 
+prediction, not biological measurement. These measures should 
+be evaluated on their ability to forecast clinical events, 
+complement clinical assessment, and improve patient care. They 
+may be valuable without being biomarkers. Calling them 
+biomarkers does not strengthen their claims; it muddles 
+their evaluation.
+This conceptual discipline enables rather than constrains 
+progress. It clariﬁes validation requirements, preventing wasted 
+effort 
+pursuing 
+wrong 
+evidentiary standards. It 
+enables 
+meaningful synthesis by grouping compatible measures. It 
+provides clear regulatory pathways by matching measures to 
+appropriate evaluation frameworks. It strengthens research by 
+aligning methods with measurement types.
+The alternative is continued confusion: studies applying 
+incompatible 
+validation 
+standards, 
+meta-analyses 
+pooling 
+incommensurable 
+measures, 
+clinical 
+skepticism 
+dismissing 
+legitimate 
+innovations 
+alongside 
+unsupported 
+claims. 
+Terminological 
+promiscuity 
+feels 
+permissive 
+but 
+actually 
+impedes progress by obscuring what must be proven and 
+preventing appropriate evaluation. Worse, it creates a perverse 
+equilibrium in which ever more papers can be published, grants 
+can be justiﬁed, and products can be pitched on the strength of 
+“biomarker” branding, even as the ﬁeld quietly loses the shared 
+criteria needed to distinguish measurement from prediction, 
+correlation from mechanism, and genuine clinical readiness 
+from statistical novelty.
+Embracing speciﬁcity
+Some will worry that conceptual boundaries stiﬂe innovation. 
+If we restrict “biomarker” terminology to biologically grounded 
+measures, does this devalue behavioral research? Does it close 
+doors to novel approaches?
+The opposite proves true. Clarity enables innovation by 
+directing 
+research 
+toward 
+appropriate 
+goals. 
+Behavioral 
+correlates can be enormously valuable for screening, monitoring, 
+and intervention triggering. Freeing them from inappropriate 
+biomarker validation requirements lets them be evaluated on 
+their actual merits: prediction accuracy, clinical utility, practical 
+feasibility. Forcing them into biomarker frameworks creates 
+barriers they need not overcome.
+Consider predictive models for hospital readmission. These 
+incorporate demographics, prior utilization, comorbidities, 
+functional status, and social determinants. They predict 
+important outcomes without claiming to measure biological 
+processes. Their utility derives from outcome prediction, not 
+biological insight. We do not demand they validate against 
+molecular markers or reveal disease mechanisms. We evaluate 
+them on discrimination, calibration, and decision curve analysis. 
+They serve clinical purposes without being biomarkers.
+Digital behavioral measures could follow similar paths. GPS 
+mobility predicting psychiatric relapse. Smartphone usage 
+forecasting depression recurrence. Social media activity ﬂagging 
+suicide risk. These could be evaluated as prediction methods 
+serving speciﬁc clinical functions, assessed on their ability to 
+improve outcomes when integrated into care pathways. The 
+validation burden would be substantial but appropriate: 
+prospective studies, external validation, decision impact analysis, 
+implementation research.
+Freeing 
+these 
+measures 
+from 
+biological 
+validation 
+requirements does not diminish their potential value but rather 
+focuses evaluation on what they actually provide: behavioral 
+information with potential clinical utility. This is not a lesser 
+goal but a different one, meriting speciﬁc frameworks and 
+rigorous standards.
+Meanwhile, measures attempting to infer biology from 
+behavior face a clearer research agenda: demonstrate biological 
+grounding before claiming biomarker status. Conduct the 
+studies linking behavioral signals to biological substrates. Show 
+that voice features correlate with dopamine imaging ﬁndings. 
+Prove that gait patterns track white matter integrity. Validate 
+Mangalam and Kiyono                                                                                                                                            
+10.3389/fdgth.2026.1796008
+Frontiers in Digital Health
+07 
+frontiersin.org
+
+--- PAGE 8 ---
+that keystroke dynamics reﬂect neural processing capacity beyond 
+behavioral task performance.
+This research is challenging and resource-intensive. It requires 
+combining digital measurement with expensive biological assays: 
+neuroimaging, PET scanning, cerebrospinal ﬂuid sampling, 
+genetic sequencing. It demands large samples, longitudinal 
+designs, multi-site collaborations. But this is what biological 
+validation 
+requires. 
+Avoiding 
+this 
+work 
+while 
+claiming 
+biomarker status creates illusion of progress while the 
+translational gap persists.
+Anticipating objections
+The proposed framework will inevitably face objections. 
+Addressing them clariﬁes rather than weakens the argument.
+Objection 1: Biological and behavioral systems are deeply 
+intertwined—strict boundaries are artiﬁcial. This objection is 
+correct about entanglement but wrong about implications. Yes, 
+all behavior emerges from biology. But the question is not 
+whether 
+behavior 
+is 
+biological, 
+but 
+what 
+information 
+measurement 
+provides. 
+Blood 
+pressure 
+emerged 
+from 
+cardiovascular biology yet became a biomarker because 
+measuring it revealed information about cardiac function and 
+vascular resistance not apparent from observing the person. The 
+framework does not deny connections; it asks what each 
+measurement tells us that we could not know otherwise.
+Objection 2: Strict categorization might prematurely 
+dismiss novel approaches. The framework does not dismiss 
+innovations but clariﬁes their validation requirements. A novel 
+measure claiming to predict dopaminergic function from voice 
+should validate against dopamine imaging—challenging but not 
+dismissive. A novel behavioral predictor of depression relapse 
+should 
+validate 
+through 
+outcome 
+prediction—different 
+validation, not lesser value. The framework prevents premature 
+claims while preserving space for ambitious research. What it 
+eliminates 
+is 
+claiming 
+biological 
+insight 
+without 
+biological validation.
+Objection 3: Many established biomarkers began as 
+behavioral observations before mechanisms were understood. 
+Historical examples like blood pressure support rather than 
+contradict the framework. Blood pressure began as a correlate of 
+cardiovascular disease but achieved biomarker status through 
+mechanistic understanding linking pressure to pathophysiology. 
+The framework allows measures to transition categories as 
+evidence accumulates. What began as behavioral correlation 
+becomes a biological marker once mechanism is demonstrated 
+and validated. The framework describes current evidence status, 
+not permanent classiﬁcation.
+Objection 4: The boundaries are unclear and determining 
+sufﬁcient biological validation is subjective. Boundary cases 
+will exist, but this does not invalidate the framework—it makes 
+explicit what requires judgment. A measure showing weak 
+correlation with one biological criterion study remains a 
+behavioral correlate. A measure showing robust, replicated 
+correlations 
+with 
+multiple 
+biological 
+substrates 
+across 
+independent samples gains biological grounding. The framework 
+provides principles for evaluation even when speciﬁc cases 
+require nuanced judgment. Ambiguity at boundaries does not 
+justify abandoning the distinction between direct measurement, 
+validated prediction, and behavioral correlation.
+Objection 5: Biological validation is prohibitively expensive 
+—this framework privileges well-funded research. Resource 
+intensity is real but does not justify lowering standards. If a 
+measure cannot afford biological validation, it should not claim 
+biological insight. It can still pursue outcome prediction 
+validation, potentially providing equal or greater clinical value. 
+The framework reveals where investment is needed, potentially 
+attracting funding for essential validation studies. Claiming 
+biological grounding without biological validation does not solve 
+the resource problem; it creates illusions of progress while 
+translation fails.
+For early-stage research with limited resources, the framework 
+provides a clear path: present the measure as a candidate 
+biomarker requiring biological validation rather than claiming 
+biomarker status. Report associations with behavioral or clinical 
+outcomes while explicitly noting that biological grounding 
+remains to be established. Position the work as hypothesis- 
+generating, identifying promising signals that merit investment 
+in biological validation studies. This honest positioning does not 
+diminish the contribution—it accurately represents the current 
+state of evidence and identiﬁes the critical next steps. 
+Investigators 
+can 
+also 
+pursue 
+collaborative 
+approaches, 
+partnering with groups that have access to biological criterion 
+measures, or focus on conditions where less expensive biological 
+validation is feasible. The framework does not demand that 
+every research group conduct resource-intensive validation 
+independently, but it does require that biological claims be 
+supported by biological evidence before biomarker status 
+is asserted.
+These objections clarify that the framework is not about 
+restricting innovation or creating rigid hierarchies. It is about 
+matching claims to evidence and validation standards to 
+measurement types. Measures can be valuable without being 
+biomarkers. Claims can be ambitious while remaining honest 
+about what has been proven. The framework provides 
+structure for evaluation without prescribing which measures 
+matter most.
+Learning from heartbeats
+Perhaps an analogy helps. Consider the humble heartbeat. We 
+can measure it many ways: ﬁnger on the wrist feeling pulse, 
+stethoscope to chest hearing sounds, ECG recording electrical 
+activity, photoplethysmography sensing blood volume changes, 
+ultrasound visualizing chamber motion (54, 55). Each method 
+captures 
+different 
+physical 
+manifestations 
+of 
+the 
+same 
+biological phenomenon.
+The pulse at the wrist is easily accessible but provides limited 
+information: rate and rhythm, gross regularity. The stethoscope 
+adds sound quality revealing valve function. The ECG reveals 
+electrical conduction, detecting arrhythmias invisible to pulse 
+palpation. Echocardiography shows structural and functional 
+abnormalities (56). Each measurement provides different 
+biological information despite all reﬂecting cardiac activity.
+Now imagine someone proposes measuring heartbeat 
+indirectly: monitoring how often someone checks their pulse, or 
+Mangalam and Kiyono                                                                                                                                            
+10.3389/fdgth.2026.1796008
+Frontiers in Digital Health
+08 
+frontiersin.org
+
+--- PAGE 9 ---
+analyzing diary entries mentioning cardiovascular symptoms, or 
+tracking pharmacy reﬁlls for cardiac medications. These 
+behavioral correlates might predict cardiac events or disease 
+burden (57). The correlations could be statistically robust.
+But these behavioral measures would not replace ECG or 
+echocardiography for biological assessment. They provide 
+different kinds of information, serving different purposes of 
+equal clinical value, and operating under different validation 
+standards. 
+The 
+behavioral 
+measures 
+might 
+help 
+screen 
+populations, ﬂag risk, or monitor adherence and symptom 
+burden over time. The biological measures, by contrast, 
+diagnose pathology, localize mechanism, and guide treatment 
+decisions. Both have value, but conﬂating them would blur what 
+each actually reveals and could reveal—and why that difference 
+matters. The distinction is about matching validation to purpose 
+rather than ranking importance.
+Digital health measures present similar situations. Some 
+directly sense biological signals using novel technologies— 
+replacing the ﬁnger on the wrist with the optical sensor in a 
+watch. Others infer biology from behavioral proxies—tracking 
+activity patterns rather than measuring cardiac rhythm. Still 
+others correlate behaviors with outcomes without biological 
+intermediaries—monitoring medication reﬁlls rather than heart 
+function. All may contribute to clinical care. But they contribute 
+differently, require different validation, and merit different 
+evaluation. Clarity about these differences 
+enables each 
+measurement type to realize its potential rather than forcing all 
+into a single framework where some inevitably fail by 
+inappropriate standards.
+The question that guides research
+Every research program faces a fundamental question shaping 
+design, methods, and interpretation. For digital biomarker 
+research, that question should be: What kind of information 
+does this measure provide (31)?
+If the measure directly assesses a biological variable, research 
+should focus on measurement validation: accuracy, precision, 
+reliability, agreement with gold standards. Success means 
+technical performance meeting clinical requirements. Translation 
+follows established regulatory pathways with clear acceptance 
+criteria (21, 22).
+If the measure claims to predict biological substrates from 
+behavioral signals, research must establish biological grounding. 
+What biological variables does the behavior reﬂect? What 
+evidence links digital signals to those substrates? What studies 
+demonstrate correlation with biological criterion measures? 
+Success means proving the behavioral measurement reveals 
+biology beyond what behavioral observation provides.
+If the measure correlates behaviors with outcomes without 
+biological mechanism, research should address prediction 
+performance and clinical utility. Does it forecast relevant 
+outcomes? Does it improve on existing methods? Does it change 
+clinical decisions? Does it enhance patient care? Success means 
+demonstrating value for speciﬁc clinical applications through 
+appropriate validation frameworks.
+Framing research around these questions enables appropriate 
+study design and realistic evaluation. It prevents studies generating 
+statistically signiﬁcant ﬁndings that do not address the essential 
+evidence their claims require. It guides resource allocation 
+toward the validation each measure needs rather than the 
+validation convenient to conduct.
+Most importantly, it makes research cumulative. When studies 
+address the right questions, ﬁndings build on each other. 
+Validation frameworks become established. Standards emerge. 
+Translation 
+pathways 
+clarify. 
+The 
+ﬁeld 
+develops 
+shared 
+understanding of what evidence constitutes progress.
+Without this clarity, research remains fragmented. Each study 
+invents its own validation criteria. Meta-analyses cannot 
+synthesize ﬁndings from incompatible frameworks. Translation 
+stalls because no one knows what constitutes sufﬁcient evidence. 
+The literature grows; understanding stagnates.
+An invitation to precision
+This essay has traced boundaries between biological 
+measurement 
+and 
+behavioral 
+correlation, 
+arguing 
+that 
+conceptual 
+clarity 
+enables 
+progress 
+that 
+terminological 
+promiscuity prevents. The argument may seem constraining, 
+imposing categories and demanding speciﬁcity in a ﬁeld 
+celebrating innovation and interdisciplinarity.
+But precision is not constraint. Precision is the foundation 
+enabling ambitious research to achieve meaningful outcomes. 
+When we know what we are measuring, we can design studies 
+providing appropriate evidence. When we apply validation 
+standards matching measurement types, we can interpret 
+ﬁndings accurately. When we synthesize compatible evidence, 
+we can build cumulative knowledge. When we chart clear paths 
+to translation, we can realize clinical impact.
+The digital health ﬁeld has generated remarkable innovations: 
+sensors worn comfortably for continuous monitoring, algorithms 
+extracting patterns from streams of data, platforms enabling 
+research at unprecedented scale. These technical achievements 
+deserve rigorous science that does them justice. That science 
+requires conceptual foundations as sophisticated as its 
+technologies.
+We propose a simple discipline: be explicit about what you are 
+measuring and hold yourself to standards appropriate for that 
+measurement. If claiming biological assessment, prove biological 
+grounding. If predicting biology from behavior, validate against 
+biological criteria. If correlating behavior with outcomes, 
+demonstrate prediction performance. Do not claim biological 
+measurement while providing behavioral correlation. Do not 
+validate against behavioral outcomes while claiming biological 
+insight.
+This discipline does not divide the ﬁeld into rigid categories. 
+Measures may span boundaries or shift categories as evidence 
+accumulates. 
+Behavioral 
+indicators 
+may 
+gain 
+biological 
+grounding through validation studies. Biological measurements 
+may reveal behavioral insights. The boundaries are not 
+barriers but guides for appropriate research design and 
+honest evaluation.
+Mangalam and Kiyono                                                                                                                                            
+10.3389/fdgth.2026.1796008
+Frontiers in Digital Health
+09 
+frontiersin.org
+
+--- PAGE 10 ---
+The ultimate goal remains the same: translating digital 
+technologies into technology that improves clinical care. 
+Achieving this requires innovations in sensing, algorithms, and 
+implementation—but also in conceptual clarity about what we 
+are measuring and what evidence our claims require. Technical 
+sophistication without conceptual precision produces research 
+that looks like progress but leads nowhere clinically.
+The ﬁeld can continue its current trajectory: expanding 
+publication counts, growing commercial investment, persistent 
+translational failure. Or it can embrace the discipline of clarity: 
+explicit about measurement types, rigorous about appropriate 
+validation, honest about remaining uncertainties. This path is 
+harder—requiring difﬁcult validation studies, acknowledging 
+limitations, resisting overstatement—but it is the path toward 
+clinical impact that genuinely improves patient care.
+The choice is ours. The time is now. The question is simple: 
+What are we actually measuring? The answer shapes everything 
+that follows.
+Data availability statement
+The original contributions presented in the study are included 
+in the article/Supplementary Material, further inquiries can be 
+directed to the corresponding author.
+Author contributions
+MM: Conceptualization, Visualization, Writing – original 
+draft, Writing – review & editing. KK: Conceptualization, 
+Writing – review & editing.
+Funding
+The author(s) declared that ﬁnancial support was not received 
+for this work and/or its publication.
+Conﬂict of interest
+The author(s) declared that this work was conducted in the 
+absence of any commercial or ﬁnancial relationships that could 
+be construed as a potential conﬂict of interest.
+Generative AI statement
+The author(s) declared that Generative AI was not used in the 
+creation of this manuscript.
+Any alternative text (alt text) provided alongside ﬁgures in this 
+article has been generated by Frontiers with the support of 
+artiﬁcial intelligence and reasonable efforts have been made to 
+ensure accuracy, including review by the authors wherever 
+possible. If you identify any issues, please contact us.
+Publisher’s note
+All claims expressed in this article are solely those of the 
+authors and do not necessarily represent those of their afﬁliated 
+organizations, or those of the publisher, the editors and the 
+reviewers. Any product that may be evaluated in this article, or 
+claim that may be made by its manufacturer, is not guaranteed 
+or endorsed by the publisher.
+References
+1. Vasudevan S, Saha A, Tarver ME, Patel B. Digital biomarkers: convergence of 
+digital health technologies and biomarkers. npj Digit Med. (2022) 5:36. doi: 10. 
+1038/s41746-022-00583-z
+2. Mastoras RE, Iakovakis D, Hadjidimitriou S, Charisis V, Kassie S, Alsaadi T, et al. 
+Touchscreen typing pattern analysis for remote detection of the depressive tendency. 
+Sci Rep. (2019) 9:13414. doi: 10.1038/s41598-019-50002-9
+3. Zulueta J, Piscitello A, Rasic M, Easter R, Babu P, Langenecker SA, et al. Predicting 
+mood disturbance severity with mobile phone keystroke metadata: a biaffect digital 
+phenotyping study. J Med Internet Res. (2018) 20:e241. doi: 10.2196/jmir.9775
+4. Depp CA, Bashem J, Moore RC, Holden JL, Mikhael T, Swendsen J, et al. Gps 
+mobility as a digital biomarker of negative symptoms in schizophrenia: a case 
+control study. npj Digit Med. (2019) 2:108. doi: 10.1038/s41746-019-0182-1
+5. Zhang Y, Folarin AA, Sun S, Cummins N, Vairavan S, Bendayan R, et al. 
+Longitudinal relationships between depressive symptom severity and phone- 
+measured mobility: dynamic structural equation modeling study. JMIR Ment 
+Health. (2022) 9:e34898. doi: 10.2196/34898
+6. Kamarsu S, Kaufmann CN, Palmer BW, Depp CA. Ecological momentary 
+assessment of the relationships between social activity and mood in bipolar 
+disorder. J Behav Cogn Ther. (2020) 30:41–8. doi: 10.1016/j.jbct.2020.03.018
+7. Saha K, Chan L, De Barbaro K, Abowd GD, De Choudhury M. Inferring mood 
+instability on social media by leveraging ecological momentary assessments. Proc 
+ACM Interact Mobile Wearable Ubiquitous Technol. (2017) 1:1–27. doi: 10.1145/ 
+3130960
+8. Chalmers T, Hickey BA, Newton P, Lin CT, Sibbritt D, McLachlan CS, et al. Stress 
+watch: the use of heart rate and heart rate variability to detect stress: a pilot study 
+using smart watch wearables. Sensors. (2021) 22:151. doi: 10.3390/s22010151
+9. Dalmeida KM, Masala GL. HRV features as viable physiological markers for stress 
+detection using wearable devices. Sensors. (2021) 21:2873. doi: 10.3390/s21082873
+10. Khouja JN, Munafò MR, Tilling K, Wiles NJ, Joinson C, Etchells PJ, et al. Is screen 
+time associated with anxiety or depression in young people? Results from a UK birth 
+cohort. BMC Public Health. (2019) 19:82. doi: 10.1186/s12889-018-6321-9
+11. Maras D, Flament MF, Murray M, Buchholz A, Henderson KA, Obeid N, et al. 
+Screen time is associated with depression and anxiety in Canadian youth. Prev 
+Med. (2015) 73:133–8. doi: 10.1016/j.ypmed.2015.01.029
+12. Babrak LM, Menetski J, Rebhan M, Nisato G, Zinggeler M, Brasier N, et al. 
+Traditional and digital biomarkers: two worlds apart? Digit Biomark. (2019) 
+3:92–102. doi: 10.1159/000502000
+13. Bent B, Goldstein BA, Kibbe WA, Dunn JP. Investigating sources of inaccuracy in 
+wearable optical heart rate sensors. npj Digit Med. (2020) 3:18. doi: 10.1038/s41746- 
+020-0226-6
+14. Nelson BW, Allen NB. Accuracy of consumer wearable heart rate measurement 
+during an ecologically valid 24-hour period: intraindividual validation study. JMIR 
+mHealth uHealth. (2019) 7:e10828. doi: 10.2196/10828
+15. Shcherbina A, Mattsson CM, Waggott D, Salisbury H, Christle JW, Hastie T, et al. 
+Accuracy in wrist-worn, sensor-based measurements of heart rate and energy 
+expenditure in a diverse cohort. J Pers Med. (2017) 7:3. doi: 10.3390/jpm7020003
+16. DeGrave AJ, Janizek JD, Lee SI. AI for radiographic COVID-19 detection selects 
+shortcuts over signal. Nat Mach Intell. (2021) 3:610–9. doi: 10.1038/s42256-021- 
+00338-7
+17. Varoquaux G, Cheplygina V. Machine learning for medical imaging: 
+methodological failures and recommendations for the future. npj Digit Med. (2022) 
+5:48. doi: 10.1038/s41746-022-00592-y
+18. Zech JR, Badgeley MA, Liu M, Costa AB, Titano JJ, Oermann EK. Variable 
+generalization performance of a deep learning model to detect pneumonia in chest 
+radiographs: a cross-sectional study. PLoS Med. (2018) 15:e1002683. doi: 10.1371/ 
+journal.pmed.1002683
+Mangalam and Kiyono                                                                                                                                            
+10.3389/fdgth.2026.1796008
+Frontiers in Digital Health
+10 
+frontiersin.org
+
+--- PAGE 11 ---
+19. Martinez-Martin N, Greely HT, Cho MK. Ethical development of digital 
+phenotyping tools for mental health applications: delphi study. JMIR mHealth 
+uHealth. (2021) 9:e27343. doi: 10.2196/27343
+20. Segura Anaya L, Alsadoon A, Costadopoulos N, Prasad P. Ethical implications of 
+user perceptions of wearable devices. Sci Eng Ethics. (2018) 24:1–28. doi: 10.1007/ 
+s11948-017-9872-8
+21. Coravos A, Khozin S, Mandl KD. Developing and adopting safe and effective 
+digital biomarkers to improve patient outcomes. npj Digit Med. (2019) 2:14. 
+doi: 10.1038/s41746-019-0090-4
+22. Goldsack JC, Coravos A, Bakker JP, Bent B, Dowling AV, Fitzer-Attas C, et al. 
+Veriﬁcation, analytical validation, and clinical validation (V3): the foundation of 
+determining ﬁt-for-purpose for biometric monitoring technologies (BioMeTs). npj 
+Digit Med. (2020) 3:55. doi: 10.1038/s41746-020-0260-4
+23. Beck RW, Riddlesworth TD, Ruedy K, Ahmann A, Haller S, Kruger D, et al. 
+Continuous glucose monitoring versus usual care in patients with type 2 diabetes 
+receiving multiple daily insulin injections: a randomized trial. Ann Intern Med. 
+(2017) 167:365–74. doi: 10.7326/M16-2855
+24. Rodbard D. Continuous glucose monitoring: a review of successes, challenges, 
+and opportunities. Diabetes Technol Ther. (2016) 18:S2-3. doi: 10.1089/dia.2015.0417
+25. Saeb S, Zhang M, Karr CJ, Schueller SM, Corden ME, Kording KP, et al. Mobile 
+phone sensor correlates of depressive symptom severity in daily-life behavior: an 
+exploratory study. J Med Internet Res. (2015) 17:e4273. doi: 10.2196/jmir.4273
+26. Saeb S, Lattie EG, Schueller SM, Kording KP, Mohr DC. The relationship between 
+mobile phone location sensor data and depressive symptom severity. PeerJ. (2016) 4: 
+e2537. doi: 10.7717/peerj.2537
+27. Saeb S, Lattie EG, Kording KP, Mohr DC. Mobile phone detection of semantic 
+location and its relationship to depression and anxiety. JMIR mHealth uHealth. 
+(2017) 5:e7297. doi: 10.2196/mhealth.7297
+28. Montag C, Elhai JD, Dagum P. On blurry boundaries when deﬁning digital 
+biomarkers: how much biology needs to be in a digital biomarker? Front 
+Psychiatry. (2021) 12:740292. doi: 10.3389/fpsyt.2021.740292
+29. Mulinari S. Short-circuiting biology: digital phenotypes, digital biomarkers, and 
+shifting gazes in psychiatry. Big Data Soc. (2023) 10:20539517221145680. doi: 10. 
+1177/20539517221145680
+30. Mulinari S. Aligning digital biomarker deﬁnitions in psychiatry with the national 
+institute of mental health research domain criteria framework. NPP Digit Psychiatry 
+Neurosci. (2024) 2:15. doi: 10.1038/s44277-024-00017-6
+31. Biomarkers Deﬁnitions Working Group. Biomarkers and surrogate endpoints: 
+preferred deﬁnitions and conceptual framework. Clin Pharmacol Ther. (2001) 
+69:89–95. doi: 10.1067/mcp.2001.113989
+32. US Food and Drug Administration. Guidance for industry: patient-reported 
+outcome measures—use in medical product development to support labeling claims 
+(Tech. rep.). U.S. Department of Health and Human Services, Food and Drug 
+Administration (2009).
+33. Goldstein DE, Little RR, Lorenz RA, Malone JI, Nathan D, Peterson CM, et al. 
+Tests of glycemia in diabetes. Diabetes Care. (2004) 27:1761–73. doi: 10.2337/ 
+diacare.27.7.1761
+34. Kilpatrick E. Haemoglobin A1c in the diagnosis and monitoring of diabetes 
+mellitus. J Clin Pathol. (2008) 61:977–82. doi: 10.1136/jcp.2007.054304
+35. Apple FS, Sandoval Y, Jaffe AS, Ordonez-Llanos J. Cardiac troponin assays: guide 
+to understanding analytical characteristics and their impact on clinical care. Clin 
+Chem. (2017) 63:73–81. doi: 10.1373/clinchem.2016.255109
+36. Thygesen K, Alpert JS, Jaffe AS, Chaitman BR, Bax JJ, Morrow DA, et al. Fourth 
+universal deﬁnition of myocardial infarction (2018). J Am Coll Cardiol. (2018) 
+72:2231–64. doi: 10.1161/cir.0000000000000617
+37. Allen J. Photoplethysmography and its application in clinical physiological 
+measurement. Physiol Meas. (2007) 28:R1. doi: 10.1088/0967-3334/28/3/R01
+38. Tamura T, Maeda Y, Sekine M, Yoshida M. Wearable photoplethysmographic 
+sensors—past 
+and 
+present. 
+Electronics. 
+(2014) 
+3:282–302. 
+doi: 
+10.3390/ 
+electronics3020282
+39. Bumgarner JM, Lambert CT, Hussein AA, Cantillon DJ, Baranowski B, Wolski K, 
+et al. Smartwatch algorithm for automated detection of atrial ﬁbrillation. J Am Coll 
+Cardiol. (2018) 71:2381–8. doi: 10.1016/j.jacc.2018.03.003
+40. Perez MV, Mahaffey KW, Hedlin H, Rumsfeld JS, Garcia A, Ferris T, et al. Large- 
+scale assessment of a smartwatch to identify atrial ﬁbrillation. N Engl J Med. (2019) 
+381:1909–17. doi: 10.1056/NEJMoa1901183
+41. Polhemus AM, Bergquist R, de Basea MB, Brittain G, Buttery SC, Chynkiamis N, 
+et al. Walking-related digital mobility outcomes as clinical trial endpoint measures: 
+protocol for a scoping review. BMJ Open. (2020) 10:e038704. doi: 10.1136/ 
+bmjopen-2020-038704
+42. Stephenson D, Badawy R, Mathur S, Tome M, Rochester L. Digital progression 
+biomarkers as novel endpoints in clinical trials: a multistakeholder perspective. 
+J Parkinsons Dis. (2021) 11:S103–9. doi: 10.3233/JPD-202428
+43. Tsanas A, Little MA, McSharry PE, Ramig LO. Nonlinear speech analysis 
+algorithms mapped to a standard metric achieve clinically useful quantiﬁcation of 
+average Parkinson’s disease symptom severity. J R Soc Interface. (2011) 8:842–55. 
+doi: 10.1098/rsif.2010.0456
+44. Tsanas A, Little MA, McSharry PE, Spielman J, Ramig LO. Novel speech signal 
+processing algorithms for high-accuracy classiﬁcation of Parkinson’s disease. IEEE 
+Trans Biomed Eng. (2012) 59:1264–71. doi: 10.1109/TBME.2012.2183367
+45. Alfalahi H, Khandoker AH, Chowdhury N, Iakovakis D, Dias SB, Chaudhuri KR, 
+et al. Diagnostic accuracy of keystroke dynamics as digital biomarkers for ﬁne motor 
+decline in neuropsychiatric disorders: a systematic review and meta-analysis. Sci Rep. 
+(2022) 12:7690. doi: 10.1038/s41598-022-11865-7
+46. Dagum P. Digital biomarkers of cognitive function. npj Digit Med. (2018) 1:10. 
+doi: 10.1038/s41746-018-0018-4
+47. Ntracha A, Iakovakis D, Hadjidimitriou S, Charisis VS, Tsolaki M, Hadjileontiadis 
+LJ. Detection of mild cognitive impairment through natural language and 
+touchscreen typing processing. Front Digit Health. (2020) 2:567158. doi: 10.3389/ 
+fdgth.2020.567158
+48. Gaßner H, Jensen D, Marxreiter F, Kletsch A, Bohlen S, Schubert R, et al. Gait 
+variability as digital biomarker of disease severity in Huntington’s disease. 
+J Neurol. (2020) 267:1594–601. doi: 10.1007/s00415-020-09725-3
+49. Hausdorff JM. Gait dynamics in Parkinson’s disease: common and distinct 
+behavior among stride length, gait variability, and fractal-like scaling. Chaos. 
+(2009) 19:026113. doi: 10.1063/1.3147408
+50. Pieruccini-Faria F, Black SE, Masellis M, Smith EE, Almeida QJ, Li KZ, et al. Gait 
+variability across neurodegenerative and cognitive disorders: results from the 
+Canadian consortium of neurodegeneration in aging (CCNA) and the gait and 
+brain study. Alzheimer Dement. (2021) 17:1317–28. doi: 10.1002/alz.12298
+51. Kent RD. Research on speech motor control and its disorders: a review and 
+prospective. J Commun Disord. (2000) 33:391–428. doi: 10.1016/S0021-9924(00) 
+00023-X
+52. Ho AK, Iansek R, Marigliani C, Bradshaw JL, Gates S. Speech impairment in a 
+large sample of patients with Parkinson’s disease. Behav Neurol. (1999) 11:131–7. 
+doi: 10.1155/1999/327643
+53. Miller EK, Cohen JD. An integrative theory of prefrontal cortex function. Annu 
+Rev Neurosci. (2001) 24:167–202. doi: 10.1146/annurev.neuro.24.1.167
+54. 
+Goldberger 
+AL, 
+Goldberger 
+ZD, 
+Shvilkin 
+A. 
+Goldberger’s 
+Clinical 
+Electrocardiography: A Simpliﬁed Approach. Amsterdam, Netherlands: Elsevier 
+Health Sciences (2023).
+55. Wagner GS, Strauss DG. Marriott’s Practical Electrocardiography. Philadelphia, 
+PA: Lippincott Williams & Wilkins (2013).
+56. Lang RM, Badano LP, Mor-Avi V, Aﬁlalo J, Armstrong A, Ernande L, et al. 
+Recommendations for cardiac chamber quantiﬁcation by echocardiography in 
+adults: an update from the American society of echocardiography and the 
+European association of cardiovascular imaging. Eur Heart J Cardiovasc Imaging. 
+(2015) 16:233–71. doi: 10.1093/ehjci/jev014
+57. Ho PM, Bryson CL, Rumsfeld JS. Medication adherence: its importance in 
+cardiovascular 
+outcomes. 
+Circulation. 
+(2009) 
+119:3028–35. 
+doi: 
+10.1161/ 
+CIRCULATIONAHA.108.768986
+Mangalam and Kiyono                                                                                                                                            
+10.3389/fdgth.2026.1796008
+Frontiers in Digital Health
+11 
+frontiersin.org

@@ -1,0 +1,933 @@
+
+--- PAGE 1 ---
+ARTICLE IN PRESS
+Article in Press
+ParkMAE: a cross-linguistic masked autoencoder 
+framework for robust Parkinson’s disease 
+detection from speech
+Scientific Reports
+Received: 24 July 2025
+Accepted: 24 November 2025
+Cite this article as: Ando A., Lesage A., 
+Gennes M. et al. ParkMAE: a cross-
+linguistic masked autoencoder 
+framework for robust Parkinson’s 
+disease detection from speech. Sci 
+Rep (2025). https://doi.org/10.1038/
+s41598-025-30251-7
+Angelika Ando, Adrien Lesage, Marc Gennes & Rachid Riad
+We are providing an unedited version of this manuscript to give early access to its 
+findings. Before final publication, the manuscript will undergo further editing. Please 
+note there may be errors present which affect the content, and all legal disclaimers 
+apply.
+If this paper is publishing under a Transparent Peer Review model then Peer 
+Review reports will publish with the final article.
+https://doi.org/10.1038/s41598-025-30251-7
+© The Author(s) 2025. Open Access This article is licensed under a Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International 
+License, which permits any non-commercial use, sharing, distribution and reproduction in any medium or format, as long as you give appropriate credit 
+to the original author(s) and the source, provide a link to the Creative Commons licence, and indicate if you modified the licensed material. You do 
+not have permission under this licence to share adapted material derived from this article or parts of it. The images or other third party material in this 
+article are included in the article’s Creative Commons licence, unless indicated otherwise in a credit line to the material. If material is not included in the 
+article’s Creative Commons licence and your intended use is not permitted by statutory regulation or exceeds the permitted use, you will need to obtain 
+permission directly from the copyright holder. To view a copy of this licence, visit http://creativecommons.org/licenses/by-nc-nd/4.0/.
+
+--- PAGE 2 ---
+ARTICLE IN PRESS
+ParkMAE: A Cross-Linguistic Masked Autoencoder Framework
+for Robust Parkinson’s Disease Detection from Speech
+Angelika Ando1†, Adrien Lesage1†, Marc De Gennes1†, Rachid Riad1*
+1* Callyope, Paris, France.
+*Corresponding author(s). E-mail(s): rachid@callyope.com;
+Contributing authors: angelika@callyope.com; adrien@callyope.com; marc@callyope.com;
+†These authors contributed equally to this work.
+Abstract
+We introduce ParkMAE, a robust multilingual speech foundation model and comprehensive bench-
+marking system for Parkinson’s disease assessment. We curated multiple large-scale speech datasets
+comprising approximately 750 hours of pretraining data and 100 hours of evaluation data across four lan-
+guages and diverse clinical populations. Our self-supervised masked autoencoder approach, pretrained on
+this multilingual corpus, demonstrates superior performance achieving 39% F1 score for cross-linguistic
+diagnosis, outperforming existing acoustic markers (eGeMAPS) by a significant margin and maintain-
+ing comparable performance to generic speech models (Whisper), while using 89% fewer parameters.
+Besides, ParkMAE shows exceptional generalizability to unseen languages without language-specific fine-
+tuning. Beyond diagnosis, we systematically evaluate medication state monitoring and disease staging
+tasks, revealing that despite promising literature reports, current publicly available datasets and speech-
+based approaches fail to reliably capture these clinical dimensions. For cognitive assessment (MoCA),
+our model demonstrated predictive capability (F1 = 0.56), suggesting potential for speech-based cogni-
+tive monitoring. This comprehensive evaluation establishes both the capabilities and current limitations
+of speech-based Parkinson’s disease assessment, providing a reproducible framework for future clinical
+development.
+Keywords: Parkinson’s Disease, Cross-linguistic, Self-supervised learning, Speech, Masked Autoencoders
+1 Introduction
+Parkinson’s Disease (PD) is a progressive neurodegenerative disease affecting approximately 6.1 million
+people worldwide [1]. It manifests with a broad range of motor and non-motor symptoms that evolve over
+decades, substantially reducing quality of life and imposing significant burdens on patients, caregivers and
+society [2]. While motor symptoms such as tremor, bradykinesia, and rigidity are hallmark features, PD
+also includes cognitive and psychiatric manifestations [3, 4].
+The management of PD remains clinically challenging, due to limitations in diagnostic accuracy and
+the lack of tools for continuous symptoms monitoring. The average time needed for diagnosis in clinical
+setting can reach up to 2.9 years [5]. This diagnostic delay limits opportunities for early interventions,
+which is crucial for slowing disease progression, diminishing impact on daily activities, and identifying
+therapeutic targets and dosages [6]. However, the most pressing clinical need extends beyond initial diagnosis:
+continuous monitoring of symptom fluctuations and medication effects is essential for optimal patient care.
+Quality of life in PD is strongly correlated with a clinician’s ability to precisely titrate medications [7],
+as patients experience fluctuating symptoms throughout the day and often develop motor complications,
+such as dyskenesia, with long-term dopaminergic therapy [8]. Current assessment via MDS-UPDRS [9]
+provides only infrequent snapshots of the patient’s condition, through synchronized meetings with certified
+expert clinicians. Furthermore, both motor and non-motor symptoms require continuous monitoring: motor
+ACCEPTED MANUSCRIPT
+ARTICLE IN PRESS
+
+--- PAGE 3 ---
+ARTICLE IN PRESS
+fluctuations often require medication adjustments, while non-motor symptoms, including cognitive changes
+and depression [4] require early detection and management as they have an even greater impact on health-
+related quality of life than motor symptoms [10].
+Speech analysis presents a promising avenue for PD for addressing these clinical challenges. Speech
+impairment, specifically hypokinetic dysarthria [11], affects up to 90% of PD patients at some point during
+the disease course. Since speech production relies on precise neuromuscular control and complex cognitive
+linguistic processes [12, 13], it is an excellent candidate for PD diagnosis and monitoring.
+As speech production requires the coordinated and precise activation of articulatory and laryngeal mus-
+cles [12], and cognitive planning and monitoring of multiple linguistic levels (phone, words, syntax, semantics,
+pragmatics) [13], it is an excellent candidate for PD diagnosis and monitoring. Automatic speech analysis has
+shown potential beyond basic diagnosis, including differentiating L-dopa responsiveness [14], distinguishing
+early and late onset PD [15], assessing on-off medication states [16], and estimating disease severity [17].
+Specific features of speech, such as certain prosodic features [18], disfluencies [19], and prosodic prominence
+measures [20] have been linked to cognition in PD.
+Despite these advances, current approaches have significant limitations. Most studies rely on single
+monolingual database, focus primarily on diagnosis, and do not evaluate systematically broader clinical
+requirements, such as tracking medication response, disease progression, and cognitive changes. Although
+recent work has shown that speech foundation models can outperform drastically classic speech features in
+PD detection [21, 22], many of these models lack reproducibility and multilingual cross-corpus evaluation.
+For instance, some models like Whisper cannot be independently replicated due to unavailable code and
+training details [23].
+The multilingual analysis of PD introduces further complexity. Cross-linguistic variability presents chal-
+lenges for developing universal models, and most research has been limited to handcrafted acoustic features,
+single tasks, or a narrow set of languages [24–28]. There is a pressing need for robust, cross-linguistic, repli-
+cable models that can generalize across diverse populations and settings without requiring large-scale data
+collection and annotation for each language. To address these clinical and methodological gaps, compre-
+hensive evaluation frameworks must encompass multiple dimensions: cross-linguistic diagnosis (training on
+some languages and testing on others), medication state monitoring, disease severity staging, and system-
+atic benchmarking across diverse linguistic populations. Such models are especially valuable due to global
+disparities in access to expert neurological care [29, 30].
+To address these challenges, we propose a self-supervised learning framework that leverages multiple
+multilingual databases to learn generalizable speech representations for PD assessment (Figure 1). Instead of
+relying on handcrafted features or language-specific models, our method learns robust representations that
+transfer effectively across languages and clinical tasks, enabling the comprehensive evaluation framework
+outlined above while maintaining reproducibility through publicly available code and clear methodological
+documentation.
+The study by [31] is the closest to our work among the existing literature on cross-language general-
+ization. The authors compared interpretable features and non-interpretable features (extracted using deep
+learning models) across a collection of six datasets in various languages, in both in-domain (monolingual
+and multilingual) and cross-linguistic evaluation settings. The works of [26, 28] leveraged a wide variety of
+acoustic features to train their models on one of three languages and tested them on the remaining two
+languages, while [27] included Taiwanese and Korean in the training set and then conducted evaluations
+separately on each language as well as on their combination.
+It is important to note that while numerous studies report success in detecting medication states [16]
+and disease staging [17] from speech, these achievements may not generalize across different datasets and
+populations. Many studies utilize carefully controlled clinical recordings or specific patient cohorts that may
+not reflect the heterogeneity found in broader clinical practice. Our work provides a systematic evaluation
+across multiple publicly available datasets to establish both the current capabilities and limitations of speech-
+based assessments, offering a comprehensive evaluation of what is practically achievable for PD management
+given current open source databases.
+2 Results
+We conducted two complementary experimental evaluations to assess the capabilities and limitations of
+speech-based PD assessment (Figure 1): (A) In-domain evaluation, where models were trained and tested
+within each dataset separately using five-fold cross-validation, examining multiple clinical tasks including
+PD diagnosis, cognitive assessment (MoCA <26), off-medication detection, and disease staging (PDRS
+ACCEPTED MANUSCRIPT
+ARTICLE IN PRESS
+
+--- PAGE 4 ---
+ARTICLE IN PRESS
+Fig. 1 Overview of the ParkMAE pretraining and evaluation framework. (a) ParkMAE Pretraining. We consol-
+idated multiple large-scale databases spanning both general population and clinical datasets across four languages to pretrain
+our model. The input audio is transformed into a spectrogram, with a large portion masked. The model learns robust speech
+representations by reconstructing the masked regions using mean squared error (MSE) loss between reconstructed and original
+masked regions. This extensive multi-database pretraining enables cross-linguistic generalization. (b) In-Domain Evalua-
+tion. For each dataset separately, we extracted features using the pretrained frozen Speech Encoder and trained a linear
+classifier for various clinical tasks (diagnosis, medication state, disease staging). Results were averaged across five-fold cross-
+validation. (c) Cross-Linguistic Evaluation. We trained classifiers on consolidated data from three languages and evaluate
+on the fourth language, testing the model’s ability to generalize across linguistic and cultural boundaries without language-
+specific finetuning.
+>12); and (B) Cross-linguistic evaluation, where models were trained on three languages and tested on
+a fourth to assess generalization across linguistic boundaries.
+2.1 Evaluation metrics
+We reported Positive Predictive Value (PPV), Negative Predictive Value (NPV), Sensitivity (Se), and
+Specificity (Sp) [32, 33] in the accompanying tables, with F1 scores visualized in the figures. The F1 score,
+defined as F1 = 2 × PPV×Se
+PPV+Se, provides a balanced measure of model performance particularly important for
+our imbalanced datasets.
+2.2 Trivial baseline results
+We chose a Naive Classifier as a trivial baseline, which always predicts the majority class. Since it yields F1-
+score 0.0 for the minority class, we included two additional trivial baselines in Table ?? in the Supplementary
+Information: the Always Positive Classifier (always predicts the positive class) and the Data Distribution
+Baseline (samples class labels randomly based on the underlying class distribution in the dataset). Note
+that the Naive baseline is referred to as the Majority Class baseline in Table ??.
+The Naive Classifier typically predicts the negative class, resulting in an F1-score and PPV of 0.0, except
+when the positive class is the majority (PDRS in PVA). The Always Positive Classifier achieves perfect
+sensitivity (1.00) but zero specificity (0.00), with moderate to high F1-scores when the positive class is
+balanced or frequent (PDRS in PVA). Finally, the Data Distribution Baseline performs between the other
+two, reflecting class proportions. All three trivial baselines perform at or near chance level (the AUC is
+around 0.5), with their strengths and weaknesses determined by class imbalance.
+ACCEPTED MANUSCRIPT
+ARTICLE IN PRESS
+
+--- PAGE 5 ---
+ARTICLE IN PRESS
+2.3 In-domain performance
+In Figure 2, we presented the in-domain evaluation results across all datasets and tasks. ParkMAE con-
+sistently achieved the highest performance across most tasks, with Whisper showing comparable results.
+Notable findings include:
+PD Diagnosis: ParkMAE demonstrated robust diagnostic capability across all languages, achieving
+F1 scores ranging from 0.46 (Slovak EWA-DB [34]) to 0.98 (ItalianPVS [35]). The eGeMAPS [36] baseline
+showed markedly inferior performance, particularly on the Slovak EWA-DB dataset where it failed entirely
+(F1 = 0.0), highlighting the limitations of traditional acoustic features for certain linguistic contexts.
+Cognitive Assessment: For MoCA score prediction on the EWA-DB dataset, Whisper [23] slightly
+outperformed ParkMAE (F1 = 0.58 vs 0.56). Both models showed moderate predictive capability above
+chance, suggesting speech captures meaningful cognitive information.
+Medication State and Disease Staging: Critically, all models performed at or near chance levels for
+the PVA [37] dataset tasks (PDRS severity and off-medication detection). The naive baseline, which simply
+predicts the majority class, achieved F1 scores of 0.86 and 0.0. Despite their sophistication, ParkMAE
+(0.84, 0.0) and Whisper (0.86, 0.0) did not show improvements. This reveals a fundamental limitation:
+current speech-based approaches cannot reliably distinguish disease stages or medication states using only
+the publicly available dataset PVA.
+2.4 Cross-linguistic generalization
+Figure 3 presents the cross-linguistic evaluation results for PD diagnosis—the only task consistently available
+across all four language datasets. These results reveal both the challenges of cross-linguistic transfer and
+the unique capabilities of ParkMAE.
+All models experience substantial performance degradation when tested on unseen languages compared
+to in-domain evaluation, with F1 scores dropping by approximately 40-50% overall. This dramatic decrease
+highlights a fundamental challenge in developing universal speech biomarkers: models tend to overfit to
+language-specific acoustic patterns present in small clinical datasets, limiting their generalizability.
+Despite this overall performance drop, ParkMAE demonstrates remarkable resilience. With a mean cross-
+linguistic F1 score of 0.39 ± 0.08, ParkMAE is the only model that consistently performs above chance
+across all test languages. In contrast, eGeMAPS catastrophically fails on multiple languages, achieving
+F1 = 0.00 on Slovak and near-zero performance on Italian, rendering it clinically unsuitable for cross-
+linguistic applications. Whisper, despite its extensive multilingual training on 680,000 hours of speech data,
+shows inconsistent cross-linguistic performance (mean F1 = 0.37 ± 0.12), with several evaluation scenarios
+falling below clinically meaningful thresholds.
+The performance patterns reveal language-specific transfer difficulties. Slovak (EWA-DB) proves most
+challenging for all models, possibly due to its distinct phonological properties and the dataset’s acoustic
+characteristics. Conversely, Spanish (NeuroVoz) shows the highest cross-linguistic transfer success, with
+ParkMAE achieving F1 = 0.49, suggesting that some languages may share more disease-relevant acoustic
+features. Interestingly, our reconstruction-based pretraining appears to capture these language-agnostic
+disease markers more effectively than transcription-focused (Whisper) or handcrafted feature (eGeMAPS)
+approaches.
+The robustness of ParkMAE suggests that masked autoencoder pretraining successfully learns funda-
+mental acoustic representations of neurological speech changes that generalize across linguistic differences.
+2.5 Model efficiency
+The performance and efficiency advantages of ParkMAE are particularly important: achieving optimal per-
+formance with 85M parameters represents an 89% reduction compared to Whisper-large (769M) while
+maintaining comparable accuracy. This suggests that targeted clinical pretraining with appropriate objec-
+tives can be more effective than scaling general-purpose models, with significant implications for practical
+deployment in clinical settings.
+2.6 Classifier and decision threshold tuning
+To ensure fair comparison across all models in our primary evaluation (Figures 2 and 3), we used Logistic
+Regression with a fixed threshold of 0.5. We subsequently explored whether performance could be improved
+through classifier optimization and threshold tuning using the TunedThresholdClassifierCV method from
+scikit-learn [38].
+ACCEPTED MANUSCRIPT
+ARTICLE IN PRESS
+
+--- PAGE 6 ---
+ARTICLE IN PRESS
+Fig. 2 In-domain evaluation results. (A) F1 scores for each model across all tasks and datasets. Each bar represents test
+performance on the indicated language. (B) Detailed performance metrics (Sensitivity, Specificity, PPV, NPV) for ParkMAE.
+Note the near-chance performance on PVA dataset tasks, revealing limitations in medication state and disease staging detection.
+Tables A1 and A2 in the Supplementary Information present the best-performing configuration for each
+model (eGeMAPS, Whisper, and ParkMAE) in both in-domain and cross-linguistic settings. Note that cross-
+linguistic evaluation was limited to PD diagnosis, as secondary clinical measures (MoCA, PDRS, medication
+status) are not consistently available across all language datasets.
+Classifier optimization and threshold tuning substantially improved performance across all models, with
+higher F1-scores and AUCs. XGBoost generally performed best among the tested classifiers. However, cer-
+tain tasks (PDRS, off-medication) remained challenging regardless of optimization. Importantly, ParkMAE
+maintained its superiority: it achieved the highest F1-scores and AUCs on nearly all tasks, with the high-
+est average F1 across both in-domain and cross-linguistic settings. Notably, the AUC scores increased by
+around 25% in the cross-linguistic evaluation (except for MDVR). Threshold tuning also improved sensi-
+tivity for all datasets. For PD diagnosis, sensitivity was already high except in EWA-DB, where it nearly
+doubled (while specificity remained high).
+3 Discussions
+Our comprehensive evaluation of speech-based Parkinson’s disease assessment reveals both significant
+advances and important limitations in the field of speech assessment of PD. ParkMAE outperformed
+eGeMAPS and demonstrated comparable performance to Whisper-large while using a fraction of the com-
+putational resources. However, our results also exposed critical gaps for practical capabilities for medication
+monitoring and disease staging.
+3.1 Clinical capabilities of speech modeling
+The contrast between diagnostic success and monitoring of disease severity and medication failures rep-
+resents an important finding of our study. ParkMAE achieves diagnostic F1 scores ranging from 0.46 to
+ACCEPTED MANUSCRIPT
+ARTICLE IN PRESS
+
+--- PAGE 7 ---
+ARTICLE IN PRESS
+Fig. 3 Cross-linguistic evaluation results for PD diagnosis. (A) F1 scores when training on three languages and testing
+on the fourth. Each bar represents test performance on the indicated language. (B) Detailed performance metrics (Sensitivity,
+Specificity, PPV, NPV) for ParkMAE. The consistent performance across diverse languages demonstrates the model’s ability
+to capture language-agnostic speech biomarkers of PD.
+0.98 across different languages, demonstrating that speech-based PD detection is mature enough for clin-
+ical deployment, consistent with recent advances using foundation models [21, 22]. However, our inability
+to reliably detect medication states or disease stages on the PVA [37] dataset—with performance barely
+exceeding chance—requires careful interpretation. We refer to the Naive Classifier, which deterministically
+predicts the majority class, as chance.
+As discussed in Section 2.2, Table A3 in the Supplementary Information shows the results for all three
+trivial baseline results. All trivial baselines performed around chance level (AUC ≈0.5) while ParkMAE
+achieved predictive capability above chance, with AUC values ranging from 0.74 to 1.0, except for the
+PVA dataset. Although sensitivity for ItalianPVS, NeuroVoz, and MDVR approaches that of the Always
+Positive classifier, there remains room for improvement in sensitivity for EWA-DB, which may be due to
+class imbalance. As discussed in Section 2.6, sensitivity can be significantly improved for EWA-DB (it nearly
+doubled) with careful classifier selection and threshold tuning. The Data Distribution baseline offers a more
+class-balanced performance (compared to the other two baselines), and we can observe that ParkMAE
+significantly outperforms this baseline.
+After classifier and threshold tuning in Tables A1 and A2, ParkMAE still outperforms eGeMAPS, Whis-
+per and the trivial baselines. The higher AUC scores indicate that a model can better distinguish between
+positive and negative cases, leading to more accurate diagnoses. Besides the AUC scores, sensitivity also
+improved (as discussed in Section 2.6, it nearly doubled for EWA-DB). High sensitivity is crucial in clini-
+cal applications to minimize missed diagnoses. The best AUCs exceeded 0.9 on ItalianPVS, NeuroVoz, and
+MDVR, confirming that our self-supervised pretraining learns robust representations that outperform both
+handcrafted features and general-purpose speech models even when all approaches are optimally configured.
+Two explanations emerge for the medication monitoring failure. First, speech may genuinely be insen-
+sitive to short-term medication changes, as supported by [39], who found no speech alterations from
+off to on states in any investigated speech dimensions (monopitch, monoloudness, imprecise consonants,
+harsh voice, slow sequential motion rates, articulation rate, or inappropriate silences) despite obvious
+ACCEPTED MANUSCRIPT
+ARTICLE IN PRESS
+
+--- PAGE 8 ---
+ARTICLE IN PRESS
+Fig. 4 Model efficiency analysis. F1 score versus model size (millions of parameters) for cross-linguistic PD diagnosis.
+ParkMAE (85M parameters) achieves comparable or superior performance to larger Whisper models, demonstrating that
+effective cross-linguistic generalization does not require massive model scale.
+motor improvements. They concluded that “speech assessment may provide a medication state-independent
+motor biomarker of PD”, aligning perfectly with our findings. Alternatively, the PVA dataset’s limi-
+tations—containing only PD patients performing a single sustained vowel task—may be insufficient to
+capture medication-related changes that other studies have reported [14, 16]. The dataset’s homogeneity
+and restricted task may mask subtle variations that richer speech samples could reveal.
+For disease staging, the failure across all models suggests similar constraints. While [17] reported success
+in severity assessment, their approach used comprehensive speech tasks and carefully controlled recordings.
+The limited scope of PVA dataset may explain our inability to replicate these findings, highlighting how
+dataset quality fundamentally constrains model capabilities regardless of architectural sophistication.
+The moderate success in cognitive assessment offers a more encouraging perspective. Our models achieved
+F1 scores of 0.53 for MoCA threshold detection on the EWA-DB dataset, demonstrating predictive capa-
+bility above chance. This aligns with growing evidence linking speech markers to cognitive function in PD.
+In [18], authors found that speech prosody impairment predicted cognitive decline, while [20] demonstrated
+correlations between prosodic prominence measures and cognitive abilities. Recent work showed that con-
+nected speech tasks and specific disfluencies are sensitive to cognitive changes in neurodegenerative diseases
+[19], suggesting that open vocabulary (OV) and constrained vocabulary (CV) tasks in EWA-DB may better
+capture cognitive-linguistic processing than simple phonation tasks.
+These differential results across clinical dimensions suggest that speech modeling may be inherently better
+suited for certain assessments. The robust diagnostic performance across all datasets indicates that the gross
+neurological changes of PD consistently manifest in speech. The promising cognitive results suggest speech
+captures higher-level linguistic processing affected by PD’s non-motor symptoms. However, the failure to
+detect medication states or motor severity staging—despite literature claims—indicates either fundamental
+limitations of speech biomarkers for these tasks or the need for more sophisticated data collection protocols
+than currently available in public datasets.
+3.2 Cross-linguistic generalization for a wider deployment
+The 40-50% performance drop in cross-linguistic evaluation revealed the challenge of developing universal
+speech models. This degradation observed across all models indicates systematic overfitting to language or
+specific patterns in small clinical datasets, a challenge also recognized in other recent cross-linguistic studies
+[25, 40]. Despite the non-consistent performance in cross-linguistic setting, ParkMAE’s ability to generalize
+effectively to unseen languages without additional finetuning represents meaningful progress. This suggests
+that the model learns language-independent speech markers of Parkinson’s disease, making it promising for
+use across different countries and populations.
+ACCEPTED MANUSCRIPT
+ARTICLE IN PRESS
+
+--- PAGE 9 ---
+ARTICLE IN PRESS
+The failure of eGeMAPS on certain languages (F1 = 0.06 for Slovak) demonstrates the inadequacy
+of handcrafted features for cross-linguistic applications—despite their theoretical language independence
+[36]—and suggests a potential bias toward languages that are better represented in the speech community.
+Even Whisper, trained on 680,000 hours of multilingual data [23], shows erratic cross-linguistic performance,
+suggesting that optimizing for speech recognition may not align with learning disease-relevant acoustic
+patterns.
+We observed that cross-linguistic results depend considerably depending on the test language. While the
+results for Spanish and English are very promising, testing on Slovak proved to be particularly challenging.
+Multiple hypotheses may explain this disparity and the varying results. First, deep learning architectures are
+predominantly optimized for English. Although both Whisper and ParkMAE were pretrained on multiple
+languages, the majority of their pretraining data is in English, reflecting the predominance of English in
+available datasets. While clinical datasets exist in various languages, they are often limited in size. Indeed,
+the largest pretraining datasets used for ParkMAE—SAP (304 hours) and mPower (176 hours)—are in
+English, while the other clinical datasets are considerably smaller, each containing less than 10 hours of data.
+These observations highlight the need for richer and more diverse datasets with a wide range of linguistic,
+demographic, and clinical speech data to overcome current limitations in cross-linguistic clinical assessment.
+Second, differences in audio tasks may also affect the evaluation results, as the datasets contain a diverse set
+of audio tasks that are not consistent across datasets. For example, NeuroVoz includes the greatest variety of
+audio tasks (30 in total), whereas MDVR provides only one text reading and one spontaneous dialogue task
+per speaker. Even within a dataset, not all patients necessarily completed every audio task or the same set of
+tasks. Last but not least, the datasets vary in size and were collected under a range of environments and with
+different types of recording equipment (clinical-grade microphones versus mobile devices in MDVR [41]). In
+addition, there are differences in class balance across the datasets. While ItalianPVS, MDVR, and NeuroVoz
+are relatively balanced, EWA-DB contains a much larger proportion of control patients compared to those
+with Parkinson’s disease. Besides, the stages of Parkinson’s disease may not be uniformly represented in the
+datasets, which may further affect model performance.
+Recent studies support the feasibility of cross-linguistic PD detection [26–28, 31, 40, 42]. In [42],
+authors demonstrated that certain acoustic features of PD speech remain consistent across languages, while
+[31] achieved successful cross-language detection using deep learning approaches and identified language-
+independent biomarkers across multiple tasks. In the cross-linguistic experiments, they also concluded that
+the performance of the evaluated models varied significantly depending on the test language for both inter-
+pretable and non-interpretable features. Besides, non-interpretable features also achieved superior results
+compared to interpretable ones. The variation in cross-linguistic transfer—with Slovak proving most chal-
+lenging and Spanish easiest—offers insights into the universality of PD speech modeling. This also aligns with
+[24], who found consistent speech biomarkers across Czech, German, French, and American English speak-
+ers, suggesting that fundamental neurological changes transcend linguistic boundaries while surface-level
+acoustic features may vary.
+The work of [26] studied the effect of incrementally including a portion of the test language in the
+training dataset, ranging from 0% up to 80% in steps of 10%. They concluded that the results improved
+rapidly, demonstrating that including even a small portion (e.g., 20%) of the test language in the train data
+significantly improves the results. Furthermore, [43] proposed federated learning to leverage multilingual
+data while preserving privacy. Our results extend these findings by demonstrating that self-supervised
+pretraining on acoustic reconstruction can capture these universal patterns more effectively than supervised
+or transcription-based approaches.
+3.3 Model efficiency and reproducibility
+Beyond performance metrics, ParkMAE’s efficiency addresses practical deployment barriers which is of
+utmost importance given the PD epidemiology data [30]. Figure 4 presents the model efficiency analy-
+sis. Achieving superior results with 85M parameters—88.8% fewer than Whisper-large—while maintaining
+transparent training procedures enables deployment scenarios, with only open source datasets, previously
+impractical for resource-constrained healthcare settings.
+The contrast with Whisper exemplifies broader concerns about black-box models in healthcare. As [44]
+indicates, future OpenAI audio models will not be systematically open-sourced, limiting scientific repro-
+ducibility and clinical adaptation. Besides, there is no training code or dataset shared publicly for the
+Whisper family models. For medical applications requiring regulatory approval, the ability to audit training
+data and code and replicate results is essential [45]. Our complete documentation and use of open source
+ACCEPTED MANUSCRIPT
+ARTICLE IN PRESS
+
+--- PAGE 10 ---
+ARTICLE IN PRESS
+toolkit only enables independent validation, which is critical given recent concerns about bias and fairness
+in medical AI [46].
+3.4 Limitations
+While the results of ParkMAE are promising, this study has some limitations. Our evaluation datasets were
+collected under varying protocols across different institutions and countries. While all diagnoses were made
+by qualified neurologists, differences in recording equipment (e.g., clinical-grade microphones vs. mobile
+devices [41]), environments (clinical vs. home settings), and task diversity may contribute to the observed
+performance variations across datasets. However, this heterogeneity also validates our model’s ability to
+generalize to real-world clinical scenarios where such variations are inevitable.
+While it would be clinically meaningful to distinguish between different neurodegenerative disorders, our
+evaluation was limited in this regard. EWA-DB is the only evaluation dataset that includes patients with a
+neurodegenerative disease other than Parkinson’s disease, specifically Alzheimer’s disease. However, we did
+not include these patients in the evaluation procedure to maintain consistency with the other evaluation
+datasets. Addressing class imbalance and exploring multiclass approaches represent important directions for
+future research. Moreover, it would be valuable to investigate the use of standardized tasks to elicit features
+that distinguish between different neurodegenerative diseases.
+4 Methods
+4.1 Datasets
+We leveraged a collection of large-scale pretraining datasets and clinically relevant evaluation datasets to
+train and test our models. There is no overlap between the pretraining datasets and evaluation datasets. The
+pretraining datasets consist of both general population speech corpora and datasets specifically collected
+from individuals diagnosed with neurodegenerative and psychiatric diseases. The evaluation datasets were
+chosen not only to assess PD detection performance but also to evaluate the model’s generalization across
+different languages, speech tasks, and clinical assessments, including cognitive function (MoCA) and disease
+severity measures such as the Parkinson’s Disease Rating Scale (PDRS).
+By combining large-scale pretraining datasets and clinically rich evaluation datasets, we designed a
+robust experimental framework to develop speech-based biomarkers for Parkinson’s disease. The pretraining
+datasets provide a strong foundation by covering diverse speech patterns and speaker demographics, while
+the evaluation datasets ensure that the model is tested across different languages, voice tasks, and disease
+assessments.
+These datasets cover a variety of speech tasks that provide complementary information about articula-
+tion, fluency, and voice quality. Constrained Vocabulary (CV) tasks involve reading predefined texts, such as
+counting numbers or repeating standard phrases, ensuring controlled speech conditions. Open Vocabulary
+(OV) tasks require participants to engage in spontaneous speech, such as answering open-ended questions,
+capturing more natural linguistic and prosodic variations. Vowel (V) tasks assess voice quality through
+sustained phonation of a single vowel sound (e.g., “a”), which is useful for detecting vocal tremors and
+breathiness. Finally, Diadochokinetic (DDK) tasks measure speech motor control and articulation speed by
+having participants rapidly repeat syllables (e.g., “pa-ta-ka”).
+4.1.1 Pretraining datasets
+The pretraining datasets include a mix of large-scale speech corpora designed for speaker recognition, general
+speech analysis, and clinical research on neurodegenerative diseases. Table 1 provides an overview of these
+datasets. By training on a combination of general population and clinical datasets, our model learned robust
+speech representations while incorporating disease-specific speech features.
+Androids Corpus [47]. The Androids Corpus is an Italian dataset designed for automatic depression
+detection. It collects CV and OV speech recordings from both depressed patients and healthy controls, with
+diagnoses made by professional psychiatrists.
+MODMA [48]. MODMA is a Chinese dataset that consists of audio recordings of clinically depressed
+patients and healthy controls, aimed at supporting research on mental disorder analysis. The CV and OV
+audio tasks were associated with three types of emotional valences: positive, neutral, and negative.
+mPower [49]. The mPower dataset is a large-scale dataset that collects speech samples from English-
+speaking patients with Parkinson’s disease and healthy controls from the United States. The dataset focuses
+on sustained phonation of the vowel “a”, which is commonly used in clinical voice assessments.
+ACCEPTED MANUSCRIPT
+ARTICLE IN PRESS
+
+--- PAGE 11 ---
+ARTICLE IN PRESS
+Table 1
+Overview of pretraining datasets. This table summarizes the large-scale speech datasets used for model
+pretraining. The datasets include both general population corpora and clinically focused databases. Clinical datasets
+comprise healthy controls as well as patients with Parkinson’s disease (PD), Amyotrophic Lateral Sclerosis (ALS), Cerebral
+Palsy (CP), Down Syndrome (DS), and stroke. The variety of speech tasks enables learning robust representations of speech,
+while clinical datasets contribute to disease-specific features. (CN: Chinese, EN: English, IT: Italian)
+Dataset
+#Speakers
+#Pathological/Control
+#Audios
+Speech hours
+Clinical Relevance
+Clinical
+Androids Corpus (IT)
+110
+58/52
+220
+7h33
+Depression
+MODMA (CN)
+52
+23/29
+1,503
+7h11
+Depression
+mPower (EN)
+5,038
+970/3986/82 1
+63,208
+176h14
+PD
+SAP (EN)
+424
+424/0
+135,668
+304h21
+PD, ALS, CP, DS, Stroke
+Torgo (EN)
+15
+8/7
+1,320
+1h13
+ALS, CP
+VOC-ALS (IT)
+153
+102/51
+1,224
+5h00
+ALS
+General CLAC (EN)
+1,832
+-
+18,609
+104h45
+-
+40% VoxCeleb1 (EN)
+1,187
+-
+58,478
+140h38
+-
+Total
+8,811
+280,230
+746h55
+SAP [50]. This clinically curated dataset comprises diverse speech recordings from English-speaking indi-
+viduals in the United States with diagnosed speech impairments, including Parkinson’s disease, amyotrophic
+lateral sclerosis (ALS), cerebral palsy, down syndrome, and stroke survivors.
+Torgo [51]. This Canadian English database collects CV, DKK, OV and V speech tasks from individuals
+with dysarthria due to cerebral palsy or ALS as well as from healthy controls. TORGO was created to
+support the development of Automatic Speech Recognition (ASR) models that are more suited for the
+communication needs of people affected by dysarthria.
+VOC-ALS [52]. VOC-ALS consists of Italian-speaking ALS patients and healthy controls. The ALS
+patients exhibit varying degrees of dysarthria, and the speech tasks include DKK and V tasks.
+CLAC [53]. CLAC is a large English-speaking general population dataset with participants primarily
+from the United States. It includes a variety of CV and OV speech tasks. It contributes to training models
+on everyday speech variations.
+VoxCeleb1 [54]. VoxCeleb1 is a widely used speaker identification dataset consisting primarily of English
+speech samples extracted from YouTube video interviews.
+We selected 40% of VoxCeleb1 to maintain balanced representation across dataset types in our pretraining
+corpus: 70% clinical PD data (mPower and SAP), 20% general population data (CLAC and VoxCeleb1),
+and 10% other neurological and psychiatric conditions (Androids Corpus, MODMA, Torgo, and VOC-ALS).
+Using less VoxCeleb1 or switching to VoxCeleb2 would have disrupted this carefully designed balance.
+4.1.2 Evaluation datasets
+To assess the performance of the models in real-world clinical settings, we selected five clinical speech
+datasets containing recordings from both PD patients and healthy controls. These datasets were chosen for
+their diversity in language, voice tasks, and clinical assessments, as detailed in Table 2. Note that these
+datasets are different from the pretraining datasets.
+EWA-DB [34]. The EWA-DB dataset is one of the largest PD speech datasets, containing Slovak PD and
+healthy control individuals. Participants completed a variety of speech tasks, including all types of speech
+tasks (CV, DDK, OV and V). Additionally, this dataset includes Montreal Cognitive Assessment (MoCA)
+scores, which allows the model to predict cognitive decline in addition to PD diagnosis. Although EWA-DB
+contains CV tasks (reading pre-defined nouns and verbs), we decided to omit these from the evaluation due
+to the large size of the dataset. Moreover, we did not include patients with Alzheimer’s disase.
+ItalianPVS [35]. ItalianPVS (Italian Parkinson’s Voice and Speech dataset) is an Italian PD dataset.
+It focuses on CV, DKK, and V tasks and is specifically designed for assessing speech intelligibility in PD
+patients.
+MDVR [41]. The MDVR (Mobile Device Voice Recordings) dataset contains mobile-recorded speech
+from UK-based participants. It includes CV and OV tasks, allowing the model to generalize across structured
+and spontaneous speech.
+NeuroVoz [55]. This dataset is a Castilian Spanish dataset. It includes all speech tasks (CV, DDK, OV
+and V) and Unified Parkinson’s Disease Rating Scale (UPDRS) scores, which are crucial for assessing PD
+severity beyond simple diagnosis.
+PVA [37]. The PVA (Patient Voice Analysis) dataset is composed exclusively of PD patients, collected
+to analyze disease severity. Recordings focus on sustained phonation of the vowel “a”. Clinical scores include
+Hoehn and Yahr (HY) scale and Parkinson’s Disease Rating Scale (PDRS) assessments. Additionally, it
+provides on/off medication labels, allowing models to explore the effects of PD medication on speech.
+ACCEPTED MANUSCRIPT
+ARTICLE IN PRESS
+
+--- PAGE 12 ---
+ARTICLE IN PRESS
+Table 2
+Overview of evaluation datasets. This table provides a summary of the clinically relevant datasets used for
+model evaluation, detailing the types of speech tasks recorded, number of speakers and recordings, total speech duration, and
+clinical assessments available. The datasets were selected to ensure diversity in language, speech tasks, and clinical
+assessments, including PD diagnosis and severity scales such as MoCA. The distribution of PD-positive (+) and control (-)
+speakers is also provided. (EN: English, ES: Spanish, IT: Italian, SK: Slovak)
+Dataset
+#Speakers
+#PD/Control
+#Audios
+Speech hours
+Clinical Assessment
+EWA-DB (SK)
+956
+95/861
+6692
+88h10
+PD Diagnosis + MoCA
+ItalianPVS (IT)
+59
+27/32
+735
+4h57
+PD Diagnosis
+MDVR (EN)
+36
+15/21
+72
+2h50
+PD Diagnosis
+NeuroVoz (ES)
+105
+50/55
+2,821
+3h40
+PD Diagnosis
+PVA (EN)
+620
+620/0
+779
+3h35
+PDRS + On/Off Medication
+4.2 Speech Encoder Models
+4.2.1 Baseline Models
+We compared the performance of ParkMAE with the following baseline models.
+Naive Classifier. The Naive Classifier is a simple and deterministic classifier that predicts the majority
+class. If a model underperforms this baseline during evaluation, it indicates that the model is not learning.
+eGeMAPS [36]. eGeMAPS is a comprehensive acoustic speech feature set. It is widely used for speech
+analysis due to its interpretability and language independence.
+Whisper [23]. Whisper is an automatic speech recognition model that was trained on nearly 700,000
+hours of multilingual data to predict audio transcripts. Whisper leverages a Transformer encoder-
+decoder architecture [56]. The encoder part of the model is particularly effective at extracting rich audio
+representations.
+4.2.2 Masked Autoencoders
+Masked autoencoder (MAE) models were introduced in [57] as self-supervised models for computer vision.
+Self-supervised pretraining offers several advantages. It enables models to learn meaningful representations
+from unlabeled datasets, making it especially valuable in domains where labeled data is scarce or expensive to
+obtain, such as in the medical field. Self-supervised methods, including the Masked Autoencoders approach
+[57], benefit from large and diverse pretraining datasets [58]. It can be pretrained on a collection of datasets
+spanning multiple languages and diverse domains, including neurodegenerative and psychiatric diseases as
+well as general population data.
+The core idea of MAEs is to divide an image into non-overlapping patches, mask a large portion of
+them randomly, and reconstruct the original image with an encoder-decoder architecture. The non-masked
+patches are passed through a Vision Transformer (ViT) [58] encoder to extract latent representations. Then
+a lightweight ViT decoder processes the full set of patches, both masked and non-masked, to reconstruct
+the original image. Mean squared error (MSE) loss is applied between the reconstructed masked patches
+and the original masked patches. The use of MAE was extended to audio processing in AudioMAE [59], by
+applying an MAE to spectrograms. In OPERA [60], the authors pretrain an audio MAE on a collection of
+respiratory datasets.
+We pretrained our MAE model, called ParkMAE, on a collection of datasets presented in Table 1,
+comprising of both general population and clinical speech recordings. The encoder is a ViT-B model with
+85M parameters and the decoder is a Swin Transformer [61] model with 51M parameters. The input audios
+(mono channel with sampling rate 16,000 Hz) are 10 second audio slices: longer audios were randomly
+cropped and shorter ones were padded with 0. Then they were transformed into 128 Mel-frequency bands
+with a 25 ms Hanning window and 10 ms window shift to obtain spectrograms of size 1 × 1024 × 128.
+We normalized the input spectrograms to the range [0, 1] before feeding them to the model backbone. The
+model was initialized with the pretrained AudioMAE model weights. We used patch size 16 × 16, Adam
+optimizer, initial learning rate 0.0001, batch size 256, and pretrained the model for 100 epochs.
+4.3 Model Evaluation
+4.3.1 Clinical Tasks
+As illustrated in Figure 1b-c, the pretrained models were evaluated using two approaches. The binary
+classification tasks came from the clinical assessment available in each corpus, provided in Table 2. For PD
+diagnosis, we predicted the presence of Parkinson’s disease (positive class), and for the on/off medication
+1In mPower [49], there are 970 PD patients, 3986 control patients and 82 patients with unknown diagnostic.
+ACCEPTED MANUSCRIPT
+ARTICLE IN PRESS
+
+--- PAGE 13 ---
+ARTICLE IN PRESS
+assessment, we focused on identifying the off-medication state. Furthermore, we defined thresholds for the
+MoCA and PDRS clinical assessment scores, creating the following binary classification tasks: MoCA < 26
+to identify cognitive impairment, and PDRS > 12 to identify disability in Parkinson’s disease, respectively.
+Note that the PDRS score in the PVA dataset is a shortened version of the UPDRS scale, and is defined
+as follows. The PDRS questionnaire consists of 17 questions, each scored on a scale from 0 to 4, where “0”
+indicates no disability. The overall PDRS score is calculated as the floor of the average score across the 17
+items, rescaled from 0–4 to 0–100 by multiplying by 25. Since “0” represents no disability and “1” represents
+minimal disability, we set a threshold of 0.5 for each question, which yields a 12 threshold on the total score
+for the rescaled PDRS scale. This threshold was chosen to reflect the clinical manifestation of Parkinson’s
+disease symptoms. Note that every patient in PVA has Parkinson’s disease.
+4.3.2 Linear Probing
+The models are evaluated with the linear probing approach. Linear probing consists of training a linear
+classifier on top of the features of a pretrained Speech Encoder. This technique provides an efficient way to
+assess how effectively the learnt representations can be transferred to new tasks and new datasets, without
+the need to retrain the entire Speech Encoder, which would be computationally expensive.
+The audio recordings are split into overlapping windows, with the overlap being half the size of the
+window. The window size is 10 seconds for ParkMAE, while it is 30 seconds for eGeMAPS and Whisper. For
+each slice of an audio, a feature vector is computed by a Speech Encoder. Ground truth binary labels are
+assigned to each slice corresponding to the ground truth binary label of the full audio. A Logistic Regression
+classifier is then trained on the collection of all feature vectors in the dataset, treating the audio slices
+independently.
+During the evaluation phase, a feature vector is extracted for each window slice of the input audio with
+the pretrained model, and then a prediction is made by the classifier. The predictions are averaged with
+mean pooling to predict a probability. Finally, these probabilities are rounded to a binary label based on
+a threshold value. To ensure fair comparison across all models (eGeMAPS, Whisper, and ParkMAE), we
+consistently used Logistic Regression with a fixed decision threshold of 0.5 throughout the main evaluation.
+This standardized approach prevents confounding effects from classifier choice and allows direct assessment of
+the learned representations’ quality. Additionally, we conducted supplementary experiments with optimized
+classifiers (including XGBoost, SVM, and Random Forest) and threshold tuning to demonstrate achievable
+performance bounds for clinical deployment. The best results are reported in Tables A1 and A2 in the
+Supplementary Information for all models (eGeMAPS, Whisper-large, and ParkMAE).
+In-domain linear probing. For each evaluation dataset separately, we evaluated the models within
+the same dataset. Due to the limited size of the evaluation datasets, we applied five-fold cross-validation
+and reported the mean results averaged across the five folds.
+Cross-linguistic linear probing. While we evaluated the models on all five evaluation datasets for
+in-domain linear probing, we used only four of these datasets for cross-linguistic linear probing: EWA-DB,
+ItalianPVS, MDVR and NeuroVoz. Note that these four datasets represent four different languages. We
+successively used a combination of three out of the four datasets as the training set, and the remaining
+dataset as the test set. Note that the test dataset is in a language that is not present in the train set.
+For cross-linguistic linear probing, we focused solely on binary classification of PD diagnosis, as this task
+is consistently available across all included datasets. PVA is excluded since it contains only PD patients and
+no healthy controls, resulting in a single class for the diagnosis label. To ensure a rigorous cross-linguistic
+evaluation procedure, we required only one English dataset, MDVR in this case. Although PVA includes
+English-speaking patients, only the sustained phonation of the vowel “a” is available, whereas MDVR
+provides OV and CV tasks, making it more suitable for our analysis.
+5 Conclusion
+This study introduces ParkMAE, a self-supervised multilingual speech foundation model and benchmarking
+system designed for Parkinson’s disease assessment. The model was pretrained on approximately 750 hours
+of multilingual corpus and diverse clinical populations including Parkinson’s disease, general population and
+additional psychiatric and neurological conditions. Leveraging a self-supervised pipeline, ParkMAE is able
+to extract meaningful features from large amounts of unlabeled and diverse data, enabling robust assessment
+within a flexible framework.
+ParkMAE demonstrated strong diagnostic performance for Parkinson’s disease in an extensive evalu-
+ation procedure, achieving robust results across both in-domain and cross-linguistic settings, while using
+ACCEPTED MANUSCRIPT
+ARTICLE IN PRESS
+
+--- PAGE 14 ---
+ARTICLE IN PRESS
+significantly fewer model parameters than Whisper-large and providing a reproducible framework for future
+clinical development. Cross-linguistic evaluation proved to be more challenging than the in-domain setting,
+highlighting the challenge of building universal speech models for Parkinson’s disease. The poor performance
+of handcrafted features and even large multilingual models like Whisper emphasizes the difficulty of cross-
+linguistic transfer. Cross-linguistic evaluation results varied considerably depending on the test language.
+This disparity may be due to several factors, such as deep learning models being primarily optimized for
+English, as most pretraining and clinical datasets are English-dominant. Furthermore, differences in audio
+tasks, dataset sizes, and recording environments and equipments likely contribute to these variations.
+However, our findings also reveal some limitations: all models experience performance drops in the cross-
+linguistic setting. Moreover, further work is needed to address class imbalance, extend models to multiclass
+classification, and distinguish among different neurodegenerative disorders. Exploring standardized tasks to
+identify features that differentiate these disorders would be valuable for clinical research.
+Despite the performance drops in the cross-linguistic setting, ParkMAE showed the ability to generalize
+to unseen languages without language-specific finetuning. This suggests that the model captures fundamental
+speech features associated with Parkinson’s disease that are consistent across linguistic boundaries, making
+it suitable for deployment in diverse clinical settings and populations. Besides, the results of ParkMAE
+demonstrated that speech-based models could offer valuable insights into cognitive function. Although the
+current performance leaves room for improvement, the model’s predictive capability highlights the potential
+for non-invasive, speech-based cognitive monitoring in clinical practice.
+6 Acknowledgments
+This project was provided with computing AI and storage resources by GENCI at IDRIS thanks to the
+grant 20XX-AD010315777 on the supercomputer Jean Zay’s V100/A100 partition.
+7 Data Availability
+All pretraining and evaluation datasets are either publicly available or can be obtained upon request from
+the corresponding authors to ensure reproducibility.
+8 Code Availability
+Our codebase for the ParkMAE training pipeline is based on the AudioMAE [59] and Opera [60] repositories,
+both of which are publicly available on the following links: https://github.com/facebookresearch/AudioMAE
+and https://github.com/evelyn0414/OPERA, respectively.
+9 Funding
+The Authors received NO FUNDING for this work.
+10 Competing Interests
+All authors have shares in Callyope.
+References
+[1] Feigin, V.L., Stark, B.A., Johnson, C.O., Roth, G.A., Bisignano, C., Abady, G.G., Abbasifard, M.,
+Abbasi-Kangevari, M., Abd-Allah, F., Abedi, V., et al.: Global, regional, and national burden of stroke
+and its risk factors, 1990–2019: a systematic analysis for the Global Burden of Disease Study 2019. The
+Lancet Neurology 20(10), 795–820 (2021)
+[2] Bloem, B.R., Okun, M.S., Klein, C.: Parkinson’s disease. The Lancet 397(10291), 2284–2303 (2021)
+[3] Moustafa, A.A., Chakravarthy, S., Phillips, J.R., Gupta, A., Keri, S., Polner, B., Frank, M.J., Jahan-
+shahi, M.: Motor symptoms in Parkinson’s disease: A unified framework. Neuroscience & Biobehavioral
+Reviews 68, 727–740 (2016)
+ACCEPTED MANUSCRIPT
+ARTICLE IN PRESS
+
+--- PAGE 15 ---
+ARTICLE IN PRESS
+[4] Chaudhuri, K.R., Healy, D.G., Schapira, A.H.: Non-motor symptoms of Parkinson’s disease: diagnosis
+and management. The Lancet Neurology 5(3), 235–245 (2006)
+[5] Rizzo, G., Copetti, M., Arcuti, S., Martino, D., Fontana, A., Logroscino, G.: Accuracy of clinical
+diagnosis of Parkinson’s disease: A systematic review and meta-analysis. Neurology 86(6), 566–576
+(2016)
+[6] Marek, K., Chowdhury, S., Siderowf, A., Lasch, S., Coffey, C.S., Caspell-Garcia, C., Simuni, T., Jen-
+nings, D., Tanner, C.M., Trojanowski, J.Q., et al.: The Parkinson’s progression markers initiative
+(PPMI)–establishing a PD biomarker cohort. Annals of Clinical and Translational Neurology 5(12),
+1460–1477 (2018)
+[7] Rahman, S., Griffin, H.J., Quinn, N.P., Jahanshahi, M.: Quality of life in Parkinson’s disease: the
+relative importance of the symptoms. Movement Disorders 23(10), 1428–1434 (2008)
+[8] Thanvi, B., Lo, T.: Long term motor complications of levodopa: clinical features, mechanisms, and
+management strategies. Postgraduate medical journal 80(946), 452–458 (2004)
+[9] Goetz, C.G., Tilley, B.C., Shaftman, S.R., Stebbins, G.T., Fahn, S., Martinez-Martin, P., Poewe, W.,
+Sampaio, C., Stern, M.B., Dodel, R., et al.: Movement disorder society-sponsored revision of the uni-
+fied Parkinson’s disease rating scale (MDS-UPDRS): scale presentation and clinimetric testing results.
+Movement Disorders 23(15), 2129–2170 (2008)
+[10] Martinez-Martin, P., Rodriguez-Blazquez, C., Kurtis, M.M., Chaudhuri, K.R., Group, N.V.: The impact
+of non-motor symptoms on health-related quality of life of patients with Parkinson’s disease. Movement
+Disorders 26(3), 399–406 (2011)
+[11] Duffy, J.R., et al.: Motor speech disorders: Substrates, differential diagnosis, and management. Elsevier
+Health Sciences (2012)
+[12] Guenther, F.H.: Neural control of speech. MIT Press (2016)
+[13] Levelt, W.J.: Speaking: From intention to articulation. MIT press (1993)
+[14] Rusz, J., Tykalova, T., Novotny, M., Zogala, D., Sonka, K., Ruzicka, E., Dusek, P.: Defining speech
+subtypes in de novo Parkinson’s disease: response to long-term levodopa therapy. Neurology 97(21),
+2124–2135 (2021)
+[15] Rusz, J., Tykalova, T., Novotny, M., Ruzicka, E., Dusek, P.: Distinct patterns of speech disorder in
+early-onset and late-onset de-novo Parkinson’s disease. npj Parkinson’s Disease 7(1), 98 (2021)
+[16] Pompili, A., Solera-Urena, R., Abad, A., Cardoso, R., Guimar˜aes, I., Fabbri, M., Martins, I.P., Ferreira,
+J.: Assessment of Parkinson’s disease medication state through automatic speech analysis. Interspeech
+(2020)
+[17] Bayestehtashk, A., Asgari, M., Shafran, I., McNames, J.: Fully automated assessment of the severity
+of Parkinson’s disease from speech. Computer Speech & Language 29(1), 172–185 (2015)
+[18] Rektorova, I., Mekyska, J., Janousova, E., Kostalova, M., Eliasova, I., Mrackova, M., Berankova,
+D., Necasova, T., Smekal, Z., Marecek, R.: Speech prosody impairment predicts cognitive decline in
+Parkinson’s disease. Parkinsonism & Related Disorders 29, 90–95 (2016)
+[19] Romana, A., Bandon, J., Perez, M., Gutierrez, S., Richter, R., Roberts, A., Provost, E.M.: Automat-
+ically detecting errors and disfluencies in read speech to predict cognitive impairment in people with
+Parkinson’s disease. Interspeech (2021)
+[20] Thies, T., M¨ucke, D., Lowit, A., Kalbe, E., Steffen, J., Barbe, M.T.: Prominence marking in parkinso-
+nian speech and its correlation with motor performance and cognitive abilities. Neuropsychologia 137,
+107306 (2020)
+ACCEPTED MANUSCRIPT
+ARTICLE IN PRESS
+
+--- PAGE 16 ---
+ARTICLE IN PRESS
+[21] Dao, Q., Jeancolas, L., Mangone, G., Sambin, S., Chalan¸con, A., Gomes, M., Leh´ericy, S., Corvol, J.-C.,
+Vidailhet, M., Arnulf, I., et al.: Detection of early Parkinson’s disease by leveraging speech foundation
+models. IEEE Journal of Biomedical and Health Informatics (2025)
+[22] Purohit, T., Ruvolo, B., Orozco-Arroyave, J.R., Doss, M.M.-: Automatic Parkinson’s disease detection
+from speech: Layer selection vs adaptation of foundation models. ICASSP (2025)
+[23] Radford, A., Kim, J.W., Xu, T., Brockman, G., McLeavey, C., Sutskever, I.: Robust speech recognition
+via large-scale weak supervision. ICML, 28492–28518 (2023). PMLR
+[24] Rusz, J., Hlavniˇcka, J., Novotn`y, M., Tykalov´a, T., Pelletier, A., Montplaisir, J., Gagnon, J.-F., Duˇsek,
+P., Galbiati, A., Marelli, S., et al.: Speech biomarkers in rapid eye movement sleep behavior disorder
+and Parkinson’s disease. Annals of Neurology 90(1), 62–75 (2021)
+[25] Kovac, D., Mekyska, J., Aharonson, V., Harar, P., Galaz, Z., Rapcsak, S., Orozco-Arroyave, J.R.,
+Brabenec, L., Rektorova, I.: Exploring digital speech biomarkers of hypokinetic dysarthria in a
+multilingual cohort. Biomedical Signal Processing and Control (2024)
+[26] Orozco-Arroyave, J.R., H¨onig, F., Arias-Londo˜no, J., Vargas-Bonilla, J., Daqrouq, K., Skodda, S., Rusz,
+J., N¨oth, E.: Automatic detection of Parkinson’s disease in running speech spoken in three different
+languages. The Journal of the Acoustical Society of America 139(1), 481–500 (2016)
+[27] Lim, W.S., Chiu, S.-I., Peng, P.-L., Jang, J.-S.R., Lee, S.-H., Lin, C.-H., Kim, H.-J.: A cross-language
+speech model for detection of Parkinson’s disease. Journal of Neural Transmission 132(4), 579–590
+(2025)
+[28] Laganas, C., Iakovakis, D., Hadjidimitriou, S., Charisis, V., Dias, S.B., Bostantzopoulou, S., Katsarou,
+Z., Klingelhoefer, L., Reichmann, H., Trivedi, D., et al.: Parkinson’s disease detection based on running
+speech data from phone calls. IEEE Transactions on Biomedical Engineering 69(5), 1573–1584 (2021)
+[29] Dorsey, E.R., Elbaz, A., Nichols, E., Abbasi, N., Abd-Allah, F., Abdelalim, A., Adsuar, J.C., Ansha,
+M.G., Brayne, C., Choi, J.-Y.J., et al.: Global, regional, and national burden of Parkinson’s disease,
+1990–2016: a systematic analysis for the Global Burden of Disease Study 2016. The Lancet Neurology
+17(11), 939–953 (2018)
+[30] Dorsey, E.R., Sherer, T., Okun, M.S., Bloem, B.R.: The emerging evidence of the Parkinson’s pandemic.
+Journal of Parkinson’s Disease 8(s1), 3–8 (2018)
+[31] Favaro, A., Tsai, Y.-T., Butala, A., Thebaud, T., Villalba, J., Dehak, N., Moro-Vel´azquez, L.: Inter-
+pretable speech features vs. DNN embeddings: What to use in the automatic assessment of Parkinson’s
+disease in multi-lingual scenarios. Computers in Biology and Medicine (2023)
+[32] Powers, D.M.: Evaluation: from precision, recall and F-measure to ROC, informedness, markedness and
+correlation. arXiv (2020)
+[33] Monaghan, T.F., Rahman, S.N., Agudelo, C.W., Wein, A.J., Lazar, J.M., Everaert, K., Dmochowski,
+R.R.: Foundational statistical principles in medical research: sensitivity, specificity, positive predictive
+value, and negative predictive value. Medicina 57(5), 503 (2021)
+[34] Rusko, M., Sabo, R., Trnka, M., Zimmermann, A., Malaschitz, R., Ruˇzick`y, E., Brandoburov´a, P.,
+Kevick´a, V., ˇSkorv´anek, M.: Slovak database of speech affected by neurodegenerative diseases. Scientific
+Data (2024)
+[35] Dimauro, G., Di Nicola, V., Bevilacqua, V., Caivano, D., Girardi, F.: Assessment of speech intelligibility
+in Parkinson’s disease using a speech-to-text system. IEEE Access (2017)
+[36] Eyben, F., Scherer, K.R., Schuller, B.W., Sundberg, J., Andr´e, E., Busso, C., Devillers, L.Y., Epps, J.,
+Laukka, P., Narayanan, S.S., et al.: The geneva minimalistic acoustic parameter set (GeMAPS) for voice
+research and affective computing. IEEE Transactions on Affective Computing 7(2), 190–202 (2015)
+ACCEPTED MANUSCRIPT
+ARTICLE IN PRESS
+
+--- PAGE 17 ---
+ARTICLE IN PRESS
+[37] Tsanas, A., Little, M.A., McSharry, P.E., Ramig, L.O.: Using the cellular mobile telephone network to
+remotely monitor Parkinson’s disease symptom severity. TBME (2012)
+[38] Pedregosa, F., Varoquaux, G., Gramfort, A., Michel, V., Thirion, B., Grisel, O., Blondel, M., Pretten-
+hofer, P., Weiss, R., Dubourg, V., et al.: Scikit-learn: Machine learning in Python. Journal of Machine
+Learning Research 12, 2825–2830 (2011)
+[39] Tykalova, T., Novotny, M., Ruzicka, E., Dusek, P., Rusz, J.: Short-term effect of dopaminergic
+medication on speech in early-stage Parkinson’s disease. npj Parkinson’s Disease 8(1), 22 (2022)
+[40] Favaro, A., Moro-Vel´azquez, L., Butala, A., Motley, C., Cao, T., Stevens, R.D., Villalba, J., Dehak,
+N.: Multilingual evaluation of interpretable biomarkers to represent language and speech patterns in
+Parkinson’s disease. Frontiers in Neurology (2023)
+[41] Jaeger, H., Trivedi, D., Stadtschnitzer, M.: Mobile device voice recordings at king’s college london
+(MDVR-KCL) from both early and advanced Parkinson’s disease patients and healthy controls. Zenodo
+(2019)
+[42] Verkhodanova, V., Coler, M., Jonkers, R., Timmermans, S., Maurits, N., Jong, B., Lowie, W.: A
+cross-linguistic perspective to classification of healthiness of speech in Parkinson’s disease. Journal of
+Neurolinguistics 63, 101068 (2022)
+[43] Arasteh, S.T., Rios-Urrego, C.D., Noeth, E., Maier, A., Yang, S.H., Rusz, J., Orozco-Arroyave, J.R.:
+Federated learning for secure development of AI models for Parkinson’s disease detection using speech
+from different languages. arXiv (2023)
+[44] OpenAI:
+Introducing
+Our
+Next-Generation
+Audio
+Models.
+https://openai.com/index/
+introducing-our-next-generation-audio-models/ (2024)
+[45] Alderman, J.E., Palmer, J., Laws, E., McCradden, M.D., Ordish, J., Ghassemi, M., Pfohl, S.R., Ros-
+tamzadeh, N., Cole-Lewis, H., Glocker, B., et al.: Tackling algorithmic bias and promoting transparency
+in health datasets: the STANDING Together consensus recommendations. The Lancet Digital Health
+7(1), 64–88 (2025)
+[46] Obermeyer, Z., Powers, B., Vogeli, C., Mullainathan, S.: Dissecting racial bias in an algorithm used to
+manage the health of populations. Science 366(6464), 447–453 (2019)
+[47] Tao, F., Esposito, A., Vinciarelli, A.: The Androids Corpus: A new publicly available benchmark for
+speech based depression detection. Interspeech, 4149–4153 (2023)
+[48] Cai, H., Yuan, Z., Gao, Y., Sun, S., Li, N., Tian, F., Xiao, H., Li, J., Yang, Z., Li, X., et al.: A
+multi-modal open dataset for mental-disorder analysis. Scientific Data 9(1), 178 (2022)
+[49] Bot, B.M., Suver, C., Neto, E.C., Kellen, M., Klein, A., Bare, C., Doerr, M., Pratap, A., Wilbanks,
+J., Dorsey, E., et al.: The mPower study, Parkinson’s disease mobile data collected using researchkit.
+Scientific Data (2016)
+[50] Hasegawa-Johnson, M., Zheng, X., Kim, H., Mendes, C., Dickinson, M., Hege, E., Zwilling, C., Chan-
+nell, M.M., Mattie, L., Hodges, H., Ramig, L., Bellard, M., Shebanek, M., Sarl, L., Kalgaonkar, K.,
+Frerichs, D., Bigham, J.P., Findlater, L., Lea, C., Herrlinger, S., Korn, P., Abou-Zahra, S., Heywood,
+R., Tomanek, K., MacDonald, B.: Community-supported shared infrastructure in support of speech
+accessibility. Journal of Speech, Language, and Hearing Research (2024)
+[51] Rudzicz, F., Namasivayam, A.K., Wolff, T.: The TORGO database of acoustic and articulatory speech
+from speakers with dysarthria. Language Resources and Evaluation 46, 523–541 (2012)
+[52] Dubbioso, R., Spisto, M., Verde, L., Iuzzolino, V.V., Senerchia, G., Salvatore, E., De Pietro, G.,
+De Falco, I., Sannino, G.: Voice signals database of ALS patients with different dysarthria severity and
+healthy controls. Scientific Data 11(1), 800 (2024)
+ACCEPTED MANUSCRIPT
+ARTICLE IN PRESS
+
+--- PAGE 18 ---
+ARTICLE IN PRESS
+[53] Ramani Haulcy, J.: CLAC: A speech corpus of healthy English speakers. Interspeech (2021)
+[54] Nagrani, A., Chung, J.S., Xie, W., Zisserman, A.: VoxCeleb: Large-scale speaker verification in the
+wild. Computer Speech & Language (2020)
+[55] Mendes-Laureano, J., G´omez-Garc´ıa, J.A., Guerrero-L´opez, A., Luque-Buzo, E., Arias-Londo˜no, J.D.,
+Grandas-P´erez, F.J., Godino-Llorente, J.I.: NeuroVoz: a Castillian Spanish corpus of parkinsonian
+speech. Scientific Data (2024)
+[56] Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A., Kaiser, L., Polosukhin, I.:
+Attention is all you need. NeurIPS (2017)
+[57] He, K., Chen, X., Xie, S., Li, Y., Doll´ar, P., Girshick, R.: Masked autoencoders are scalable vision
+learners. CVPR (2022)
+[58] Dosovitskiy, A., Beyer, L., Kolesnikov, A., Weissenborn, D., Zhai, X., Unterthiner, T., Dehghani, M.,
+Minderer, M., Heigold, G., Gelly, S., Uszkoreit, J., Houlsby, N.: An image is worth 16x16 words:
+Transformers for image recognition at scale. ICLR (2021)
+[59] Huang, P.-Y., Xu, H., Li, J., Baevski, A., Auli, M., Galuba, W., Metze, F., Feichtenhofer, C.: Masked
+autoencoders that listen. NeurIPS (2022)
+[60] Zhang, Y., Xia, T., Han, J., Wu, Y., Rizos, G., Liu, Y., Mosuily, M., Ch, J., Mascolo, C.: Towards open
+respiratory acoustic foundation models: Pretraining and benchmarking. NeurIPS (2025)
+[61] Liu, Z., Lin, Y., Cao, Y., Hu, H., Wei, Y., Zhang, Z., Lin, S., Guo, B.: Swin Transformer: Hierarchical
+vision transformer using shifted windows. ICCV (2021)
+ACCEPTED MANUSCRIPT
+ARTICLE IN PRESS

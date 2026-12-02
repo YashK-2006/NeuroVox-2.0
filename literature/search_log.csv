@@ -1,0 +1,46 @@
+date,database,exact_query,hits,notes
+2026-12-02,EuropePMC,(Parkinson speech foundation model wav2vec HuBERT Whisper WavLM) AND (FIRST_PDATE:[2023-01-01 TO 2026-12-02]),0,Theme T1
+2026-12-02,OpenAlex,"Parkinson speech foundation model wav2vec HuBERT Whisper WavLM [2023-2026, is_oa:true]",49,Theme T1
+2026-12-02,EuropePMC,(Parkinson sustained vowel jitter shimmer HNR CPPS classification) AND (FIRST_PDATE:[2023-01-01 TO 2026-12-02]),0,Theme T2
+2026-12-02,OpenAlex,"Parkinson sustained vowel jitter shimmer HNR CPPS classification [2023-2026, is_oa:true]",93,Theme T2
+2026-12-02,EuropePMC,(Parkinson voice speech UPDRS MDS-UPDRS severity regression) AND (FIRST_PDATE:[2023-01-01 TO 2026-12-02]),114,Theme T3
+2026-12-02,OpenAlex,"Parkinson voice speech UPDRS MDS-UPDRS severity regression [2023-2026, is_oa:true]",384,Theme T3
+2026-12-02,EuropePMC,(Parkinson longitudinal progression forecasting voice digital biomarker) AND (FIRST_PDATE:[2023-01-01 TO 2026-12-02]),28,Theme T4
+2026-12-02,OpenAlex,"Parkinson longitudinal progression forecasting voice digital biomarker [2023-2026, is_oa:true]",361,Theme T4
+2026-12-02,EuropePMC,(Parkinson voice speech smartphone telemonitoring remote home) AND (FIRST_PDATE:[2023-01-01 TO 2026-12-02]),24,Theme T5
+2026-12-02,OpenAlex,"Parkinson voice speech smartphone telemonitoring remote home [2023-2026, is_oa:true]",186,Theme T5
+2026-12-02,EuropePMC,(Parkinson voice speech SHAP explainable interpretability XAI) AND (FIRST_PDATE:[2023-01-01 TO 2026-12-02]),20,Theme T6
+2026-12-02,OpenAlex,"Parkinson voice speech SHAP explainable interpretability XAI [2023-2026, is_oa:true]",229,Theme T6
+2026-12-02,EuropePMC,(conformal prediction uncertainty quantification clinical regression time series) AND (FIRST_PDATE:[2023-01-01 TO 2026-12-02]),0,Theme T7
+2026-12-02,OpenAlex,"conformal prediction uncertainty quantification clinical regression time series [2023-2026, is_oa:true]",3916,Theme T7
+2026-12-02,EuropePMC,(Parkinson speech cross-corpus cross-language domain adaptation generalization) AND (FIRST_PDATE:[2023-01-01 TO 2026-12-02]),0,Theme T8
+2026-12-02,OpenAlex,"Parkinson speech cross-corpus cross-language domain adaptation generalization [2023-2026, is_oa:true]",513,Theme T8
+2026-12-02,EuropePMC,(Parkinson voice speech noise robustness microphone quality) AND (FIRST_PDATE:[2023-01-01 TO 2026-12-02]),56,Theme T9
+2026-12-02,OpenAlex,"Parkinson voice speech noise robustness microphone quality [2023-2026, is_oa:true]",964,Theme T9
+2026-12-02,EuropePMC,(TinyML edge on-device lightweight speech audio health monitoring) AND (FIRST_PDATE:[2023-01-01 TO 2026-12-02]),0,Theme T10
+2026-12-02,OpenAlex,"TinyML edge on-device lightweight speech audio health monitoring [2023-2026, is_oa:true]",301,Theme T10
+2026-12-02,EuropePMC,(Parkinson speech voice dataset corpus benchmark NeuroVoz PC-GITA) AND (FIRST_PDATE:[2023-01-01 TO 2026-12-02]),0,Theme T11
+2026-12-02,OpenAlex,"Parkinson speech voice dataset corpus benchmark NeuroVoz PC-GITA [2023-2026, is_oa:true]",10,Theme T11
+2026-12-02,EuropePMC,(prodromal Parkinson iRBD speech voice acoustic biomarker) AND (FIRST_PDATE:[2023-01-01 TO 2026-12-02]),0,Theme T12
+2026-12-02,OpenAlex,"prodromal Parkinson iRBD speech voice acoustic biomarker [2023-2026, is_oa:true]",27,Theme T12
+2026-12-02,EuropePMC,(Parkinson voice data leakage SMOTE validation bias methodology) AND (FIRST_PDATE:[2023-01-01 TO 2026-12-02]),0,Theme T13
+2026-12-02,OpenAlex,"Parkinson voice data leakage SMOTE validation bias methodology [2023-2026, is_oa:true]",113,Theme T13
+2026-12-02,EuropePMC,(Parkinson multimodal voice gait handwriting tapping wearable) AND (FIRST_PDATE:[2023-01-01 TO 2026-12-02]),22,Theme T14
+2026-12-02,OpenAlex,"Parkinson multimodal voice gait handwriting tapping wearable [2023-2026, is_oa:true]",75,Theme T14
+2026-12-02,EuropePMC,(Parkinson speech levodopa medication ON OFF DBS reliability) AND (FIRST_PDATE:[2023-01-01 TO 2026-12-02]),99,Theme T15
+2026-12-02,OpenAlex,"Parkinson speech levodopa medication ON OFF DBS reliability [2023-2026, is_oa:true]",311,Theme T15
+2026-12-02,EuropePMC,(CUSUM change-point longitudinal health monitoring Parkinson) AND (FIRST_PDATE:[2023-01-01 TO 2026-12-02]),4,Theme T16
+2026-12-02,OpenAlex,"CUSUM change-point longitudinal health monitoring Parkinson [2023-2026, is_oa:true]",11,Theme T16
+2026-12-02,EuropePMC,(MDS-UPDRS motor symptoms progression MCID inter-rater reliability Parkinson review) AND (FIRST_PDATE:[2023-01-01 TO 2026-12-02]),13,Theme T17
+2026-12-02,OpenAlex,"MDS-UPDRS motor symptoms progression MCID inter-rater reliability Parkinson review [2023-2026, is_oa:true]",32,Theme T17
+2026-12-02,EuropePMC,(Parkinsons Telemonitoring UCI Tsanas UPDRS voice) AND (FIRST_PDATE:[2023-01-01 TO 2026-12-02]),10,Theme SNOW_UCI
+2026-12-02,OpenAlex,"Parkinsons Telemonitoring UCI Tsanas UPDRS voice [2023-2026, is_oa:true]",98,Theme SNOW_UCI
+2026-12-02,OpenAlex,T11: Parkinson voice speech machine learning systematic review,10,Supplemental thin-theme query
+2026-12-02,OpenAlex,T12: Parkinson prodromal REM sleep behavior disorder voice speech biomarker,9,Supplemental thin-theme query
+2026-12-02,OpenAlex,T13: Parkinson speech voice data leakage subject independent validation,10,Supplemental thin-theme query
+2026-12-02,OpenAlex,T14: Parkinson digital biomarkers voice gait handwriting multimodal,12,Supplemental thin-theme query
+2026-12-02,OpenAlex,T15: Parkinson voice speech deep brain stimulation levodopa medication,13,Supplemental thin-theme query
+2026-12-02,OpenAlex,T16: Parkinson telemedicine home monitoring speech voice adherence,14,Supplemental thin-theme query
+2026-12-02,OpenAlex,T17: MDS-UPDRS Hoehn Yahr motor symptom progression Parkinson review,13,Supplemental thin-theme query
+2026-12-02,OpenAlex,T16: Parkinson telemedicine home monitoring patient adherence,11,Clean replacement query
+2026-12-02,OpenAlex,T10: Parkinson speech edge computing Raspberry Pi lightweight,13,Clean replacement query

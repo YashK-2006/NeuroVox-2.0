@@ -1,0 +1,763 @@
+
+--- PAGE 1 ---
+Page 1/24
+Conformal Learning for Quantifying Uncertainty in
+Psychiatric Condition Predictions
+Caden Stewart 
+University of Utah
+Alexander Millar 
+University of Utah
+Julio Facelli 
+University of Utah
+Ramkiran Gouripeddi 
+University of Utah
+Research Article
+Keywords: All of Us, Wearables, Psychiatric Disorders, Conformal Prediction
+Posted Date: May 1st, 2025
+DOI: https://doi.org/10.21203/rs.3.rs-6458806/v1
+License:   This work is licensed under a Creative Commons Attribution 4.0 International License.  
+Read Full License
+Additional Declarations: No competing interests reported.
+
+--- PAGE 2 ---
+Page 2/24
+Abstract
+Purpose
+The combination of physiological data from ubiquitous fitness trackers like Fitbit® and machine learning
+presents a promising avenue for improving diagnostic consistency in the psychiatric space. However,
+machine learning models that utilize large health datasets are hobbled by inconsistent labeling of
+disorders, a lack of informal treatment recording, variance in individual symptom expressions, and
+differential representation of sub-groups. We propose utilizing conformal prediction, which quantifies
+uncertainty by creating prediction sets instead of singleton predictions, as a means of harnessing these
+promising resources in a reliable and actionable way.
+Methods
+This study leverages the National Institutes of Health sponsored All of Us dataset, which included multi-
+signal Fitbit data from 13,835 participants at the time of the study, to inform machine learning models
+aimed at enhancing psychiatric diagnosis. We incorporate heart rate, step count, and sleep
+measurement data to differentiate between subjects with and without an anxiety disorder or depressive
+disorder.
+Results
+We determined that a long short-term memory (LSTM) model trained on the All of Us Fitbit®-derived
+data, is ultimately, only marginally useful in predicting whether someone has an anxiety or depressive
+disorder, with a mean accuracy of ~ 64%. However, we were able to effectively use conformal prediction
+to create prediction sets that contained the true label with 90% confidence.
+Conclusions
+We demonstrate the efficacy of conformal methods in producing more reliable and actionable
+predictions in the psychiatric healthcare space. Our findings suggest that robust machine learning
+techniques that provide prediction confidence metrics coupled with biometric data could lead to more
+objective and scalable diagnostic processes, thereby improving patient outcomes.
+1. Introduction
+Navigating care can be extremely challenging for those experiencing the effects of a psychiatric
+disorder. Diagnosis often does not happen until over a decade after onset, and the diagnostic process
+can be confusing and inconsistent [1, 2]. The current standard and most recent diagnostic manual, the
+Diagnostic and Statistical Manual of Mental Disorders, Fifth Edition (DSM-5), can lead to variable levels
+
+--- PAGE 3 ---
+Page 3/24
+of agreement between psychiatrists [3, 4]. To help improve reliability and consistency, richer and more
+objective data containing behavioral and physiological signals of patients is being collected and
+analyzed [5]. These signals are expected to be more reliable than observed or self-reported behaviors
+and thought patterns, whilst also being accessible and scalable.
+One promising method for generating these signals is by utilizing data collected by now ubiquitous
+fitness trackers such as those made by Fitbit®, with the possibility that a subject’s sleep, heart rate, and
+activity levels can provide insights into their mental health. Self-reported sleep quality and overall activity
+are already used by DSM-5 as diagnostic criteria for both major depressive disorder (MDD) and
+generalized anxiety disorder (GAD) [6]. Heart rate changes are a well-studied element of depressive and
+anxiety disorders [7, 8]. Data collection using these approaches can be relatively easily scaled due to the
+number of people already using such devices.
+In this study, we improve upon current approaches utilizing mobile and wearable sensors in the detection
+of psychiatric disorders [9–21] in three aspects. First, our dataset is significantly larger than in other
+experiments, with the largest of them only approaching 300 subjects as compared to the 13,835
+available in the All of Us dataset [9] at the time of the study. Second, many studies make use of
+specialized sensing systems instead of widely available and used fitness trackers, impeding
+implementation. Third, and perhaps most impactful, is the pioneering application of conformal prediction
+to the psychiatric space. This is an important step in addressing the inherent ambiguity in detecting
+psychiatric conditions and adding certainty to model predictions, repurposing real-world data within the
+complex, often comorbid context of psychiatric disorders.
+A standard predictive model typically produces a binary output, indicating the presence or absence of a
+condition. However, what it truly performs is classifying whether an individual would have or not have an
+outcome based on an algorithm’s learning from actual clinical judgments embedded in training datasets.
+These judgments encompass the clinicians’ interpretation of symptoms, the diagnostic threshold, and
+considerations of whether the individual sought or had access to professional care [4]. In effect, the
+training labels capture the nuances of clinical decision-making rather than an objective measure of the
+individual's true state. Although our aim is to develop models that overcome the variability of subjective
+assessments, we remain dependent on survey-derived data for training. Consequently, even a model with
+high performance inherits the biases inherent in the label-generation process [22, 23]. Nevertheless, it is
+still important to work within the larger care ecosystem, at least until our understanding of the biological
+underpinnings of these disorders increases [24].
+The solution we propose is to mitigate shortcomings in contemporary models and training data by
+applying uncertainty quantification. Conformal prediction (CP) is a statistical framework that delivers
+rigorous guarantees on the probability that a prediction set will contain the true value [25]. One of the
+most valuable aspects of CP is its distribution-free nature — meaning it does not rely on any specific
+assumptions about the data distribution and can be applied universally across machine learning
+algorithms. CP uses a "nonconformity score" to assess how different or atypical data points are relative
+
+--- PAGE 4 ---
+Page 4/24
+to previously observed data. It then generates prediction sets that adhere to a user-defined confidence
+level. By design, CP guarantees a high probability of inclusion of true labels in the prediction set at the
+specified confidence level, requiring only that the data can be mapped to a series of independent
+observations.
+The complexity of psychiatric conditions, combined with the inherent uncertainties in their diagnosis,
+calls for predictive models that are not only accurate but also communicate their uncertainty
+transparently. Although these methods are not yet well established in the clinical domain, their
+importance is growing with the increasing availability of large datasets and the expanding role of AI in
+healthcare [26].
+This article is organized as follows. First, we detail the data source, the cohort, and the machine learning
+model (the base classifier) used in this study. Next, we introduce the CP framework and describe its
+architectural nuances alongside our evaluation methodology. We then present the experimental results
+from the base classifiers and examine how applying CP algorithms influences classification
+performance. Finally, we conclude this article with a discussion of the key findings, limitations, and
+future directions for this work.
+2. Methods
+2.1. All of Us Research Program’s Registered Tier Dataset
+v7
+The National Institutes of Health All of Us Research Program, initiated in 2015, is a large-scale,
+longitudinal research initiative aimed at gathering data from at least one million people across the United
+States of America (U.S.) to accelerate medical research and improve health outcomes [27]. It is open to
+adults (18 years and older) living in the U.S., regardless of health status. Participants consent to share
+their data, including their electronic health records (EHR), and to participate in surveys and physical
+measurements. Researchers can access de-identified data to conduct studies that align with the
+program's goal of personalized medicine. The data is stored and analyzed on a secure, cloud-based
+platform. In 2021 Fitbit® data from volunteering subjects was included, with over 15,000 subjects at the
+time of this study [28].
+2.2. Cohort
+Our cohort included 13,835 All of Us participants who by August 2024 had submitted three types of Fitbit
+data: sleep, heart rate, and step count. Based on the presence or absence of the SNOMED CT concept
+codes for depressive disorder (35489007) and anxiety disorder (197480006) in their EHR data, the
+cohort was separated into two classes – those with and those without depression or anxiety,
+respectively. The cohort members identified their sex at birth as 68% female, 29% male, and 3% other. Of
+the participants in the cohort, 81% identified as White/Caucasian, 5% identified as Black, African
+
+--- PAGE 5 ---
+Page 5/24
+American, or African, 3% as Asian, 2% as multi-racial, and 9% as other. In the cohort, 34% were from ages
+18–44, 36% were from ages 45–64, and 30% were 65+.
+2.3. Data
+We included four measures of sleep, 14 measures of heart rate, and 10 measures of activity in our
+dataset (Table 1). Each measure is based on a 24-hour period of data.
+2.4. Data Preparation
+In this study, we performed data splitting during each run of an experiment. Because the run number was
+used to set the random seeds, each run’s model was exposed to distinct train, calibration, and test
+datasets. Prior to splitting the data, we applied a pseudo-random function to fetch random chunks of
+data (10-day sequences) with no missing values. Each person had up to one 10-day sequence per run,
+which produced a dataset containing between 12,000 to 13,000 unique individuals across runs. After the
+data was split, the data was scaled, and one-hot encoding was applied to categorical variables. The final
+data contained 52 features with both demographic information and time-series data for each day.
+2.5. Algorithm
+The Long Short-Term Memory (LSTM) algorithm has been found to be optimal when using wearable
+device data in mental health classification and prediction as it effectively captures the temporal
+dependencies inherent in time-series data [30]. Unlike conventional algorithms like Random Forest or
+XGBoost, which may struggle to handle these temporal patterns, LSTM models are specifically designed
+to learn from sequences of data. This enables more accurate predictions of mental health conditions,
+which often exhibit chronic as well as acute patterns [30]. For this reason, we used a simple LSTM (64
+hidden units and a weighted loss) as our baseline model. Building on this, we evaluated the model
+architectures, loss functions, and variations as outlined in Table 2, and analyzed their impact on
+performance. Additionally, class weights were computed to handle imbalanced datasets during training.
+The weights were calculated during experiment runtime (based on the degree of imbalance in the current
+run’s training data) and applied to the loss function while fitting the model. Specific implementation
+details can be found in the accompanying GitHub repository (https://github.com/illato/aou-fitbit).
+
+--- PAGE 6 ---
+Page 6/24
+Table 2
+Assessed model architectures, loss functions, and variations.
+Aspect
+Details
+Model
+Architectures
+LSTM, AttentionLSTM, AttentionLSTM with Squeeze-Excite CNN, Transformer
+Loss Functions
+Binary cross-entropy (basic, label/class weighted, positive-class weighted),
+focal loss
+Sequence Lengths
+10-day and 30-day sequences
+Batch Sizes
+32, 64, 128, 256, 512, 1024
+Variations
+• LSTM: Depth, hidden units
+• Attention: Layer size
+• 1D-CNN: Layers, filter size
+• Transformer: Heads, layers, width, feed-forward dimension
+The multi-label LSTM model we chose for our baseline was trained on 10-day sequences, each
+comprising 52 input variables per day, using a batch size of 32. There were three layers, an input layer, a
+recurrent layer, and an output layer. The recurrent layer consisted of 64 hidden units, followed by a dense
+output layer with three neurons activated by a sigmoid function. Training incorporated a learning rate
+reduction strategy triggered by performance plateaus, along with early stopping to mitigate overfitting.
+The best-performing model was preserved during training, with early stopping applied using a patience
+parameter of 5. The model was trained using binary cross-entropy loss. Combined with the sigmoid
+activation function, this allows the model to output independent probabilities for each of the three labels,
+where each label is treated as a separate binary classification problem.
+2.6. Mood Disorder Presence as a Multi-label Classification
+Problem
+Anxiety and depressive disorders are highly comorbid and share many symptoms [31]. This leads us to
+expect significant overlap in behavioral and physiological patterns of an individual with one or both of
+these disorders. Thus, our task is best framed as multi-label, where binary predictions are produced for
+the labels Depressive Disorder and Anxiety Disorder, with the possibility of either, none, or both being
+predicted. This study explicitly models “No Disorder” as an independent class rather than simply as the
+complement of Anxiety and Depression in order to facilitate direct uncertainty quantification. The
+Pearson’s correlation coefficient for anxiety and depressive disorders in our dataset was 0.58, which
+reflects the expected high comorbidity of these conditions and is similar to correlation found in other
+cohorts [32–34].
+2.7. Conformal Prediction (CP)
+
+--- PAGE 7 ---
+Page 7/24
+We employ several CP methods to achieve distribution-free uncertainty quantification: Inductive
+Conformal Prediction (ICP), Conformal Risk Control (CRC), and Risk-Controlling Prediction Sets (RCPS)
+[35–38].
+Inductive Conformal Prediction (ICP) [37, 39, 40]: ICP is a variation of CP that splits the dataset into
+separate training, calibration, and test sets. It provides prediction sets that contain the true label with a
+specified probability (1 − 𝛼). We utilize both naïve and class-conditional versions of ICP. Naïve ICP
+calculates conformal scores across all class values for a label collectively without any stratification. In
+contrast, class-conditional ICP computes conformal scores separately for each class value, allowing for
+class-specific uncertainty quantification. Although ICP is applied individually to each of the three labels
+in our multi-label setting, the naïve approach does not stratify the calibration set’s conformal scores by
+the ground-truth class (or condition presence/absence) of each label when computing a new data point’s
+nonconformity score. This score is a measure of how atypical the data point is.
+Conformal Risk Control (CRC) [35]: CRC extends the CP framework by focusing on controlling the
+expected loss — such as misclassification rate or, in our case, recall — at a user-specified level alpha (𝛼).
+Instead of ensuring prediction sets contain true labels a certain proportion of the time, CRC can be used
+to achieve an average recall of at least (1 – 𝛼).
+Risk-Controlling Prediction Sets (RCPS) [36]: RCPS builds upon CRC by incorporating additional risk
+management techniques, including considerations of data distribution density. It introduces a parameter
+δ, providing probabilistic guarantees that the specified risk level (𝛼) is met with high confidence
+(probability at least 1 − δ). RCPS ensures that the desired recall level is achieved not just on average but
+with a certain probability, offering stronger assurances for the reliability of the prediction sets.
+We applied CP to our trained model by extracting label prediction probabilities for each example in the
+calibration set. We calculated nonconformity scores for each test example using the calibration scores.
+ICP was applied to each label individually, treating each as a separate binary classification problem and
+keeping calibration scores separate. This approach ensures that the CP coverage is guaranteed at the
+specified level for each label individually, rather than marginally across labels. For class-conditional
+applications, scores were also kept separate for each label’s ground-truth class values (absent/present).
+We used an acceptable error/loss of 10% (𝛼=0.1) for ICP, CRC, and RCPS. Conformity was calculated
+using the inverse probability measure for ICP. A user-specified significance level of 1% (𝛿=0.01) was
+used (guaranteeing 𝛼, with probability 1−𝛿) for RCPS.
+We use the Model Agnostic Prediction Interval Estimator module for all work reported here regarding
+CRC and RCPS [41]. Recall and precision were calculated using ‘samples’ averaging, which calculates the
+metric for each sample and then averages these values across all samples. Since the risk
+(precision/recall loss) during calibration was calculated on a per-sample basis, using this approach
+ensures that evaluation on the test set is consistent with uncertainty quantification calibration.
+2.8. Validation
+
+--- PAGE 8 ---
+Page 8/24
+Our approach to demonstrate the value of guarantees afforded by conformal methods was to perform
+100 independent experiment runs. Prior work recommends 100 different splits of the data
+(calibration/test) to verify correct coverage [38]. Their focus was on assessing proper implementation of
+the conformal procedure. In this study, we extended this technique to the entire dataset to assess the
+robustness of the coverage guarantees in real-world scenarios where training data may vary. Each run
+had unique and reproducible train, calibration, and test splits. These were used to train an underlying
+classifier, generate calibration predictions, and assess both CP and the baseline model. This allowed for
+a robust evaluation of how data partitioning impacts both the baseline model and CP performance. We
+used a 60%, 20%, and 20% split for the training, calibration, and test sets, respectively, in our
+development of CP models.
+3. Results
+3.1. Long Short-Term Memory (LSTM) Algorithm Results
+Across multiple runs with each configuration, performance differences were minimal (Table 2).
+Consequently, we selected the base LSTM as our base classifier for the next experiments with CP and as
+a comparator in the subsequent sections. In the 100-run experiments (with 71% of cases labeled as ‘No
+Disorder’), the mean accuracy of the base LSTM architecture was 64%, with the best-performing instance
+achieving an accuracy of 74%. This instance of the base configuration, which uses an LSTM with 64
+hidden units, per-label weighted binary cross entropy, 10-day sequences, and a batch size of 32, achieved
+a micro-averaged Area Under the ROC-Curve (AUC) of 0.76, and precision, recall, and F1 scores of 0.70,
+0.51, and 0.59, respectively. The precision, recall, and F1 scores for the anxiety, depression and no
+disorder labels were 0.17, 0.08, and 0.11; 0.18, 0.06, and 0.09; 0.80, 0.68, and 0.74, respectively (Fig. 1).
+3.2. Conformal Prediction Results:
+ICP
+While exhibiting marginal fluctuation, the conformal predictor consistently approached the user-specified
+90% of prediction sets containing the true label (𝛼=0.1) across 100 runs. Similarly, prediction sets for
+alpha of 0.25 maintained consistent coverage, capturing the true label in approximately 75% of cases.
+The base LSTM was subject to greater variation and found the true label at a much lower rate. (Fig. 2)
+Naïve ICP achieved an overall accuracy of 90.05% and 75.08% for 𝛼 of 0.1 and 0.25, respectively
+(Table 3). For the class-conditional ICP, when the confidence cutoff (1 – 𝛼) was applied to each class, an
+overall accuracy of 90.09% and 75.11% resulted for alpha of 0.1 and 0.25, respectively. Naïve ICP and
+class-conditional ICP demonstrated consistent precision and recall values, with 0.77 and 0.89 for alpha
+of 0.1, and 0.55 and 0.74 for alpha of 0.25, respectively.
+
+--- PAGE 9 ---
+Page 9/24
+Table 3
+Effect of alpha on performance and set size.
+ 
+Naïve ICP
+Class Conditional ICP
+alpha = 0.1
+Accuracy
+(Overall)
+90.05%
+90.09%
+(class = 0)
+98.41%
+90.06%
+(class = 1)
+75.71%
+90.14%
+% Singletons
+42.83%
+19.86%
+% Correct Singletons
+76.76%
+50.08%
+Mean Prediction Set Size
+1.6 / 2
+1.8 / 2
+alpha = 0.25
+Accuracy
+(Overall)
+75.08%
+75.11%
+(class = 0)
+87.99%
+75.14%
+(class = 1)
+52.96%
+75.07%
+% Singletons
+75.06%
+49.81%
+% Correct Singletons
+71.00%
+50.04%
+Mean Prediction Set Size
+1.2 / 2
+1.5 / 2
+A singleton refers to a prediction set containing only a single outcome, indicating a high degree of
+confidence in that particular prediction. The ICP singleton analysis reveals notable differences in
+predictive specificity between the two methods (Table 3). For the class-conditional ICP at 𝛼 = 0.1, only
+19.86% of predictions were singletons, with just half of these being correct and an average prediction set
+size of 1.8 out of 2. At 𝛼 = 0.25, the method produced nearly half (49.81%) singleton predictions, yet the
+correctness of these remained stable at approximately 50.04%, while the mean prediction set size
+decreased to 1.5 out of 2. In contrast, Naïve ICP yielded a higher proportion of singletons—42.83% at 𝛼 =
+0.1 and 75.06% at 𝛼 = 0.25—with a notably higher accuracy for singleton predictions at 76.76% for 𝛼 =
+0.1 and 71.00% for 𝛼 = 0.25, accompanied by smaller average prediction sets (1.6 and 1.2 out of 2,
+respectively). These findings indicate that while Naïve ICP is more decisive in delivering single-valued
+prediction sets, its increased specificity is associated with a higher level of confidence in those
+predictions, compared to the more conservative approach of class‐conditional ICP.
+At the label-wise level, class‐conditional ICP consistently delivered balanced performance across all
+diagnostic categories. For Anxiety, Depression, and No Disorder, the method achieved uniform scores of
+0.90 (recall, precision, and F1) at 𝛼 = 0.10 and 0.75 at 𝛼 = 0.25, reflecting its stable performance
+regardless of the disorder type. In contrast, Naïve ICP exhibited considerable variation. Although it
+
+--- PAGE 10 ---
+Page 10/24
+achieved high precision for Anxiety (0.97) and Depression (0.98) at 𝛼 = 0.10, the corresponding recall
+values were substantially lower (0.47 and 0.43, respectively), yielding modest F1 scores (0.63 and 0.59).
+This disparity was even more pronounced at 𝛼 = 0.25, with Anxiety and Depression F1 scores
+plummeting to 0.17 and 0.14, respectively. Notably, Naïve ICP maintained relatively high performance in
+the No Disorder category, achieving an F1 score of 0.92 at 𝛼 = 0.10 and 0.79 at 𝛼 = 0.25. These label‐
+wise results underscore the robustness of the class‐conditional approach, which, by applying a
+confidence cutoff on a per‐class basis, effectively addresses class imbalance and enhances overall
+predictive reliability.
+However, ICP primarily controls accuracy through prediction set coverage, rather than directly managing
+specific error types, such as false negatives—an issue of particular concern in clinical settings. In
+psychiatric classification, false negatives can have significant consequences, as missing a diagnosis
+could delay treatment. To address this, we turn to CRC, which can explicitly control recall levels at a
+predefined threshold.
+CRC
+Across 100 runs, CRC methods with an alpha of 0.1 had sample-averaged recall and precision scores of
+0.89 and 0.44, respectively (Fig. 3). Similarly, CRC demonstrated a sample-averaged recall and precision
+of 0.73 and 0.50 for alpha of 0.25, respectively. At the label-wise level, the CRC approach exhibited a
+notably uneven performance across diagnostic categories. For Anxiety and Depression, the method
+achieved very low precision (0.17 and 0.16, respectively) at 𝛼 = 0.10, while compensating with high recall
+(0.73 for Anxiety and 0.66 for Depression), which resulted in modest F1 scores of 0.27 and 0.25. This
+pattern became even more pronounced at 𝛼 = 0.25, as recall values dropped to 0.49 for Anxiety and 0.42
+for Depression without any improvement in precision, thereby reducing the F1 scores to 0.24 and 0.22. In
+stark contrast, the No Disorder category maintained robust performance, with the method consistently
+delivering high precision (0.78) and exceptional recall of 0.94 at 𝛼 = 0.10 and 0.80 at 𝛼 = 0.25,
+culminating in F1 scores of 0.85 and 0.79. Figure 3. Comparison of conformal risk control and risk-
+controlling prediction sets to base LSTM recall over 100 runs.
+RCPS: Across 100 runs, RCPS methods with an alpha of 0.1 had sample-averaged recall and precision
+scores of 0.91 and 0.43, respectively (Fig. 3). For an alpha of 0.25, RCPS yielded a similar 0.75 and 0.49
+recall and precision, respectively. For the Anxiety label, the RCPS approach achieved a recall of 0.77 at an
+alpha of 0.1, albeit with a relatively low precision of 0.16 and an F1 score of 0.27. Increasing alpha to
+0.25 led to a notable drop in recall (0.52) with a marginal precision improvement (0.17) and a slightly
+reduced F1 score (0.25). A similar trend was observed for Depression, where for alpha of 0.1, recall was
+0.71 (precision 0.16, F1 0.26), which decreased to a recall of 0.45 (precision 0.16, F1 0.23) for alpha of
+0.25. In contrast, the No Disorder category demonstrated robust performance: for alpha of 0.1, the
+model attained an excellent recall of 0.96 with high precision (0.78) and an F1 of 0.86, though with alpha
+of 0.25, recall decreased to 0.83 while precision remained constant (0.78) and F1 fell to 0.80. These
+findings illustrate that while the RCPS framework successfully optimizes for the defined loss function
+
+--- PAGE 11 ---
+Page 11/24
+(recall), favoring the overrepresented No Disorder category, it also highlights the inherent trade-offs—
+especially for labels associated with conditions having lower incidence—when adjusting the confidence
+threshold (1 – 𝛼) in a multi-label classification setting.
+Discussion
+Our results demonstrate that CP architectures work even with the complexities of classifying mental
+disorders using activity data; we can achieve the user-specified confidence level that the true label will
+be in a prediction set. Using an ICP architecture primarily controls accuracy. Both CRC and RCPS
+architectures focus on the objective function of minimizing risk, in our case, recall, across all labels. Our
+findings suggest that, in the context of this data distribution, CRC and RCPS are more effective at
+recognizing the absence of disorder while struggling with consistently detecting Anxiety and Depression,
+likely due to the imbalance resulting from overrepresentation of No Disorder subjects in the dataset.
+Given these performance results, we will focus our discussion on the ICP results.
+By providing sets of possible labels rather than single predictions, the CP method increases the
+likelihood that the true labels are included. This results in higher coverage, approximately 90% of the time
+(based on an alpha of 0.1), the true labels are within the prediction sets, even though the base classifier's
+point predictions are correct only 64% of the time on average. To illustrate this difference, consider an
+example of a patient whose true labels are:
+Anxiety: Present (True)
+Depression: Present (True)
+No Disorder: Absent (False)
+The base classifier provides point predictions (P) for each disorder:
+Anxiety: P = Absent (False)
+Depression: P = Present (True)
+No Disorder: P = Absent (False)
+Here, the base classifier correctly predicts two out of three labels, resulting in an accuracy of
+approximately 67% for this patient. However, it misses the presence of Anxiety.
+Using CP with alpha = 0.1, we obtain prediction sets (PS) for each disorder:
+Anxiety: PS = {Present, Absent}
+Depression: PS = {Present}
+No Disorder: PS = {Absent}
+For Anxiety, the model is uncertain and includes both possible labels in the prediction set, ensuring that
+the true label ('Present') is included. For Depression and No Disorder, the model is more confident, and
+the prediction sets contain only one label, matching the true labels.
+We expect this greater success in finding the true label simply due to the fact that it is allowed to output
+a prediction set. For this, it is important to ensure that the size of the prediction sets is smaller than the
+full label space. This leads to a trade-off in error and set size, where the less error the user allows, the
+more the model will tend towards predicting all possible classes and neglecting to narrow down options
+for the end user. This trade-off is demonstrated in the comparison of average set sizes across different
+
+--- PAGE 12 ---
+Page 12/24
+levels of alpha in Table 3. Set size is the number of values the method needs to predict for each label in
+order to satisfy the user-specified confidence of true label presence. The maximum possible is 2, the
+minimum possible is 0. As a measure of efficiency, we investigated the set size for prediction sets
+created for each label by the different predictors (Fig. 4).
+In Fig. 5, we show each label’s coverage for the different ICP runs. The left two columns display coverage
+when the ground truth is false for the various labels. The right two columns display coverage when the
+ground truth is true. The base classifier (blue) coverage distribution, which is the percent correct for each
+of the 100 models on each of the 100 test sets, is identical along each row in columns 1 and 2, and also
+3 and 4, as the class-conditional concept is not applicable to the LSTM model. The rows look at true
+negative and true positive coverage for each label. For example, the graph in Fig. 5a shows both Naïve
+ICP and base classifier predictions contain the correct value for Anxiety in the 90% range when the
+ground truth is false. This seems reasonable, as class imbalance appears to have biased the base
+classifier to lean toward predicting false for the label Anxiety, which was absent more than it was present
+during training (and the dataset as a whole). Conversely, the graph in Fig. 5c shows that when Anxiety is
+true, both the base classifier and Naïve ICP fall short. When we compare this coverage directly to the
+graph in Fig. 5d, the class-conditional ICP makes up for the coverage shortage, albeit at the expense of a
+larger set size as shown in Fig. 4.
+One of the points that Fig. 5 reveals is exemplified by the difference between the graphs in Fig. 5c and
+Fig. 5d. We have seen that the graph in Fig. 5c (True Positive coverage for Anxiety) falls short for Naïve
+ICP (because the coverage that is guaranteed is marginal — a.k.a., on average over class values, which in
+this case is the orange lines in the graphs in the Fig. 5a and Fig. 5c, respectively). In contrast to the graph
+in Fig. 5c, the graph in Fig. 5d shows that class-conditional ICP (where the coverage guarantee is
+provided for each class value of the label Anxiety, potentially at the expense of larger average prediction
+set sizes) addresses the issue by ensuring the coverage guarantee is met individually for each class
+value (True and False) of the label Anxiety. This suggests that the class-conditional approach corrects
+the shortfall observed in the unconditional approach for the positive class value of Anxiety. By tailoring
+the coverage guarantees separately for each class, the class-conditional ICP provides more balanced
+and equitable performance across the different class values. Additionally, this difference highlights the
+limitation of the marginal guarantees provided by naïve, unconditional ICP. While these guarantees may
+be sufficient in scenarios where class distributions are balanced or when marginal coverage is the
+primary concern, they fall short in scenarios with significant class imbalance. This is particularly salient
+where the problem context is one in which the minority class — Anxiety Present (or hypothetically,
+Suicidal Ideation Present), is the one of primary importance (relative to lacking coverage in the case of
+the other class value for the label: Absent). The dataset's imbalance, where Anxiety and Depression are
+more often absent than present, leads the base classifier and the unconditional ICP approach to perform
+better on the majority (negative) class than on the minority (positive) class. This is visually evident in the
+disparities between the pairs of columns.
+
+--- PAGE 13 ---
+Page 13/24
+Our findings help provide the foundation for significant advancements in the consistency,
+personalization, and performance of psychiatric assessments. Consistency is currently a major issue
+with psychiatric assessments since questionnaire-based methods introduce the subjectivity of both
+providers and patients to the system. Using a machine learning algorithm trained on wearable sensor
+data offers to remove this subjectivity and thus improve consistency [42, 43]. CP builds on this
+consistency because it is less subject to small variations in data that can push a record over or under a
+threshold. A clear illustration of this increased consistency can be seen in the reduced variation in Fig. 2
+CP also allows for greater personalization, a major challenge in psychiatric assessment. While our model
+focuses on only two disorder families, it lays the groundwork for developing a comprehensive psychiatric
+fingerprint for individuals as additional and more granular disorders are integrated. This multifaceted
+representation aligns more closely with the complexities of human mental health, recognizing that many
+patients experience overlapping symptoms and comorbidities. By allowing for the inclusion and
+combination of multiple disorders, our approach promises to yield a more nuanced understanding of
+individual psychiatric profiles, facilitating tailored interventions that match the unique presentations of
+each patient.
+Associating predictions with a confidence metric could potentially inform clinicians on the appropriate
+use of artificial intelligence methods in medicine [44]. CP informs the practitioner that the prediction
+under consideration is uncertain within a user-specified confidence interval and that within that interval
+both labels are possible. It is noteworthy that this result is patient specific and should lead the
+practitioner to further explore the patient's condition to decide the most appropriate course of action in
+view of the uncertainty of the prediction. Clinicians are more inclined to adopt a model that provides
+guarantees regarding the presence of true labels at specified confidence levels, as opposed to relying on
+a traditional model with 64% (our underlying model) or even 80% accuracy. This aspect enhances the
+practical utility of our model in clinical settings, allowing for effective application even in the presence of
+imperfect data. By maximizing the value derived from these models, we can bridge the gap between
+theoretical development and practical application in psychiatry, addressing the urgent need for more
+reliable diagnostic and prognostic tools. The inherent variability among cases of mental disorders
+underscores the necessity for a nuanced approach to treatment optimization. Our method acknowledges
+this variability and adapts accordingly, promising to enhance the quality of care delivered. Embedding CP
+architectures with prediction algorithms could provide a measure of trustworthiness at the individual
+level [45]. However, sharing such an additional set of information would require further investigation
+regarding its adoption into existing clinical workflows [45], as well as socio-technical considerations of
+communicating uncertainty with providers and, in turn, patients [46].
+The implementation of conformal methods that control the tradeoffs between false positives and false
+negatives allows for tuning of models to achieve real-world goals. In the case of suicide prediction and
+prevention, a false positive has significantly lower consequences than a false negative. If a model is built
+with this use case, then it can maximize recall by incorporating CRC or RCPS as shown in Fig. 3. While
+less common in the psychiatric domain, there are applications where guaranteed precision is desirable.
+
+--- PAGE 14 ---
+Page 14/24
+When determining the best subjects for an intensive intervention, for example, similar methods can be
+applied that provide guaranteed levels of precision [47]. While CP is agnostic to the underlying
+classification algorithm, further studies are required to develop an overarching framework for
+appropriate selection of CP architectures for quantifying uncertainty in different types of health
+applications [25] .
+Despite the promise of our approach, we recognize limitations in this specific application. The All of Us
+dataset was not originally designed to incorporate Fitbit data, and participants are not held to rigorous
+standards during recording. The challenges associated with adherence and data aggregation have
+rendered this dataset an imperfect source for our model [48]. Furthermore, subjects do not undergo
+rigorous psychiatric assessments, and disorder labels are extracted from EHRs. Nevertheless, All of Us
+serves as an invaluable testing ground for innovative methodologies, allowing us to evaluate and refine
+our approach until more reliable datasets can be created. As we gather more robust data and integrate
+additional modalities, we anticipate significant enhancements in our underlying model's performance
+and reliability, leading to reduced prediction set sizes and increased utility.
+We acknowledge the significant potential for label noise within the dataset. A portion of individuals with
+psychiatric disorders may remain undiagnosed due to various barriers, including self-diagnosis,
+normalization of symptoms, or stigma surrounding mental health issues. Ironically, this undiagnosed
+group may provide the strongest signals for our model, as those officially diagnosed often seek
+treatment that could obscure symptoms and their corresponding physiological signals. This highlights
+the importance of collecting data that can identify and account for these nuances, ensuring that our
+model extracts the true physiological signal given by the body of someone suffering from an unmanaged
+disorder.
+Conclusions
+Our study demonstrates the promise of CP in the handling of uncertainty currently inherent in psychiatric
+disorder detection. A prediction set, with scores for each label, aligns with the reality that each patient
+varies in symptom expression and severity. This allows for a more nuanced and personalized approach
+to treatment.
+We demonstrate that conformal methods can maintain their statistical guarantees even in suboptimal
+conditions. This underscores their potential to enhance the reliability of imperfect models in high-risk
+settings, such as in this study, offering a valuable tool for improving psychiatric diagnoses.
+This work provides the foundation for several exciting avenues of investigation. Conformal prediction
+has the potential to provide useful uncertainty quantification for individuals who are a part of minority
+groups and may not be well-represented in the training and calibration data. Potential next steps for this
+project include integrating more of the data modalities available in All of Us such as genetic markers,
+increasing the label space to include a broader range of disorders, and exploring how a prediction set
+could be used in determining treatment plans.
+
+--- PAGE 15 ---
+Page 15/24
+Declarations
+Acknowledgements & Disclosures
+We gratefully acknowledge All of Us participants for their contributions, without whom this research
+would not have been possible. We also thank the National Institutes of Health’s All of Us Research
+Program for making available the participant data and cohort examined in this study as well as the
+program’s computational environment and credits. The code used in this study has been made freely
+accessible and preserved in an archived repository. The reader can reproduce our experiments by
+gaining access to the All of Us Dataset and using our public GitHub repository. 
+Funding Declaration
+The research reported in this publication was supported in part by the National Center for Advancing
+Translational Sciences of the National Institutes of Health under Award Number UM1TR004409 (CS, JF,
+RG). This work was supported by the Department of Defense (DoD) SMART Scholarship-for-Service
+Program (AM). The content is solely the responsibility of the authors and does not necessarily represent
+the official views of the Department of Defense or the National Institutes of Health.
+CRedit Author Statement
+Caden Stewart: Data curation, Formal analysis, Investigation, Methodology, Validation, Visualization,
+Writing – original draft, Writing – review & editing. Alexander Millar: Conceptualization, Data curation,
+Formal analysis, Funding acquisition, Methodology, Validation, Visualization, Writing – original draft,
+Writing – review & editing. Julio Facelli: Conceptualization, Funding acquisition, Methodology,
+Supervision, Writing – review & editing. Ram Gouripeddi: Conceptualization, Methodology, Supervision,
+Writing – review & editing.
+Declaration of Generative AI and AI-assisted Technologies in the Writing Process
+During the preparation of this work the authors used ChatGPT in order to improve writing and concept
+presentation. After using this tool/service, the authors reviewed and edited the content as needed. The
+authors take full responsibility for the content of the published article.
+Ethics Statement
+All procedures were performed within the All of Us data enclave and in compliance with its laws and
+guidelines.
+References
+1. S. Ziegler, K. Bednasch, S. Baldofski, C. Rummel-Kluge, Long durations from symptom onset to
+diagnosis and from diagnosis to treatment in obsessive-compulsive disorder: A retrospective self-
+
+--- PAGE 16 ---
+Page 16/24
+report study, PLoS One 16 (2021) e0261169. https://doi.org/10.1371/JOURNAL.PONE.0261169.
+2. P.S. Wang, P.A. Berglund, M. Olfson, R.C. Kessler, Delays in Initial Treatment Contact after First Onset
+of a Mental Disorder, Health Serv Res 39 (2004) 393. https://doi.org/10.1111/J.1475-
+6773.2004.00234.X.
+3. D.A. Regier, W.E. Narrow, D.E. Clarke, H.C. Kraemer, S.J. Kuramoto, E.A. Kuhl, D.J. Kupfer, DSM-5 field
+trials in the United States and Canada, part II: Test-retest reliability of selected categorical
+diagnoses, American Journal of Psychiatry 170 (2013) 59–70.
+https://doi.org/10.1176/APPI.AJP.2012.12070999/ASSET/IMAGES/LARGE/59F1.JPEG.
+4. J. Phillips, A. Frances, M.A. Cerullo, J. Chardavoyne, H.S. Decker, M.B. First, N. Ghaemi, G. Greenberg,
+A.C. Hinderliter, W.A. Kinghorn, S.G. LoBello, E.B. Martin, A.L. Mishara, J. Paris, J.M. Pierre, R.W. Pies,
+H.A. Pincus, D. Porter, C. Pouncey, M.A. Schwartz, T. Szasz, J.C. Wakefield, G.S. Waterman, O.
+Whooley, P. Zachar, The six most essential questions in psychiatric diagnosis: A pluralogue part 1:
+Conceptual and definitional issues in psychiatric diagnosis, Philosophy, Ethics, and Humanities in
+Medicine 7 (2012) 1–29. https://doi.org/10.1186/1747-5341-7-3/FIGURES/1.
+5. T. Insel, B. Cuthbert, M. Garvey, R. Heinssen, D.S. Pine, K. Quinn, C. Sanislow, P. Wang, Research
+Domain Criteria (RDoC): Toward a New Classification Framework for Research on Mental Disorders,
+Https://Doi.Org/10.1176/Appi.Ajp.2010.09091379 167 (2010) 748–751.
+https://doi.org/10.1176/APPI.AJP.2010.09091379.
+6. American Psychiatric Association, Diagnostic and Statistical Manual of Mental Disorders,
+Diagnostic and Statistical Manual of Mental Disorders (2013).
+https://doi.org/10.1176/APPI.BOOKS.9780890425596.
+7. A.J. Fisher, M.G. Newman, Heart rate and autonomic response to stress after experimental
+induction of worry versus relaxation in healthy, high-worry, and generalized anxiety disorder
+individuals, Biol Psychol 93 (2013) 65–74. https://doi.org/10.1016/J.BIOPSYCHO.2013.01.012.
+8. C. Schiweck, D. Piette, D. Berckmans, S. Claes, E. Vrieze, Heart rate and high frequency heart rate
+variability during stress as biomarker for clinical depression. A systematic review, Psychol Med 49
+(2019) 200–211. https://doi.org/10.1017/S0033291718001988.
+9. Y. Rykov, T.Q. Thach, I. Bojic, G. Christopoulos, J. Car, Digital biomarkers for depression screening
+with wearable devices: Cross-sectional study with machine learning modeling, JMIR Mhealth
+Uhealth 9 (2021) e24872. https://doi.org/10.2196/24872.
+10. R.K. Tripathy, D.K. Dash, S.K. Ghosh, R.B. Pachori, Detection of Different Stages of Anxiety From
+Single-Channel Wearable ECG Sensor Signal Using Fourier-Bessel Domain Adaptive Wavelet
+Transform, IEEE Sens Lett 7 (2023). https://doi.org/10.1109/LSENS.2023.3274668.
+11. C.J. Yang, N. Fahier, C.Y. He, W.C. Li, W.C. Fang, An AI-edge platform with multimodal wearable
+physiological signals monitoring sensors for affective computing applications, Proceedings - IEEE
+International Symposium on Circuits and Systems 2020-October (2020).
+https://doi.org/10.1109/ISCAS45731.2020.9180909/VIDEO.
+
+--- PAGE 17 ---
+Page 17/24
+12. B. Cao, L. Zheng, C. Zhang, P.S. Yu, A. Piscitello, J. Zulueta, O. Ajilore, K. Ryan, A.D. Leow, DeepMood:
+Modeling mobile phone typing dynamics for mood detection, Proceedings of the ACM SIGKDD
+International Conference on Knowledge Discovery and Data Mining Part F129685 (2017) 747–755.
+https://doi.org/10.1145/3097983.3098086.
+13. A.A. Farhan, J. Lu, J. Bi, A. Russell, B. Wang, A. Bamis, Multi-view Bi-clustering to Identify
+Smartphone Sensing Features Indicative of Depression, Proceedings - 2016 IEEE 1st International
+Conference on Connected Health: Applications, Systems and Engineering Technologies, CHASE
+2016 (2016) 264–273. https://doi.org/10.1109/CHASE.2016.27.
+14. I. Moshe, Y. Terhorst, K. Opoku Asare, L.B. Sander, D. Ferreira, H. Baumeister, D.C. Mohr, L. Pulkki-
+Råback, Predicting Symptoms of Depression and Anxiety Using Smartphone and Wearable Data,
+Front Psychiatry 12 (2021) 625247. https://doi.org/10.3389/FPSYT.2021.625247/BIBTEX.
+15. D. Zhou, J. Luo, V. Silenzio, Y. Zhou, J. Hu, G. Currier, H. Kautz, Tackling Mental Health by Integrating
+Unobtrusive Multimodal Sensing, 2015.
+http://docs.opencv.org/doc/tutorials/objdetect/cascade_classifier/.
+16. G.L. Faedda, K. Ohashi, M. Hernandez, C.E. McGreenery, M.C. Grant, A. Baroni, A. Polcari, M.H.
+Teicher, Actigraph measures discriminate pediatric bipolar disorder from attention-
+deficit/hyperactivity disorder and typically developing controls, Journal of Child Psychology and
+Psychiatry 57 (2016) 706–716. https://doi.org/10.1111/JCPP.12520.
+17. A. Sano, A.J. Phillips, A.Z. Yu, A.W. McHill, S. Taylor, N. Jaques, C.A. Czeisler, E.B. Klerman, R.W.
+Picard, Recognizing Academic Performance, Sleep Quality, Stress Level, and Mental Health using
+Personality Traits, Wearable Sensors and Mobile Phones, Int Conf Wearable Implant Body Sens
+Netw 2015 (2015). https://doi.org/10.1109/BSN.2015.7299420.
+18. G.Y. Lui, D. Loughnane, C. Polley, T. Jayarathna, P.P. Breen, The Apple Watch for Monitoring Mental
+Health-Related Physiological Symptoms: Literature Review., JMIR Ment Health 9 (2022) e37354.
+https://doi.org/10.2196/37354.
+19. A. Knight, N. Bidargaddi, Commonly available activity tracker apps and wearables as a mental health
+outcome indicator: A prospective observational cohort study among young adults with
+psychological distress, J Affect Disord 236 (2018) 31–36.
+https://doi.org/10.1016/J.JAD.2018.04.099.
+20. S. Hassantabar, J. Zhang, H. Yin, N.K. Jha, MHDeep: Mental Health Disorder Detection System
+Based on Wearable Sensors and Artificial Neural Networks, ACM Transactions on Embedded
+Computing Systems 21 (2022). https://doi.org/10.1145/3527170/ASSET/B68D9840-BCFB-4196-
+8A45-FCAC6511DAAC/ASSETS/GRAPHIC/TECS-2021-0191-F06.JPG.
+21. D. Thota, Evaluating the relationship between fitbit sleep data and self-reported mood, sleep, and
+environmental contextual factors in healthy adults: Pilot observational cohort study, JMIR Form Res
+4 (2020). https://doi.org/10.2196/18086.
+22. X.C. Zhang, L. Kuchinke, M.L. Woud, J. Velten, J. Margraf, Survey method matters: Online/offline
+questionnaires and face-to-face or telephone interviews differ, Comput Human Behav 71 (2017)
+
+--- PAGE 18 ---
+Page 18/24
+172–180. https://doi.org/10.1016/J.CHB.2017.02.006.
+23. B.A. Kohrt, A. Rasmussen, B.N. Kaiser, E.E. Haroz, S.M. Maharjan, B.B. Mutamba, J.T.V.M. De Jong,
+D.E. Hinton, Cultural concepts of distress and psychiatric disorders: literature review and research
+recommendations for global mental health epidemiology, Int J Epidemiol 43 (2014) 365.
+https://doi.org/10.1093/IJE/DYT227.
+24. I. Scott, B. Nelson, Are Psychiatric Nosologies Limiting the Success of Clinical Prediction Models?,
+JAMA Psychiatry (2024). https://doi.org/10.1001/JAMAPSYCHIATRY.2024.2662.
+25. V. Balasubramanian, S.S. Ho, V. Vovk, Conformal Prediction for Reliable Machine Learning: Theory,
+Adaptations and Applications, Conformal Prediction for Reliable Machine Learning: Theory,
+Adaptations and Applications (2014) 1–298. https://doi.org/10.1016/C2012-0-00234-7.
+26. J. Vazquez, J.C. Facelli, Conformal Prediction in Clinical Medical Sciences, J Healthc Inform Res 6
+(2022) 241–252. https://doi.org/10.1007/S41666-021-00113-8.
+27. All of Us Research Program Overview | All of Us Research Program | NIH, (n.d.).
+https://allofus.nih.gov/about/program-overview (accessed August 28, 2024).
+28. The “All of Us” Research Program, New England Journal of Medicine 381 (2019) 668–676.
+https://doi.org/10.1056/NEJMSR1809937.
+29. Fitbit Web API Data Dictionary, n.d.
+30. B. Saylam, Ö.D. İncel, Quantifying Digital Biomarkers for Well-Being: Stress, Anxiety, Positive and
+Negative Affect via Wearable Devices and Their Time-Based Predictions, Sensors (Basel) 23 (2023).
+https://doi.org/10.3390/s23218987.
+31. J.M. Gorman, COMORBID DEPRESSION AND ANXIETY SPECTRUM DISORDERS, Wiley-Liss, Inc,
+1996.
+32. M. Ghanim, M. Rabayaa, S. Atout, N. Al-Othman, M. Alqub, Prevalence of anxiety and depression
+among Palestinian university students: a cross-sectional study during COVID-19 pandemic, Middle
+East Current Psychiatry 29 (2022). https://doi.org/10.1186/s43045-022-00238-5.
+33. G. Lu, S. Xiao, J. He, W. Xie, W. Ge, F. Meng, Y. Yang, S. Yu, R. Liu, Prevalence of depression and its
+correlation with anxiety, headache and sleep disorders among medical staff in the Hainan Province
+of China, Front Public Health 11 (2023). https://doi.org/10.3389/fpubh.2023.1122626.
+34. N.H. Kalin, The critical relationship between anxiety and depression, American Journal of Psychiatry
+177 (2020) 365–367. https://doi.org/10.1176/appi.ajp.2020.20030305.
+35. A.N. Angelopoulos, S. Bates, A. Fisch, L. Lei, T. Schuster, U. Berkeley, G. Research, Conformal Risk
+Control, (2021). http://arxiv.org/abs/2110.01052 (accessed August 4, 2024).
+36. S. Bates, A. Angelopoulos, L. Lei, J. Malik, M. Jordan, Distribution-Free, Risk-Controlling Prediction
+Sets, Journal of the ACM 68 (2021). https://doi.org/10.1145/3478535.
+37. H. Papadopoulos, K. Proedrou, V. Vovk, A. Gammerman, Inductive Confidence Machines for
+Regression, n.d.
+
+--- PAGE 19 ---
+Page 19/24
+38. A.N. Angelopoulos, S. Bates, A Gentle Introduction to Conformal Prediction and Distribution-Free
+Uncertainty Quantification, (2021). https://arxiv.org/abs/2107.07511v6 (accessed September 17,
+2024).
+39. T. Hočevar, B. Zupan, J. Stålring, Conformal prediction with orange, J Stat Softw 98 (2021).
+https://doi.org/10.18637/jss.v098.i07.
+40. M. Sousa, Inductive Conformal Prediction: A Straightforward Introduction with Examples in Python,
+(2022). http://arxiv.org/abs/2206.11810.
+41. T. Cordier, V. Blot, L. Lacombe, T. Morzadec, A. Capitaine, N. Brunel, H. Papadopoulos, K. An Nguyen,
+H. Boström, L. Carlsson, Flexible and Systematic Uncertainty Estimation with Conformal Prediction
+via the MAPIE library, Conformal and Probabilistic Prediction with Applications, 2023.
+https://github.com/scikit-learn-contrib/MAPIE/.
+42. A.M. Chekroud, J. Bondar, J. Delgadillo, G. Doherty, A. Wasil, M. Fokkema, Z. Cohen, D. Belgrave, R.
+DeRubeis, R. Iniesta, D. Dwyer, K. Choi, The promise of machine learning in predicting treatment
+outcomes in psychiatry, World Psychiatry 20 (2021) 154. https://doi.org/10.1002/WPS.20882.
+43. J.E. Mazur, Mathematical Models and the Experimental Analysis of Behavior, J Exp Anal Behav 85
+(2006) 275. https://doi.org/10.1901/JEAB.2006.65-05.
+44. E. Shortliffe, Computer Based Medical Consultations: MYCIN, Elsevier, New York, 1976.
+45. C. Silcox, S. Dentzer, D.W. Bates, AI-Enabled Clinical Decision Support Software: A “Trust and Value
+Checklist” for Clinicians, NEJM Catal 1 (2020). https://doi.org/10.1056/cat.20.0212.
+46. P. Taber, C. Weir, S.L. Zickmund, E. Rutter, J. Butler, B.E. Jones, The social experience of uncertainty:
+a qualitative analysis of emergency department care for suspected pneumonia for the design of
+decision support, BMC Med Inform Decis Mak 24 (2024). https://doi.org/10.1186/s12911-024-
+02805-8.
+47. A.N. Angelopoulos, S. Bates, E.J. Candès, M.I. Jordan, L. Lei, Learn then Test: Calibrating Predictive
+Algorithms to Achieve Risk Control, (2021). https://arxiv.org/abs/2110.01052v5 (accessed August 4,
+2024).
+48. L. Lederer, A. Breton, H. Jeong, H. Master, A.R. Roghanizad, J. Dunn, The Importance of Data Quality
+Control in Using Fitbit Device Data From the All of Us Research Program, JMIR Mhealth Uhealth 11
+(2023). https://doi.org/10.2196/45103.
+Table 1
+Table 1 is available in the Supplementary Files section.
+Figures
+
+--- PAGE 20 ---
+Page 20/24
+Figure 1
+Performance of base LSTM across and within labels.
+
+--- PAGE 21 ---
+Page 21/24
+Figure 2
+Comparison of ICP and base LSTM performance over 100 runs with 𝛼 = 0.1.
+
+--- PAGE 22 ---
+Page 22/24
+Figure 3
+Comparison of conformal risk control and risk-controlling prediction sets to base LSTM recall over 100
+runs.
+
+--- PAGE 23 ---
+Page 23/24
+Figure 4
+Comparison of average set size across conformal prediction methods at 𝛼= 0.1. The number of values
+the method needed to predict for each label in order to satisfy the user-specified confidence of true label
+presence. The maximum possible is 2, the minimum possible is 0.
+
+--- PAGE 24 ---
+Page 24/24
+Figure 5
+Distribution of coverage (e.g., 90% being the red line of 𝛼= 0.1 was defined for CP here) for each of the
+labels over the 100 models/runs for the corresponding experiment setup (CC – Class-Conditional; GT –
+Ground Truth).
+Supplementary Files
+This is a list of supplementary files associated with this preprint. Click to download.
+Table1.docx

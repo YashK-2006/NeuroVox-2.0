@@ -1,0 +1,3936 @@
+
+--- PAGE 1 ---
+A clinic-updated digital twin for Parkinson’s disease progression:
+1
+Governed Bayesian forecasting with uncertainty-gated reporting
+2
+Ahmed Abdelmonem Hemedan
+1,*, Vladimir Despotovic
+2, Taras O. Lukashiv
+5,
+3
+Kinza Rian
+3, Sonja R. J´onsd´ottir
+1, Claire Pauly
+1,4, Lukas Pavelka
+1,6,7, Sibylle B´echet
+1,
+4
+Esther Ademola
+1, Morgan Leonard
+1, Luiz Carlos Maia Ladeira
+8, Petr V. Nazarov
+9,2,
+5
+Liesbet Geris
+10,11, Venkata P. Satagopam
+12, and Rejko Kr¨uger
+1,6,7
+6
+1Transversal Translational Medicine, Luxembourg Institute of Health (LIH), 1445 Strassen, Luxembourg
+7
+2Bioinformatics and AI, Department of Medical Informatics, LIH, 1445 Strassen, Luxembourg
+8
+3Bioinformatics Area, Fundaci´on Progreso y Salud (FPS), Sevilla, Spain
+9
+4Parkinson Research Clinic, Centre Hospitalier de Luxembourg (CHL), 1210 Luxembourg, Luxembourg
+10
+5Bioinformatics Core, Luxembourg Centre for Systems Biomedicine (LCSB), University of Luxembourg,
+11
+4362 Esch-sur-Alzette, Luxembourg
+12
+6Translational Neuroscience, LCSB, University of Luxembourg, 4362 Esch-sur-Alzette, Luxembourg
+13
+7Parkinson Research Clinic and Department of Neurology, CHL, 1210 Luxembourg, Luxembourg
+14
+8GIGA Molecular Biology of Diseases, Universit´e de Li`ege, Li`ege, Belgium
+15
+9Multiomics Data Science, Department of Cancer Research, LIH, 1445 Strassen, Luxembourg
+16
+10Biomechanics Research Unit, University of Li`ege, Li`ege, Belgium
+17
+11Department of Mechanical Engineering, KU Leuven, Leuven, Belgium
+18
+12Translational Informatics Group, LCSB, University of Luxembourg, 4362 Esch-sur-Alzette, Luxembourg
+19
+*Correspondence: ahmed.hemedan@lih.lu
+20
+Abstract
+21
+Background. Clinical digital twins hold considerable promise for forecasting disease pro-
+22
+gression, yet the question of when a model’s outputs should be withheld remains largely unad-
+23
+dressed. A predictive model qualifies as a governed reporting system only when it specifies the
+24
+operational boundaries under which its outputs are reliable and enforces criteria for suppressing
+25
+results that fall outside those bounds.
+26
+Methods. We present a governed Bayesian digital twin for multi-domain Parkinson’s disease
+27
+(PD) progression, tracking motor function (MDS-UPDRS Part III), cognition (Montreal Cog-
+28
+nitive Assessment, MoCA), and autonomic function (SCOPA-AUT). A monotone latent state-
+29
+space model captures disease progression under four architectural constraints: non-decreasing
+30
+latent severity, visit-triggered updating, full posterior uncertainty propagation, and non-causal
+31
+scope. A six-rule confidence gate evaluates each forecast before release; when evidence is insuf-
+32
+ficient, the gate suppresses the output and returns a structured reason code. We evaluated the
+33
+framework on the Parkinson’s Progression Markers Initiative (PPMI), a multicentre longitudinal
+34
+observational study (N=4,628 participants; 28,185 visits), using five-fold cross-validation with
+35
+independent model refits, equity analysis, and coupling-topology sensitivity assessment. The
+36
+framework is available at https://gitlab.com/ahmed.hemedan/symphony-dt, with a research
+37
+prototype at https://symphony-dt.com/.
+38
+Results. Predictive interval coverage at the 95% level ranged from 94% to 96% across all
+39
+three endpoints, compared with 64–69% for linear mixed-effects baselines. The confidence gate
+40
+released governed forecasts at 32.7% of visits under strict three-domain requirements, increas-
+41
+ing to 48.1% under a validated partial-observation extension. Suppression was predominantly
+42
+driven by incomplete clinical assessment (51.5%) rather than model uncertainty (0.2%), and
+43
+1
+ . 
+CC-BY 4.0 International license
+It is made available under a 
+ is the author/funder, who has granted medRxiv a license to display the preprint in perpetuity. 
+(which was not certified by peer review)
+The copyright holder for this preprint 
+this version posted March 22, 2026. 
+; 
+https://doi.org/10.64898/2026.03.19.26348807
+doi: 
+medRxiv preprint 
+NOTE: This preprint reports new research that has not been certified by peer review and should not be used to guide clinical practice.
+
+--- PAGE 2 ---
+operated equitably across sexes (Cram´er’s V =0.049). Five of six cross-domain coupling param-
+44
+eters were identified from the data (sign probability ≥0.99; contraction ratios 0.19–0.35), with all
+45
+cross-domain forecast correlations matching the directions predicted by the coupling topology.
+46
+The framework’s own diagnostics localised two observation-model limitations, Prodromal motor
+47
+heteroscedasticity and medication-burden sensitivity, to a single model layer and specified their
+48
+resolution.
+49
+Conclusions. Governed silence, defined as the rule-based suppression of predictions when
+50
+reliability conditions are not met, can be embedded in clinical prediction architecture, quantified
+51
+as a pipeline output, and audited for equity. This work demonstrates the technical executability
+52
+of governed digital twin architecture at cohort scale and provides a foundation for prospective
+53
+deployment under routine clinical conditions.
+54
+1
+Introduction
+55
+Digital twins have become a central organising concept in precision medicine [10, 11]. The premise
+56
+is a patient-specific model, updated with new data, generating forecasts that support decisions.
+57
+Scoping reviews document growing methodological diversity [11, 28]. Yet deployment remains rare,
+58
+and the gap is structural.
+59
+A predictive model becomes a governed reporting system only when it specifies when to withhold
+60
+its outputs [23]. Calibrated uncertainty quantifies interval width but does not decide whether the
+61
+interval should be shown [7]. External validation extends scope but does not define operational
+62
+boundaries [8, 9]. Deployment requires a reporting framework: a set of rules stating when silence—
+63
+the deliberate suppression of a prediction because reliability conditions are not met—is the correct
+64
+output. That framework must be auditable. It must also demonstrate that suppression does not
+65
+accumulate in vulnerable subgroups.
+66
+Parkinson’s disease (PD) progression monitoring stress-tests every component of such a frame-
+67
+work. PD drives multi-domain decline across motor, cognitive, and autonomic systems [1, 27],
+68
+typically assessed via the Movement Disorder Society Unified Parkinson’s Disease Rating Scale
+69
+Part III (MDS-UPDRS III) for motor function, the Montreal Cognitive Assessment (MoCA) for
+70
+cognition, and the Scales for Outcomes in Parkinson’s Disease—Autonomic (SCOPA-AUT) for
+71
+autonomic dysfunction. Rates differ across patients and accelerate unevenly [2]. Clinic visits are
+72
+intermittent, with gaps spanning months [3]. Recorded scores shift with medication state, rater
+73
+context, and timing [4]. Multi-domain assessment is incomplete at the majority of visits. A model
+74
+that reports reliably under these conditions provides evidence for the broader class.
+75
+Existing PD progression models address complementary aspects of this challenge. Subtyping ap-
+76
+proaches identify trajectory clusters [2, 5]. Machine learning pipelines predict worsening events [6].
+77
+Mechanistic models encode pathway couplings [38]. Bayesian trajectory models estimate individ-
+78
+ual courses with uncertainty [18]. Each has advanced the field, yet all are evaluated by average
+79
+accuracy on held-out data. For deployment, the critical question is visit-specific: can this forecast,
+80
+for this patient, be reported? Answering that question requires operational reporting boundaries
+81
+within the evaluation itself.
+82
+The governed twin addresses this through four architectural constraints and a six-rule confidence
+83
+gate. Latent progression is non-decreasing, reflecting irreversible neurodegeneration [12]. State
+84
+estimation occurs only at clinic visit times. Uncertainty propagation is integral to every output.
+85
+The model scope is associational, tracking progression dynamics conditional on observed history.
+86
+The six-rule gate evaluates each forecast before release. When any rule fires, the system returns a
+87
+scope statement naming the reason. Figure 1 summarises the architecture.
+88
+Throughout this paper, a governed forecast has passed all gating rules and is released for clinical
+89
+2
+ . 
+CC-BY 4.0 International license
+It is made available under a 
+ is the author/funder, who has granted medRxiv a license to display the preprint in perpetuity. 
+(which was not certified by peer review)
+The copyright holder for this preprint 
+this version posted March 22, 2026. 
+; 
+https://doi.org/10.64898/2026.03.19.26348807
+doi: 
+medRxiv preprint 
+
+--- PAGE 3 ---
+review. A suppressed forecast has failed at least one rule and is replaced by a scope statement
+90
+identifying the reason.
+91
+This paper reports the first cohort-scale evaluation of this architecture. The evaluation uses the
+92
+Parkinson’s Progression Markers Initiative (PPMI; [13, 14]; N=4,628; 28,185 visits; five-fold cross-
+93
+validation) and is structured around four questions. First, does the Bayesian architecture produce
+94
+calibrated distributional forecasts? Second, does the confidence gate yield governed reporting that
+95
+is measurable, auditable, and equitable? Third, which architectural components are data-informed
+96
+versus prior-dominated? Fourth, where does the framework identify its own operating boundaries,
+97
+and what engineering specifications do those boundaries produce? Together, these four questions
+98
+define the evaluation framework that a governed clinical twin must satisfy. Independent model
+99
+refits, coupling-topology sensitivity analyses (assessing whether alternative cross-domain influence
+100
+structures change model conclusions), and extensions for partial observation and MoCA ceiling
+101
+censoring are included. All findings are within-PPMI. Prospective validation on the National Centre
+102
+of Excellence in Research on Parkinson’s Disease (NCER-PD), a Luxembourg-based prospective
+103
+clinical cohort, under routine clinical conditions is pre-specified as the deployment-readiness test.
+104
+A research prototype at https://symphony-dt.com/ demonstrates implementability (research use
+105
+only).
+106
+Figure 1: Architecture of the governed digital twin. Inputs flow through four architectural con-
+straints into the latent dynamics and observation model. A confidence gate and a stability gate
+determine whether each forecast is released (governed output) or suppressed (scope statement with
+reason code).
+The paper makes three contributions.
+First, a governed Bayesian architecture that couples
+107
+monotone progression dynamics with uncertainty-gated reporting.
+Second, a six-rule reporting
+108
+framework that operationalises when the system must remain silent. Third, a cohort-scale evalua-
+109
+tion covering calibration, component attribution, equity, and governance diagnostics.
+110
+3
+ . 
+CC-BY 4.0 International license
+It is made available under a 
+ is the author/funder, who has granted medRxiv a license to display the preprint in perpetuity. 
+(which was not certified by peer review)
+The copyright holder for this preprint 
+this version posted March 22, 2026. 
+; 
+https://doi.org/10.64898/2026.03.19.26348807
+doi: 
+medRxiv preprint 
+
+--- PAGE 4 ---
+2
+Methods
+111
+2.1
+Design rationale
+112
+The governed digital twin is a clinic-updated, uncertainty-gated probabilistic model of Parkinson’s
+113
+disease progression [10, 28].
+It tracks three clinical endpoints: motor function (MDS-UPDRS
+114
+Part III), cognition (MoCA), and autonomic function (SCOPA-AUT). Four deliberate architectural
+115
+constraints define its scope and govern all downstream inference, evaluation, and reporting:
+116
+(i) Monotone latent progression. Disease severity in each domain is modelled as a com-
+117
+ponentwise non-decreasing latent process, consistent with the irreversible staging framework
+118
+established for neurodegenerative diseases [15, 16, 17]. The model class forbids latent improve-
+119
+ment, remission, or disease modification within any component. Short-term improvements in
+120
+observed clinic scores may still arise through measurement noise, but the latent trajectory is
+121
+irreversible by construction. The constraint deliberately delimits model expressivity to match
+122
+the degenerative disease assumption and serves as an identifiability safeguard under sparse
+123
+clinic sampling.
+124
+(ii) Clinic-updated estimation. State estimation and updating occur exclusively at clinic visit
+125
+times. The model does not incorporate continuous streams from sensors, wearable devices,
+126
+or derived kinematic or voice features.
+The model is a visit-triggered digital twin, not a
+127
+continuous-time monitor.
+128
+(iii) Uncertainty by design. Prediction intervals, threshold-event probabilities, and confidence-
+129
+gated suppression rules are integral to the model’s output specification. Outputs that fail
+130
+diagnostic or uncertainty criteria are suppressed rather than reported with caveats, opera-
+131
+tionalising the principle that silence is preferable to unreliable point estimates.
+132
+(iv) Non-causal scope. The model estimates associational progression dynamics conditional on
+133
+observed history. It does not estimate treatment effects, medication responsiveness, or disease
+134
+modification. Levodopa-equivalent daily dose (LEDD) is exported for stratified performance
+135
+reporting only and does not enter the likelihood or latent dynamics.
+136
+These constraints are maintained throughout: every modelling choice, inference procedure,
+137
+evaluation metric, and reporting construct is designed to be consistent with them. Sections 2.2–8
+138
+specify the model in full.
+139
+2.2
+Data source and cohort
+140
+We used longitudinal observational data from the Parkinson’s Progression Markers Initiative (PPMI),
+141
+a multicentre prospective observational study designed to identify markers of PD progression [13,
+142
+14]. PPMI enrols participants across four primary cohorts: Parkinson’s Disease (confirmed PD),
+143
+Prodromal (individuals at elevated PD risk), Healthy Control, and SWEDD (Scans Without Evi-
+144
+dence of Dopaminergic Deficit). The present analysis uses data from the 28 January 2026 export.
+145
+Because the model imposes componentwise non-decreasing latent progression (Section 3.2),
+146
+which is structurally incompatible with non-degenerative trajectories, we defined a conservative
+147
+degenerative-trajectory subset for all model fitting and evaluation. Participants were selected using
+148
+the PPMI cohort designation field (COHORT DEFINITION), retaining the Parkinson’s Disease and
+149
+Prodromal cohorts and excluding Healthy Controls (n = 400) and SWEDD (n = 81). Inclusion was
+150
+verified by cross-referencing cohort designation labels against the APPRDX code where available
+151
+4
+ . 
+CC-BY 4.0 International license
+It is made available under a 
+ is the author/funder, who has granted medRxiv a license to display the preprint in perpetuity. 
+(which was not certified by peer review)
+The copyright holder for this preprint 
+this version posted March 22, 2026. 
+; 
+https://doi.org/10.64898/2026.03.19.26348807
+doi: 
+medRxiv preprint 
+
+--- PAGE 5 ---
+(Supplementary Methods Section S1.2). Individual eligibility required non-missing sex and birth
+152
+date to enable computation of baseline covariates di, and at least one clinic visit in the master visit
+153
+index (Supplementary Methods Section S1.4).
+154
+The analysis dataset comprises N = 4,628 participants (1,829 Parkinson’s Disease; 2,799 Pro-
+155
+dromal) and 28,185 clinic visit rows. A clinic visit is defined as a unique (participant, date) pair in
+156
+the union of outcome assessment dates across the three endpoints; if multiple outcome forms were
+157
+completed on the same calendar date, the earliest assessment time was used as the canonical visit
+158
+date. Baseline (ti,0 = 0) is defined as each participant’s first clinic visit date.
+159
+Cohort demographic characteristics are reported in Supplementary Table S5.
+160
+2.3
+Preprocessing and outcome derivation
+161
+PPMI visit dates are recorded at month resolution (MM/YYYY). All temporal computations an-
+162
+chor to day 15 of the recorded month, applied uniformly to visit dates, birth dates, and medication
+163
+start dates (Supplementary Table S2). Sensitivity to this convention was assessed by verifying that
+164
+inter-visit intervals are negligibly affected: the ±14 day jitter is below 2% of the minimum six-month
+165
+horizon. Time since baseline ti,n is measured in days, where ti,n = (visit daten −baseline datei) in
+166
+days. Age at baseline is computed as agei = (baseline datei −birth datei)/365.25 in years.
+167
+MDS-UPDRS Part III total [30] (y(U)
+i,n ), the primary measure of motor severity, was extracted
+168
+from the PPMI UPDRS export. The raw export contains paired on-/off-medication assessments at
+169
+some visits (34.4% of raw rows); duplicate (participant, visit) records were resolved deterministically
+170
+by preferring the row with non-missing total score and breaking ties by earliest assessment time. The
+171
+resolution strategy selects by assessment completeness rather than medication state, because the
+172
+model represents the recorded clinical phenotype at each visit rather than an idealised medication-
+173
+free state; this ensures consistency with routine clinical documentation where both on- and off-
+174
+medication assessments may be recorded.
+Values outside [0, 132] were set to missing.
+MoCA
+175
+total [31] (y(Q)
+i,n ), the primary measure of cognitive function, was extracted with support [0, 30].
+176
+SCOPA-AUT total [32] (y(S)
+i,n ), the primary measure of autonomic dysfunction, was derived by
+177
+summing 25 items, each scored on {0, 1, 2, 3}; a valid total required at least 20 of 25 non-missing
+178
+items, yielding support [0, 69] (observed maximum in PPMI: 55). No outcome imputation was
+179
+performed; missing values are encoded with explicit binary flags and treated as missing at random
+180
+(MAR) conditional on observed history for all inference.
+181
+LEDD was harmonised from the PPMI Concomitant Medication Log following the official PPMI
+182
+LEDD methodology [29]. Per-visit LEDD is the sum of LEDD values for all medication records
+183
+active at the visit month, with missing stop dates treated as ongoing. Consistent with the non-
+184
+causal scope boundary (Section 2.1), LEDD does not enter the likelihood or latent dynamics; it is
+185
+used exclusively for stratified descriptive evaluation summaries.
+186
+Genetic consensus data (assay-availability flags and PD-gene variant annotations) are available
+187
+for 3,345 participants (72.3%). Only draws with draw time t(z)
+i
+≤0 (days relative to baseline)
+188
+are eligible; among eligible draws, the latest pre-baseline draw is selected. Participants with no
+189
+pre-baseline draw are assigned zi = 0 and marked omics-missing for reporting.
+Raw features
+190
+are exported without standardisation or pathway scoring; both operations are performed within
+191
+training folds at model-fitting time to prevent leakage (Section 3.4).
+192
+Complete preprocessing details, including stepwise attrition counts, duplicate-resolution audit
+193
+tables, outcome distributional summaries, omics feature coverage, and leakage-control specifica-
+194
+tions, are provided in the Supplementary Methods.
+195
+5
+ . 
+CC-BY 4.0 International license
+It is made available under a 
+ is the author/funder, who has granted medRxiv a license to display the preprint in perpetuity. 
+(which was not certified by peer review)
+The copyright holder for this preprint 
+this version posted March 22, 2026. 
+; 
+https://doi.org/10.64898/2026.03.19.26348807
+doi: 
+medRxiv preprint 
+
+--- PAGE 6 ---
+2.4
+Notation and exported variables
+196
+Participants are indexed by i ∈{1, . . . , N}. Clinic visit times for participant i are {ti,n}Ni
+n=0 in days
+197
+since baseline ti,0 = 0, with ti,n+1 > ti,n. Define ∆ti,n = ti,n+1 −ti,n.
+198
+Disease status is represented by a three-dimensional latent state
+199
+xi(t) =
+ x(M)
+i
+(t), x(C)
+i
+(t), x(N)
+i
+(t)
+
+∈(0, 1)3,
+where superscripts (M, C, N) denote motor, cognitive, and global non-motor severity (larger values
+200
+indicate worse severity). We introduce an unconstrained latent process si(t) ∈R3 with xi(t) =
+201
+σ(si(t)), where
+202
+σ(a) =
+1
+1 + exp(−a),
+logit(p) = log
+
+p
+1 −p
+
+,
+applied elementwise.
+203
+Exported clinical outcomes at visit n are
+204
+yi,n =
+ y(U)
+i,n , y(Q)
+i,n , y(S)
+i,n
+
+,
+where y(U) is MDS-UPDRS Part III total, y(Q) is MoCA total, and y(S) is SCOPA-AUT total.
+205
+Score ranges are fixed:
+206
+(LU, UU) = (0, 132),
+(LQ, UQ) = (0, 30),
+(LS, US) = (0, 69).
+The notation uses two label sets by design. Latent states use disease-domain labels: M (motor),
+207
+C (cognitive), N (non-motor).
+Observed outcomes use instrument labels: U (UPDRS-III), Q
+208
+(MoCA), S (SCOPA-AUT). The one-to-one mapping is M →U, C →Q, N →S.
+Coupling
+209
+parameters (Section 3.2) use the disease-domain labels (cMM, cCM, etc.) because they describe
+210
+latent-state interactions, not instrument-level relationships.
+211
+Baseline covariates are di = (agei, I{sexi = male})⊤, where
+212
+agei = days(baseline datei −birth datei)
+365.25
+.
+Sex and birth date are required; participants missing either are excluded. Omics-derived pathway
+213
+scores are zi ∈RP (Section 3.4); if omics are unavailable, zi = 0.
+214
+Missingness and scope.
+Let Ki,n ⊆{U, Q, S} denote the set of observed outcomes at visit
+215
+(i, n). Missing outcomes are handled by omitting the corresponding likelihood factor (Section 3.3).
+216
+No explicit MNAR or dropout model is introduced; missingness is treated as MAR conditional
+217
+on observed history, with sensitivity analyses prespecified in Section 6.4. The model requires only
+218
+exported clinic visit times, the three clinic totals, sex, birth date, and (optionally) pre-baseline
+219
+omics draws. No raw audio/video, sensor streams, or derived kinematic/voice features are used.
+220
+Table 1 provides a consolidated reference for all notation used in the model specification.
+221
+3
+Clinic-updated digital twin: model specification
+222
+3.1
+Latent state constraint
+223
+Disease status is represented by xi(t) ∈(0, 1)3 with xi(t) = σ(si(t)). The latent dynamics im-
+224
+pose componentwise non-decreasing progression of xi(t) over time: the model class forbids latent
+225
+6
+ . 
+CC-BY 4.0 International license
+It is made available under a 
+ is the author/funder, who has granted medRxiv a license to display the preprint in perpetuity. 
+(which was not certified by peer review)
+The copyright holder for this preprint 
+this version posted March 22, 2026. 
+; 
+https://doi.org/10.64898/2026.03.19.26348807
+doi: 
+medRxiv preprint 
+
+--- PAGE 7 ---
+Table 1: Notation reference. All symbols are defined at first use in the text; this table serves as a
+consolidated index.
+Symbol
+Domain
+Definition
+xi(t)
+(0, 1)3
+Latent disease state (motor, cognitive, non-motor)
+si(t)
+R3
+Unconstrained latent process; xi(t) = σ(si(t))
+yi,n
+R3
+Observed clinical outcomes (UPDRS-III, MoCA, SCOPA-AUT)
+ri
+R3
+Participant-specific progression drive
+C
+R3×3
+Cross-domain coupling matrix (sparse; Section 3.2)
+ξi(t, ∆t)
+(0, ∞)3
+Multiplicative log-normal innovation
+σξ
+[0, ∞)3
+Process-variability scales
+di
+R2
+Baseline covariates (age, sex indicator)
+zi
+RP
+Omics-derived pathway scores
+Γ
+R3×2
+Demographic effect on progression drive
+A
+R3×P
+Pathway effect on progression drive
+h(p; a, b)
+(0, 1)
+Monotone nonlinear observation link
+σk
+R>0
+Observation noise SD for endpoint k
+Φ
+—
+Full set of global parameters (Section 3.5)
+Di,≤ti,n
+—
+Information set at visit ti,n
+∆i,n
+R≥0
+Per-visit latent uncertainty (max IQR; Section 5.4)
+τconf
+R>0
+Confidence-gating threshold (Section 5.4)
+improvement, remission-like trajectories, or disease modification within a component. Short-term
+226
+improvements in observed clinic scores may still occur through the observation noise model (Sec-
+227
+tion 3.3), but the latent process remains non-decreasing by construction. This constraint is the
+228
+primary identifiability safeguard of the model and reflects the degenerative disease assumption that
+229
+motivates cohort selection (Section 2.2).
+230
+3.2
+Monotone latent dynamics with sparse cross-domain coupling
+231
+A transition is defined for any ∆t > 0, which fully specifies forecasting as forward simulation under
+232
+the model. For any t and ∆t > 0,
+233
+si(t + ∆t) = si(t) + ∆t
+
+ϕ
+ ri + C xi(t)
+
+⊙ξi(t, ∆t)
+
+,
+(1)
+ξi(t, ∆t) = exp
+
+−1
+2∆t σ2
+ξ +
+√
+∆t (σξ ⊙ϵi(t, ∆t))
+
+,
+ϵi(t, ∆t) ∼N(0, I3),
+(2)
+xi(t) = σ(si(t)),
+(3)
+where ϕ(a) = log(1 + exp(a)) is applied elementwise, ⊙is elementwise multiplication, and
+234
+σξ = (σξ,M, σξ,C, σξ,N)⊤,
+σξ,· ≥0.
+This parameterisation satisfies E[ξi,j(t, ∆t)] = 1 for each dimension j, yielding the conditional mean
+235
+increment
+236
+E
+
+si(t + ∆t) −si(t) | si(t), ri, C
+
+= ∆t ϕ
+ ri + Cxi(t)
+
+,
+and enforces non-negative increments componentwise because ϕ(·) ≥0 and ξi(t, ∆t) > 0 compo-
+237
+nentwise.
+238
+The participant-specific progression drive ri ∈R3 encodes each individual’s baseline rate of
+239
+disease advancement across the three domains. Cross-domain coupling is encoded by C ∈R3×3
+240
+7
+ . 
+CC-BY 4.0 International license
+It is made available under a 
+ is the author/funder, who has granted medRxiv a license to display the preprint in perpetuity. 
+(which was not certified by peer review)
+The copyright holder for this preprint 
+this version posted March 22, 2026. 
+; 
+https://doi.org/10.64898/2026.03.19.26348807
+doi: 
+medRxiv preprint 
+
+--- PAGE 8 ---
+with fixed sparse topology
+241
+C =
+
+
+cMM
+0
+0
+cCM
+cCC
+cCN
+cNM
+0
+cNN
+
+,
+which prevents cyclic feedback and limits degrees of freedom. The off-diagonal entries encode the
+242
+assumption that motor impairment may influence cognitive and autonomic progression, consistent
+243
+with predominant staging models in which motor deficit precedes or drives multi-domain spread [12].
+244
+Bidirectional coupling is biologically plausible; autonomic dysfunction can precede motor symptoms
+245
+in prodromal PD [35]. However, under PPMI’s sparse clinic sampling, a fully connected 3 × 3
+246
+matrix would introduce nine free parameters unlikely to be jointly identifiable. The chosen topology
+247
+restricts coupling to six parameters whose identifiability is verified empirically via contraction ratios
+248
+(Section 6.4); alternative topologies can be tested with richer longitudinal data.
+The diagonal
+249
+entries cMM, cCC, cNN represent state-dependent acceleration: the effective drive ϕ(ri,j +cjjx(j)
+i (t))
+250
+becomes state-dependent, capturing the empirical observation that progression tends to accelerate
+251
+with advancing severity. These are mechanistically distinct from the participant-specific drives ri,
+252
+which are constant baseline rates.
+253
+Sampled objects versus induced trajectories.
+The objects directly sampled in inference are
+254
+(si(ti,0), ri), global parameters Φ, and the innovation variables {ϵi(t, ∆t)} (equivalently {ξi(t, ∆t)}).
+255
+The innovations {ϵi(ti,n, ∆ti,n)} are included as explicit latent variables in the inference target den-
+256
+sity; conditional on these and the initial state, the visit-time trajectory is deterministic. The latent
+257
+trajectory {si(t)} at any collection of times is not separately parameterised; it is deterministically
+258
+induced by recursion through Eq. (1) given the sampled initial state, parameters, and innovations.
+259
+Deterministic construction on observed visit times.
+For fixed (si(ti,0), ri, Φ) and sampled
+260
+{ϵi(ti,n, ∆ti,n)}Ni−1
+n=0 , the visit-time trajectory {si(ti,n)}Ni
+n=0 is constructed deterministically by re-
+261
+cursion using Eq. (1). Forecasting to any future time is defined analogously as forward simulation
+262
+using newly sampled innovations over the forecast increment, conditional on the posterior at the
+263
+conditioning time.
+264
+3.3
+Truncated-Gaussian observation model
+265
+Each endpoint k ∈{U, Q, S} is modelled as truncated Gaussian:
+266
+y(k)
+i,n ∼N(µ(k)
+i,n, σ2
+k) truncated to [Lk, Uk],
+σk > 0.
+Expected scores use a monotone nonlinear link. Define
+267
+h(p; a, b) = σ
+ a + b logit(p)
+
+,
+b > 0.
+Then
+268
+µ(U)
+i,n = LU + (UU −LU) h
+
+x(M)
+i
+(ti,n); aU, bU
+
+,
+(4)
+µ(Q)
+i,n = LQ + (UQ −LQ)
+
+1 −h
+
+x(C)
+i
+(ti,n); aQ, bQ
+ 
+,
+(5)
+µ(S)
+i,n = LS + (US −LS) h
+
+x(N)
+i
+(ti,n); aS, bS
+
+.
+(6)
+8
+ . 
+CC-BY 4.0 International license
+It is made available under a 
+ is the author/funder, who has granted medRxiv a license to display the preprint in perpetuity. 
+(which was not certified by peer review)
+The copyright holder for this preprint 
+this version posted March 22, 2026. 
+; 
+https://doi.org/10.64898/2026.03.19.26348807
+doi: 
+medRxiv preprint 
+
+--- PAGE 9 ---
+Thus UPDRS-III and SCOPA-AUT increase with severity while MoCA decreases with severity.
+269
+LEDD does not enter µ(k)
+i,n; the model does not represent symptom modulation by medication and
+270
+does not support causal medication-effect statements.
+271
+The truncated-Gaussian specification accommodates the non-trivial boundary mass observed in
+272
+the data: 14.2% of MoCA values lie at ceiling (score 30) and 10.3% of UPDRS-III values lie at floor
+273
+(score 0); see Supplementary Methods Section S1.8. Boundary observations are handled jointly by
+274
+the measurement model (truncated likelihood concentrates probability mass near the boundary) and
+275
+by reporting policy (threshold-event probabilities are suppressed at boundary values; Section 5.4,
+276
+rule 5). A formal censoring model with explicit point mass at boundaries is a planned extension
+277
+for populations with higher boundary prevalence.
+278
+3.4
+Omics pathway scores as prior covariates
+279
+The architecture accommodates optional omics-derived pathway scores zi ∈RP as baseline covari-
+280
+ates shifting the prior mean of ri (Eq. 7), consistent with the small marginal genetic effects observed
+281
+in prior PPMI analyses [19]. Only pre-baseline draws are used; participants without a pre-baseline
+282
+draw are assigned zi = 0. Pathway definitions are derived from established PD-relevant gene sets
+283
+(P ≤10; Supplementary Table S9) and are fixed before model fitting. Feature standardisation
+284
+and pathway scoring are performed within training folds to prevent leakage. Full specification of
+285
+pathway construction, standardisation, and the identifiability cap is provided in Supplementary
+286
+Section S6.
+287
+3.5
+Hierarchical structure, priors, and identifiability safeguards
+288
+Participant progression drives are partially pooled [18]:
+289
+ri = µr + Γdi + Azi + bi,
+(7)
+bi ∼N(0, Σr),
+Σr = diag(σ2
+r,M, σ2
+r,C, σ2
+r,N).
+(8)
+This structure provides partial pooling under sparse visits and makes explicit which components
+290
+are learned from repeated clinical outcomes versus regularised by prior structure. In particular, the
+291
+coupling parameters in C, the process-variability scales σξ, and pathway effects A are weakly iden-
+292
+tified in typical sparse clinic follow-up and are therefore shrinkage-regularised by design; posterior
+293
+contraction and stability diagnostics are used to assess whether these components are data-informed
+294
+(Section 6.4).
+295
+Global parameters are
+296
+Φ = {µr, Γ, A, C, σr,M, σr,C, σr,N, σξ,M, σξ,C, σξ,N, aU, bU, aQ, bQ, aS, bS, σU, σQ, σS}.
+9
+ . 
+CC-BY 4.0 International license
+It is made available under a 
+ is the author/funder, who has granted medRxiv a license to display the preprint in perpetuity. 
+(which was not certified by peer review)
+The copyright holder for this preprint 
+this version posted March 22, 2026. 
+; 
+https://doi.org/10.64898/2026.03.19.26348807
+doi: 
+medRxiv preprint 
+
+--- PAGE 10 ---
+Priors are:
+297
+µr ∼N(0, I3),
+(9)
+vec(Γ) ∼N(0, 0.52I),
+(10)
+Aj,p ∼N(0, 0.252),
+j ∈{M, C, N}, p ∈{1, . . . , P},
+(11)
+cjk ∼N(0, 0.252) for free entries of C,
+(12)
+σr,· ∼HalfNormal(0.5),
+(13)
+σξ,· ∼HalfNormal(0.15),
+(14)
+aU, aQ, aS ∼N(0, 1),
+(15)
+bU, bQ, bS ∼LogNormal(0, 0.52),
+(16)
+σk ∼HalfNormal
+ 0.1 (Uk −Lk)
+
+,
+k ∈{U, Q, S},
+(17)
+si(ti,0) ∼N(0, I3).
+(18)
+Prior scales are weakly informative and chosen to encode the following expectations:
+σξ,· ∼
+298
+HalfNormal(0.15) centres process variability near zero, regularising toward smooth progression con-
+299
+sistent with the expectation that visit-to-visit latent change is small relative to measurement noise;
+300
+Aj,p ∼N(0, 0.252) enforces strong shrinkage on pathway effects, reflecting the a priori expectation
+301
+that individual genetic features have small marginal effects on progression rate; cjk ∼N(0, 0.252)
+302
+applies equivalent shrinkage to coupling, limiting cross-domain influence to be data-driven rather
+303
+than prior-driven. Sensitivity to prior scales is assessed via contraction ratios (Section 6.4).
+304
+4
+Inference, updating, and uncertainty-aware forecasting
+305
+4.1
+Cross-validated training protocol
+306
+All inference and evaluation are performed under 5-fold cross-validation with participant-level splits
+307
+stratified by cohort designation (Parkinson’s Disease vs. Prodromal). This protocol evaluates gen-
+308
+eralisation to unseen participants under the clinic-updated setting. Within each fold:
+309
+• omics standardisation statistics (Section 3.4) are computed on the training fold only;
+310
+• bootstrap stability for pathway effects (Section 5.3) is computed on the training fold only;
+311
+• confidence-gating thresholds (Section 5.4) are computed on the training fold only;
+312
+• the adaptive global-uncertainty subsample size Lcond (Section 4.3) is selected on the training
+313
+fold only;
+314
+• model fitting is performed on the training fold and evaluated on the held-out fold without
+315
+refitting.
+316
+4.2
+Population-level posterior inference (offline)
+317
+Within each fold, we sample from the posterior over Φ, participant parameters (si(ti,0), ri) for
+318
+i ∈Itrain, and the innovation variables {ϵi(ti,n, ∆ti,n)} implied by Eq. (2) using Hamiltonian Monte
+319
+Carlo with the No-U-Turn Sampler (NUTS) [22], implemented in Stan [36]. The innovations are
+320
+included as explicit latent variables in the NUTS target density; conditional on these and the
+321
+initial state, visit-time trajectories are deterministically induced by recursion through Eq. (1). We
+322
+10
+ . 
+CC-BY 4.0 International license
+It is made available under a 
+ is the author/funder, who has granted medRxiv a license to display the preprint in perpetuity. 
+(which was not certified by peer review)
+The copyright holder for this preprint 
+this version posted March 22, 2026. 
+; 
+https://doi.org/10.64898/2026.03.19.26348807
+doi: 
+medRxiv preprint 
+
+--- PAGE 11 ---
+run 4 chains with 1,000 warm-up and 1,000 sampling iterations per chain; the L = 200 posterior
+323
+draws used for downstream propagation are obtained by thinning the concatenated post-warm-up
+324
+draws at uniform spacing across chains, reducing downstream propagation cost while preserving a
+325
+representative subset of the posterior.
+326
+Convergence requirements are: bR ≤1.01 for all scalar components of Φ and selected trajectory
+327
+summaries (posterior means of xi(ti,n)), bulk effective sample size ≥400 for these quantities, and
+328
+zero divergent transitions after warm-up.
+329
+4.3
+Global-uncertainty propagation with adaptive subsampling
+330
+Let {Φ(ℓ)}L
+ℓ=1 be L = 200 posterior draws from the training-fold posterior (Section 4.2). To reduce
+331
+computation while preserving uncertainty propagation, we choose a fold-specific subsample size
+332
+Lcond from the candidate set
+333
+L = {10, 15, 20, 25, 30, 40, 50}.
+For each candidate Lcond ∈L, draw a subsample uniformly without replacement from {1, . . . , L}
+334
+and compute one-step-ahead predictive means and 95% interval widths for a fixed set of 50 train-
+335
+ing participants (selected once per fold by a fixed random seed; 50 participants provide sufficient
+336
+statistical power to detect clinically relevant changes in predictive means, with <5% false negative
+337
+rate for differences exceeding 0.5 UPDRS-III points based on pilot variance estimates). Choose
+338
+the smallest Lcond such that, relative to the next larger candidate in L, the mean absolute change
+339
+in predictive means is ≤0.5 for UPDRS-III, ≤0.2 for MoCA, and ≤1.0 for SCOPA-AUT (cor-
+340
+responding to approximately 0.4%, 0.7%, and 1.4% of the respective endpoint ranges, well below
+341
+established minimal clinically important differences: 2.3–2.7 points for UPDRS-III [20, 21] and
+342
+approximately 1–2 points for MoCA), and the mean relative change in 95% interval width is ≤10%
+343
+for all three endpoints. The selected Lcond and the corresponding subsample indices are fixed for
+344
+the fold and reused for all participants and all evaluation metrics. All reported uncertainty intervals
+345
+and calibration assessments correspond to this explicit global-uncertainty propagation scheme.
+346
+4.4
+Clinic-updated personalisation and sequential conditioning
+347
+For participant i, define the information set at visit time ti,n:
+348
+Di,≤ti,n = {(ti,m, yi,m)}n
+m=0 ∪{di, zi}.
+For each ℓin the fold-specific subsample of size Lcond, we sample from the participant-conditional
+349
+posterior
+350
+p
+
+si(ti,0), ri, {ϵi(ti,m, ∆ti,m)}n−1
+m=0 | Di,≤ti,n, Φ(ℓ)
+using NUTS. Sequential conditioning is performed at each new clinic visit by warm-starting the
+351
+sampler from the previous visit’s final state and introducing the new innovation variable for the
+352
+interval (ti,n, ti,n+1]. The global parameters Φ(ℓ) are held fixed; only participant-level quantities
+353
+are updated. This conditioning scheme is clinic-triggered and does not assume continuous real-time
+354
+coupling.
+355
+Computational budget and failure handling.
+For each (i, n, ℓ) we cap warm-up at 250 iter-
+356
+ations and sampling at 250 iterations per chain with 4 chains. If any of the following occurs: (i) di-
+357
+vergent transitions after warm-up; (ii) mean acceptance probability outside [0.7, 0.9]; (iii) bR > 1.01
+358
+for any component of ri, then the update at (i, n) is marked as failed for that ℓand excluded
+359
+from the mixture; if fewer than max{10, ⌈0.4Lcond⌉} conditional runs pass diagnostics at (i, n), all
+360
+11
+ . 
+CC-BY 4.0 International license
+It is made available under a 
+ is the author/funder, who has granted medRxiv a license to display the preprint in perpetuity. 
+(which was not certified by peer review)
+The copyright holder for this preprint 
+this version posted March 22, 2026. 
+; 
+https://doi.org/10.64898/2026.03.19.26348807
+doi: 
+medRxiv preprint 
+
+--- PAGE 12 ---
+forecasts and threshold probabilities for that conditioning visit are suppressed (Section 5.4). This
+361
+operationalises uncertainty-aware gating at the inference level rather than reporting point estimates
+362
+by default.
+363
+4.5
+Uncertainty-propagating forecasting by forward simulation
+364
+Forecasting is defined as forward simulation under the constrained latent process, conditional on the
+365
+posterior at the conditioning visit. Forecasts are produced only for (i) the next observed visit time
+366
+ti,n+1 (one-step-ahead) and (ii) horizon-binned targets within ±30 days of H = {180, 365, 730} days
+367
+(Section 6.2). For each forecast instance with target time t⋆> ti,n, set ∆t⋆= t⋆−ti,n and generate
+368
+S = 2,000 posterior predictive draws by repeating the following procedure, distributing draws across
+369
+the Lcond successful conditional runs (approximately S/Lcond draws per global parameter setting):
+370
+1. sample ℓuniformly from the set of successful conditional runs at (i, n);
+371
+2. draw (si(ti,0), ri) and the past innovations from the participant-conditional posterior under
+372
+Φ(ℓ);
+373
+3. induce si(ti,n) deterministically by recursion through Eq. (1) on observed intervals up to ti,n;
+374
+4. propagate from ti,n to t⋆using Eq. (1) with increment ∆t⋆and a fresh innovation draw
+375
+ϵi(ti,n, ∆t⋆) ∼N(0, I3);
+376
+5. map xi(t⋆) = σ(si(t⋆)) to endpoint means and sample outcomes from the truncated Gaussian
+377
+likelihoods.
+378
+This procedure propagates parameter uncertainty (through Φ(ℓ)), patient-level uncertainty (through
+379
+the conditional posterior), process uncertainty (through innovations), and measurement uncertainty
+380
+(through σk). Forecasts do not represent latent improvement or medication-driven disease modifi-
+381
+cation, because the latent dynamics are monotone by construction and medication does not enter
+382
+the generative model.
+383
+4.6
+Posterior predictive checks
+384
+Within each training fold, posterior predictive checks (PPCs) are computed from posterior draws
+385
+and assessed using fixed discrepancy measures [33]:
+386
+Residual calibration under truncation (PIT).
+For each observed (i, n, k), compute the pos-
+387
+terior mean parameters (ˆµ(k)
+i,n, ˆσk) and the truncated-normal CDF F (k)
+i,n (·) on [Lk, Uk]. Define
+388
+u(k)
+i,n = F (k)
+i,n (y(k)
+i,n ).
+Compute the Kolmogorov–Smirnov distance between the empirical distribution of {u(k)
+i,n} and Uniform(0, 1).
+389
+Flag endpoint k in a fold if KS > 0.10. To detect truncation-induced miscalibration not visible in
+390
+the aggregate KS statistic, PIT calibration is additionally reported stratified by boundary proximity
+391
+(observations within 1 unit of Lk or Uk).
+392
+Increment distribution discrepancy.
+For each endpoint k, compute empirical increments
+393
+∆y(k)
+i,n = y(k)
+i,n+1 −y(k)
+i,n and replicated increments from posterior predictive draws at the same
+394
+∆ti,n. For each quartile bin of ∆ti,n, compute absolute differences in the 10th, 50th, and 90th
+395
+percentiles between observed and replicated increments; flag a bin if any absolute difference ex-
+396
+ceeds 0.1(Uk −Lk).
+397
+12
+ . 
+CC-BY 4.0 International license
+It is made available under a 
+ is the author/funder, who has granted medRxiv a license to display the preprint in perpetuity. 
+(which was not certified by peer review)
+The copyright holder for this preprint 
+this version posted March 22, 2026. 
+; 
+https://doi.org/10.64898/2026.03.19.26348807
+doi: 
+medRxiv preprint 
+
+--- PAGE 13 ---
+Cross-endpoint residual dependence.
+Using truncated-normal residuals r(k)
+i,n = (y(k)
+i,n −ˆµ(k)
+i,n)/ˆσk,
+398
+compute the empirical residual correlation matrix across (U, Q, S) and compare to the posterior
+399
+predictive distribution of residual correlations. Flag a fold if the observed Frobenius norm distance
+400
+to the posterior predictive mean exceeds the 95% posterior predictive quantile of that distance.
+401
+5
+Intrinsic explainability and reporting constraints
+402
+5.1
+Scope of intrinsic explainability
+403
+Explainability is defined as intrinsic, parameter-based explainability of the probabilistic generative
+404
+model. Explanations are computed as functionals of posterior distributions over model parameters
+405
+and latent states, not as post-hoc attributions for a black-box predictor. Because the twin is clinic-
+406
+updated and excludes sensor streams, no feature-attribution explanations for high-frequency signals
+407
+are defined. Explanations are interpreted as model-implied contributions to monotone progression
+408
+under the constrained model class and are not construed as causal mechanisms.
+409
+5.2
+Mechanistic parameter explanations
+410
+Let πi,n denote the posterior at visit time ti,n under the fold-specific mixture. We report posterior
+411
+summaries for:
+412
+ri = µr + Γdi + Azi + bi,
+including each additive component per dimension j ∈{M, C, N}, with bi computed deterministi-
+413
+cally per draw. We also report the pre-softplus increment predictor
+414
+ℓi,j(ti,n) = ri,j +
+X
+k∈{M,C,N}
+cjkx(k)
+i
+(ti,n),
+j ∈{M, C, N},
+and its decomposition into ri,j and (Cxi(ti,n))j.
+415
+5.3
+Stability gates and explanation policy
+416
+For any scalar explanation quantity T, compute sign probability Pr(T > 0 | Di,≤t); explanations
+417
+are suppressed unless this exceeds 0.95.
+418
+For participants with Ni ≥3, local explanations are additionally required to satisfy leave-
+419
+one-visit-out stability: delete each interior visit once, recompute the participant posterior under
+420
+the same fold-specific mixture, and suppress an explanation if the maximum absolute change in
+421
+posterior mean exceeds 0.25 on the ℓ-scale or if the minimum sign probability across deletions is
+422
+below 0.90.
+423
+Population pathway effects Aj,p are subject to bootstrap sign stability (B = 200 resamples;
+424
+threshold ≥0.90).
+This policy reflects the weak identifiability of pathway effects under sparse
+425
+clinic sampling (Supplementary Section S6).
+426
+5.4
+Confidence gating and output suppression
+427
+Define per-visit latent uncertainty
+428
+∆i,n =
+max
+j∈{M,C,N} IQR
+
+x(j)
+i (ti,n) | Di,≤ti,n
+
+.
+13
+ . 
+CC-BY 4.0 International license
+It is made available under a 
+ is the author/funder, who has granted medRxiv a license to display the preprint in perpetuity. 
+(which was not certified by peer review)
+The copyright holder for this preprint 
+this version posted March 22, 2026. 
+; 
+https://doi.org/10.64898/2026.03.19.26348807
+doi: 
+medRxiv preprint 
+
+--- PAGE 14 ---
+Within each training fold, choose τconf ∈{0.05, 0.06, . . . , 0.60} to minimise |d
+Cov0.05(τ) −0.95|
+429
+subject to c
+Pr(∆i,n ≤τ) ≥0.5, where d
+Cov0.05(τ) is one-step-ahead 95% interval coverage restricted
+430
+to anchors with ∆i,n ≤τ on the training fold. The threshold is selected on training-fold data only;
+431
+all reported coverage metrics are on held-out test-fold participants. The narrow cross-fold range of
+432
+τconf (0.17–0.19) emerged empirically from the training-fold grid search and was not pre-specified,
+433
+confirming calibration stability across data splits.
+434
+Outputs are suppressed if any of the following hold at the conditioning visit:
+435
+1. fewer than two clinic visits exist for the participant;
+436
+2. any of y(U)
+i,n , y(Q)
+i,n , y(S)
+i,n is missing at the conditioning visit (a conservatism constraint for initial
+437
+deployment; the observation model accommodates partial missingness via likelihood-factor
+438
+omission, but conditioning on incomplete visit data is deferred to future evaluation);
+439
+3. ∆i,n > τconf;
+440
+4. fewer than max{10, ⌈0.4Lcond⌉} conditional runs pass diagnostics at (i, n);
+441
+5. any conditioning-visit outcome equals its boundary (y(k)
+i,n ∈{Lk, Uk}), in which case only
+442
+predictive intervals are shown and no threshold-event probabilities are reported;
+443
+6. LEDD at the anchor visit exceeds 500 mg for UPDRS-III outputs (medication-context rule).
+444
+Because LEDD does not enter the observation model, motor-score variability under high med-
+445
+ication burden is unmodelled, producing systematic under-dispersion (Section 9.7). Anchor-
+446
+visit LEDD is known at forecast time, making this rule operationally feasible in prospective
+447
+deployment. This rule suppresses UPDRS-III forecasts where calibration is known to degrade.
+448
+Rules 1–5 are structural gating conditions derived from the model architecture. Rule 6 is a context-
+449
+aware extension that addresses a known scope limitation. Additional context rules may be added
+450
+as validation identifies further calibration boundaries, provided each rule is pre-specified, evaluated,
+451
+and documented before deployment. These rules enforce that uncertainty is propagated, evaluated,
+452
+and gated rather than treated as an optional annotation.
+453
+6
+Evaluation and validation
+454
+6.1
+Splits, leakage control, and evaluation scope
+455
+We use 5-fold cross-validation with participant-level splits stratified by cohort designation (Sec-
+456
+tion 4.1). All fold-dependent quantities (omics standardisation, bootstrap stability, τconf, and the
+457
+adaptive Lcond selection) are computed on the training fold only [24]. Forecast evaluation uses
+458
+rolling-origin conditioning on Di,≤ti,n. Evaluation uses only clinic-exported variables and optional
+459
+pre-baseline omics pathway scores; LEDD is used only for stratified reporting and is not interpreted
+460
+as a causal driver.
+461
+6.2
+Forecast tasks under the monotone latent process
+462
+One-step-ahead.
+For each anchor (i, n) with n < Ni, evaluate the posterior predictive distribu-
+463
+tion of each endpoint observed at ti,n+1.
+464
+14
+ . 
+CC-BY 4.0 International license
+It is made available under a 
+ is the author/funder, who has granted medRxiv a license to display the preprint in perpetuity. 
+(which was not certified by peer review)
+The copyright holder for this preprint 
+this version posted March 22, 2026. 
+; 
+https://doi.org/10.64898/2026.03.19.26348807
+doi: 
+medRxiv preprint 
+
+--- PAGE 15 ---
+Horizon-binned forecasting under irregular follow-up.
+Define horizon centres H = {180, 365, 730}
+465
+and tolerance δh = 30.
+For each anchor (i, n) and each bin h, evaluate targets m > n with
+466
+|(ti,m −ti,n) −h| ≤δh. Predictions are generated with ∆t = ti,m −ti,n using Eq. (1). Metrics are
+467
+reported by bin and stratified by realised ∆t quartiles to detect visit-density artefacts. Horizon-
+468
+binned evaluation conditions on visit existence at the target time; participants who drop out before
+469
+reaching a horizon bin are not evaluated for that bin. Because dropout may be severity-related,
+470
+metrics at longer horizons may reflect a healthier-surviving subpopulation; the follow-up count
+471
+stratification in Section 6.4 is designed to quantify this selection effect.
+472
+6.3
+Metrics and uncertainty evaluation
+473
+For each forecast instance, generate S = 2,000 posterior predictive draws under the fold-specific
+474
+mixture (Section 4.5). Let ˆµj be the predictive mean. To avoid domination by dense follow-up,
+475
+compute participant-level averages first. For MAE,
+476
+MAE =
+1
+|Itest|
+X
+i∈Itest
+
+1
+Ji
+X
+j∈Ji
+|ˆµj −yj|
+
+,
+with analogous participant-level RMSE. Distributional accuracy is assessed by CRPS estimated
+477
+from draws and aggregated by participant-level averaging:
+478
+CRPS =
+1
+|Itest|
+X
+i∈Itest
+
+1
+Ji
+X
+j∈Ji
+CRPSj
+
+.
+Calibration is assessed via 95% predictive interval coverage and threshold-event calibration
+479
+(Brier score and reliability curves) for:
+480
+∆y(U) ≥5, ∆y(U) ≥10, ∆y(Q) ≤−2, ∆y(Q) ≤−3,
+computed relative to the anchor visit. Threshold-event calibration is computed only for instances
+481
+where the endpoint is observed at both anchor and target visits and where the anchor outcome
+482
+is not at a boundary value (Section 5.4, rule 5); missing anchor or target values are excluded.
+483
+Reported calibration corresponds to the same uncertainty propagation regime used in forecasting
+484
+and gating (Sections 4.3–5.4).
+485
+6.4
+Ablations, robustness, and identifiability diagnostics
+486
+Ablations compare: (i) full model, (ii) no coupling (off-diagonals of C set to zero), (iii) no omics
+487
+(A = 0), (iv) linear-link variant (replace h(p; a, b) by h(p) = p). Each variant is refit and evaluated
+488
+under the identical protocol and the same global-uncertainty propagation scheme.
+489
+Robustness is assessed by stratifying metrics by baseline age quartile and baseline LEDD quartile
+490
+(LEDD only for stratification, not for causal inference). Suppression rates (Section 5.4) are reported
+491
+stratified by baseline outcome severity quartile to verify that gating does not preferentially suppress
+492
+outputs for high-severity participants. Missingness sensitivity is assessed by reporting metrics by
+493
+follow-up count strata and comparing baseline posterior means across strata.
+494
+15
+ . 
+CC-BY 4.0 International license
+It is made available under a 
+ is the author/funder, who has granted medRxiv a license to display the preprint in perpetuity. 
+(which was not certified by peer review)
+The copyright holder for this preprint 
+this version posted March 22, 2026. 
+; 
+https://doi.org/10.64898/2026.03.19.26348807
+doi: 
+medRxiv preprint 
+
+--- PAGE 16 ---
+Posterior contraction reporting.
+To quantify whether coupling and pathway effects are data-
+495
+informed rather than prior-dominated, report contraction ratios on the training fold:
+496
+ρ(θ) = sdpost(θ)
+sdprior(θ)
+for each free coupling parameter in C and each pathway effect Aj,p. Posterior SDs are computed
+497
+from NUTS draws; prior SDs are the prior scales (0.25 for both coupling and Aj,p). Ratios ρ(θ) < 0.5
+498
+indicate meaningful posterior contraction beyond the prior; ratios near 1.0 indicate the parameter
+499
+is prior-dominated and should not be interpreted as data-driven. Ratios are summarised by median
+500
+and interquartile range across folds, alongside posterior sign probabilities Pr(θ > 0 | Dtrain).
+501
+6.5
+Computational feasibility reporting
+502
+Including every innovation ϵi(ti,n, ∆ti,n) as an explicit latent variable in NUTS scales the target
+503
+density dimension with the total number of inter-visit intervals (≈13,000 in the training fold).
+504
+The sequential conditioning step further multiplies computation by up to Lcond conditional runs
+505
+per participant per visit.
+To ensure that the inference scheme is computationally tractable at
+506
+this scale, we report the following for each fold: (i) wall-clock time for population-level posterior
+507
+sampling and for the full sequential-conditioning pass, reported per chain and as total elapsed time;
+508
+(ii) effective sample sizes (ESS) summarised by parameter class: global parameters Φ, participant-
+509
+level drives ri, and innovation variables ϵi; (iii) the selected Lcond value and subsample indices;
+510
+(iv) the fraction of conditional runs that pass NUTS diagnostics (no post-warm-up divergences,
+511
+acceptance probability in [0.7, 0.9], bR ≤1.01) across all (i, n, ℓ); and (v) the fraction of visits where
+512
+forecasts are suppressed due to the “fewer than max{10, ⌈0.4Lcond⌉} runs passed” rule.
+These
+513
+quantities are computed on the test fold only for deployment-faithful assessment.
+514
+6.6
+Architectural component assessment
+515
+To assess the contribution of each architectural component, simplified model variants were fitted on
+516
+training data and evaluated on held-out test data across all five folds. Two empirical Bayes LME
+517
+variants were fitted: one with the nonlinear observation link applied to scores before fitting, and one
+518
+on raw (linearly mapped) scores. Both used per-participant random intercept and slope with partial
+519
+pooling. This constitutes an independent refit that re-estimates all participant-level parameters
+520
+under each model variant. Coupling contribution was assessed through posterior contraction ratios
+521
+(Section 6.4) and cross-domain forecast coherence: Pearson correlations between predicted scores
+522
+across endpoint pairs at governed anchor visits.
+Omics contribution was assessed through the
+523
+pathway stability diagnostics (Section 5.3).
+524
+6.7
+Sex-stratified equity analysis
+525
+Suppression rates were stratified by sex at the anchor level across all five folds. Sex was linked
+526
+through the fold assignment table (N=2,491 male; N=2,137 female). Cram´er’s V quantified the
+527
+effect size of the sex-suppression association. Suppression decomposition by rule identified which
+528
+gating rule drives any observed difference. Among governed forecasts, MAE and 95% coverage
+529
+were reported by sex and endpoint. Participant-level governed coverage (≥1 governed visit) was
+530
+stratified by sex and cohort.
+531
+16
+ . 
+CC-BY 4.0 International license
+It is made available under a 
+ is the author/funder, who has granted medRxiv a license to display the preprint in perpetuity. 
+(which was not certified by peer review)
+The copyright holder for this preprint 
+this version posted March 22, 2026. 
+; 
+https://doi.org/10.64898/2026.03.19.26348807
+doi: 
+medRxiv preprint 
+
+--- PAGE 17 ---
+6.8
+Calibration by follow-up density
+532
+Forecast accuracy was stratified by participant visit count in bins: 2–3, 4–6, 7–10, and >10 visits.
+533
+MAE, 95% coverage, interval width, and mean latent uncertainty (∆i,n) were reported per bin.
+534
+Suppression rates by visit-count bin were reported to assess whether sparser follow-up increases
+535
+governance barriers.
+536
+6.9
+Coupling topology sensitivity
+537
+To assess robustness to the unidirectional coupling assumption, cMN (autonomic to motor, cur-
+538
+rently fixed at zero) was analytically estimated across all five folds. Motor latent increments were
+539
+computed from the posterior latent trajectories. Residuals after the current model’s predicted drift
+540
+were regressed on the coupling covariate ∆t · σ(driveM) · xN. Bayesian linear regression with the
+541
+same N(0, 0.252) prior as all coupling entries produced posterior estimates, contraction ratios, and
+542
+sign probabilities. The analysis was stratified by motor severity quartile to distinguish coupling
+543
+from severity-dependent confounding.
+544
+6.10
+Partial-observation and censoring extensions
+545
+A 2-of-3 domain partial-observation extension was evaluated by projecting governed coverage un-
+546
+der a relaxed Rule 2 that requires only two of three endpoints at the conditioning visit.
+The
+547
+marginalisation-induced interval widening was estimated from the coupling matrix and domain-
+548
+specific latent IQRs. A MoCA censoring model was evaluated by replacing the truncated-Gaussian
+549
+density at y=30 with an explicit point mass P(Y =30) = P(Y ∗≥30) and computing corrected PIT
+550
+values and KS statistics.
+551
+7
+Translational layer: from probabilistic outputs to clinical inter-
+552
+pretation
+553
+7.1
+Model outputs and reported constructs
+554
+The governed digital twin produces four primary output types, each with explicit scope boundaries
+555
+and uncertainty quantification:
+556
+State trajectories and evolution.
+For each participant i with at least two clinic visits, the
+557
+model outputs posterior distributions over latent states xi(t) = (x(M)
+i
+(t), x(C)
+i
+(t), x(N)
+i
+(t)) at ob-
+558
+served visit times ti,n. These are reported as posterior means and interquartile ranges, reflecting
+559
+within-participant progression under the monotone constraint. State trajectories are not directly
+560
+observable and do not correspond to any single clinical scale; they represent model-implied disease
+561
+severity on a (0, 1) continuum for each domain.
+562
+Outcome forecasts with prediction intervals.
+At each conditioning visit (i, n), the model
+563
+generates posterior predictive distributions for clinical outcomes at future visits: one-step-ahead
+564
+(next observed visit ti,n+1) and horizon-binned targets within ±30 days of {180, 365, 730} days.
+565
+Forecasts are reported as predictive means and 90% or 95% prediction intervals, incorporating
+566
+parameter uncertainty, patient-level uncertainty, process uncertainty, and measurement uncertainty
+567
+(Section 4.5). Because the latent dynamics are monotone by construction and medication does not
+568
+17
+ . 
+CC-BY 4.0 International license
+It is made available under a 
+ is the author/funder, who has granted medRxiv a license to display the preprint in perpetuity. 
+(which was not certified by peer review)
+The copyright holder for this preprint 
+this version posted March 22, 2026. 
+; 
+https://doi.org/10.64898/2026.03.19.26348807
+doi: 
+medRxiv preprint 
+
+--- PAGE 18 ---
+enter the generative model, forecasts do not represent latent improvement or medication-driven
+569
+disease modification.
+570
+Clinical event probabilities.
+The model outputs threshold-crossing probabilities for pre-specified
+571
+clinical events: Pr(∆y(U)
+i,n ≥{5, 10}) (UPDRS-III worsening), Pr(∆y(Q)
+i,n ≤{−2, −3}) (MoCA de-
+572
+cline), computed from posterior predictive draws relative to the conditioning visit. Event proba-
+573
+bilities are suppressed when the conditioning-visit outcome equals its boundary (Section 5.4) and
+574
+are not causal effect estimates; they represent model-implied progression risk under the observed
+575
+covariate profile.
+576
+Confidence gating and output suppression.
+Outputs are suppressed according to the rules in
+577
+Section 5.4. Suppression is reported explicitly rather than filled with default values, operationalising
+578
+uncertainty-aware gating.
+579
+7.2
+Dashboard and reporting constructs
+580
+The clinical dashboard and automated reports map probabilistic outputs to interpretable constructs
+581
+without introducing causal language. Table 2 defines each reported construct. Key principles:
+582
+• Risk curves and volatility indices are derived from posterior predictive quantiles and spread
+583
+metrics, not from hazard models or survival analysis.
+584
+• State occupancy summaries use discretised latent state bins (e.g., x(M) ∈[0, 0.33) labelled
+585
+“low motor severity”) for interpretability; bin boundaries are fixed a priori and do not adapt to
+586
+data.
+587
+• Trajectory clusters are assigned via deterministic rules on observed outcome progressions,
+588
+not via latent clustering of individual-level parameters ri. Cluster labels (e.g., “stable”, “accel-
+589
+erating”) describe observed patterns, not predicted futures.
+590
+• LEDD stratification is descriptive only. LEDD does not enter the likelihood or latent dy-
+591
+namics; stratified performance summaries do not estimate medication effects or support causal
+592
+inference about treatment responsiveness.
+593
+7.3
+Explicit scope boundaries
+594
+The following are out of scope and are not supported by the model or reported outputs:
+595
+• Medication causality: LEDD is exported for stratified reporting only. The model does not
+596
+identify medication responsiveness, treatment effects, or disease modification. Any medication-
+597
+related summaries are descriptive performance stratifications.
+598
+• Remission or latent improvement: The latent process is monotone by construction. Short-
+599
+term improvements in observed scores may occur via measurement noise, but the latent trajec-
+600
+tory xi(t) is componentwise non-decreasing. The model class cannot represent remission-like
+601
+trajectories.
+602
+• Sensor streams or high-frequency signals: This is a clinic-updated twin. State estimation
+603
+occurs only at clinic visit times.
+No continuous coupling to wearables, voice recordings, or
+604
+kinematic sensors is assumed or implemented.
+605
+18
+ . 
+CC-BY 4.0 International license
+It is made available under a 
+ is the author/funder, who has granted medRxiv a license to display the preprint in perpetuity. 
+(which was not certified by peer review)
+The copyright holder for this preprint 
+this version posted March 22, 2026. 
+; 
+https://doi.org/10.64898/2026.03.19.26348807
+doi: 
+medRxiv preprint 
+
+--- PAGE 19 ---
+• Mechanistic causation: Explanations are parameter-based (Section 5.2) and reflect model-
+606
+implied contributions under the constrained model class, not causal mechanisms. Cross-domain
+607
+coupling parameters C are associational, not interventional.
+608
+7.4
+Operationalisation in the clinical interface
+609
+Dashboard panels and automated reports consume exported result tables (Supplementary Methods
+610
+for full mapping). Key panels:
+611
+• Forecast panel: Displays one-step and horizon-binned predictions with 90% intervals for each
+612
+endpoint; colour-coded confidence indicators reflect ∆i,n relative to τconf; suppressed outputs
+613
+show “Insufficient data for reliable forecast” with no numeric fill.
+614
+• Risk panel: Plots threshold-event probabilities as bar charts (UPDRS≥5, UPDRS≥10, MoCA≤-
+615
+2, MoCA≤-3) for each forecast horizon; probabilities < 0.05 or > 0.95 are visually flagged;
+616
+boundary-suppressed events show “N/A (boundary)” label.
+617
+• Trajectory panel: Shows posterior mean latent states over time with IQR ribbons; state
+618
+bins overlaid as background shading; monotone progression visually apparent; no extrapolation
+619
+beyond observed follow-up.
+620
+• Explanation panel: Reports decomposition of ri into demographic, omics, and residual com-
+621
+ponents (Section 5.2); explanations suppressed if sign probability < 0.95 or leave-one-visit-out
+622
+stability fails.
+623
+All user-facing text avoids causal phrasing. For example, LEDD summaries state “Performance
+624
+stratified by medication load” rather than “Effect of medication” or “Response to treatment”.
+625
+8
+Governance-aware feedback loop
+626
+The digital twin concept implies not only prediction but also a structured pathway by which model
+627
+outputs inform future data collection and clinical decision support [34]. This section specifies the
+628
+feedback loop from the twin’s translational outputs back to data acquisition and hypothesis genera-
+629
+tion, with explicit governance boundaries that prevent the loop from compromising methodological
+630
+integrity.
+631
+8.1
+What the feedback loop can do
+632
+The twin’s outputs are designed to support three categories of downstream action, none of which
+633
+involve post-hoc model modification or outcome-driven retraining:
+634
+Adaptive visit scheduling.
+The confidence-gating system (Section 5.4) and the per-visit latent
+635
+uncertainty ∆i,n provide a principled basis for risk-stratified visit scheduling. Participants whose
+636
+posterior predictive distributions indicate elevated threshold-event probability (e.g., Pr(∆y(U) ≥
+637
+10) > 0.3) or high forecast uncertainty (∆i,n near τconf) may be flagged for earlier follow-up.
+638
+Participants with low uncertainty and stable trajectories may be candidates for extended inter-visit
+639
+intervals. These recommendations are advisory and do not alter the model’s generative assumptions
+640
+or inference scheme; the model is refitted on scheduled exports, not in response to individual visit-
+641
+timing decisions.
+642
+19
+ . 
+CC-BY 4.0 International license
+It is made available under a 
+ is the author/funder, who has granted medRxiv a license to display the preprint in perpetuity. 
+(which was not certified by peer review)
+The copyright holder for this preprint 
+this version posted March 22, 2026. 
+; 
+https://doi.org/10.64898/2026.03.19.26348807
+doi: 
+medRxiv preprint 
+
+--- PAGE 20 ---
+Targeted data collection.
+The output suppression rules (Section 5.4) identify specific data
+643
+gaps that, if resolved, would enable the model to produce reliable outputs for a given participant.
+644
+For example, suppression due to missing MoCA at the conditioning visit (rule 2) directly informs
+645
+the clinic that cognitive assessment at the next visit would materially improve forecast reliability.
+646
+Similarly, participants with high ∆i,n may benefit from more complete multi-endpoint assessment
+647
+at subsequent visits. This information flow is from model diagnostics to data collection priorities,
+648
+not from outcomes to model structure.
+649
+Hypothesis prioritisation for future model extensions.
+Population-level posterior sum-
+650
+maries, including contraction ratios for coupling parameters (Section 6.4), pathway effect stability
+651
+(Section 5.3), and systematic residual patterns from PPCs (Section 4.6), identify where the current
+652
+model class is data-informed and where it is prior-dominated or structurally misspecified. These
+653
+diagnostics can inform prioritisation of future modelling extensions (e.g., whether adding a sensor-
+654
+stream module or a medication-adjustment layer would address empirically identified gaps) without
+655
+retroactively modifying the current model’s scope or claims.
+656
+8.2
+What the feedback loop cannot do
+657
+The following actions are explicitly excluded from the feedback loop to maintain methodological
+658
+integrity:
+659
+• Outcome-driven retraining.
+The model is not refitted in response to individual patient
+660
+outcomes or forecast errors. Population-level refitting occurs only on pre-scheduled data exports
+661
+with full cross-validation, never triggered by observed discrepancies for specific participants.
+662
+• Threshold adaptation. The confidence-gating threshold τconf and all suppression rules are
+663
+fixed within each cross-validation fold and are not adjusted based on observed forecast perfor-
+664
+mance on test participants. Recalibration occurs only in subsequent full retraining cycles using
+665
+the identical protocol.
+666
+• Causal intervention recommendations. The model’s non-causal scope (Section 7.3) means
+667
+that feedback cannot include treatment recommendations, medication adjustments, or any ac-
+668
+tion predicated on the model estimating a treatment effect. Visit-scheduling suggestions are
+669
+based on uncertainty and risk stratification, not on predicted treatment response.
+670
+• Pathway or feature selection feedback. Omics pathway definitions ({wp}) and the path-
+671
+way cap (P ≤10) are fixed before model fitting and are not modified in response to posterior
+672
+pathway-effect estimates. Future pathway revisions require a new model version with indepen-
+673
+dent validation.
+674
+8.3
+Governance and version control
+675
+Each feedback cycle operates under the following governance constraints: model versions are im-
+676
+mutable once deployed for a given evaluation cycle; any structural modification (new endpoints,
+677
+revised coupling topology, additional covariates) constitutes a new model version requiring full re-
+678
+evaluation under the cross-validation protocol of Section 4.1; all feedback actions (visit-scheduling
+679
+flags, data-collection recommendations, hypothesis logs) are recorded in an auditable registry linked
+680
+to the model version and fold that generated them. This ensures that the feedback loop strengthens
+681
+the digital twin’s clinical utility without introducing circularity between model outputs and model
+682
+validation.
+683
+20
+ . 
+CC-BY 4.0 International license
+It is made available under a 
+ is the author/funder, who has granted medRxiv a license to display the preprint in perpetuity. 
+(which was not certified by peer review)
+The copyright holder for this preprint 
+this version posted March 22, 2026. 
+; 
+https://doi.org/10.64898/2026.03.19.26348807
+doi: 
+medRxiv preprint 
+
+--- PAGE 21 ---
+Table 2: Mapping from model outputs to clinical dashboard constructs. All constructs are derived
+from posterior predictive distributions or deterministic rules on observed data; none involve causal
+estimation.
+Dashboard
+con-
+struct
+Probabilistic definition
+Caveats and interpretation lim-
+its
+Forecast
+mean
+(one-
+step)
+Posterior
+predictive
+mean
+E[y(k)
+i,n+1 | Di,≤ti,n]
+Conditional on observed history;
+does not incorporate unmeasured
+confounders or future interventions
+90% prediction interval
+(q0.05, q0.95) of posterior predic-
+tive distribution
+Reflects model uncertainty, not out-
+come certainty; coverage assessed in
+evaluation
+Risk probability (event
+E)
+Pr(E | Di,≤ti,n) from posterior
+predictive draws
+Not a causal effect; suppressed if an-
+chor outcome at boundary
+Latent state trajectory
+Posterior
+mean
+E[xi(ti,n)
+|
+Di,≤ti,n] with IQR
+Not directly observable; componen-
+twise monotone by construction
+State occupancy bin
+Discretisation
+of
+E[x(j)
+i (ti,n)]
+into fixed bins (e.g., [0, 0.33),
+[0.33, 0.67), [0.67, 1))
+Bin
+labels
+(“low”,
+“moderate”,
+“high”) are interpretive shortcuts,
+not clinical diagnoses
+Trajectory cluster
+Deterministic assignment via ob-
+served {∆yi,n} patterns (e.g.,
+median slope, variance)
+Describes past patterns, not future
+predictions; no latent clustering of
+ri
+Volatility index (near-
+term)
+IQR of one-step-ahead predictive
+distribution
+High volatility̸ ⇒unreliable fore-
+cast; reflects process and measure-
+ment uncertainty
+Confidence flag
+Binary
+indicator:
+I{∆i,n
+≤
+τconf}
+Outputs
+suppressed
+if
+flag=0;
+threshold τconf calibrated on train-
+ing fold
+LEDD-stratified MAE
+MAE computed separately for
+LEDD quartile strata
+Descriptive stratification only; not a
+treatment effect estimate
+21
+ . 
+CC-BY 4.0 International license
+It is made available under a 
+ is the author/funder, who has granted medRxiv a license to display the preprint in perpetuity. 
+(which was not certified by peer review)
+The copyright holder for this preprint 
+this version posted March 22, 2026. 
+; 
+https://doi.org/10.64898/2026.03.19.26348807
+doi: 
+medRxiv preprint 
+
+--- PAGE 22 ---
+9
+Results
+684
+9.1
+Cohort, inference, and computational feasibility
+685
+The analysis included 4,628 participants (1,829 PD; 2,799 Prodromal) contributing 28,185 clinic
+686
+visits.
+Each participant contributed a median of four visits (range 1–27).
+Visits were spaced
+687
+183 days apart (IQR: 152–243). UPDRS-III was observed at 80.8% of visits, MoCA at 56.4%,
+688
+and SCOPA-AUT at 60.3%. All three endpoints were observed at only 47.0% of visits. Cohort
+689
+characteristics are in Supplementary Table S5. Five-fold cross-validation assigned approximately
+690
+926 participants to each test fold; training folds contained 22,391–22,795 visits.
+691
+Table 3 summarises convergence and adaptive calibration across folds. Maximum bR across all
+692
+folds was 1.006; minimum bulk effective sample size was 450; zero divergent transitions occurred
+693
+after warm-up. The adaptive Lcond selection chose 20 draws in three folds and 25 in two. The
+694
+confidence-gating threshold τconf ranged from 0.17 to 0.19. Sequential conditioning passed in 95.7–
+695
+96.4% of all (participant, visit, draw) triples (Figure 2). Total wall time was 15 hours 27 minutes
+696
+on eight GPU-partition nodes (ULHPC Iris cluster; dual Intel Xeon Skylake Gold, 768 GB RAM,
+697
+4× NVIDIA V100 SXM2 32 GB per node). Per-patient sequential conditioning required a median
+698
+of 1.2 seconds (95th percentile: 6.2 seconds), compatible with clinic-visit-triggered updating.
+699
+Table 3: Inference diagnostics across five cross-validation folds. bRmax: maximum split- bR across all
+global parameters. ESSmin: minimum bulk effective sample size. Div: divergent transitions after
+warm-up. Lcond: selected adaptive subsample size. τconf: confidence-gating threshold. Pass rate:
+fraction of conditional NUTS runs meeting all diagnostic criteria.
+Fold
+bRmax
+ESSmin
+Div
+Lcond
+τconf
+Pass rate
+Wall time (h)
+1
+1.005
+567
+0
+20
+0.18
+96.3%
+1.5
+2
+1.004
+558
+0
+25
+0.19
+96.4%
+1.5
+3
+1.004
+582
+0
+20
+0.17
+95.7%
+1.5
+4
+1.003
+510
+0
+20
+0.18
+95.7%
+1.5
+5
+1.004
+479
+0
+25
+0.19
+96.0%
+1.5
+9.2
+Predictive accuracy and calibration
+700
+Table 4 reports forecast accuracy across tasks (means across five folds, restricted to tasks with at
+701
+least ten evaluated instances per fold; this minimum ensures that per-fold estimates of MAE and
+702
+coverage have coefficient of variation below 30%, based on observed within-fold endpoint variance).
+703
+One-step-ahead UPDRS-III MAE was 5.38±0.19 points with CRPS of 4.19 and 95.4% coverage.
+704
+MoCA one-step MAE was 1.78±0.09, and SCOPA-AUT was 3.59±0.23. Coverage for all endpoints
+705
+exceeded 94% across all task-endpoint combinations. At the 730-day horizon, UPDRS-III MAE
+706
+rose to 6.76±0.50 with coverage of 95.7%.
+707
+Table 5 compares the governed twin against last-observation-carried-forward (LOCF) and a
+708
+linear mixed-effects model (LME) with per-participant random intercept and slope. The governed
+709
+twin matches LOCF on point accuracy. Its advantage is distributional: 94% coverage versus 64–
+710
+69% for LME. At the 730-day horizon, the model outperforms LOCF for UPDRS-III (1.9%) and
+711
+SCOPA-AUT (3.5%; Supplementary Section S19).
+712
+Posterior predictive checks.
+Of 15 endpoint-fold PIT checks, 14 had KS statistics below the
+713
+0.10 flag threshold. The single flag was MoCA in fold 1 (KS=0.117), localised to ceiling proximity:
+714
+22
+ . 
+CC-BY 4.0 International license
+It is made available under a 
+ is the author/funder, who has granted medRxiv a license to display the preprint in perpetuity. 
+(which was not certified by peer review)
+The copyright holder for this preprint 
+this version posted March 22, 2026. 
+; 
+https://doi.org/10.64898/2026.03.19.26348807
+doi: 
+medRxiv preprint 
+
+--- PAGE 23 ---
+Figure 2: Cross-fold stability of inference and governance calibration. (a) Maximum bR across global
+parameters, all below the 1.01 threshold. (b) Minimum bulk effective sample size, all above the
+400 threshold. (c) Adaptive hyperparameters Lcond and τconf showing narrow cross-fold ranges.
+(d) Conditioning pass rate, all above 95%.
+Table 4: Predictive accuracy across forecast tasks (mean ± SD across five folds). MAE: mean
+absolute error (participant-level averaged). CRPS: continuous ranked probability score. Cov95:
+95% predictive interval coverage. ¯n: mean number of evaluated instances per fold.
+Task
+Endpoint
+MAE
+CRPS
+Cov95
+¯n
+One-step
+UPDRS-III
+5.38 ± 0.19
+4.19
+95.4%
+1014
+One-step
+MoCA
+1.78 ± 0.09
+1.32
+94.2%
+436
+One-step
+SCOPA-AUT
+3.59 ± 0.23
+2.66
+94.7%
+461
+365-day
+UPDRS-III
+5.49 ± 0.25
+4.25
+95.7%
+668
+365-day
+MoCA
+1.76 ± 0.10
+1.29
+94.6%
+672
+365-day
+SCOPA-AUT
+3.54 ± 0.14
+2.63
+94.9%
+681
+730-day
+UPDRS-III
+6.76 ± 0.50
+5.22
+95.7%
+436
+730-day
+MoCA
+1.88 ± 0.06
+1.40
+94.9%
+438
+730-day
+SCOPA-AUT
+3.84 ± 0.23
+2.86
+95.8%
+452
+23
+ . 
+CC-BY 4.0 International license
+It is made available under a 
+ is the author/funder, who has granted medRxiv a license to display the preprint in perpetuity. 
+(which was not certified by peer review)
+The copyright holder for this preprint 
+this version posted March 22, 2026. 
+; 
+https://doi.org/10.64898/2026.03.19.26348807
+doi: 
+medRxiv preprint 
+
+--- PAGE 24 ---
+Table 5: Baseline comparison (mean across five folds). LOCF: last-observation-carried-forward.
+LME: linear mixed-effects with random intercept and slope. Only governed one-step forecasts with
+matched anchor scores are included.
+MAE
+Cov95 (%)
+Endpoint
+Twin
+LOCF
+LME
+Twin
+LOCF
+LME
+UPDRS-III
+6.17
+6.22
+8.41
+94.0
+—
+69.2
+MoCA
+1.78
+1.82
+2.04
+94.1
+—
+67.1
+SCOPA-AUT
+3.79
+3.80
+4.83
+93.7
+—
+64.4
+KS was 0.486 for scores ≥29 versus 0.178 for scores <29. Zero of 60 increment-quartile checks
+715
+and zero cross-endpoint residual correlation checks were flagged.
+Per-fold PIT statistics are in
+716
+Supplementary Section S7.
+717
+Threshold-event calibration.
+Table 6 reports Brier skill scores (BSS) and expected calibration
+718
+error (ECE) for threshold events. For one-step UPDRS-III worsening of ≥5 points, BSS was +0.002
+719
+with ECE of 0.015, indicating calibrated event probabilities. At longer horizons, BSS became mildly
+720
+negative. A skill-based gating rule (Rule 7) was evaluated on training-fold BSS; it suppresses 10
+721
+of 12 event-task combinations, with only MoCA ≤−2 decline at one-step and 365-day horizons
+722
+surviving (BSS near zero; Supplementary Section S20).
+723
+Table 6: Threshold-event calibration (mean across five folds). BSS: Brier skill score relative to
+base-rate classifier (positive = better than base rate).
+ECE: expected calibration error.
+Base:
+observed event base rate.
+Event
+Task
+Base
+BSS
+ECE
+∆UPDRS ≥5
+One-step
+0.24
++0.002
+0.015
+∆UPDRS ≥10
+One-step
+0.11
++0.009
+0.017
+∆MoCA ≤−2
+One-step
+0.23
+−0.039
+0.083
+∆MoCA ≤−3
+One-step
+0.11
+−0.025
+0.049
+∆UPDRS ≥5
+365-day
+0.29
+−0.009
+0.033
+∆UPDRS ≥10
+365-day
+0.14
+−0.005
+0.017
+∆MoCA ≤−2
+365-day
+0.20
+−0.026
+0.065
+∆MoCA ≤−3
+365-day
+0.11
+−0.019
+0.041
+∆UPDRS ≥5
+730-day
+0.35
+−0.026
+0.072
+∆UPDRS ≥10
+730-day
+0.19
+−0.015
+0.046
+∆MoCA ≤−2
+730-day
+0.20
+−0.014
+0.042
+∆MoCA ≤−3
+730-day
+0.13
+−0.011
+0.034
+9.3
+Governed reporting and suppression decomposition
+724
+Table 7 decomposes all 28,185 anchor visits by suppression outcome. Governed forecasts covered
+725
+32.7% of anchors. Incomplete multi-domain assessment (Rule 2) dominated suppression at 51.5%,
+726
+followed by boundary values (Rule 5, 11.1%) and insufficient visit history (Rule 1, 4.0%). High
+727
+latent uncertainty (Rule 3) contributed only 0.2%—suppression is overwhelmingly driven by data
+728
+completeness rather than model uncertainty. Cross-fold stability was high: all categories varied by
+729
+fewer than 2 percentage points across folds (Supplementary Section S21).
+730
+24
+ . 
+CC-BY 4.0 International license
+It is made available under a 
+ is the author/funder, who has granted medRxiv a license to display the preprint in perpetuity. 
+(which was not certified by peer review)
+The copyright holder for this preprint 
+this version posted March 22, 2026. 
+; 
+https://doi.org/10.64898/2026.03.19.26348807
+doi: 
+medRxiv preprint 
+
+--- PAGE 25 ---
+Table 7: Governed output decomposition across all 28,185 anchor visits (mean percentage across
+five folds). Rules are defined in Section 5.4. “None” indicates a governed forecast was produced.
+Each anchor triggers the first applicable rule.
+Rule
+Trigger
+Mean %
+None
+Governed forecast produced
+32.7%
+Rule 2
+Incomplete 3-domain anchor
+51.5%
+Rule 5
+Boundary value at anchor
+11.1%
+Rule 1
+Fewer than 2 visits
+4.0%
+Rule 4
+Insufficient conditional runs
+0.6%
+Rule 3
+High latent uncertainty
+0.2%
+Under the full six-rule framework including Rule 6 (medication context, LEDD>500 mg), the
+731
+governed rate decreases from 32.7% to 28.6%. At the participant level, 65.9% (3,051 of 4,628)
+732
+received at least one governed visit. The median governed fraction among these participants was
+733
+40.0%. If three-domain completion rose from 47% to 70%, governed coverage would reach 55.0%.
+734
+Governed coverage under routine-care conditions.
+Governed coverage depends on assess-
+735
+ment completion rate (Table 8). Under the 3-of-3 rule, >50% governed coverage requires assessment
+736
+completion exceeding 58%. Under the 2-of-3 rule, the threshold drops to 42%. The twin becomes a
+737
+clinically viable monitoring tool only under structured assessment protocols or the 2-of-3 extension.
+738
+Table 8: Projected governed coverage as a function of three-domain assessment completion rate.
+The 47% row corresponds to the observed PPMI completion rate; other rows are counterfactual
+projections.
+Completion rate
+3-of-3 governed
+2-of-3 governed
+20%
+6.4%
+21.9%
+30%
+16.1%
+31.6%
+40%
+25.8%
+41.3%
+47% (PPMI)
+32.6%
+48.1%
+60%
+45.2%
+60.8%
+80%
+64.7%
+79.2%
+9.4
+Suppression equity
+739
+Severity strata.
+Suppression rates were stratified by baseline severity quartile within each end-
+740
+point and cohort (Figure 3). Within-endpoint variation across severity quartiles was fewer than
+741
+15 percentage points, and the gating system did not preferentially exclude high-severity participants.
+742
+Higher suppression in the lowest-severity quartile reflects greater missingness among early-stage
+743
+participants. Rule 5 (boundary value) contributed disproportionately to Prodromal suppression
+744
+(13.4% vs 4.8% of PD anchors).
+745
+Sex equity.
+Overall suppression rates were 67.3% (male) and 71.8% (female), a difference of
+746
+4.6 percentage points (Cram´er’s V =0.049; χ2=57.1, p<0.0001). Rule 5 (boundary values) accounts
+747
+for the gap, tracing to higher UPDRS-III floor-score prevalence among prodromal females. Rule 2,
+748
+25
+ . 
+CC-BY 4.0 International license
+It is made available under a 
+ is the author/funder, who has granted medRxiv a license to display the preprint in perpetuity. 
+(which was not certified by peer review)
+The copyright holder for this preprint 
+this version posted March 22, 2026. 
+; 
+https://doi.org/10.64898/2026.03.19.26348807
+doi: 
+medRxiv preprint 
+
+--- PAGE 26 ---
+Figure 3: Suppression fairness across baseline severity quartiles (mean across five folds). Within
+each endpoint, colour is relatively uniform across quartiles, indicating that the gating system does
+not preferentially suppress outputs for high-severity participants.
+the dominant rule at 51.5%, showed no sex differential (+0.3 pp). Among governed forecasts, ac-
+749
+curacy was equal or slightly better for female participants (MAE differences <0.25 points; coverage
+750
+differences <2.5 pp). Full stratification tables are in Supplementary Section S13.
+751
+Visit-count calibration.
+Coverage never dropped below 93% in any visit-count stratum (2–3,
+752
+4–6, 7–10, >10 visits). The MAE gradient (3.84 to 6.23 for UPDRS-III) reflects higher disease
+753
+severity in longer-followed participants rather than model degradation: mean latent uncertainty
+754
+∆i,n was flat across bins (0.068–0.072). Full results are in Supplementary Section S14.
+755
+9.5
+Architectural component and coupling assessment
+756
+Component hierarchy.
+Four simplified model variants were fitted on training data and eval-
+757
+uated on held-out test folds (Table 9).
+The nonlinear observation link is the dominant single
+758
+component: removing it increased SCOPA-AUT MAE by 34% and MoCA MAE by 10%. Coupling
+759
+marginally over-constrains cognitive and autonomic predictions (removing off-diagonal coupling
+760
+improved MoCA MAE by 2%), but is retained for identifiability and structural coherence. Omics
+761
+contributed approximately 1% to MAE.
+762
+The coverage gap between the full Bayesian model and all MAP variants is 2 pp for UPDRS-
+763
+III, 28 pp for MoCA, and 19 pp for SCOPA-AUT. An important caveat applies: the full Bayesian
+764
+coverage is computed on governed forecasts only, while MAP variants are evaluated on all test
+765
+participants, inflating the apparent Bayesian advantage. No single ablated component accounts for
+766
+the full gap; calibration emerges from the integrated pipeline.
+767
+Cross-domain coupling.
+Table 10 reports posterior estimates for the six free coupling entries.
+768
+All six showed posterior contraction beyond the prior (contraction ratios 0.19–0.35). Five of six
+769
+reached sign probability 0.99 across all folds. The three diagonal entries were consistently positive,
+770
+26
+ . 
+CC-BY 4.0 International license
+It is made available under a 
+ is the author/funder, who has granted medRxiv a license to display the preprint in perpetuity. 
+(which was not certified by peer review)
+The copyright holder for this preprint 
+this version posted March 22, 2026. 
+; 
+https://doi.org/10.64898/2026.03.19.26348807
+doi: 
+medRxiv preprint 
+
+--- PAGE 27 ---
+Table 9: Architectural component assessment: four model variants refitted across five folds (one-
+step-ahead). Full Bayesian evaluates governed forecasts. MAP variants evaluate all test partici-
+pants.
+Variant
+Endpoint
+MAE
+±SD
+Cov95 (%)
+Width95
+Full Bayesian (NUTS)
+UPDRS-III
+5.38
+0.22
+95.4
+29.2
+Full Bayesian (NUTS)
+MoCA
+1.78
+0.10
+94.2
+7.8
+Full Bayesian (NUTS)
+SCOPA-AUT
+3.59
+0.25
+94.7
+18.9
+Joint MAP (full)
+UPDRS-III
+6.38
+0.99
+93.4
+30.4
+Joint MAP (full)
+MoCA
+4.18
+0.50
+65.7
+9.4
+Joint MAP (full)
+SCOPA-AUT
+6.72
+0.87
+76.0
+19.9
+No coupling
+UPDRS-III
+6.38
+0.99
+93.4
+30.4
+No coupling
+MoCA
+4.10
+0.49
+66.5
+9.4
+No coupling
+SCOPA-AUT
+6.66
+0.86
+76.6
+19.9
+No omics
+UPDRS-III
+6.48
+1.01
+93.2
+30.5
+No omics
+MoCA
+4.22
+0.50
+63.1
+9.4
+No omics
+SCOPA-AUT
+6.80
+0.89
+74.6
+19.9
+Linear link
+UPDRS-III
+6.25
+0.39
+96.4
+31.5
+Linear link
+MoCA
+4.61
+0.68
+70.3
+9.5
+Linear link
+SCOPA-AUT
+8.98
+1.46
+74.4
+20.0
+representing state-dependent self-acceleration. Motor-to-cognitive coupling (cCM) and motor-to-
+771
+autonomic coupling (cNM) were positive with sign probability 0.99. Non-motor-to-cognitive cou-
+772
+pling (cCN) was the weakest signal, with observed sign probability median of 0.73—well below the
+773
+pre-specified explanation-eligibility threshold of 0.95 (Section 5.3), and would not be reported as
+774
+a directional finding under the stability gates. All three domain-pair forecast correlations had the
+775
+sign predicted by the coupling matrix and were consistent across all five folds (Table 11).
+776
+Table 10: Cross-domain coupling parameter estimates across five folds. Contraction ratio: posterior
+SD / prior SD (prior SD = 0.25 for all entries). Sign prob: posterior probability that the parameter
+is positive.
+Posterior mean
+Param
+F1
+F2
+F3
+F4
+F5
+Contr.
+Sign
+cMM
+0.170
+0.187
+0.107
+0.164
+0.156
+0.32
+0.99
+cCM
+0.080
+0.101
+0.105
+0.069
+0.109
+0.19
+0.99
+cCC
+0.137
+0.108
+0.162
+0.115
+0.100
+0.25
+0.99
+cCN
+0.029
+0.027
+0.023
+0.065
+0.038
+0.25
+0.73
+cNM
+0.089
+0.041
+0.069
+0.048
+0.035
+0.24
+0.99
+cNN
+0.133
+0.101
+0.112
+0.086
+0.100
+0.35
+0.99
+Pathway effects and event gating.
+None of 15 pathway-domain effects met the pre-specified
+777
+explanation-eligibility threshold (bootstrap sign stability ≥0.90; maximum 0.75). Under PPMI’s
+778
+sparse clinic sampling, the omics layer is empirically inert (full estimates in Supplementary Ta-
+779
+ble S10). The skill-based event gating rule (Rule 7, Section 9.2) is specified for NCER-PD imple-
+780
+mentation.
+781
+27
+ . 
+CC-BY 4.0 International license
+It is made available under a 
+ is the author/funder, who has granted medRxiv a license to display the preprint in perpetuity. 
+(which was not certified by peer review)
+The copyright holder for this preprint 
+this version posted March 22, 2026. 
+; 
+https://doi.org/10.64898/2026.03.19.26348807
+doi: 
+medRxiv preprint 
+
+--- PAGE 28 ---
+Table 11: Cross-domain forecast coherence (one-step-ahead, Pearson r, mean across five folds).
+Expected direction derives from the coupling matrix.
+Domain pair
+Expected
+Mean r
+Range
+Consistent?
+UPDRS ↔MoCA
+Negative
+−0.206
+[−0.304, −0.116]
+Yes
+UPDRS ↔SCOPA
+Positive
++0.334
+[+0.296, +0.383]
+Yes
+MoCA ↔SCOPA
+Negative
+−0.155
+[−0.187, −0.098]
+Yes
+9.6
+Partial observation and censoring extensions
+782
+Relaxing Rule 2 from 3-of-3 to 2-of-3 domains raises governed coverage from 32.7% to 48.1%
+783
+(+15.4 pp). Among the 2,525 visits with exactly 2-of-3 endpoints, the missing endpoint is MoCA
+784
+in 65.2%, SCOPA-AUT in 27.6%, and UPDRS-III in 7.2%.
+785
+The coupling topology guarantees calibration preservation for the dominant pattern. When
+786
+MoCA is missing (65% of recoverable anchors), the cognitive domain has zero outgoing coupling
+787
+to motor (cMC=0) and autonomic (cNC=0), so marginalisation produces zero additional forecast
+788
+uncertainty. Empirical validation confirms this (Table 12): UPDRS-III coverage is invariant to
+789
+MoCA and SCOPA-AUT presence (94.0% vs 93.8%; 93.9% vs 94.0%).
+790
+Table 12: Forecast calibration by endpoint availability at the target visit. All forecasts are governed
+(conditioned on 3-of-3 at anchor).
+Target endpoint
+Condition
+n
+MAE
+Cov95 (%)
+UPDRS-III
+MoCA present at target
+2,114
+6.45
+94.0
+UPDRS-III
+MoCA absent at target
+2,956
+5.98
+93.8
+UPDRS-III
+SCOPA-AUT present at target
+2,138
+6.51
+93.9
+UPDRS-III
+SCOPA-AUT absent at target
+2,932
+5.93
+94.0
+SCOPA-AUT
+UPDRS-III present
+2,138
+3.76
+93.8
+SCOPA-AUT
+UPDRS-III absent
+166
+4.03
+93.4
+SCOPA-AUT
+MoCA present
+2,153
+3.75
+93.9
+SCOPA-AUT
+MoCA absent
+151
+4.31
+92.7
+MoCA censoring.
+A censoring model replacing the truncated-Gaussian density at y=30 with
+791
+explicit point mass P(Y =30) = P(Y ∗≥30) reduces MoCA KS from 0.117 to 0.095, below the 0.10
+792
+flag threshold, without affecting non-boundary calibration (Supplementary Section S16).
+793
+9.7
+Medication sensitivity and missingness robustness
+794
+LEDD does not enter the observation model.
+Table 13 shows that UPDRS-III MAE doubled
+795
+from unmedicated (3.74) to high LEDD (8.02), and coverage dropped from 98.6% to 89.8%. Rule 6
+796
+addresses this by suppressing UPDRS-III outputs when LEDD exceeds 500 mg, improving governed
+797
+UPDRS-III MAE from 6.17 to 5.67 and 95% coverage from 94.0% to 95.0%.
+A LEDD-aware
+798
+observation model is specified for the next version.
+799
+Missingness sensitivity.
+Governed one-step accuracy was stratified by per-participant data
+800
+completeness (Table 14). MAE increased by 1.2 points from high to low completeness, but cov-
+801
+erage remained above 93% in all tertiles. MoCA missingness is predominantly visit-type driven
+802
+28
+ . 
+CC-BY 4.0 International license
+It is made available under a 
+ is the author/funder, who has granted medRxiv a license to display the preprint in perpetuity. 
+(which was not certified by peer review)
+The copyright holder for this preprint 
+this version posted March 22, 2026. 
+; 
+https://doi.org/10.64898/2026.03.19.26348807
+doi: 
+medRxiv preprint 
+
+--- PAGE 29 ---
+Table 13: UPDRS-III one-step accuracy by medication status (mean across five folds).
+LEDD group
+n
+MAE
+RMSE
+Cov95 (%)
+Cov90 (%)
+Unmedicated
+1,037
+3.74
+5.55
+98.6
+97.1
+Low (1–500 mg)
+957
+6.80
+9.07
+93.9
+87.2
+High (>500 mg)
+1,133
+8.02
+10.69
+89.8
+81.6
+LEDD missing
+1,944
+6.07
+8.82
+93.9
+88.2
+(PPMI protocol design), accounting for the 43.6% overall MoCA missingness rate. A tipping-point
+803
+analysis showed robustness to moderate missing-not-at-random departures: governed MoCA MAE
+804
+would increase from 1.78 to 2.28 at δ=1.0. Inverse-probability-weighted estimates were indistin-
+805
+guishable from unweighted. Medication state characterisation and additional sensitivity details are
+806
+in Supplementary Sections S17–S18.
+807
+Table 14: One-step forecast accuracy by participant-level data completeness (mean across five
+folds).
+Completeness
+n
+MAE
+Cov95 (%)
+Low
+4,284
+5.01
+93.3
+Medium
+2,167
+4.97
+94.4
+High
+3,105
+3.82
+94.3
+9.8
+Self-diagnosed operating boundaries
+808
+The framework’s own diagnostics localised four operating boundaries, each specifying the mecha-
+809
+nism, the affected scope, and the resolution pathway.
+810
+Prodromal UPDRS-III heteroscedasticity.
+Cohort-stratified calibration (Table 15) reveals
+811
+Prodromal motor miscalibration (KS=0.281). The model over-covers Prodromal patients (98.1%
+812
+vs 92.0% for PD). PIT bias tracks score level rather than latent state: 0.07 at floor (0–2), 0.33 at
+813
+low (3–10), 0.58 at mid (11–25), 0.76 at high (>25). The mechanism is the shared σU, which is
+814
+calibrated for PD scores (median 26) rather than Prodromal scores (median 5). A cohort-stratified
+815
+or state-dependent σU would resolve this within the current architecture.
+816
+Table 15: Calibration stratified by cohort (one-step-ahead governed forecasts).
+Cohort
+Endpoint
+n
+MAE
+Cov95 (%)
+Width95
+KS
+Mean PIT
+PD
+UPDRS-III
+3,477
+7.38
+92.0
+33.4
+0.038
+0.490
+PD
+MoCA
+1,196
+1.80
+93.9
+7.9
+0.146∗
+0.575
+PD
+SCOPA-AUT
+1,266
+4.16
+92.1
+19.4
+0.038
+0.499
+Prodromal
+UPDRS-III
+1,593
+3.55
+98.1
+24.9
+0.281∗
+0.327
+Prodromal
+MoCA
+986
+1.75
+94.5
+7.8
+0.152∗
+0.583
+Prodromal
+SCOPA-AUT
+1,038
+3.32
+95.9
+18.6
+0.078
+0.490
+∗KS > 0.10 (flagged).
+29
+ . 
+CC-BY 4.0 International license
+It is made available under a 
+ is the author/funder, who has granted medRxiv a license to display the preprint in perpetuity. 
+(which was not certified by peer review)
+The copyright holder for this preprint 
+this version posted March 22, 2026. 
+; 
+https://doi.org/10.64898/2026.03.19.26348807
+doi: 
+medRxiv preprint 
+
+--- PAGE 30 ---
+MoCA ceiling effects.
+The censoring model resolves the MoCA PIT flag (Section 9.6).
+817
+Medication burden.
+Motor accuracy degrades with medication burden (Section 9.7; Table 13).
+818
+Rule 6 restores calibration within the governed subset.
+819
+Coupling topology limits.
+Analytically estimating cMN (autonomic to motor, currently fixed
+820
+at zero) produced a posterior mean of −3.20—wrong sign, 36-fold magnitude excess over identified
+821
+coupling parameters, and severity-dependent.
+Adding cMN=−3.20 to motor forecasts degrades
+822
+MAE by 2.3 points and coverage by 5.3 pp. The current unidirectional topology is the defensible
+823
+choice under PPMI’s sampling density (full details in Supplementary Section S15).
+824
+Each of these four diagnostics localises a specific mechanism in a specific model layer. None
+825
+implicates the latent progression framework or the gate architecture. All four produce actionable
+826
+engineering specifications for the next model version.
+827
+10
+Discussion
+828
+The evaluation was structured around four questions. Each produced a clear answer and a de-
+829
+fined scope boundary. This section contextualises those answers against what clinical deployment
+830
+demands.
+831
+10.1
+Calibration is a system-level property
+832
+UPDRS-III one-step MAE of 5.38 points exceeds the MCID of 2.3–2.7 points [20, 21].
+Point
+833
+accuracy matches LOCF at short horizons (Table 5). The architecture’s contribution is therefore
+834
+distributional. Calibrated 95% intervals achieved 94–96% coverage, compared to 64–69% for linear
+835
+mixed-effects models.
+836
+Independent model refits quantify the source of this advantage (Table 9). The Bayesian-to-
+837
+MAP coverage gap spans 2 pp for UPDRS-III, 28 pp for MoCA, and 19 pp for SCOPA-AUT.
+838
+This gap reflects the combined effect of per-participant NUTS conditioning, truncated-Gaussian
+839
+likelihood, monotone dynamics, and full posterior propagation. The nonlinear observation link is
+840
+the dominant single contributor; removing it increased SCOPA-AUT MAE by 34%. Yet no single
+841
+component accounts for the full gap. Calibration emerges from the integrated pipeline, not from
+842
+any isolated piece.
+843
+Component assessment used joint MAP refits rather than full posterior refits. This approach
+844
+suffices to establish the component hierarchy: observation link dominant, coupling structural, omics
+845
+inert.
+It limits the precision of mechanistic attribution but not the qualitative ordering.
+Full
+846
+posterior ablation is specified for future work.
+847
+10.2
+The confidence gate produces measurable, equitable governed reporting
+848
+The 32.7% governed-forecast rate decomposes into interpretable components. Incomplete multi-
+849
+domain assessment (Rule 2) accounts for 51.5% of suppression. High latent uncertainty (Rule 3)
+850
+accounts for 0.2%. This decomposition reveals that the gate operates on two functional layers.
+851
+The first layer monitors data sufficiency: whether the evidence base supports governed report-
+852
+ing. The second layer monitors model confidence: whether the model’s own uncertainty is within
+853
+operating limits. The finding that data sufficiency dominates is a substantive result about clinical
+854
+assessment protocols. When the data are present, the model almost always has sufficient confidence
+855
+to report. The bottleneck is data collection, not statistical modelling.
+856
+30
+ . 
+CC-BY 4.0 International license
+It is made available under a 
+ is the author/funder, who has granted medRxiv a license to display the preprint in perpetuity. 
+(which was not certified by peer review)
+The copyright holder for this preprint 
+this version posted March 22, 2026. 
+; 
+https://doi.org/10.64898/2026.03.19.26348807
+doi: 
+medRxiv preprint 
+
+--- PAGE 31 ---
+The 2-of-3 partial-observation extension directly addresses this bottleneck. Under the sparse
+857
+coupling topology, MoCA has zero outgoing coupling (cMC=cMN=0). Motor and autonomic pos-
+858
+teriors are therefore invariant to cognitive-endpoint availability. Empirical validation confirms this:
+859
+UPDRS-III coverage was 94.0% with MoCA observed and 93.8% without (Table 12). Relaxing
+860
+Rule 2 from 3-of-3 to 2-of-3 domains raises governed coverage to 48.1%.
+861
+This extension is not a workaround.
+It is a direct consequence of the coupling topology’s
+862
+factorisation properties. The strict mode (3-of-3) is the appropriate benchmarking regime. The
+863
+partial-observation mode (2-of-3) is the appropriate operating regime for deployment. Under struc-
+864
+tured assessment protocols, governed coverage scales further (Table 8).
+865
+Suppression equity was assessed across sex and follow-up density. Rates differed by 4.6 per-
+866
+centage points between sexes (Cram´er’s V =0.049).
+Rule 5 (boundary values) accounts for the
+867
+gap, tracing to higher UPDRS-III floor-score prevalence among prodromal females. The dominant
+868
+rule (Rule 2, 51.5%) showed no sex differential. Among governed forecasts, accuracy was equal
+869
+or slightly better for female participants. Calibration held across visit-count strata, with coverage
+870
+above 93% in all bins.
+871
+10.3
+The framework diagnoses its own operating boundaries
+872
+A governed system that cannot identify its own failures is not governed. The evaluation produced
+873
+four localised diagnostics, each specifying the mechanism, the affected scope, and the resolution
+874
+pathway.
+875
+Prodromal UPDRS-III heteroscedasticity.
+Cohort-stratified calibration (Section 9.8; Ta-
+876
+ble 15) reveals Prodromal motor miscalibration (KS=0.281). Three analyses localise the source to
+877
+the pooled observation noise σU. The model over-covers Prodromal patients (98.1% vs 92.0% for
+878
+PD). PIT bias tracks score level rather than latent state. Prodromal patients show fewer negative
+879
+increments than PD. A cohort-stratified or state-dependent σU resolves this within the current
+880
+latent architecture.
+881
+MoCA ceiling effects.
+A censoring model with explicit point mass at score 30 reduces MoCA
+882
+KS from 0.117 to 0.095 (Section 9.6). Non-boundary calibration is unaffected.
+883
+Medication burden.
+Motor accuracy degrades with medication burden (Section 9.7; Table 13).
+884
+Rule 6 suppresses UPDRS-III outputs when anchor-visit LEDD exceeds 500 mg, restoring cali-
+885
+bration within the governed subset. A LEDD-aware observation model is the primary modelling
+886
+priority for the next version.
+887
+Coupling topology limits.
+Five of six coupling parameters were data-identified (Section 9.5;
+888
+Table 10).
+Freeing cMN produced a spurious estimate, confirming that genuine coupling and
+889
+observation-model confounding are inseparable under PPMI’s sampling density. Denser follow-up
+890
+or richer observation-model structure is required to test this direction.
+891
+Each of these four diagnostics localises a specific mechanism in a specific model layer. None
+892
+implicates the latent progression framework or the gate architecture. All four produce actionable
+893
+engineering specifications for the next model version. This capacity for self-diagnosis is a defining
+894
+property of a governed system.
+895
+31
+ . 
+CC-BY 4.0 International license
+It is made available under a 
+ is the author/funder, who has granted medRxiv a license to display the preprint in perpetuity. 
+(which was not certified by peer review)
+The copyright holder for this preprint 
+this version posted March 22, 2026. 
+; 
+https://doi.org/10.64898/2026.03.19.26348807
+doi: 
+medRxiv preprint 
+
+--- PAGE 32 ---
+10.4
+Threshold-event probabilities support risk communication
+896
+Brier skill scores were near zero or mildly negative for most event-task combinations (Table 6).
+897
+The model produces calibrated event probabilities at short horizons. A calibrated 22% probability
+898
+of five-point UPDRS-III worsening supports clinical triage. At longer horizons, the model does not
+899
+classify events more accurately than the base rate.
+900
+A skill-based gating rule (Rule 7) suppresses 10 of 12 event-task combinations on training-fold
+901
+BSS. Only MoCA ≤−2 decline at one-step and 365-day horizons survive, with BSS near zero.
+902
+Whether classification skill emerges under denser follow-up is testable at NCER-PD.
+903
+10.5
+Positioning relative to existing approaches
+904
+The governed twin differs from existing PD progression models in evaluation scope (Table 16).
+905
+Event-based models [15] and SuStaIn [16] estimate population-level staging without visit-level fore-
+906
+casts. Bayesian trajectory models [18] estimate individual trajectories without embedding confi-
+907
+dence gating. The contribution is an evaluation framework: governed silence, calibration diagnos-
+908
+tics, suppression equity, and scope boundaries. This framework complements existing predictive
+909
+methods rather than competing on point accuracy.
+910
+Table 16: Evaluation dimensions across model classes. ✓= reported; – = not reported.
+Dimension
+This work
+EBM
+SuStaIn
+Mixed effects
+ML pipelines
+Visit-level point accuracy
+✓
+–
+–
+✓
+✓
+CRPS (distributional)
+✓
+–
+–
+–
+–
+Predictive interval coverage
+✓
+–
+–
+–
+–
+Event-risk calibration (BSS, ECE)
+✓
+–
+–
+–
+–
+PIT diagnostics
+✓
+–
+–
+–
+–
+Coupling identifiability
+✓
+–
+–
+–
+–
+Output suppression audit
+✓
+–
+–
+–
+–
+Suppression equity
+✓
+–
+–
+–
+–
+Medication-stratified accuracy
+✓
+–
+–
+–
+–
+Missingness sensitivity
+✓
+–
+–
+–
+–
+10.6
+Deployment roadmap
+911
+The evaluation produces a structured set of next-step specifications, each grounded in the diagnos-
+912
+tics above.
+913
+External validation.
+PPMI provides standardised rater training, semi-annual scheduling, and
+914
+an enriched population. All findings are within-PPMI. Prospective evaluation on NCER-PD is pre-
+915
+specified. That validation targets irregular visit scheduling, multi-site rater variation, informative
+916
+dropout, and higher medication complexity. Validation on PDBP is planned where data access
+917
+permits. The 2-of-3 extension is a prerequisite, as routine-care completion rates will be lower than
+918
+PPMI’s 47%.
+919
+Observation-model refinement.
+Two diagnosed limitations trace to the observation layer.
+920
+Prodromal UPDRS-III heteroscedasticity requires a cohort-stratified σU. Medication-burden sensi-
+921
+tivity requires a LEDD-aware observation model. Both are addressable without altering the latent
+922
+progression framework. MoCA ceiling censoring is already analytically resolved.
+923
+32
+ . 
+CC-BY 4.0 International license
+It is made available under a 
+ is the author/funder, who has granted medRxiv a license to display the preprint in perpetuity. 
+(which was not certified by peer review)
+The copyright holder for this preprint 
+this version posted March 22, 2026. 
+; 
+https://doi.org/10.64898/2026.03.19.26348807
+doi: 
+medRxiv preprint 
+
+--- PAGE 33 ---
+Regulatory pathway.
+The EU AI Act classifies patient-level risk estimation in clinical settings
+924
+as high-risk. The governed architecture provides auditable suppression logs, scope statements, and
+925
+equity analysis. These structural properties align with the transparency and risk-management re-
+926
+quirements outlined for clinical AI systems [23, 25]. Regulatory compliance requires the prospective
+927
+validation that this study establishes the methodological foundation for.
+928
+10.7
+Computational feasibility
+929
+All experiments were conducted on the Iris cluster of the University of Luxembourg HPC facility
+930
+(ULHPC). GPU-partition nodes were used (dual Intel Xeon Skylake Gold, 768 GB RAM, 4×
+931
+NVIDIA V100 SXM2 32 GB; InfiniBand EDR interconnect). Computational details are reported
+932
+in Section 9.1.
+933
+11
+Conclusion
+934
+This evaluation establishes three results with implications beyond Parkinson’s disease.
+935
+First, output suppression can function as a measurable, auditable property of clinical prediction
+936
+architecture. The six-rule confidence gate presented here is one implementation of this principle. We
+937
+expect that any clinical digital twin intended for deployment should declare a reporting framework
+938
+that specifies when the system must remain silent, quantifies the resulting suppression rate, and
+939
+demonstrates that suppression does not accumulate inequitably across patient subgroups.
+940
+Second, distributional calibration arises from the integrated Bayesian inference pipeline rather
+941
+than from any single architectural component. The 94–96% predictive interval coverage achieved
+942
+here, compared with 64–69% for linear mixed-effects baselines, reflects the joint contribution of per-
+943
+participant sequential conditioning, monotone latent dynamics, truncated-Gaussian likelihoods, and
+944
+full posterior propagation. This finding reinforces the need to evaluate clinical digital twins at the
+945
+system level through calibration benchmarks [25], rather than through point-accuracy comparisons
+946
+alone.
+947
+Third, a governed framework is capable of diagnosing its own operating boundaries.
+Two
+948
+observation-model limitations, Prodromal UPDRS-III heteroscedasticity and medication-burden
+949
+sensitivity, were localised to a single model layer and specified for resolution without altering the
+950
+latent progression architecture. This self-diagnostic capacity is a defining property of a governed
+951
+system and distinguishes it from static prediction models.
+952
+More broadly, the present evaluation demonstrates the technical executability of governed digital
+953
+twin architecture at cohort scale. The framework is designed to be portable: the latent dynam-
+954
+ics, confidence gating, and governance audit infrastructure are independent of the specific disease
+955
+endpoints and can be instantiated for other progressive conditions where monotone latent trajecto-
+956
+ries, multi-domain assessment, and clinic-triggered updating apply. Prospective deployment under
+957
+routine clinical conditions, such as the NCER-PD cohort in Luxembourg, represents the natural
+958
+next step for validating operational governance under real-world visit scheduling, multi-site rater
+959
+variation, and higher medication complexity.
+960
+12
+Data and code availability
+961
+PPMI data are available under the PPMI data-sharing agreement (https://www.ppmi-info.org).
+962
+The codebase (SYMPHONY) and evaluation suite are at https://gitlab.com/ahmed.hemedan/
+963
+symphony-dt under Apache 2.0, with test scripts that reproduce the main results tables. Evaluation
+964
+33
+ . 
+CC-BY 4.0 International license
+It is made available under a 
+ is the author/funder, who has granted medRxiv a license to display the preprint in perpetuity. 
+(which was not certified by peer review)
+The copyright holder for this preprint 
+this version posted March 22, 2026. 
+; 
+https://doi.org/10.64898/2026.03.19.26348807
+doi: 
+medRxiv preprint 
+
+--- PAGE 34 ---
+outputs, cross-validation results, and governance audit tables are archived at Zenodo (https://
+965
+doi.org/10.5281/zenodo.18610753). The research prototype is at https://symphony-dt.com/
+966
+(research use only; prospective validation and regulatory review are required before any clinical
+967
+application).
+968
+13
+Ethics statement
+969
+This study used de-identified data from the Parkinson’s Progression Markers Initiative (PPMI).
+970
+PPMI is approved by the institutional review board at each participating site, and all participants
+971
+provided written informed consent prior to enrolment. Data were accessed under the PPMI data use
+972
+agreement. No additional ethical approval was required for this secondary analysis of de-identified
+973
+data.
+974
+14
+Funding
+975
+This work was conducted within the Transversal Translational Medicine department at the Lux-
+976
+embourg Institute of Health (LIH).
+977
+15
+Acknowledgements
+978
+The authors acknowledge the Parkinson’s Progression Markers Initiative (PPMI) for providing
+979
+the data used in this research.
+PPMI, a public-private partnership, is funded by the Michael
+980
+J. Fox Foundation for Parkinson’s Research and funding partners https://www.ppmi-info.org/
+981
+fundingpartners.
+The experiments presented in this paper were carried out using the HPC
+982
+facilities of the University of Luxembourg (https://hpc.uni.lu).
+983
+16
+Author contributions
+984
+A.A.H. conceptualised the governed digital twin framework, designed the model architecture, im-
+985
+plemented the full computational pipeline, conducted all analyses, developed the clinical research
+986
+prototype, and drafted the manuscript. V.D. contributed to the manuscript through writing, crit-
+987
+ical review, and editing. T.O.L. contributed to the manuscript through review and editing. K.R.
+988
+contributed to the manuscript through writing, review, and editing. S.R.J., C.P., and L.Pa. pro-
+989
+vided clinical expertise on Parkinson’s disease progression and contributed to reviewing and editing
+990
+the manuscript. S.B., E.A., and M.L. contributed to writing, review, and editing. L.C.M.L. and
+991
+L.G. contributed to writing, review, and editing. P.V.N. contributed to the manuscript through
+992
+review and editing. V.P.S. contributed to reviewing and editing the manuscript. R.K. provided
+993
+clinical expertise, contributed to writing, and supervised the clinical aspects of the study.
+994
+17
+Competing interests
+995
+The authors declare no competing interests.
+996
+34
+ . 
+CC-BY 4.0 International license
+It is made available under a 
+ is the author/funder, who has granted medRxiv a license to display the preprint in perpetuity. 
+(which was not certified by peer review)
+The copyright holder for this preprint 
+this version posted March 22, 2026. 
+; 
+https://doi.org/10.64898/2026.03.19.26348807
+doi: 
+medRxiv preprint 
+
+--- PAGE 35 ---
+References
+997
+[1] Bloem
+BR,
+Okun
+MS,
+Klein
+C.
+Parkinson’s
+disease.
+Lancet.
+2021;397:2284–2303.
+998
+doi:10.1016/S0140-6736(21)00218-X
+999
+[2] H¨ahnel T, Raschka T, Sapienza S, et al. Progression subtypes in Parkinson’s disease identified
+1000
+by a data-driven multi cohort analysis. npj Parkinson’s Dis. 2024;10:95. doi:10.1038/s41531-
+1001
+024-00712-3
+1002
+[3] Efthimiou O, Seo M, Chalkou K, et al. Developing clinical prediction models: a step-by-step
+1003
+guide. BMJ. 2024;386:e078276. doi:10.1136/bmj-2023-078276
+1004
+[4] Guo Y, Goetz CG, Stebbins GT, Mestre TA, Luo S. Using MDS-UPDRS Parts 2 and 3
+1005
+simultaneously. Mov Disord. 2023;38:453–463. doi:10.1002/mds.29308
+1006
+[5] Dadu A, Satone V, Kaur R, et al. Identification and prediction of Parkinson’s disease subtypes
+1007
+and progression using machine learning. npj Parkinson’s Dis. 2022;8:172. doi:10.1038/s41531-
+1008
+022-00439-z
+1009
+[6] Makarious MB, Leonard HL, Vitale D, et al. Multi-modality machine learning predicting
+1010
+Parkinson’s disease. npj Parkinson’s Dis. 2022;8:35. doi:10.1038/s41531-022-00288-w
+1011
+[7] Collins GS, Dhiman P, Ma J, et al. Evaluation of clinical prediction models (part 1). BMJ.
+1012
+2024;384:e074819. doi:10.1136/bmj-2023-074819
+1013
+[8] Riley RD, Archer L, Snell KIE, et al. Evaluation of clinical prediction models (part 2). BMJ.
+1014
+2024;384:e074820. doi:10.1136/bmj-2023-074820
+1015
+[9] Van Calster B, Steyerberg EW, Wynants L, van Smeden M. There is no such thing as a
+1016
+validated prediction model. BMC Med. 2023;21:70. doi:10.1186/s12916-023-02779-w
+1017
+[10] Laubenbacher R, Mehrad B, Shmulevich I, Trayanova N. Digital twins in medicine. Nat Comput
+1018
+Sci. 2024;4:184–191. doi:10.1038/s43588-024-00607-6
+1019
+[11] Katsoulakis E, Wang Q, Wu H, et al. Digital twins for health: a scoping review. npj Digit Med.
+1020
+2024;7:77. doi:10.1038/s41746-024-01073-0
+1021
+[12] Braak H, Del Tredici K, R¨ub U, de Vos RAI, Jansen Steur ENH, Braak E. Staging of
+1022
+brain pathology related to sporadic Parkinson’s disease. Neurobiol Aging. 2003;24:197–211.
+1023
+doi:10.1016/S0197-4580(02)00065-9
+1024
+[13] Marek K, Jennings D, Lasch S, et al. The Parkinson Progression Marker Initiative (PPMI).
+1025
+Prog Neurobiol. 2011;95:629–635. doi:10.1016/j.pneurobio.2011.09.005
+1026
+[14] Marek K, Chowdhury S, Siderowf A, et al. The PPMI: establishing a PD biomarker cohort.
+1027
+Ann Clin Transl Neurol. 2018;5:1460–1477. doi:10.1002/acn3.644
+1028
+[15] Fonteijn HM, Modat M, Clarkson MJ, et al. An event-based model for disease progression.
+1029
+NeuroImage. 2012;60:1880–1889. doi:10.1016/j.neuroimage.2012.01.062
+1030
+[16] Young AL, Marinescu RV, Oxtoby NP, et al. Uncovering heterogeneity and temporal complex-
+1031
+ity with Subtype and Stage Inference. Nat Commun. 2018;9:4273. doi:10.1038/s41467-018-
+1032
+05892-0
+1033
+35
+ . 
+CC-BY 4.0 International license
+It is made available under a 
+ is the author/funder, who has granted medRxiv a license to display the preprint in perpetuity. 
+(which was not certified by peer review)
+The copyright holder for this preprint 
+this version posted March 22, 2026. 
+; 
+https://doi.org/10.64898/2026.03.19.26348807
+doi: 
+medRxiv preprint 
+
+--- PAGE 36 ---
+[17] Oxtoby NP, Young AL, Cash DM, et al. Data-driven models of dominantly-inherited
+1034
+Alzheimer’s disease progression. Brain. 2018;141:1529–1544. doi:10.1093/brain/awy050
+1035
+[18] Schiratti J-B, Allassonni`ere S, Colliot O, Durrleman S. A Bayesian mixed-effects model to
+1036
+learn trajectories of changes. J Mach Learn Res. 2017;18:4840–4872.
+1037
+[19] Latourelle JC, Beste MT, Hadzi TC, et al. Large-scale identification of clinical and ge-
+1038
+netic predictors of motor progression. Lancet Neurol. 2017;16:908–916. doi:10.1016/S1474-
+1039
+4422(17)30328-9
+1040
+[20] Shulman LM, Gruber-Baldini AL, Anderson KE, et al. The clinically important difference on
+1041
+the UPDRS. Arch Neurol. 2010;67:64–70. doi:10.1001/archneurol.2009.295
+1042
+[21] Horv´ath
+K,
+Aschermann
+Z,
+Acs
+P,
+et
+al.
+Minimal
+clinically
+important
+differ-
+1043
+ence
+on
+MDS-UPDRS
+motor.
+Parkinsonism
+Relat
+Disord.
+2015;21:1421–1426.
+1044
+doi:10.1016/j.parkreldis.2015.10.006
+1045
+[22] Hoffman MD, Gelman A. The No-U-Turn Sampler. J Mach Learn Res. 2014;15:1593–1623.
+1046
+[23] Vasey B, Nagendran M, Campbell B, et al. Reporting guideline for early-stage clinical evalua-
+1047
+tion of decision support systems: DECIDE-AI. Nat Med. 2022;28:924–933. doi:10.1038/s41591-
+1048
+022-01772-9
+1049
+[24] Kapoor S, Narayanan A. Leakage and the reproducibility crisis in machine-learning-based
+1050
+science. Patterns. 2023;4:100804. doi:10.1016/j.patter.2023.100804
+1051
+[25] Collins GS, Moons KGM, Dhiman P, et al. TRIPOD+AI statement. BMJ. 2024;385:e078378.
+1052
+doi:10.1136/bmj-2023-078378
+1053
+[26] Aarsland D, Batzu L, Halliday GM, et al. Parkinson disease-associated cognitive impairment.
+1054
+Nat Rev Dis Primers. 2021;7:47. doi:10.1038/s41572-021-00280-3
+1055
+[27] Obeso JA, Monje MHG, Matarazzo M, et al. Major advances in Parkinson’s disease over the
+1056
+past two decades. Lancet Neurol. 2022;21:1076–1092. doi:10.1016/S1474-4422(22)00448-3
+1057
+[28] Emmert-Streib F, Parkkila S, Laubenbacher R, et al. The role of digital twins in P4 medicine.
+1058
+npj Digit Med. 2025;8:735. doi:10.1038/s41746-025-02115-x
+1059
+[29] Parkinson’s Progression Markers Initiative. PPMI LEDD Concomitant Medication Methodol-
+1060
+ogy. https://www.ppmi-info.org. Accessed January 2026.
+1061
+[30] Goetz CG, Tilley BC, Shaftman SR, et al. MDS-sponsored revision of the UPDRS: scale
+1062
+presentation and clinimetric testing. Mov Disord. 2008;23:2129–2170. doi:10.1002/mds.22340
+1063
+[31] Nasreddine ZS, Phillips NA, B´edirian V, et al. The Montreal Cognitive Assessment, MoCA. J
+1064
+Am Geriatr Soc. 2005;53:695–699. doi:10.1111/j.1532-5415.2005.53221.x
+1065
+[32] Visser M, Marinus J, Stiggelbout AM, van Hilten JJ. Assessment of autonomic dysfunction in
+1066
+PD: the SCOPA-AUT. Mov Disord. 2004;19:1306–1312. doi:10.1002/mds.20153
+1067
+[33] Modr´ak M, Moon AH, Kim S, et al. Simulation-based calibration checking for Bayesian com-
+1068
+putation. Bayesian Anal. 2025;20:461–488. doi:10.1214/23-BA1404
+1069
+36
+ . 
+CC-BY 4.0 International license
+It is made available under a 
+ is the author/funder, who has granted medRxiv a license to display the preprint in perpetuity. 
+(which was not certified by peer review)
+The copyright holder for this preprint 
+this version posted March 22, 2026. 
+; 
+https://doi.org/10.64898/2026.03.19.26348807
+doi: 
+medRxiv preprint 
+
+--- PAGE 37 ---
+[34] Laubenbacher R, Niarakis A, Helikar T, et al. Building digital twins of the human immune
+1070
+system: toward a roadmap. npj Digit Med. 2022;5:64. doi:10.1038/s41746-022-00610-z
+1071
+[35] Sharabi Y, Vatine GD, Ashkenazi A. Parkinson’s disease outside the brain: targeting the
+1072
+autonomic nervous system. Lancet Neurol. 2021;20:868–876. doi:10.1016/S1474-4422(21)00219-
+1073
+2
+1074
+[36] Carpenter B, Gelman A, Hoffman MD, et al. Stan: a probabilistic programming language. J
+1075
+Stat Softw. 2017;76:1–32. doi:10.18637/jss.v076.i01
+1076
+[37] Tomlinson CL, Stowe R, Patel S, et al. Systematic review of levodopa dose equivalency report-
+1077
+ing. Mov Disord. 2010;25:2649–2653. doi:10.1002/mds.23429
+1078
+[38] Hemedan
+AA,
+Satagopam
+V,
+Schneider
+R,
+Ostaszewski
+M.
+Cohort-specific
+boolean
+1079
+models highlight regulatory modules during PD progression. iScience. 2024;27:110956.
+1080
+doi:10.1016/j.isci.2024.110956
+1081
+37
+ . 
+CC-BY 4.0 International license
+It is made available under a 
+ is the author/funder, who has granted medRxiv a license to display the preprint in perpetuity. 
+(which was not certified by peer review)
+The copyright holder for this preprint 
+this version posted March 22, 2026. 
+; 
+https://doi.org/10.64898/2026.03.19.26348807
+doi: 
+medRxiv preprint 

@@ -1,0 +1,1403 @@
+
+--- PAGE 1 ---
+An Interpretable and Auditable Pipeline for Robust
+Multi-Cohort Detection of Parkinson’s Disease from
+Voice Data with Data Leakage Prevention
+Luana Dantas Pontes Espínola Casado 
+Universidade Federal Rural do Semi-Árido
+Ingrid Gabrielly Câmara Lira 
+Universidade Federal Rural do Semi-Árido
+Angélica Félix de Castro 
+Universidade Federal Rural do Semi-Árido
+Maximiliano Araujo da Silva Lopes 
+Universidade do Estado do Rio Grande do Norte
+Article
+Keywords: Parkinson’s disease, vocal biomarkers, machine learning, data leakage prevention, ensemble
+classifiers, LOSO validation
+Posted Date: May 15th, 2026
+DOI: https://doi.org/10.21203/rs.3.rs-9430849/v1
+License:   This work is licensed under a Creative Commons Attribution 4.0 International License.  
+Read Full License
+Additional Declarations: No competing interests reported.
+
+--- PAGE 2 ---
+An Interpretable and Auditable Pipeline for Robust Multi-Cohort
+Detection of Parkinson’s Disease from Voice Data with Data Leakage
+Prevention
+Luana Dantas Pontes Espínola Casado1,2,*, Ingrid Gabrielly Câmara Lira1,2, Angélica Félix de
+Castro1, and Maximiliano Araujo da Silva Lopes2
+1Universidade Federal Rural do Semi-Árido (UFERSA), Department of Computing, Mossoró,
+59625-900, Brazil
+2Universidade do Estado do Rio Grande do Norte (UERN), Department of Computing,
+Mossoró, 59610-210, Brazil
+*luana.casado@alunos.ufersa.edu.br
+Keywords: Parkinson’s disease; vocal biomarkers; machine learning; data leakage prevention; ensemble classiﬁers; LOSO
+validation
+Abstract
+Parkinson’s disease (PD) is a progressive neurodegenerative disorder characterized by early vocal changes that
+serve as crucial prodromal biomarkers. This work presents an interpretable and auditable machine learning
+pipeline for robust PD detection through voice analysis, integrating three heterogeneous public datasets into a
+uniﬁed cohort of 996 recordings from 332 independent subjects. To strictly mitigate subject-level data leakage—a
+structural ﬂaw endemic to the PD voice literature—the pipeline applies a Leave-One-Subject-Out (LOSO)
+validation protocol and conﬁnes SMOTE-based class balancing exclusively to training folds. A soft-voting
+ensemble of Logistic Regression, Support Vector Machine, and Random Forest achieves a subject-level Area Under
+the ROC Curve (AUC) of 0.8836, with a sensitivity of 88.60% and speciﬁcity of 70.19%. A label permutation
+test, in which the AUC collapses to 0.556, mathematically conﬁrms the absence of trivial target leakage. Feature
+importance analysis reveals that Mel-Frequency Cepstral Coeﬃcients (MFCCs) and the Harmonics-to-Noise
+Ratio (HNR) are the dominant predictors, consistent with the known pathophysiology of hypokinetic dysarthria.
+This study establishes a reproducible, realistic benchmark and a rigorously audited methodological foundation
+for voice-based AI triage systems in telemedicine.
+Introduction
+1
+Parkinson’s disease (PD) is the second most common
+2
+neurodegenerative disorder after Alzheimer’s, and its
+3
+global burden is growing at an alarming rate. Epidemi-
+4
+ological projections indicate that the number of aﬀected
+5
+individuals in the most populous nations is expected to
+6
+more than double by 2030, imposing a massive socioe-
+7
+conomic challenge on healthcare systems worldwide1–3.
+8
+Clinically deﬁned by the progressive loss of dopamin-
+9
+ergic neurons in the substantia nigra pars compacta,
+10
+PD leads to cardinal motor symptoms including resting
+11
+tremor, muscular rigidity, and bradykinesia1,3.
+12
+A comparative analysis of the methodological rigor
+13
+in current literature is essential to contextualize our
+14
+ﬁndings. Table 1 summarizes how prior studies have ap-
+15
+proached data leakage and validation, highlighting the
+16
+need for more robust protocols in voice-based Parkin-
+17
+son’s detection.
+18
+However, well before these classic motor impair-
+19
+ments become evident, it is estimated that between
+20
+75% and 90% of patients experience signiﬁcant changes
+21
+in speech production, collectively known as hypokinetic
+22
+1
+
+--- PAGE 3 ---
+Table 1: Comparative Analysis of Methodological Rigor in Voice-Based PD Detection.
+Study
+Dataset(s)
+Used
+Validation
+Method
+Addresses
+Subject Leak-
+age?
+Model
+Reported Per-
+formance
+Naranjo
+et
+al.
+201612
+Replicated
+Acoustic
+Fea-
+tures
+LOSO
+Yes
+Bayesian / SVM
+94.7% Accuracy
+(sub-dataset)
+Sakar
+et
+al.
+201311
+Parkinson
+Speech Dataset
+10-fold CV
+No
+SVM / kNN
+>80% Accuracy
+Sakar
+et
+al.
+201913
+PD
+Classiﬁca-
+tion Dataset
+CV
+No
+Ensemble
+∼85% Accuracy
+Solana-Lavalle
+et al. 202020
+Parkinson
+Speech Dataset
+10-fold CV
+No
+SVM / kNN
+∼94% Accuracy
+Amato
+et
+al.
+202121
+PC-GITA
+10-fold CV
+No
+kNN
+99.4% Accuracy
+This Study
+Uniﬁed
+(PD
+Classiﬁcation,
+Parkinson
+Speech, Repli-
+cated)
+LOSO
+(Ex-
+plicitly
+Cor-
+rected)
+Yes
+Ensemble
+(LR+SVM+RF)
+0.8836
+Subject-Level
+AUC
+dysarthria.4–6 These vocal alterations—including re-
+23
+duced loudness, monopitch, imprecise articulation, and
+24
+a breathy or hoarse vocal quality—represent one of the
+25
+earliest and most consistent prodromal biomarkers of
+26
+the disease.1,3,7 These acoustic features are not arbi-
+27
+trary; they are direct manifestations of the underlying
+28
+pathophysiology. Instability in vocal fold control pro-
+29
+duces aperiodic ﬂuctuations in fundamental frequency
+30
+(jitter) and amplitude (shimmer). Ineﬃcient glottal
+31
+closure creates turbulence captured as a low Harmonics-
+32
+to-Noise Ratio (HNR).1 Rigidity and bradykinesia of
+33
+articulators compromise speech clarity and speed, dy-
+34
+namics eﬀectively modelled by Mel-Frequency Cepstral
+35
+Coeﬃcients (MFCCs).3,4
+36
+Given that voice recordings are non-invasive, inex-
+37
+pensive, and easily captured via smartphones, voice
+38
+analysis has emerged as a highly promising tool for
+39
+PD telemonitoring.8,9
+This opens the possibility of
+40
+developing scalable, remote triage systems that allow
+41
+early detection and continuous monitoring of patients,
+42
+alleviating the signiﬁcant logistical burden of frequent
+43
+clinical visits.8,9
+44
+The application of machine learning (ML) to classify
+45
+PD from acoustic features has been explored exten-
+46
+sively.7,10 However, the validity and generalisability
+47
+of many published models are questionable. A critical
+48
+and recurrent methodological ﬂaw is data leakage, par-
+49
+ticularly at the subject level.10,19 As documented by
+50
+Kapoor and Narayanan, this problem is endemic and
+51
+not merely accidental, aﬀecting hundreds of studies and
+52
+leading to excessively optimistic conclusions across mul-
+53
+tiple disciplines.10 In the PD voice literature, the ﬂaw
+54
+is structural: datasets frequently contain multiple repli-
+55
+cated recordings from the same individual.11,12 When
+56
+standard k-fold cross-validation is applied, recordings
+57
+from the same subject are split between training and
+58
+test sets, allowing the model to learn the speaker’s acous-
+59
+tic identity rather than the disease signature. These
+60
+models demonstrate artiﬁcially inﬂated performance
+61
+and fail completely when presented with a truly new
+62
+patient.10,19
+This exact issue was conﬁrmed in pre-
+63
+liminary analyses for this study, where an uncorrected
+64
+pipeline yielded a perfect, artiﬁcial AUC of 1.0.
+65
+Consequently, the literature has advanced signiﬁ-
+66
+cantly in apparent accuracy, but not in clinical valid-
+67
+ity.10 For instance, prior studies frequently reported per-
+68
+formance exceeding 95% without correction for subject-
+69
+level leakage, even when utilizing diverse combinations
+70
+of speech signals and classical models like SVM,20–22
+71
+which is also illustrated in Table 1. Critically, none of
+72
+the previous works simultaneously combined a rigorous
+73
+LOSO protocol, safe data balancing with SMOTE ap-
+74
+plied exclusively to training folds,19 an interpretable
+75
+classical ensemble, and label permutation testing.
+76
+There is, therefore, a signiﬁcant and largely unad-
+77
+dressed gap for auditable clinical AI pipelines. For real-
+78
+2/10
+
+--- PAGE 4 ---
+world adoption, beyond predictive accuracy, AI systems
+79
+must be interpretable, reproducible, and transparent—
+80
+fundamental requirements for medical trust and regula-
+81
+tory approval.7 This work directly addresses this gap,
+82
+proposing a systematic methodology that prioritises
+83
+explicit leakage prevention to provide a truly reliable
+84
+and auditable triage tool for PD screening.
+85
+Results
+86
+Classiﬁcation Performance and Triage Suitability
+87
+The performance metrics of the interpretable ensemble
+88
+model (Logistic Regression, SVM, and Random For-
+89
+est) represent a robust and generalisable measure of
+90
+predictive power on genuinely unseen subjects. While
+91
+recent literature frequently reports models with accu-
+92
+racies exceeding 95%,7 such near-perfect metrics are
+93
+commonly artefacts of subject-level data leakage.10,19
+94
+By enforcing a strict LOSO protocol and safely conﬁn-
+95
+ing synthetic over-sampling within training folds, our
+96
+approach avoids these overly optimistic results.
+97
+The overall classiﬁcation performance is detailed in
+98
+Table 2, which highlights the model’s ability to balance
+99
+sensitivity and speciﬁcity for clinical triage.
+100
+Table 2: Diagnostic Performance Metrics Calculated
+from Subject-Level LOSO (N = 332 subjects: 228 PD,
+104 HC).
+Metric
+Clinical Role
+Result
+Accuracy
+Overall Correct
+Classiﬁcation
+82.83%
+Sensitivity (Re-
+call 1)
+Recall
+for
+Parkinson’s
+Disease
+88.60%
+Speciﬁcity (Re-
+call 0)
+Recall
+for
+Healthy
+Con-
+trols
+70.19%
+ROC AUC
+Discriminative
+Power
+0.8836
+Average
+Preci-
+sion (AP)
+Positive Predic-
+tive Reliability
+0.9408
+The aggregated performance metrics are presented
+101
+in Table 2. Under the rigorous LOSO protocol, the
+102
+model evaluated 332 independent subjects (228 PD and
+103
+104 HC). The ensemble achieved an AUC of 0.8836 and
+104
+an Average Precision (AP) of 0.9408. The subject-level
+105
+ROC curve and Precision-Recall curve are illustrated
+106
+in Figures 1 and 2, respectively.
+107
+To visualize the discriminative power of our pipeline,
+108
+the Receiver Operating Characteristic (ROC) curve is
+109
+presented in Figure 1, showing the trade-oﬀbetween
+110
+sensitivity and speciﬁcity across various thresholds.
+111
+Figure 1: Receiver Operating Characteristic (ROC)
+curve at subject-level under strict LOSO validation.
+The Area Under the Curve (AUC = 0.8836) represents
+a realistic and leakage-free benchmark for clinical de-
+ployment.
+Complementing the ROC analysis, the Precision-
+112
+Recall curve in Figure 2 provides further evidence of
+113
+the model’s reliability, particularly in the context of the
+114
+class imbalance present in the multi-cohort dataset.
+115
+The confusion matrices at both subject-level and
+116
+sample-level are presented in Figure 3. It is imperative
+117
+to contextualise this result against the prior literature
+118
+(Table 1): an AUC of 0.8836 under strict LOSO is
+119
+clinically far more valuable and realistic than the 99.4%
+120
+accuracy reported by Amato et al.21 using k-fold cross-
+121
+validation. Our pipeline reﬂects the true performance
+122
+a clinician would observe when evaluating a completely
+123
+new, unseen patient.10,12
+124
+Furthermore, the predictive eﬃcacy was mathemati-
+125
+cally conﬁrmed by the label permutation test. When the
+126
+real target labels were randomly shuﬄed while preserv-
+127
+ing the dataset composition, the AUC collapsed to just
+128
+0.556—near random chance. This collapse mathemati-
+129
+cally proves that the model learned the true physiologi-
+130
+cal signal of Parkinson’s disease, rather than systematic
+131
+artefacts such as dataset-speciﬁc microphone signatures
+132
+or missingness patterns.10 The dataset predictability
+133
+test further outlined confounding risks inherent to multi-
+134
+cohort harmonisation, establishing honest bounds on
+135
+3/10
+
+--- PAGE 5 ---
+Figure 2: Precision-Recall (PR) curve at subject-level
+under strict LOSO validation. The Average Precision
+(AP = 0.9408) conﬁrms the model’s high positive pre-
+dictive reliability in detecting Parkinson’s Disease.
+the model’s clinical generalisability.
+136
+The model exhibits a deliberate and strong bias
+137
+toward prioritising detection of pathological cases
+138
+over healthy controls (Sensitivity: 88.60%; Speciﬁcity:
+139
+70.19%). This asymmetric performance proﬁle is a clin-
+140
+ical imperative for triage tools:20 in neurodegenerative
+141
+screening, the cost of a False Negative (delaying refer-
+142
+ral of a sick patient and missing the window for early
+143
+intervention) is exponentially greater than the cost of
+144
+a False Positive (ﬂagging a healthy individual for a
+145
+routine clinical follow-up). This is directly conﬁrmed
+146
+by the subject-level confusion matrix (Figure 3), which
+147
+shows 202 true positives against only 26 false negatives.
+148
+The detailed distribution of predictions at the sub-
+149
+ject level is shown in the confusion matrix in Figure 3,
+150
+illustrating the high sensitivity achieved by the ensem-
+151
+ble.
+152
+Visualising Class Structure
+153
+To visualize the class structure in the acoustic feature
+154
+space, we applied dimensionality reduction techniques
+155
+to the uniﬁed dataset. For non-linear dimensionality re-
+156
+duction and to explore the local neighborhood structure
+157
+of the data, we applied a t-Distributed Stochastic Neigh-
+158
+bor Embedding (t-SNE) projection.18 Figure 4 presents
+159
+a t-SNE projection of the 798-dimensional acoustic
+160
+features, colored by disease status (PD vs. Healthy
+161
+Control). While some overlap is evident—reﬂecting
+162
+the inherent heterogeneity of both PD presentation
+163
+Figure 3: Confusion matrix at subject-level (LOSO).
+Each subject is assigned a ﬁnal label by majority vote
+over their individual recordings. Results: TN = 73,
+FP = 31, FN = 26, TP = 202, yielding Sensitivity =
+88.60% and Speciﬁcity = 70.19%.
+and healthy voice variation—a discernible separation
+164
+between classes can be observed, particularly in the
+165
+denser regions of the embedding space.
+166
+Complementing the non-linear t-SNE projection, Fig-
+167
+ure 5 shows the ﬁrst two principal components from
+168
+PCA, which capture the directions of maximum variance
+169
+in the acoustic feature space. The ﬁrst two components
+170
+explain approximately 42% of the total variance, with
+171
+MFCC-related features dominating the loadings.
+172
+Interpreting the Acoustic Biomarkers
+173
+To guarantee the biological validity of the model, fea-
+174
+ture importance was derived from the ensemble. The
+175
+predictive hierarchy is prominently dominated by Mel-
+176
+Frequency Cepstral Coeﬃcients (MFCCs) and the
+177
+Harmonics-to-Noise Ratio (HNR). This algorithmic pri-
+178
+oritisation is deeply coherent with the documented man-
+179
+ifestations of hypokinetic dysarthria.
+180
+The importance of these biomarkers is further ex-
+181
+plored in Figure 6, which illustrates the relative contri-
+182
+bution of each feature group to the ﬁnal classiﬁcation.
+183
+Because MFCCs mathematically model the resonant
+184
+frequencies of the human vocal tract,13,21 their domi-
+185
+nance conﬁrms that impaired, slow, and imprecise ar-
+186
+ticulatory dynamics (bradykinesia and rigidity) are the
+187
+primary indicators of PD. Conversely, HNR quantiﬁes
+188
+the ratio of periodic tonal voice to aperiodic noise, vali-
+189
+4/10
+
+--- PAGE 6 ---
+Figure 4: t-SNE visualization of the uniﬁed dataset (N
+= 996 samples). Points are colored by disease status:
+red for Parkinson’s Disease (PD), blue for Healthy Con-
+trols (HC). The projection reveals partial separation
+between classes despite signiﬁcant overlap, consistent
+with the realistic performance metrics reported.
+Figure 5: PCA visualization of the uniﬁed dataset pro-
+jected onto the ﬁrst two principal components. The
+explained variance ratio is indicated in axis labels. Color
+coding: red for PD, blue for HC.
+Figure 6: Feature importance analysis showing the dom-
+inance of MFCCs and HNR in the ensemble’s decision
+process.
+dating the model’s sensitivity to a ‘breathy’ or ‘hoarse’
+190
+vocal quality.5 This analysis provides essential global
+191
+interpretability, conﬁrming that the ensemble’s deci-
+192
+sions are ﬁrmly rooted in true physiological phenomena
+193
+rather than dataset artefacts.
+194
+Discussion
+195
+The dominance of MFCCs and HNR in our model is di-
+196
+rectly supported by the pathophysiology of hypokinetic
+197
+dysarthria. Muscle rigidity and reduced range of artic-
+198
+ulatory movements in early PD are eﬀectively captured
+199
+by the spectral envelope modeled by MFCCs, while
+200
+variations in HNR reﬂect incomplete glottal closure and
+201
+vocal tremor, serving as robust prodromal markers.4–6
+202
+The diagnostic performance of the model presents
+203
+a strongly asymmetric proﬁle, with high Sensitiv-
+204
+ity (88.60%) contrasting with moderate Speciﬁcity
+205
+(70.19%).9 For a ﬁrst-line screening tool, this is pre-
+206
+cisely the correct operational proﬁle. In progressive
+207
+neurodegenerative diseases such as PD, there is a pro-
+208
+foundly asymmetric medical and ethical cost between
+209
+error types: the cost of a False Negative—leaving undi-
+210
+agnosed a patient who will lose the crucial window for
+211
+neuroprotection and early intervention—is catastrophi-
+212
+cally greater than the cost of a False Positive (ﬂagging
+213
+a healthy individual for a routine clinical follow-up).
+214
+This is directly conﬁrmed by the subject-level confu-
+215
+sion matrix (Figure 3), which shows 202 true positives
+216
+against only 26 false negatives.
+217
+5/10
+
+--- PAGE 7 ---
+The feature importance analysis provides the in-
+218
+terpretability necessary for clinical validation.
+The
+219
+predominance of MFCCs and HNR translates with pre-
+220
+cision the pathophysiology of hypokinetic dysarthria.
+221
+Rigidity and bradykinesia in the articulatory muscula-
+222
+ture (tongue, jaw, lips) impair the clarity and speed of
+223
+speech—a temporal dynamic of articulatory imprecision
+224
+that MFCCs and their delta coeﬃcients model mathe-
+225
+matically with great eﬃcacy, as corroborated by Tsanas
+226
+et al.7 and Sakar et al.13 In parallel, incomplete glottal
+227
+closure produces the breathy, hoarse voice quality that
+228
+HNR captures quantitatively.
+229
+When examining the state of the art documented
+230
+in Table 1, it is clear that expectations in the ﬁeld
+231
+must be recalibrated. Seminal studies such as those by
+232
+Amato et al.,21 Solana-Lavalle et al.,20 and Sakar et al.13
+233
+reported accuracies in the range of 94–99% using similar
+234
+datasets. However, if these models were re-evaluated
+235
+under the constraints of a strict LOSO protocol, the
+236
+expected performance drop would be substantial. As
+237
+extensively evidenced by Naranjo et al.,12 intra-subject
+238
+variability (repeated recordings from the same voice)
+239
+masks inter-subject variability when k-fold is applied.
+240
+Applying over-sampling techniques like SMOTE
+241
+prior to data partitioning is a severe methodological
+242
+ﬂaw. As demonstrated empirically, it allows synthetic
+243
+minority samples to bleed information into the test
+244
+set, fundamentally distorting the data distribution and
+245
+generating overly optimistic predictive metrics.19 Our
+246
+pipeline corrects both ﬂaws simultaneously, document-
+247
+ing that the true, auditable generalisation performance
+248
+for PD detection via voice with current technology sits
+249
+in the range of 82–88% accuracy on new patients—a
+250
+realistic benchmark for clinical system developers.
+251
+Despite the rigour of the pipeline, this study has
+252
+inherent limitations. The pronounced hardware hetero-
+253
+geneity across diﬀerent cohorts (diﬀerent microphones
+254
+and sampling rates) introduces noise that is diﬃcult
+255
+to harmonise completely. The absence of longitudinal
+256
+data prevents testing of the model for temporal track-
+257
+ing of symptom progression within the same patient.
+258
+Additionally, the public datasets carry a selection bias:
+259
+patients in very severe stages of disease may have cogni-
+260
+tive or motor limitations that preclude voice collection,
+261
+meaning the model was predominantly optimised for
+262
+early and intermediate stages. Finally, all audio was
+263
+captured in relatively controlled clinical or laboratory
+264
+environments,12,13 raising the challenge of model ro-
+265
+bustness in real-world telemedicine scenarios dealing
+266
+with typical background noise in in-the-wild interactions
+267
+via consumer devices.
+268
+The demonstration that an eﬃcient and auditable
+269
+ML pipeline can be built with classical models (ensem-
+270
+ble of Logistic Regression, Random Forest, and SVM)
+271
+has a direct impact on clinical adoption. Furthermore,
+272
+the development of transparent and auditable AI sys-
+273
+tems is essential for their successful translation into
+274
+clinical practice, holding the potential to revolution-
+275
+ize the management and diagnosis of complex neuro-
+276
+logical conditions and emergencies.25 Due to the low
+277
+computational cost and capacity for explainable au-
+278
+ditability, this system can be readily integrated into
+279
+standard smartphone applications without specialised
+280
+hardware.13
+Next steps require prospective clinical
+281
+validation with local cohorts, capturing audio from pa-
+282
+tients in their own homes. This deployment holds the
+283
+potential to revolutionise and democratise PD screening,
+284
+providing a low-cost and scalable triage solution ide-
+285
+ally suited for low- and middle-income countries where
+286
+access to specialist neurologists is highly restricted—
+287
+directly aligning with United Nations Sustainable De-
+288
+velopment Goal 3 (SDG 3) on promoting universal
+289
+access to health.10,24,26
+290
+Future directions include the application of diﬀer-
+291
+ential privacy in dimensionality reduction,23 the ex-
+292
+ploration of AI for neurological emergencies25 and the
+293
+integration of uniﬁed methods for interpretation of pre-
+294
+dictions, such as SHAP (SHapley Additive exPlana-
+295
+tions),27 to further enhance model transparency and
+296
+trustworthiness in clinical settings.
+297
+Methods
+298
+Dataset Preparation and Harmonisation
+299
+The experimental dataset was constructed by unifying
+300
+three publicly available PD speech cohorts from the
+301
+UCI Machine Learning Repository: the Parkinson’s
+302
+Disease Classiﬁcation Dataset,13 which contains ex-
+303
+tensive acoustic features including TQWT coeﬃcients;
+304
+the Parkinson Speech Dataset with Multiple Types
+305
+of Sound Recordings;11 and the Parkinson Dataset
+306
+with Replicated Acoustic Features.12 A preliminary
+307
+exploratory analysis revealed that raw public datasets
+308
+contain metadata columns (subject identiﬁers and sta-
+309
+tus labels) intertwined with feature matrices. If not
+310
+explicitly isolated, these artefacts lead to direct target
+311
+leakage and artiﬁcially perfect (AUC = 1.0) classiﬁca-
+312
+tions. A rigorous feature harmonisation process was
+313
+therefore conducted to map equivalent features to a con-
+314
+sistent standard while strictly stripping all non-acoustic
+315
+metadata. The resulting uniﬁed dataset comprises 996
+316
+6/10
+
+--- PAGE 8 ---
+unique recordings from 332 independent subjects (252
+317
+from the primary classiﬁcation cohort and 80 from repli-
+318
+cated sources), with a ﬁnal feature space of 798 numeric
+319
+acoustic features. To prevent ambiguity, we explicitly
+320
+distinguish between two levels of analysis: subject-
+321
+level (the unit of statistical independence in our LOSO
+322
+validation) and sample-level (individual recordings).
+323
+At the subject level, the cohort comprises 228 subjects
+324
+with Parkinson’s disease (PD) and 104 healthy con-
+325
+trols (HC). At the sample level, this corresponds to 684
+326
+PD recordings and 312 HC recordings, reﬂecting the
+327
+repeated-measures structure inherent to some of the
+328
+source datasets. All performance metrics reported in
+329
+this study (Table 2) are computed at the subject level
+330
+to ensure clinically realistic generalisation estimates.
+331
+Integrity Checks and Global Identiﬁcation
+332
+Because the uniﬁed dataset merges multiple cohorts,
+333
+a key risk is subject_id collision—the same identiﬁer
+334
+inadvertently representing diﬀerent individuals across
+335
+datasets. Comprehensive integrity checks were executed
+336
+across the uniﬁed table, conﬁrming zero subject_id
+337
+collisions and zero label inconsistencies per subject.
+338
+This mathematically validated subject_id as a secure
+339
+global identiﬁer for subsequent validation splits.
+340
+Leave-One-Subject-Out (LOSO) Validation Protocol
+341
+To eliminate subject-level data leakage and provide a
+342
+generalisable performance estimate, the LOSO protocol
+343
+was adopted as the gold-standard.12 Given N = 332
+344
+unique subjects, the protocol iterates N times. In each
+345
+fold, all replicated recordings associated with a single
+346
+subject are held out exclusively as the test set, while the
+347
+model is trained on the remaining N −1 subjects. This
+348
+ensures absolute independence between training and
+349
+testing data, authentically simulating the real-world
+350
+clinical scenario of evaluating a new, unseen patient.10
+351
+Pre-processing and Secure Data Balancing (SMOTE)
+352
+All pre-processing steps—including median imputa-
+353
+tion for missing values and standard scaling (z-score
+354
+normalisation)—are ﬁt exclusively on the training split
+355
+of each LOSO fold. The ﬁtted scaler is then applied to
+356
+transform the isolated test set. To address the inher-
+357
+ent class imbalance (68.67% PD), SMOTE is strictly
+358
+constrained to the training set after the LOSO split.16
+359
+As demonstrated by Vandewiele et al.,19 applying over-
+360
+sampling prior to cross-validation causes severe data
+361
+leakage by allowing synthetic minority-class samples
+362
+to leak distribution information into the test set. A
+363
+Variance Threshold ﬁlter (threshold = 0.01) was applied
+364
+to eliminate uninformative attributes.
+365
+Interpretable Ensemble Classiﬁcation
+366
+The ﬁnal classiﬁcation engine leverages a soft-voting
+367
+ensemble combining three distinct, robust, and inter-
+368
+pretable classiﬁers, deliberately avoiding the opacity of
+369
+black-box deep learning models.7 The entire pipeline
+370
+was implemented using the scikit-learn library:17 (1)
+371
+Logistic Regression with L2 regularisation (C = 1.0,
+372
+liblinear solver, max iterations = 4,000); (2) Support
+373
+Vector Machine with a Radial Basis Function (RBF)
+374
+kernel (C = 1.0, scaled gamma), conﬁgured to out-
+375
+put probability estimates;15 and (3) Random Forest
+376
+Classiﬁer (100 estimators, no maximum depth restric-
+377
+tion).14 The ensemble utilises soft voting, averaging
+378
+the predicted probabilities from each base classiﬁer to
+379
+leverage the diverse strengths of linear, kernel-based,
+380
+and tree-based paradigms.13
+381
+A formal grid search for hyperparameter optimisation
+382
+was not conducted within the LOSO framework due to
+383
+two primary methodological considerations. First, the
+384
+computational cost of nested cross-validation with 332
+385
+folds is prohibitive. For a modest grid of G hyperpa-
+386
+rameter combinations, this would require approximately
+387
+332 × G model ﬁttings. Second, and more critically,
+388
+extensive hyperparameter tuning within a limited sam-
+389
+ple size (N=332 subjects) introduces a substantial risk
+390
+of overﬁtting to the speciﬁc validation splits, which
+391
+would compromise the strict generalisability that the
+392
+LOSO protocol is designed to ensure. Consequently, we
+393
+adopted well-established, robust defaults from the liter-
+394
+ature that prevent overﬁtting while ensuring model sta-
+395
+bility. Speciﬁcally, k=5 nearest neighbours in SMOTE
+396
+is the standard conﬁguration to synthesise represen-
+397
+tative minority samples without overly smoothing the
+398
+local data distribution.23 For the SVM, a regularisa-
+399
+tion parameter of C=1.0 provides an optimal trade-
+400
+oﬀbetween margin maximisation and misclassiﬁcation
+401
+penalty on the standardised feature space.24 The 100
+402
+estimators for the Random Forest guarantee suﬃcient
+403
+ensemble diversity and prediction stability without im-
+404
+posing unnecessary computational overhead.25 These
+405
+standard conﬁgurations are highly appropriate for an
+406
+interpretable ensemble methodology that prioritises clin-
+407
+ical auditability over marginal performance gains.
+408
+7/10
+
+--- PAGE 9 ---
+Diagnostic Auditing for Confounding Factors
+409
+Because the uniﬁed dataset amalgamates distinct
+410
+sources with varying label prevalences (0.746 vs. 0.500),
+411
+source-speciﬁc missingness patterns or acoustic signa-
+412
+tures can act as confounders. Two diagnostic tests were
+413
+integrated into the pipeline: (1) Dataset Predictabil-
+414
+ity Test, which quantiﬁes the extent to which acoustic
+415
+features trivially reveal the dataset source, establishing
+416
+bounds on confounding risk; and (2) Label Permutation
+417
+Test, which randomly shuﬄes target labels within each
+418
+dataset source while preserving overall composition, fol-
+419
+lowed by a complete rerun of the LOSO pipeline. This
+420
+critical sanity check mathematically veriﬁes whether the
+421
+model’s predictive power stems from true physiological
+422
+biomarkers or merely from overﬁtting to source-speciﬁc
+423
+artefacts.10
+424
+Use of Artiﬁcial Intelligence
+425
+During the preparation of this work, the authors used
+426
+Kimi, Gemini, and NotebookLM solely for language re-
+427
+ﬁnement, grammar correction, and phrasing suggestions
+428
+to improve the manuscript’s clarity and readability. Af-
+429
+ter using these tools, the authors reviewed and edited all
+430
+content and take full responsibility for the ﬁnal content
+431
+of the publication. No AI tools were used to generate
+432
+scientiﬁc data, interpret results, or draw conclusions.
+433
+Reproducibility Statement
+434
+To guarantee full transparency and auditability, all
+435
+Python source code used for data harmonisation, leak-
+436
+age correction, LOSO validation, and ensemble mod-
+437
+elling is publicly available. The results presented in
+438
+this study are completely reproducible by following the
+439
+step-by-step instructions provided in the README
+440
+ﬁle of our anonymous repository (https://anonymous.
+441
+4open.science/r/new_analysis_parkinson-AF23).
+442
+Author Contributions
+443
+L.D.P.E. Casado: Conceptualization, Methodology,
+444
+Software, Validation, Formal Analysis, Investigation,
+445
+Data Curation, Writing – Original Draft, Writing – Re-
+446
+view & Editing, Visualization. I.G.C. Lira: Method-
+447
+ology, Software, Validation, Formal Analysis, Investi-
+448
+gation, Data Curation, Writing – Review & Editing.
+449
+A.F. de Castro: Conceptualization, Methodology, Su-
+450
+pervision, Project Administration, Writing – Review
+451
+& Editing. M.A. da Silva Lopes: Conceptualiza-
+452
+tion, Methodology, Supervision, Project Administra-
+453
+tion, Writing – Review & Editing.
+454
+Competing Interests
+455
+The authors declare no competing interests.
+456
+Acknowledgements
+457
+The authors thank UFERSA and UERN for institu-
+458
+tional support.
+459
+Data Availability
+460
+This study is based entirely on publicly available,
+461
+open-access datasets hosted on the UCI Machine
+462
+Learning Repository: Parkinson Speech Dataset with
+463
+Multiple Types of Sound Recordings (Sakar et al.,
+464
+2013; UCI ID: 301; https://archive.ics.uci.edu/
+465
+dataset/301); Parkinson Dataset with Replicated
+466
+Acoustic Features (Naranjo et al., 2016; UCI ID:
+467
+489;
+https://archive.ics.uci.edu/dataset/489);
+468
+and Parkinson’s Disease Classiﬁcation Dataset (Sakar
+469
+et al., 2019; UCI ID: 470; https://archive.ics.
+470
+uci.edu/dataset/470). The reconstructed and har-
+471
+monised dataset (UNIFIED_RECONSTRUCTED.csv) gen-
+472
+erated and analysed during the current study, along
+473
+with the Python source code, are publicly avail-
+474
+able at https://anonymous.4open.science/r/new_
+475
+analysis_parkinson-AF23.
+476
+Funding
+477
+No funding was received for conducting this study. The
+478
+authors declare that this work received no speciﬁc grant
+479
+from any funding agency in the public, commercial, or
+480
+not-for-proﬁt sectors.
+481
+References
+482
+[1] Bloem, B. R., Okun, M. S. & Klein, C. Parkinson’s
+483
+disease. Lancet 397, 2284–2303 (2021).
+484
+[2] Dorsey, E. R. et al. Projected number of people
+485
+with Parkinson disease in the most populous na-
+486
+tions, 2005 through 2030. Neurology 68, 384–386
+487
+(2007).
+488
+[3] Dorsey, E. R. et al. Global, regional, and national
+489
+burden of Parkinson’s disease, 1990–2016: a sys-
+490
+tematic analysis for the Global Burden of Disease
+491
+Study 2016. Lancet Neurol. 17, 939–953 (2018).
+492
+8/10
+
+--- PAGE 10 ---
+[4] Sapmaz Atalar, M., Oguz, O. & Genc, G. Hypoki-
+493
+netic dysarthria in Parkinson’s disease: a narrative
+494
+review. Med. Bull. Sisli Etfal Hosp. 57, 163–170
+495
+(2023).
+496
+[5] Dromey, C., Ramig, L. O. & Johnson, A. B. Phona-
+497
+tory and articulatory changes associated with in-
+498
+creased vocal tract intensity in Parkinson disease:
+499
+a case study. J. Speech Hear. Res. 38, 751–764
+500
+(1995).
+501
+[6] Little, M. A., McSharry, P. E., Hunter, E. J., Spiel-
+502
+man, J. & Ramig, L. O. Suitability of dysphonia
+503
+measurements for telemonitoring of Parkinson’s
+504
+disease. IEEE Trans. Biomed. Eng. 56, 1015–1022
+505
+(2009).
+506
+[7] Tsanas, A., Little, M. A., McSharry, P. E. & Ramig,
+507
+L. O. Accurate telemonitoring of Parkinson’s dis-
+508
+ease progression by noninvasive speech tests. IEEE
+509
+Trans. Biomed. Eng. 57, 884–893 (2010).
+510
+[8] Tsanas, A., Little, M. A., McSharry, P. E., Spiel-
+511
+man, J. & Ramig, L. O. Novel speech signal pro-
+512
+cessing algorithms for high-accuracy classiﬁcation
+513
+of Parkinson’s disease. IEEE Trans. Biomed. Eng.
+514
+59, 1264–1271 (2012).
+515
+[9] Mei, J., Desrosiers, C. & Frasnelli, J. Machine
+516
+learning for the diagnosis of Parkinson’s disease:
+517
+a review of literature. Front. Aging Neurosci. 13,
+518
+633752 (2021).
+519
+[10] Kapoor, S. & Narayanan, A. Leakage and the repro-
+520
+ducibility crisis in machine-learning-based science.
+521
+Patterns 4, 100804 (2023).
+522
+[11] Sakar, B. E. et al. Collection and analysis of a
+523
+Parkinson speech dataset with multiple types of
+524
+sound recordings. IEEE J. Biomed. Health Inform.
+525
+17, 828–834 (2013).
+526
+[12] Naranjo, L., Pérez, C. J. & Martín, J. Addressing
+527
+voice recording replications for tracking Parkin-
+528
+son’s disease progression. Med. Biol. Eng. Comput.
+529
+54, 1512–1520 (2016).
+530
+[13] Sakar, C. O. et al. A comparative analysis of speech
+531
+signal processing algorithms for Parkinson’s disease
+532
+classiﬁcation and the use of the tunable Q-factor
+533
+wavelet transform. Appl. Soft Comput. 74, 255–263
+534
+(2019).
+535
+[14] Breiman, L. Random forests. Mach. Learn. 45,
+536
+5–32 (2001).
+537
+[15] Cortes, C. & Vapnik, V. Support-vector networks.
+538
+Mach. Learn. 20, 273–297 (1995).
+539
+[16] Chawla, N. V., Bowyer, K. W., Hall, L. O. &
+540
+Kegelmeyer, W. P. SMOTE: synthetic minority
+541
+over-sampling technique. J. Artif. Intell. Res. 16,
+542
+321–357 (2002).
+543
+[17] Pedregosa, F. et al. Scikit-learn: machine learning
+544
+in Python. J. Mach. Learn. Res. 12, 2825–2830
+545
+(2011).
+546
+[18] van der Maaten, L. & Hinton, G. Visualizing data
+547
+using t-SNE. J. Mach. Learn. Res. 9, 2579–2605
+548
+(2008).
+549
+[19] Vandewiele, G. et al. Overly optimistic prediction
+550
+results on imbalanced data: a case study of ﬂaws
+551
+and beneﬁts when applying over-sampling. Artif.
+552
+Intell. Med. 111, 101987 (2021).
+553
+[20] Solana-Lavalle, G., Galán-Hernández, J. C. &
+554
+Rosas-Romero, R. Automatic Parkinson disease
+555
+detection at early stages as a pre-diagnosis tool by
+556
+using classiﬁers and a small set of vocal features.
+557
+Biocybern. Biomed. Eng. 40, 505–516 (2020).
+558
+[21] Amato, F., Borzì, L., Olmo, G. & Orozco-Arroyave,
+559
+J. R. An algorithm for Parkinson’s disease speech
+560
+classiﬁcation based on isolated words analysis.
+561
+Health Inf. Sci. Syst. 9, 32 (2021).
+562
+[22] Priya, T. V., Sivapatham, S. & Kar, A. Parkin-
+563
+son’s disease detection using multiple speech sig-
+564
+nals. 2020 Int. Conf. Comput. Commun. Inform.
+565
+(ICCCI) 1–4 (2020).
+566
+[23] Raj, D. J. P. & Latha, D. P. P. Dimensionality
+567
+reduction of attributes in order to predict Parkin-
+568
+son’s disease using linear model. 2019 Second Int.
+569
+Conf. Smart Syst. Inventive Technol. (ICSSIT)
+570
+605–608 (2019).
+571
+[24] Kalani, M. & Anjankar, A. Revolutionizing neurol-
+572
+ogy: the role of artiﬁcial intelligence in advancing
+573
+diagnosis and treatment. Cureus 16, e61706 (2024).
+574
+[25] AbuAlrob, M. A. & Mesraoua, B. Harnessing artiﬁ-
+575
+cial intelligence for the diagnosis and treatment of
+576
+neurological emergencies: a comprehensive review
+577
+of recent advances and future directions. Front.
+578
+Neurol. 15, 1485799 (2024).
+579
+[26] Filho, M. E. B., Silva, M. L. M., Barros, P. V. S.,
+580
+Mattos, C. L. C. & Machado, J. C. Detectando
+581
+9/10
+
+--- PAGE 11 ---
+doença de Parkinson - uma comparação de mode-
+582
+los de aprendizagem de máquina com redução de
+583
+dimensionalidade diferencialmente privada. Anais
+584
+do XXXV Simp. Bras. Banco de Dados (SBBD)
+585
+253–258 (2020).
+586
+[27] Lundberg, S. M. & Lee, S. I. A uniﬁed approach
+587
+to interpreting model predictions. Adv. Neural Inf.
+588
+Process. Syst. 30, 4765–4774 (2017).
+589
+10/10

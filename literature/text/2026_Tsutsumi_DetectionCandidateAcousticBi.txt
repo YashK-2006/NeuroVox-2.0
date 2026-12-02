@@ -1,0 +1,2001 @@
+
+--- PAGE 1 ---
+TYPE Original Research
+PUBLISHED 13 November 2026
+DOI 10.3389/fneur.2026.1952100
+OPEN ACCESS
+EDITED BY
+Nasurudeen Ahamed N.,
+United Arab Emirates University, United
+Arab Emirates
+REVIEWED BY
+Diana Khasanova,
+Kazan State Medical University, Russia
+Latifa Doudach,
+Mohammed V University, Morocco
+*CORRESPONDENCE
+Kotaro Tsutsumi
+ktsutsum@hs.uci.edu
+RECEIVED 04 August 2026
+REVISED 25 October 2026
+ACCEPTED 27 October 2026
+PUBLISHED 13 November 2026
+CITATION
+Tsutsumi K, Chang PD, Ezzati A and
+Isfahani SA (2026) Detection of candidate
+acoustic biomarkers for Parkinson’s
+disease using an explainable machine
+learning composite spectrogram
+approach. Front. Neurol. 17:1952100.
+doi: 10.3389/fneur.2026.1952100
+COPYRIGHT
+© 2026 Tsutsumi, Chang, Ezzati and
+Isfahani. This is an open-access article
+distributed under the terms of the
+Creative Commons Attribution License
+(CC BY). The use, distribution or
+reproduction in other forums is
+permitted, provided the original author(s)
+and the copyright owner(s) are credited
+and that the original publication in this
+journal is cited, in accordance with
+accepted academic practice. No use,
+distribution or reproduction is permitted
+which does not comply with these terms.
+Detection of candidate acoustic
+biomarkers for Parkinson’s
+disease using an explainable
+machine learning composite
+spectrogram approach
+Kotaro Tsutsumi1*, Peter D. Chang2, Ali Ezzati1 and
+Sanaz Attaripour Isfahani1
+1Department of Neurology, University of California, Irvine, CA, United States, 2Department of
+Radiological Sciences and Center for Artiﬁcial Intelligence in Diagnostic Medicine (CAIDM), University
+of California, Irvine, CA, United States
+Introduction: Speech abnormalities are common in Parkinson’s disease (PD), and
+machine learning (ML) offers a potential framework for objective and scalable
+speech-based diagnostics. This study introduces an explainable ML pipeline that
+leverages a novel vowel articulation-based composite input to detect PD and
+identify candidate phoneme-level biomarkers.
+Methods:
+Two publicly available datasets of PD speech recordings were
+analyzed.
+Sustained
+vowel
+articulations
+were
+converted
+into
+log-mel
+spectrograms either individually or as a composite image by vertically
+concatenating a set of vowels per subject. Processed spectrograms were
+used to train ML models, with performance assessed using repeated random
+subsampling with ﬁve participant-level 80:20 splits and bootstrapped area under
+the receiver operating characteristic curve (AUROC). A support vector machine,
+logistic regression, and random forest trained on conventional acoustic features
+served as baselines. Gradient-weighted Class Activation Mapping (Grad-CAM)
+was applied to quantify model attention across vowel regions.
+Results: A total of 150 participants (49.3% PD) were included. After adjustment
+for age, sex, and dataset, cepstral peak prominence and harmonics-to-noise ratio
+were signiﬁcantly higher in PD, particularly for the vowel /u/. The ML model
+achieved an average AUROC of 0.895 using individual vowels and 0.890 using
+the composite input (p = 0.726). When trained on one dataset and tested on the
+other, the composite model achieved near-chance AUROCs of 0.654 and 0.557.
+The composite model achieved a higher AUROC than acoustic-feature baselines
+(0.746 to 0.803), signiﬁcantly so for the support vector machine and random
+forest. Grad-CAM activation differed across vowels (p < 0.001) and was highest
+for the vowel /u/ regardless of vowel order, consistent with acoustic ﬁndings.
+Conclusion:
+The proposed explainable composite spectrogram approach
+enabled identiﬁcation of a candidate vowel-level biomarker while retaining high
+classiﬁcation performance. Concordance between ML and acoustic analyses
+suggests the potential of explainable ML in PD speech assessment, pending
+validation in larger cohorts and other languages.
+KEYWORDS
+acoustic analysis, explainable artiﬁcial intelligence, machine learning, Parkinson’s
+disease, spectrogram, speech biomarker
+Frontiers in Neurology
+01
+frontiersin.org
+
+--- PAGE 2 ---
+Tsutsumi et al.
+10.3389/fneur.2026.1952100
+1 Introduction
+Parkinson’s disease (PD) is a progressive neurodegenerative
+disorder characterized by the degeneration of dopaminergic
+neurons in the substantia nigra, resulting in a combination of
+motor and non-motor symptoms. Cardinal motor features include
+bradykinesia, resting tremor, rigidity, and postural instability,
+while non-motor symptoms may involve mood disorders, sleep
+disturbances, and autonomic dysfunction. PD aﬀects millions of
+individuals worldwide and has a profound impact on functional
+independence and quality of life. As the global population ages, the
+prevalence of PD is expected to increase, underscoring the need for
+improved diagnostic and monitoring tools (1, 2). Traditionally, PD
+has been diagnosed and monitored through clinical assessments,
+such as the Movement Disorder Society Uniﬁed Parkinson’s Disease
+Rating Scale (MDS-UPDRS), which rely on examiner observation
+and patient-reported symptoms (3). While these tools are well-
+validated and widely used, they are inherently subjective and
+susceptible to inter-rater variability. This has led to increasing
+interest in developing more objective, quantiﬁable methods for
+PD evaluation.
+In recent years, advances in machine learning (ML) have
+enabled the development of tools that can extract meaningful
+patterns from biological, physiological, and behavioral data to
+support diagnosis and disease tracking. For instance, studies have
+utilized multimodal data including proteomics, metabolomics, and
+genetic data in conjunction with clinical information to predict
+PD diagnosis and cognitive impairment among people with PD
+(4, 5). Furthermore, video-based analysis of gait and ﬁnger-
+tapping, along with sensor-based quantiﬁcation of bradykinesia
+have all shown promising outcomes, suggesting that acquisition
+and assessment of digital biomarkers may allow for non-invasive,
+real-time monitoring and diagnosis of PD (6–9).
+Among emerging biomarker targets for ML-driven analysis,
+speech has garnered particular attention. Hypokinetic dysarthria,
+a hallmark of PD, is characterized by reduced vocal loudness,
+monotonicity, imprecise consonant articulation, and a breathy
+or hoarse voice quality (10–12). These abnormalities are present
+in a large proportion of PD patients and may precede overt
+motor signs, making them promising candidates for early detection
+and longitudinal monitoring (12). Importantly, speech analysis
+is non-invasive, cost-eﬀective, and easily scalable with the use
+of consumer-grade microphones and telehealth infrastructure. A
+number of recent studies have explored the use of ML to analyze
+speech in PD. Costantini et al. (13) compared ML approaches to
+classify PD speech in ON and OFF medication states, highlighting
+the clinical relevance of acoustic biomarkers. Pah et al. (14)
+demonstrated that phoneme features derived from sustained vowels
+diﬀerentiated PD from controls, achieving classiﬁcation accuracies
+above 84%. Other notable contributions, speciﬁcally those that
+explored the utility of inputting speech data in the form of log-
+mel spectrograms (LMS), include Rahmatallah et al. (15)’s work
+targeting PD patients and Eguchi et al. (16)’s diﬀerentiation of PD
+and spinocerebellar ataxia using deep neural networks trained on
+speech data.
+Despite promising results, several challenges remain. Many
+existing models are limited by small, proprietary datasets that
+restrict reproducibility and clinical applicability. Furthermore, few
+studies have incorporated explainability tools, making it diﬃcult
+to interpret model decisions and identify clinically meaningful
+speech biomarkers. There is also limited exploration of how speciﬁc
+phonemes may diﬀerentially contribute to disease detection, and
+few models have leveraged multiple vowel articulations in a
+uniﬁed framework.
+To address these gaps, the present study evaluates an
+explainable ML pipeline for its ability to classify PD based on
+sustained vowel articulation. We transform vowel samples into
+LMS and construct an original input whereby collections of vowel
+articulations are integrated into a uniﬁed composite representation.
+This may allow the model to capture relative articulatory
+relationships across vowels, analogous to a learned vowel space,
+rather than treating each phoneme in isolation. This design
+enables explainability through visualization of the model’s attention
+across phonemes while retaining high classiﬁcation performance.
+Furthermore, we compare these results to those from conventional
+acoustic feature analysis, supporting the clinical relevance of
+our pipeline and shedding light on the pathophysiological basis
+underlying dysarthria in PD. Through this approach, we aim
+to achieve autonomous speech-based classiﬁcation of PD with
+enhanced interpretability, bridging the use of such technology
+closer to real clinical application.
+The contributions of this study are 3-fold. First, we introduce a
+composite spectrogram input that integrates ﬁve sustained vowels
+into a single image, allowing quantiﬁcation of model attention
+across vowels with gradient-weighted class activation mapping
+(Grad-CAM). Second, we evaluate this approach on two publicly
+available datasets against individual vowel inputs and conventional
+acoustic-feature baselines, with sensitivity analyses. Third, we relate
+the vowel identiﬁed by the model to conventional acoustic analysis,
+linking model attention to interpretable acoustic measures.
+The remainder of this manuscript is organized as follows. The
+Related work section reviews previous ML approaches to speech-
+based PD detection. The Materials and methods section describes
+the datasets, acoustic analysis, and model development. The Results
+section presents the acoustic, classiﬁcation, and explainability
+ﬁndings, which are interpreted in the Discussion together with the
+limitations of the study, followed by the Conclusions.
+2 Related works
+Early ML studies of PD speech relied on hand-crafted acoustic
+features from sustained vowels. Little et al. combined dysphonia
+measures with a support vector machine (SVM) and correctly
+classiﬁed 91.4% of recordings, and Tsanas et al. reported an
+accuracy of 98.6% with 10 of 132 dysphonia measures (17, 18).
+Feature-based approaches were later extended to connected speech
+in three languages, with accuracies of 85% to 99% within
+each language but lower accuracies when the test language was
+absent from training (19). Wavelet and cepstral features reached
+an accuracy of 86% with leave-one-subject-out validation, and
+methods from speaker recognition achieved an area under the
+receiver operating characteristic curve (AUROC) of 0.93 on
+Frontiers in Neurology
+02
+frontiersin.org
+
+--- PAGE 3 ---
+Tsutsumi et al.
+10.3389/fneur.2026.1952100
+sentences but 0.83 on sustained vowels (20, 21). SVMs, random
+forests, and Gaussian process models have also distinguished
+PD from controls in several languages and with smartphone
+recordings, including patients with mild PD, and have classiﬁed
+medication states (13, 14, 22–26). Ozbolt et al. (27) showed,
+however, that allowing recordings from the same speaker in both
+training and test sets, age imbalance between groups, and small
+corpora relative to the number of features can make such results
+overly optimistic.
+Deep learning approaches have increasingly used time-
+frequency
+representations
+of
+speech.
+Convolutional
+neural
+networks (CNNs) applied to spectrograms of sustained vowels
+achieved AUROCs of 0.90 to 0.97, and transformer and CNN
+models trained on LMS of vowels, syllables, and diadochokinetic
+tasks reached AUROCs of 0.94 and 0.97, respectively (15, 28, 29).
+Spectrogram-based models have also distinguished PD from
+spinocerebellar
+degeneration
+and
+from
+amyotrophic
+lateral
+sclerosis (16, 30). Recurrent networks have modeled transitions
+between voiced and unvoiced speech, with an accuracy of
+75.6% (31).
+Explainability has received comparatively little attention.
+Interpretable
+approaches
+have
+mostly
+ranked
+hand-crafted
+features, for example with Shapley additive explanations, or
+assessed interpretable acoustic and linguistic biomarkers across six
+languages (15, 32, 33). Such approaches cannot localize information
+within a spectrogram. Jeong et al. applied class activation mapping
+to spectrogram-based models and inspected the resulting heatmaps
+visually, without quantifying attention across speech segments
+(29). To our knowledge, no previous study has integrated multiple
+sustained vowels into a single input to quantify the contribution
+of each vowel to model decisions with Grad-CAM. Previous ML
+studies of PD speech are summarized in Table 1.
+3 Materials and methods
+3.1 Speech database
+We utilized two publicly available datasets of voice recordings:
+the NeuroVoz corpus and the Italian Parkinson’s Voice and
+Speech (ItalianPVS) dataset (34, 35). Both datasets contain
+sustained phonation and structured reading tasks, allowing for
+linguistically uniform and articulatorily focused comparisons
+between individuals with and without PD. For the purposes of
+this study, only sustained vowel phonation recordings (/a/, /e/, /i/,
+/o/, /u/) were extracted from each dataset to develop a focused
+classiﬁcation pipeline targeting Parkinsonian speech.
+Version 1.0.0 of the NeuroVoz corpus, which was used in this
+study, comprises 2,903 speech recordings collected from 108 native
+Castilian Spanish speakers, including 53 individuals diagnosed with
+PD and 55 healthy controls (HC). Given the unavailability of
+some sustained phonation recordings, a total of 101 patients were
+enrolled for the current study. According to the dataset metadata,
+all but two PD participants were recorded in their medication
+“ON” state, 2 to 5 h after dopaminergic intake, and two were
+recorded in the “OFF” state. Recordings were conducted in a
+standardized environment at the Hospital General Universitario
+Gregorio Marañón digitized at 44.1 kHz sampling rate. The corpus
+includes several structured speech tasks; however, for this study, we
+exclusively used the recordings of sustained phonation of the ﬁve
+Spanish vowels. Each vowel was phonated at a comfortable pitch
+and volume, producing approximately 3 to 4 s of steady phonation
+per recording. Participants were guided through the protocol
+to ensure consistency and reduce variability. Comprehensive
+metadata including demographic information, vocal assessments,
+and clinical characteristics such as Hoehn and Yahr (H&Y) stage
+and UPDRS-III scores was also recorded for each subject.
+The ItalianPVS dataset contains audio recordings from 28
+individuals with PD, 22 elderly HC participants with no report of
+speech or language disorders, and 15 young HC subjects, all of
+whom are native Italian speakers. We excluded young HC subjects
+and 1 PD subject to control for age and given the lack of audio
+ﬁles, respectively, leaving a total of 49 patients for the current study.
+Recordings were conducted under controlled acoustic conditions
+using a consistent microphone setup at sampling rates of 16
+or 44.1 kHz. All recordings were resampled to 16 kHz prior to
+analysis. For this analysis, only the vowel phonation recordings
+were used. Each vowel was sustained for several seconds following
+a deep inhalation to ensure maximal phonatory eﬀort, and the
+task was performed twice per vowel. The protocol was designed
+to minimize cognitive demand, and participants were instructed
+to sustain each vowel until their breath was exhausted for the
+ﬁrst trial, and for 5 s during the second. All PD participants were
+receiving antiparkinsonian therapy at the time of recording. In
+total, 150 participants, comprising 76 HC and 74 PD participants,
+were included. As the sample size was determined by the available
+public datasets, no a priori power calculation was performed, and
+the study should be considered exploratory.
+3.2 Audio preprocessing
+All audio ﬁles were initially resampled to a uniform sampling
+rate of 16 kHz and truncated to 2-s segments to ensure consistent
+analysis duration. Audio preprocessing was performed using the
+Parselmouth Python library (version 0.4.7), which provides a
+Python interface to Praat acoustic analysis software (version 6.1.38)
+(36, 37).
+3.3 Acoustic feature extraction
+Formant frequencies were estimated using Praat’s Burg
+algorithm with a 25-ms analysis window and a maximum formant
+frequency of 5,000 Hz for male and 5,500 Hz for female speakers.
+We speciﬁcally focused on the ﬁrst two formants (F1 and F2)
+as they are the most robust and clinically relevant for vowel
+articulation assessment. Formant values were measured at the
+temporal midpoint of each sustained vowel to ensure stable
+phonation and minimize transient eﬀects.
+Voice quality was assessed through three key measures. Jitter
+is represented as cycle-to-cycle variation in frequency, calculated as
+the average absolute diﬀerence between consecutive periods divided
+by the average period, expressed as a percentage. This measure
+Frontiers in Neurology
+03
+frontiersin.org
+
+--- PAGE 4 ---
+Tsutsumi et al.
+10.3389/fneur.2026.1952100
+TABLE 1 Summary of previous ML studies of PD classiﬁcation from speech.
+Study
+Year
+Language
+Speech task
+Model
+Results
+Advantages
+Limitations
+Little et al. (17)
+2009
+English∗
+Sustained vowels
+SVM
+Accuracy 91.4%
+Noise-robust dysphonia measures
+Not tested in typical
+telemonitoring recording
+conditions
+Tsanas et al. (18)
+2012
+English∗
+Sustained/a/
+SVM, random forest
+Accuracy 98.6%
+Systematic feature selection
+No independent validation dataset,
+controlled recording environment
+Orozco-Arroyave et al.
+(19)
+2016
+Colombian Spanish,
+German, Czech
+Words, DDK,
+sentences, read text
+SVM
+Accuracy 85–99% within
+languages
+Three languages, cross-language
+testing
+Features unstable for short words,
+no other neurological disorders
+Vaiciukynas et al. (22)
+2017
+Lithuanian
+Sustained/a/, sentence
+Random forest
+Equal error rate 19.3%
+(acoustic microphone), 23.0%
+(smartphone)
+Acoustic and smartphone
+microphones
+Lower performance with
+smartphone microphone
+Moro-Velázquez et al.
+(21)
+2018
+Colombian Spanish
+DDK, sentences,
+sustained/a/
+GMM-UBM, i-vectors
+AUROC 0.93 (sentence), 0.83
+(sustained/a/)
+Multiple tasks,
+speaker-independent validation
+Small database
+Sakar et al. (20)
+2019
+Turkish
+Sustained/a/
+SVM
+Accuracy 86%
+Large cohort, speaker-independent
+validation
+Class imbalance (188 PD, 64
+controls)
+Suhas et al. (30)
+2020
+Not reported
+Monolog, picture
+description, sustained
+phonation, DDK
+CNN
+Three-class accuracy up to
+91.8% (DDK)
+Multiple tasks and recording
+devices
+Language not reported
+Quan et al. (31)
+2021
+Mandarin
+Sustained/a/, sentence
+LSTM, CNN
+Accuracy 75.6%
+(speaker-independent
+hold-out)
+Models temporal speech dynamics
+Small sample
+Hireš et al. (28)
+2022
+Colombian Spanish
+Sustained/a/
+CNN
+AUROC 0.896
+Transfer learning, per-vowel
+comparison
+Vowels modeled separately
+Pah et al. (14)
+2022
+Colombian Spanish,
+Australian English
+Sustained vowels
+and/m/
+SVM
+Accuracy 84.3% (Spanish),
+96.0% (English)
+Interpretable features, smartphone
+recordings
+Only two databases, medication
+eﬀects not examined
+Suppa et al. (23)
+2022
+Italian
+Sustained/e/, sentence
+SVM
+AUROC 0.754–0.999 across
+seven comparisons
+Disease stage and medication state
+No serial recordings, age
+diﬀerences between groups
+Campi et al. (24)
+2023
+English
+Read text
+Gaussian process
+Accuracy up to 90%
+Novel signal decomposition
+Small sample, single task
+Costantini et al. (13)
+2023
+Italian
+Sustained/e/
+SVM, k-nearest
+neighbors, naive Bayes,
+CNN
+AUROC up to 0.91
+Compares feature-based ML with
+CNN, medication state
+Single speech task, limited dataset
+size
+Eguchi et al. (16)
+2024
+Japanese
+Read passage
+Transformer
+AUROC 0.93 (PD vs.
+spinocerebellar degeneration)
+Large original clinical cohort
+Cognition not assessed,
+spinocerebellar group included
+multiple system atrophy
+(Continued)
+Frontiers in Neurology
+04
+frontiersin.org
+
+--- PAGE 5 ---
+Tsutsumi et al.
+10.3389/fneur.2026.1952100
+TABLE 1 (Continued)
+Study
+Year
+Language
+Speech task
+Model
+Results
+Advantages
+Limitations
+Jeong et al. (29)
+2024
+Korean
+Sustained vowels,
+syllables, DDK
+Transformer, CNN
+AUROC 0.94 (transformer),
+0.97 (CNN)
+Spectrogram heatmaps for
+explainability
+Speech tasks not analyzed
+separately
+Wang et al. (25)
+2024
+Mandarin
+Sustained vowels
+Random forest
+AUROC 0.93 (mild PD vs.
+controls)
+Focus on mild PD
+No correlation with severity
+Rahmatallah et al. (15)
+2025
+English∗
+Sustained/a/
+CNN
+AUROC 0.97 (telephone),
+0.95 (smartphone)
+Telephone and smartphone
+recordings
+Decision features unclear,
+self-reported diagnosis in
+smartphone dataset
+Thies et al. (26)
+2025
+German
+Sustained vowel, DDK,
+reading, monolog
+SVM, tree-based
+models
+AUROC 0.74 (medication
+OFF vs. ON)
+Automated feature extraction,
+medication state
+Binary motor state, ﬁxed order of
+medication conditions
+Xu et al. (32)
+2025
+English∗
+Sustained vowels
+Eight ML models
+(random forest best)
+AUROC 0.936
+SHAP feature attribution
+Small dataset, single language, no
+clinical data
+∗Language not stated, recordings from the United States. AUROC, area under the receiver operating characteristic curve; CNN, convolutional neural network; DDK, diadochokinetic; GMM-UBM, Gaussian mixture model-universal background model; LSTM, long
+short-term memory; ML, machine learning; PD, Parkinson’s disease; SHAP, Shapley additive explanations; SVM, support vector machine.
+reﬂects short-term instability in pitch. Shimmer is represented
+as cycle-to-cycle variation in amplitude, calculated as the average
+absolute diﬀerence between consecutive peak amplitudes divided
+by the average amplitude, expressed as a percentage. This measure
+indicates variations in loudness. Harmonics-to-noise ratio (HNR)
+is the ratio of periodic components to aperiodic components in the
+voice signal, measured in decibels. HNR was computed with Praat’s
+cross-correlation method and averaged across analysis frames,
+excluding frames that Praat could not evaluate, which are assigned
+a value of −200 dB (Supplementary Figure S1). HNR provides an
+index of voice quality, with lower values indicating more noise
+and potentially pathological voice production. Finally, smoothed
+cepstral peak prominence (CPP) was extracted as a measure of
+overall voice quality and vocal fold adduction. CPP represents
+the prominence of the peak in the cepstrum corresponding to
+the fundamental frequency and reﬂects the clarity of harmonic
+structures of voice, correlating well with perceptual assessments of
+voice disorder severity.
+Furthermore, two vowel space metrics were calculated to assess
+articulatory precision (38). Vowel articulation index (VAI) was
+calculated as (F1a + F2i) / (F2a + F1i + F1u + F2u), where the
+subscripts refer to the respective vowels. VAI provides a normalized
+measure of vowel space utilization, with smaller values indicating
+reduced articulatory working space. Vowel space area (VSA)
+represents the triangular area formed by the F1–F2 coordinates
+of vowels /a/, /i/, and /u/ in the acoustic vowel space, calculated
+as ABS [F1i(F2a −F2u) + F1a(F2u −F2i) + F1u(F2i −F2a)]/2.
+VSA represents the overall size of the articulatory working space,
+with reduced values indicating centralization of vowel production.
+Of note, all acoustic features were extracted and analyzed with
+stratiﬁcation per sex given variability in characteristics intrinsic to
+subjects’ sex. For each participant, values from repeated recordings
+of the same vowel were averaged, yielding one value per participant
+per vowel.
+3.4 Data preprocessing and augmentation
+for deep learning analysis
+All audio ﬁles were resampled to a uniform sampling rate
+of 16 kHz. To standardize input dimensions across samples, we
+segmented the audio ﬁles into 2-s clips. Each audio segment was
+zero-padded or truncated to ensure a consistent duration of 2 s. To
+enrich the training set, we employed data augmentation strategies
+including time-shifting (max ±20% of signal duration) and random
+pitch shifting within ±7 semitones. Seven semitones were selected
+as the range for pitch shifting given this is the typical vocal semitone
+diﬀerence between male and female. The same augmentation was
+applied for model testing, where predictions were averaged over 10
+augmented versions of each input.
+3.5 Log-mel spectrogram transformation
+All resampled and preprocessed audio clips were ﬁrst
+converted into spectrograms with short-time Fourier transform
+and subsequently into LMS using 128 mel ﬁlter banks. In a
+Frontiers in Neurology
+05
+frontiersin.org
+
+--- PAGE 6 ---
+Tsutsumi et al.
+10.3389/fneur.2026.1952100
+mel spectrogram, frequencies are converted into the mel scale,
+which approximates the non-linear frequency resolution of human
+hearing by allocating greater resolution to lower frequencies.
+Furthermore, a natural logarithmic transformation is applied to
+mimic the logarithmic sensitivity of the human auditory system,
+ﬁnally yielding LMS. This perceptually weighted representation is
+particularly well-suited for use with image-based neural network
+architectures such as CNNs.
+3.6 Composite input format for
+explainability analysis
+To enable explainability analysis and explore its impact on
+model performance, we implemented a composite input format
+wherein LMS from each of the ﬁve sustained vowels were vertically
+stacked along the frequency axis to form a single 2D input image.
+For each participant, composites were formed by pairing the ﬁrst,
+second, and subsequent available recordings of each vowel, so
+that each recording contributed to at most one composite. For
+model testing, one composite per participant was evaluated. This
+stacked representation allowed for simultaneous analysis of all
+vowel articulations. The resulting composite spectrogram was then
+resized to 224 × 224 pixels and input into the CNN. Training and
+testing were conducted using the same training-testing splits and
+evaluation metrics utilized in the non-stacked analysis, as described
+below. An overview of our entire PD classiﬁcation pipeline is
+represented in Figure 1.
+3.7 Model training and evaluation
+We utilized the ResNet50 model pretrained on the ImageNet-
+1K dataset for the binary classiﬁcation of PD versus HC speech
+samples. ResNet50 is a CNN originally proposed by He et al.,
+comprising 50 layers including an initial convolution and max
+pooling layer, followed by 16 residual blocks grouped into four
+stages, and ending with a global average pooling layer and a
+fully connected classiﬁcation head (39). The output layer was
+modiﬁed to perform binary classiﬁcation, with a softmax activation
+function used to generate class probabilities corresponding to PD
+or HC. Cross-entropy loss was used as the objective function
+during training.
+Training and testing were conducted using repeated random
+subsampling with ﬁve independent random 80:20 splits of
+participants (40). Participant-level grouping ensured that each
+participant appeared in either the training or the testing partition of
+a split but not both. Because the splits were drawn independently,
+some participants were tested in more than one split and others in
+none, and 103 of the 150 participants were tested at least once. The
+same splits were used across all evaluation methods. The models
+were optimized using the Adam optimizer with a learning rate of
+0.00005, cross-entropy as loss function, and a batch size of 8. The
+model was trained for a total of 20 epochs (2,940–2,980 iterations
+for non-stacked input; 460–480 iterations for composite input).
+Results from a composite model trained with the same number
+of iterations as the non-stacked model, 122–130 epochs (2,928–
+2,990 iterations), are reported in Supplementary Table S4. For each
+split, models were trained with three random seeds, which varied
+the initialization of the classiﬁcation layer, the order of training
+batches, and the random augmentation, whereas the data splits
+were ﬁxed. Model performance was assessed per participant using
+the AUROC. For the non-stacked input, the predicted probabilities
+of the ﬁve recordings forming each participant’s test composite
+were averaged. AUROCs were averaged across the three seeds
+within each split. To establish statistical signiﬁcance and conﬁdence
+intervals, paired bootstrap resampling of participants with 1,000
+iterations was performed for each split. Individual p-values were
+calculated per each split. Because the splits share participants, the
+combined estimate was obtained by resampling each participant
+once per iteration across all splits and averaging the split-level
+AUROCs. This procedure was also used for all other comparisons
+between models.
+Performance was also reported separately for each dataset,
+with AUROCs computed within each split on that dataset’s test
+participants and averaged across splits. To evaluate cross-dataset
+generalizability, the composite model was also trained on all
+participants of one dataset and tested on all participants of the
+other, with three seeds. To assess whether classiﬁcation depended
+on age, model performance was re-evaluated in an age-matched
+subset of participants. Participants with PD were matched 1:1 to HC
+participants by age using optimal matching, allowing a maximum
+diﬀerence of 3 years, which yielded 63 pairs. In addition, a separate
+composite model was trained to classify participants above vs. at
+or below the median age of 68 years. As conventional baselines, an
+SVM with a radial basis function kernel, logistic regression, and
+random forest were implemented in scikit-learn and trained on
+the 32 participant-level acoustic features using the same splits. The
+SVM’s C and γ were tuned within each training set by inner 5-
+fold cross-validation over a logarithmic grid, and logistic regression
+and random forest used default hyperparameters. Features were
+standardized, and missing values were imputed with the training-
+set median.
+3.8 Gradient-weighted class activation
+mapping implementation
+Grad-CAM was applied to visualize and quantify the model’s
+attention across diﬀerent vowel regions during classiﬁcation
+decisions
+(41).
+Grad-CAM
+identiﬁes
+regions
+in
+the
+input
+spectrogram that contribute most signiﬁcantly to the model’s
+classiﬁcation by computing the gradient of the class score with
+respect to the feature maps of the last convolutional layer. The
+target layer for gradient extraction was the ﬁnal convolutional layer
+of ResNet50, which captures high-level semantic features while
+maintaining suﬃcient spatial resolution for localization.
+The composite spectrogram was divided into ﬁve equal
+segments along the frequency axis, each corresponding to one
+vowel (/a/, /e/, /i/, /o/, /u/). For each segment, we calculated the
+number of pixels exceeding a predetermined activation threshold,
+set at 0.8, per each vowel per sample. Grad-CAM maps were
+computed for correctly classiﬁed test composites, using the map
+Frontiers in Neurology
+06
+frontiersin.org
+
+--- PAGE 7 ---
+Tsutsumi et al.
+10.3389/fneur.2026.1952100
+FIGURE 1
+Overview of the study pipeline. Sustained vowel recordings were resampled to 16 kHz and truncated to 2-s segments. In the deep learning branch,
+recordings were augmented and transformed into LMS. Individual LMS and composite LMS, in which the LMS of the ﬁve vowels were stacked
+vertically, were separately input into a ResNet50 CNN to classify PD vs. HC. In the acoustic feature branch, acoustic features were used to train
+baseline classiﬁers and to compare PD and HC groups. Classiﬁcation performance was compared using participant-level AUROC with repeated
+random subsampling of participants. Grad-CAM was applied to the composite model, and pixels exceeding the activation threshold of 0.8 were
+counted in each of the ﬁve equal vowel segments. To assess positional bias, the analysis was repeated with the vowel order randomized for each
+composite. The spectrograms and Grad-CAM map are schematic representations generated from synthetic signals. ANCOVA, analysis of covariance;
+AUROC, area under the receiver operating characteristic curve; CNN, convolutional neural network; CPP, cepstral peak prominence; Grad-CAM,
+gradient-weighted class activation mapping; HC, healthy control; HNR, harmonics-to-noise ratio; LMS, log-mel spectrogram; PD, Parkinson’s
+disease; SVM, support vector machine; VAI, vowel articulation index; VSA, vowel space area.
+Frontiers in Neurology
+07
+frontiersin.org
+
+--- PAGE 8 ---
+Tsutsumi et al.
+10.3389/fneur.2026.1952100
+of each participant’s true class, and pixel counts were averaged
+over the 10 augmented versions of each composite. Pixel counts
+were pooled across the ﬁve splits and three seeds, so participants
+tested in more than one split contributed once for each split and
+seed in which they were correctly classiﬁed. A sensitivity analysis
+was performed with thresholds of 0.5, 0.7, and 0.9. This was
+aggregated across all samples to identify group-level diﬀerences
+in vowel-speciﬁc model attention patterns, providing insights into
+potential acoustic biomarkers diﬀerentiating PD from HC speech.
+The Kruskal-Wallis test was employed to statistically assess whether
+the distribution of Grad-CAM activations diﬀered signiﬁcantly
+across vowel categories. Diﬀerences between HC and PD for
+each vowel were assessed using Mann-Whitney U-tests. To assess
+positional bias, the analysis was repeated with models trained
+and tested with the vowel order randomized for each composite.
+Horizontal stacking along the time axis and replacement of each
+vowel segment with noise, one vowel at a time, were evaluated as
+supplementary analyses.
+3.9 Statistical analysis
+Demographic characteristics were compared between groups
+using two-tailed t-tests for age and chi-squared tests for sex.
+Univariate analysis was performed using two-tailed Welch’s t-
+tests to compare acoustic features between PD and HC groups.
+Given the multiple comparisons performed, Bonferroni correction
+was applied to control for family-wise error rate across the 32
+comparisons within each sex stratum, and a signiﬁcance level of
+0.05 was used for all tests. Eﬀect sizes were reported as Cohen’s
+d. To account for the age diﬀerence between groups and for
+diﬀerences between datasets, each acoustic feature was additionally
+compared using analysis of covariance (ANCOVA) with age, sex,
+and dataset as covariates, and associations of CPP and HNR
+with UPDRS-III and H&Y stage were assessed with Spearman
+correlation in the NeuroVoz PD cohort. Bonferroni correction was
+likewise applied to the age-adjusted comparisons, to the severity
+correlations within each clinical scale, and to the vowel-wise Grad-
+CAM comparisons between HC and PD. The repeated random
+subsampling scheme, the pooled pixel counting, and the handling
+of potential participant-level leakage were reviewed by Ali Ezzati.
+All preprocessing, model training, and statistical analyses were
+implemented in Python (version 3.11.16) using PyTorch (version
+2.14.0), scikit-learn (version 1.9.1), SciPy (version 1.17.1), and
+statsmodels (version 0.15.0).
+4 Results
+In total, 150 participants were included in the study, with a
+mean age of 67.1 ± 9.84 years, and 43% were female (Table 2).
+Among them, 74 participants had a conﬁrmed clinical diagnosis
+of PD. Within the NeuroVoz cohort, PD participants were
+signiﬁcantly older than HC (p = 0.002), while no signiﬁcant sex
+diﬀerences were observed. In the ItalianPVS dataset, there were no
+signiﬁcant diﬀerences in age and sex distribution between groups.
+When pooled, PD participants were signiﬁcantly older than HC (p
+= 0.007), with similar sex distribution.
+Acoustic analyses comparing vowel features between PD and
+HC groups were conducted in sex-stratiﬁed fashion. Among male
+participants (Table 3), CPP for vowel /u/ was signiﬁcantly higher
+in PD than HC (p = 0.043). In female participants (Table 4),
+CPP was greater in PD than HC for vowel /i/ (p = 0.005)
+and, similar to males, for vowel /u/ (p < 0.001). No additional
+acoustic features, including formants, HNR, jitter, shimmer, VAI,
+or VSA, retained signiﬁcance following correction for multiple
+comparisons. When analyzed separately by dataset, CPP for
+vowel /u/ was higher in PD than HC in both datasets for both
+sexes (Supplementary Table S1). After adjustment for age, sex, and
+dataset via ANCOVA, CPP and HNR for vowels /i/ and /u/ were
+higher in PD than HC, and shimmer for vowel /u/ was lower
+(Supplementary Table S2). In the NeuroVoz PD cohort, CPP and
+HNR were not signiﬁcantly correlated with UPDRS-III or H&Y
+stage after correction (Supplementary Table S3).
+TABLE 2 Demographic information.
+Dataset
+Variables
+Total
+HC
+PD
+p-value
+NeuroVoz
+Sample size
+101
+54
+47
+Age (mean, SD)
+67.1 ± 10.9
+64.0 ± 10.4
+70.6 ± 10.6
+0.002
+Sex (female, %)
+45 (45)
+26 (48)
+19 (40)
+0.436
+UPDRS-III (mean, SD)
+17.2 ± 11.8
+H&Y (mean, SD)
+2.2 ± 0.72
+ItalianPVS
+Sample size
+49
+22
+27
+Age (mean, SD)
+66.9 ± 7.21
+67.1 ± 5.16
+66.8 ± 8.62
+0.896
+Sex (female, %)
+20 (41)
+12 (55)
+8 (30)
+0.078
+Combined
+Sample size
+150
+76
+74
+Age (mean, SD)
+67.1 ± 9.84
+64.9 ± 9.21
+69.2 ± 10.0
+0.007
+Sex (female, %)
+65 (43)
+38 (50)
+27 (36)
+0.095
+H&Y, Hoehn and Yahr; HC, healthy control; ItalianPVS, Italian Parkinson’s Voice and Speech; PD, Parkinson’s disease; SD, standard deviation; UPDRS-III, Uniﬁed Parkinson’s Disease Rating
+Scale part III.
+Frontiers in Neurology
+08
+frontiersin.org
+
+--- PAGE 9 ---
+Tsutsumi et al.
+10.3389/fneur.2026.1952100
+TABLE 3 Acoustic analysis of vowel sounds from male participants.
+Vowel
+Feature
+HC (mean, SD)
+PD (mean, SD)
+p-value
+p-corrected
+Cohen’s d
+A
+CPP
+17.1 (3.1)
+16.7 (3.6)
+0.630
+1.000
+−0.10
+F1
+657.5 (117.3)
+595.6 (136.2)
+0.027
+0.865
+−0.48
+F2
+1,176.8 (223.3)
+1,209.1 (136.6)
+0.437
+1.000
+0.18
+HNR
+19.3 (5.3)
+21.1 (5.3)
+0.115
+1.000
+0.35
+Jitter %
+0.514 (0.295)
+0.927 (1.670)
+0.103
+1.000
+0.33
+Shimmer %
+4.968 (3.604)
+4.529 (3.207)
+0.562
+1.000
+−0.13
+E
+CPP
+17.4 (3.2)
+16.5 (3.5)
+0.271
+1.000
+−0.24
+F1
+443.5 (66.2)
+449.8 (94.8)
+0.722
+1.000
+0.07
+F2
+1,906.1 (175.4)
+1,826.5 (196.4)
+0.052
+1.000
+−0.42
+HNR
+21.1 (6.6)
+22.0 (6.5)
+0.502
+1.000
+0.15
+Jitter %
+0.516 (0.718)
+0.669 (0.892)
+0.385
+1.000
+0.19
+Shimmer %
+4.189 (2.247)
+3.962 (3.486)
+0.719
+1.000
+−0.08
+I
+CPP
+16.3 (3.3)
+17.0 (3.1)
+0.289
+1.000
+0.23
+F1
+304.2 (43.8)
+296.4 (36.4)
+0.379
+1.000
+−0.20
+F2
+2,205.0 (164.4)
+2,149.3 (205.5)
+0.169
+1.000
+−0.30
+HNR
+23.6 (4.6)
+26.1 (5.1)
+0.018
+0.584
+0.52
+Jitter %
+0.413 (0.260)
+0.518 (0.629)
+0.302
+1.000
+0.21
+Shimmer %
+4.171 (2.468)
+3.278 (2.853)
+0.126
+1.000
+−0.33
+O
+CPP
+16.0 (2.9)
+16.3 (3.2)
+0.618
+1.000
+0.11
+F1
+472.6 (77.0)
+442.7 (101.4)
+0.126
+1.000
+−0.33
+F2
+890.6 (328.2)
+880.7 (151.1)
+0.864
+1.000
+−0.04
+HNR
+22.9 (6.6)
+23.6 (4.9)
+0.608
+1.000
+0.12
+Jitter %
+0.424 (0.379)
+0.584 (0.487)
+0.093
+1.000
+0.36
+Shimmer %
+4.374 (3.045)
+4.099 (2.697)
+0.667
+1.000
+−0.10
+U
+CPP
+13.9 (2.8)
+15.8 (2.5)
+0.001
+0.043
+0.74
+F1
+363.8 (93.9)
+319.7 (40.4)
+0.010
+0.304
+−0.63
+F2
+915.5 (498.8)
+730.5 (212.7)
+0.038
+1.000
+−0.50
+HNR
+25.0 (5.7)
+27.9 (5.3)
+0.017
+0.546
+0.54
+Jitter %
+0.579 (1.042)
+0.421 (0.337)
+0.374
+1.000
+−0.21
+Shimmer %
+4.500 (3.437)
+3.419 (2.699)
+0.118
+1.000
+−0.35
+Derived
+metrics
+VAI
+1.1 (0.2)
+1.1 (0.1)
+0.928
+1.000
+0.02
+VSA
+229,656.8 (113,640.7)
+205,032.6 (97,458.2)
+0.294
+1.000
+−0.23
+CPP, cepstral peak prominence; HC, healthy control; HNR, harmonics-to-noise ratio; PD, Parkinson’s disease; SD, standard deviation; VAI, vowel articulation index; VSA, vowel space area.
+Model evaluation was performed using ﬁve random splits
+with bootstrapping per split (Table 5). When trained on individual
+LMS inputs, the ML model achieved an average AUROC of
+0.895. Incorporating the composite stacked input, whereby LMS
+images from all ﬁve vowels were vertically concatenated, yielded
+an average AUROC of 0.890, with no signiﬁcant diﬀerence in
+classiﬁcation performance (p = 0.726). Averaged receiver operating
+characteristic curves using both methods are depicted in Figure 2.
+A composite model trained with the same number of iterations
+as the non-stacked model achieved an average AUROC of 0.900,
+which also did not diﬀer signiﬁcantly from the non-stacked model
+(p = 0.796, Supplementary Table S4). When test predictions were
+evaluated separately for each dataset, the composite model achieved
+an AUROC of 0.823 in NeuroVoz and 0.997 in ItalianPVS,
+compared with 0.822 and 1.000 for the non-stacked model. When
+trained on one dataset and tested on the other, the composite
+model achieved an AUROC of 0.654 when trained on ItalianPVS
+and 0.557 when trained on NeuroVoz. In the age-matched subset,
+AUROCs were 0.869 for the composite model and 0.872 for the
+non-stacked model. The separate composite model trained to
+classify participants by age group achieved an AUROC of 0.615.
+Acoustic-feature baselines achieved AUROCs of 0.795 for the tuned
+SVM, 0.803 for logistic regression, and 0.746 for random forest,
+compared with 0.890 for the composite model (p = 0.030, 0.054,
+and <0.001, respectively). Results of these analyses are summarized
+in Supplementary Table S5.
+Frontiers in Neurology
+09
+frontiersin.org
+
+--- PAGE 10 ---
+Tsutsumi et al.
+10.3389/fneur.2026.1952100
+TABLE 4 Acoustic analysis of vowel sounds from female participants.
+Vowel
+Feature
+HC (mean, SD)
+PD (mean, SD)
+p-value
+p-corrected
+Cohen’s d
+A
+CPP
+15.8 (2.5)
+17.2 (2.6)
+0.034
+1.000
+0.55
+F1
+753.3 (161.4)
+794.3 (123.9)
+0.251
+1.000
+0.28
+F2
+1,336.5 (193.5)
+1,377.0 (154.3)
+0.352
+1.000
+0.23
+HNR
+20.6 (4.6)
+22.6 (4.4)
+0.083
+1.000
+0.44
+Jitter %
+0.5 (0.2)
+0.5 (0.3)
+0.614
+1.000
+0.13
+Shimmer %
+5.5 (3.4)
+4.0 (2.6)
+0.054
+1.000
+−0.47
+E
+CPP
+16.3 (2.7)
+17.5 (2.9)
+0.106
+1.000
+0.42
+F1
+495.0 (86.8)
+548.0 (82.2)
+0.015
+0.484
+0.62
+F2
+2,178.0 (213.1)
+2,169.4 (251.7)
+0.886
+1.000
+−0.04
+HNR
+23.2 (5.0)
+25.1 (5.4)
+0.171
+1.000
+0.35
+Jitter %
+0.4 (0.2)
+0.4 (0.4)
+0.900
+1.000
+0.03
+Shimmer %
+4.7 (3.7)
+3.1 (1.9)
+0.022
+0.715
+−0.53
+I
+CPP
+14.3 (2.5)
+16.8 (2.6)
+<0.001
+0.005
+1.02
+F1
+356.5 (84.7)
+384.3 (71.6)
+0.159
+1.000
+0.35
+F2
+2,500.7 (261.3)
+2,474.3 (421.4)
+0.774
+1.000
+−0.08
+HNR
+24.3 (5.4)
+27.9 (4.9)
+0.007
+0.234
+0.69
+Jitter %
+0.6 (0.8)
+0.3 (0.2)
+0.034
+1.000
+−0.47
+Shimmer %
+4.9 (4.4)
+2.9 (2.1)
+0.020
+0.633
+−0.54
+O
+CPP
+14.8 (2.4)
+16.5 (3.3)
+0.030
+0.965
+0.59
+F1
+510.5 (89.6)
+551.0 (88.6)
+0.076
+1.000
+0.45
+F2
+1,007.4 (255.8)
+991.7 (145.6)
+0.755
+1.000
+−0.07
+HNR
+23.4 (5.9)
+25.8 (6.1)
+0.113
+1.000
+0.41
+Jitter %
+0.4 (0.3)
+0.4 (0.2)
+0.908
+1.000
+−0.03
+Shimmer %
+5.1 (4.0)
+3.4 (2.4)
+0.034
+1.000
+−0.50
+U
+CPP
+12.9 (1.8)
+15.6 (2.4)
+<0.001
+<0.001
+1.31
+F1
+388.3 (65.0)
+405.7 (80.8)
+0.359
+1.000
+0.24
+F2
+1,069.0 (518.8)
+847.2 (317.4)
+0.037
+1.000
+−0.50
+HNR
+24.9 (5.8)
+29.4 (5.4)
+0.002
+0.068
+0.80
+Jitter %
+0.6 (0.6)
+0.3 (0.2)
+0.034
+1.000
+−0.48
+Shimmer %
+5.4 (4.8)
+2.9 (2.1)
+0.006
+0.206
+−0.63
+Derived
+metrics
+VAI
+1.1 (0.2)
+1.1 (0.2)
+0.436
+1.000
+0.20
+VSA
+253,847.1 (151,826.6)
+332,456.6 (164,832.1)
+0.056
+1.000
+0.50
+CPP, cepstral peak prominence; HC, healthy control; HNR, harmonics-to-noise ratio; PD, Parkinson’s disease; SD, standard deviation; VAI, vowel articulation index; VSA, vowel space area.
+Grad-CAM was employed to visualize the model’s spatial
+attention across the composite spectrograms. The heatmaps were
+partitioned into ﬁve equal frequency-axis segments corresponding
+to each vowel. The number of pixels exceeding an activation
+threshold of 0.8 was quantiﬁed per vowel and aggregated across
+samples. Representative images of heatmaps belonging to the top
+10 samples with highest predictive probabilities per each cohort
+are displayed in Figure 3. Among the HC, PD, and combined
+cohorts, the Kruskal-Wallis test demonstrated signiﬁcant non-
+uniformity in attention distribution (p < 0.001), indicating that
+speciﬁc vowel regions may have contributed more prominently to
+model decision-making (Table 6; Figure 4). Among all cohorts, /u/
+exhibited the greatest mean activation. Activation diﬀered between
+HC and PD for /a/, /e/, /o/, and /u/ but not for /i/, so this group
+diﬀerence was not speciﬁc to /u/ (Supplementary Table S6). In the
+combined cohort, /u/ also exhibited the greatest mean activation at
+activation thresholds of 0.5, 0.7, and 0.9 (Supplementary Table S7).
+When the vowel order was randomized for each composite,
+the model achieved an AUROC of 0.878, compared with 0.890
+for the ﬁxed order, and /u/ remained the vowel with the greatest
+mean activation in the combined cohort (Supplementary Table S7).
+Horizontal stacking of the vowels along the time axis achieved an
+AUROC of 0.871, compared with 0.890 for vertical stacking (p =
+0.150). Replacing the /u/ segment with noise reduced the AUROC
+from 0.890 to 0.838, with lower performance in all ﬁve splits (p =
+0.016). This was the largest reduction among the vowels. Replacing
+Frontiers in Neurology
+10
+frontiersin.org
+
+--- PAGE 11 ---
+Tsutsumi et al.
+10.3389/fneur.2026.1952100
+/i/ reduced the AUROC to 0.856 (p < 0.001), whereas replacing /a/,
+/e/, or /o/ did not signiﬁcantly change the AUROC (0.880, 0.894,
+and 0.899, respectively). Results of these analyses are summarized
+in Supplementary Table S8.
+5 Discussion
+This study demonstrates the potential utility of vowel
+articulation-based ML analysis for diﬀerentiating PD from HC
+while simultaneously uncovering candidate acoustic biomarkers
+through
+explainability-driven
+visualization.
+We
+transformed
+sustained vowel phonations into LMS and uniquely employed
+a composite input representation that integrates all vowel
+TABLE 5 Classiﬁcation performance for detecting PD.
+Split
+Non–stacked
+AUROC
+(mean,
+95% CI)
+Composite
+AUROC
+(mean,
+95% CI)
+p-value
+1
+0.890 (0.757–0.978)
+0.914 (0.795–0.997)
+0.434
+2
+0.810 (0.628–0.952)
+0.773 (0.580–0.935)
+0.394
+3
+0.912 (0.790–0.989)
+0.911 (0.775–0.995)
+0.950
+4
+0.890 (0.766–0.971)
+0.865 (0.719–0.962)
+0.476
+5
+0.975 (0.914–1.000)
+0.988 (0.960–1.000)
+0.604
+Combined
+0.895 (0.829–0.952)
+0.890 (0.823–0.950)
+0.726
+AUROC, area under the receiver operating characteristic curve; CI, conﬁdence interval; PD,
+Parkinson’s disease.
+articulations into a uniﬁed framework. Utilizing this composite
+format achieved classiﬁcation performance similar to that of
+individual vowel inputs while also enabling explainability through
+Grad-CAM visualizations, facilitating direct quantiﬁcation of
+model attention to speciﬁc vowel sounds. The AUROC of 0.890 lies
+within the range reported by previous ML studies of PD speech,
+although these studies diﬀered in datasets, languages, speech tasks,
+and validation schemes (Table 1). The approach highlights how
+our interpretable pipeline may serve as both a diagnostic and a
+translational tool once externally validated, ultimately bridging the
+gap between informatics and real-world clinical application.
+LMS oﬀers an image-based representation of audio features,
+encompassing
+time,
+frequency,
+and
+intensity.
+Rather
+than
+compressing these into a discrete and ﬁxed set of features, such
+as mel-frequency cepstrum coeﬃcients, jitter, shimmer, and
+formants, LMS’s time-frequency structure allows for preservation
+of relevant information such as local dependencies and alterations
+in harmonics. This may enable ML to extract temporal and spectral
+patterns reﬂective of dysarthric features that may otherwise be
+diluted when represented through averaged acoustic parameters
+(15, 42). Consistent with this, the CNN achieved a higher AUROC
+than classiﬁers trained on conventional acoustic features. In our
+study, the composite spectrogram input, constructed by vertically
+stacking LMS from the ﬁve sustained vowels, achieved an AUROC
+comparable to averaging the predictions of individual vowels.
+This approach integrates phonemic diversity into a single view,
+potentially allowing the network to learn inter-vowel relationships
+and relative articulatory positioning across phonemes and global
+articulation trends while maintaining localized vowel-speciﬁc
+information, and simultaneously allows for an added layer
+of explainability. The uniﬁed format supports explainability
+given that all vowel regions coexist within a shared activation
+FIGURE 2
+Average ROC curves for PD classiﬁcation. The blue line represents the ROC curve averaged across the ﬁve random splits when using the non-stacked
+LMS as inputs. The green line represents the ROC curve averaged across the ﬁve random splits when using the stacked composite images as inputs.
+AUC, area under the curve; CI, conﬁdence interval; LMS, log-mel spectrogram; PD, Parkinson’s disease; ROC, receiver operating characteristic.
+Frontiers in Neurology
+11
+frontiersin.org
+
+--- PAGE 12 ---
+Tsutsumi et al.
+10.3389/fneur.2026.1952100
+FIGURE 3
+Representative Grad-CAM activation maps. Individual LMS images were vertically stacked and concatenated to yield a single composite input that
+integrated information from all vowel sounds. Grad-CAM was applied to visualize the model’s spatial attention across these composite spectrograms,
+speciﬁcally regions exceeding an activation threshold of 0.8. (a) and (b), respectively represent control and PD samples with highest classiﬁcation
+probabilities among each testing cohort. Grad-CAM, gradient-weighted class activation mapping; LMS, log-mel spectrogram; PD, Parkinson’s disease.
+TABLE 6 Grad-CAM activations per vowel in pixels (activation threshold = 0.8).
+Cohort
+A (mean, SD)
+E (mean, SD)
+I (mean, SD)
+O (mean, SD)
+U (mean, SD)
+p-value
+HC
+808 (1,474)
+361 (499)
+312 (458)
+812 (662)
+1,176 (1,036)
+<0.001
+PD
+620 (669)
+533 (540)
+259 (367)
+204 (236)
+829 (955)
+<0.001
+Combined
+717 (1,159)
+444 (526)
+286 (417)
+518 (588)
+1,008 (1,011)
+<0.001
+Grad-CAM, gradient-weighted class activation mapping; HC, healthy control; PD, Parkinson’s disease; SD, standard deviation.
+map, enabling quantitative localization of model focus across
+vowel types. Thus, our original design retains high classiﬁcation
+performance while enabling interpretability by revealing which
+vowel sound contributes most to classiﬁcation.
+Explainability analysis using Grad-CAM revealed that the
+vowel /u/ consistently elicited the greatest model activation across
+PD and HC samples. This held across activation thresholds of
+0.5 to 0.9, and /u/ remained the most attended vowel overall
+when the vowel order was randomized. Replacing /u/ with noise
+also signiﬁcantly reduced the AUROC, with lower performance in
+all ﬁve splits. This reduction was the largest among the vowels.
+Replacing /i/ also reduced the AUROC, although to a lesser
+extent, consistent with the acoustic analysis, in which CPP and
+HNR were also signiﬁcantly higher in PD for /i/. Together, these
+ﬁndings indicate that the attention to /u/ does not merely reﬂect
+its ﬁxed position at the bottom of the composite. These ﬁndings
+suggest that /u/ may represent a particularly informative candidate
+acoustic marker for distinguishing PD, at least in the two languages
+studied. The vowel /u/ is characterized by high and posterior
+tongue positioning while also requiring precise control of lip
+rounding (43, 44). These movements may have more demanding
+involvement of orofacial muscles, making them susceptible to
+rigidity and reduced motor ﬂexibility in PD. Furthermore, studies
+have hypothesized that articulatory impairment of the tongue
+in PD progresses from the posterior to the anterior tongue
+and that the resulting tongue restriction may also be related to
+swallowing abnormalities, in which abnormal tongue movements
+are common (10, 45–47). Since vowel /u/ requires posterior tongue
+elevation, a similar mechanism could contribute to dysphagia and
+articulatory changes in this vowel sound, although further studies
+assessing articulatory data need to be pursued. Previous research
+has identiﬁed the second formant frequency of /u/ as a particularly
+sensitive measure of articulatory impairment in early untreated
+PD, although group diﬀerences were observed in connected speech
+tasks but not in sustained phonation (10). Those ﬁndings may
+therefore reﬂect diﬀerent aspects of speech motor dysfunction than
+those captured in the present study.
+Notably, conventional acoustic feature analysis corroborated
+this model-driven ﬁnding. Vowel sound /u/ exhibited the
+most consistent acoustic diﬀerences between groups, with CPP
+signiﬁcantly elevated in PD among both male and female
+participants. After adjustment for age, sex, and dataset via
+ANCOVA, CPP, HNR, and shimmer for /u/ all diﬀered signiﬁcantly
+between groups, with higher CPP and HNR in PD. This congruence
+between explainability analysis and feature-level quantiﬁcation
+supports the use of the Grad-CAM based strategy as a potential
+biomarker discovery tool. Traditionally, CPP and HNR are
+reported to be reduced in pathologic speech, reﬂecting reduced
+phonatory stability, decreased harmonic energy, increased noise
+components, and overall breathiness due to glottal irregularity,
+though longitudinal studies involving PD patients are lacking
+(48). Our cohort exhibited an inverse trend, with PD speakers
+demonstrating higher CPP and HNR, particularly for /u/. While
+PD patients typically show reduced vocal intensity overall, the
+increased vocal fold tension and rigidity may paradoxically
+promote more stability of harmonics and periodicity, albeit
+being strained. This inverse trend also contrasts with studies
+of sustained vowels in PD that reported lower HNR or CPP
+(49, 50). This divergence from prior literature may reﬂect task-
+dependent diﬀerences, as sustained phonation isolates phonatory
+control under maximal eﬀort, in contrast to connected speech
+where motor variability and fatigue play a greater role. Our
+Frontiers in Neurology
+12
+frontiersin.org
+
+--- PAGE 13 ---
+Tsutsumi et al.
+10.3389/fneur.2026.1952100
+FIGURE 4
+Box plot of Grad-CAM activations across vowel sounds. The number
+of pixels exceeding Grad-CAM’s activation threshold of 0.8 was
+quantiﬁed per sample and pooled across the ﬁve splits and three
+seeds per vowel sound. Results are represented through a box plot
+with their quartiles. (a) Combined cohort. (b) Control cohort. (c) PD
+cohort.
+ﬁndings from vowel articulation tasks may partly be inﬂuenced
+by rigidity and phonatory eﬀort, yielding acoustic measures
+that deviate from expectations established in spontaneous or
+connected speech. Other contributors may include the uncertainty
+of medication state at recording, diﬀerences in recording protocols
+between datasets, and the modest sample size. Higher quantitative
+acoustic measures may represent altered motor control and
+pathological compensation rather than improved voice quality,
+and vowel /u/ might be particularly sensitive to detecting such
+compensatory changes. CPP and HNR were also not correlated
+with clinical severity in the NeuroVoz cohort. Thus, we must
+remain cautious about this interpretation, and further studies
+examining phonatory control, motor variability, and laryngeal
+rigidity are warranted. From a clinical perspective, identifying
+phoneme-speciﬁc vulnerability may inform more targeted speech
+assessment or therapeutic strategies in PD.
+Several limitations should be considered when interpreting the
+present ﬁndings. First, although two publicly available datasets
+were utilized to enhance sample diversity and reproducibility,
+the overall dataset size remained modest, and the study did not
+include an independent external validation dataset. This may
+have constrained the model’s generalizability. AUROCs also varied
+across splits, with wide conﬁdence intervals, reﬂecting the small
+number of participants in each test set. Second, both datasets were
+collected externally rather than in-house, limiting experimental
+control over recording protocols, equipment standardization, and
+participant selection. Additionally, the use of linguistically and
+technically distinct datasets introduces variability. When trained on
+one dataset and tested on the other, the composite model performed
+poorly, indicating that the learned features did not transfer well
+across languages and recording setups. Previous speech-based PD
+studies have likewise reported substantial performance declines
+when models were applied to an unseen corpus, language, or
+recording platform, in some cases to near-chance levels (14, 15,
+19, 51–53). Cross-corpus generalization remains an open challenge
+(27, 34). The near-perfect AUROC in ItalianPVS may also partly
+reﬂect recording conditions that diﬀered between groups and
+between studies. Diﬀerences in language, speaker characteristics,
+and recording conditions may have contributed to this reduced
+cross-dataset performance. The direction of the /u/ CPP diﬀerence
+was consistent across both datasets, and a previous study reported
+relatively consistent cepstral abnormalities across certain language
+groups (50). However, the relative contributions of linguistic and
+technical variability could not be determined in the present study.
+As a result, the acoustic characteristics and ML-derived features
+identiﬁed here may partly reﬂect dataset-speciﬁc properties. Third,
+PD participants were older than HC participants. Age-adjusted
+acoustic analyses and an age-matched subset yielded similar results,
+and a model trained to classify age group performed poorly,
+suggesting that age alone is unlikely to explain our ﬁndings,
+although residual confounding cannot be excluded. Fourth, both
+datasets consist of Romance languages with similar ﬁve-vowel
+systems, and only sustained vowels were analyzed, so the ﬁndings,
+including the role of /u/, may not generalize to other languages
+or to connected speech. Finally, the ItalianPVS dataset contained
+limited clinical PD-relevant data such as UPDRS-III scores, H&Y
+stage, and medication on-oﬀstate, preventing detailed correlation
+between speech-based biomarkers and disease characteristics.
+6 Conclusions
+This
+study
+illustrates
+how
+integrating
+an
+image-based
+explainable ML pipeline with conventional acoustic analysis
+can advance understanding of PD speech pathophysiology. Our
+unique composite spectrogram input achieved high classiﬁcation
+performance, with an AUROC of 0.890 comparable to that of
+individual vowel inputs, and detection of a candidate phoneme-
+level biomarker, while alignment between the ML-focused vowel
+sound and statistically signiﬁcant acoustic features supported its
+relevance. Our pipeline contributes to both diagnostic automation
+and pathophysiological insight, bridging the gap between ML
+analysis and clinically interpretable biomarkers. Future work
+should validate these ﬁndings in larger, prospectively collected
+cohorts across languages and speech tasks, including connected
+speech and longitudinal recordings, and examine the relationship
+between vowel articulation and clinical severity.
+Data availability statement
+Publicly available datasets were analyzed in this study.
+This data can be found here: NeuroVoz corpus (https://
+Frontiers in Neurology
+13
+frontiersin.org
+
+--- PAGE 14 ---
+Tsutsumi et al.
+10.3389/fneur.2026.1952100
+zenodo.org/records/10777657;
+email:
+ignacio.godino@upm.es)
+Italian Parkinson’s Voice and Speech dataset (https://ieee-data
+port.org/open-access/italian-parkinsons-voice-and-speech; email:
+giovanni.dimauro@uniba.it).
+Ethics statement
+Ethical approval was not required for the study involving
+humans in accordance with the local legislation and institutional
+requirements. Written informed consent to participate in this study
+was not required from the participants or the participants’ legal
+guardians/next of kin in accordance with the national legislation
+and the institutional requirements.
+Author contributions
+KT: Project administration, Formal analysis, Writing – original
+draft, Methodology, Software, Conceptualization, Writing –
+review & editing, Validation, Visualization, Investigation. PC:
+Methodology,
+Conceptualization,
+Investigation,
+Validation,
+Supervision, Writing – review & editing. AE: Methodology,
+Supervision,
+Formal
+analysis,
+Validation,
+Investigation,
+Writing
+–
+review
+&
+editing.
+SI:
+Validation,
+Methodology,
+Supervision, Conceptualization, Investigation, Writing – review
+& editing.
+Funding
+The author(s) declared that ﬁnancial support was not received
+for this work and/or its publication.
+Conﬂict of interest
+The author(s) declared that this work was conducted in the
+absence of any commercial or ﬁnancial relationships that could be
+construed as a potential conﬂict of interest.
+Generative AI statement
+The author(s) declared that Generative AI was used in the
+creation of this manuscript. Generative AI tool Claude Opus was
+partially used to assist with grammar, language, and stylistic editing
+of the manuscript.
+Any alternative text (alt text) provided alongside ﬁgures in
+this article has been generated by Frontiers with the support of
+artiﬁcial intelligence and reasonable eﬀorts have been made to
+ensure accuracy, including review by the authors wherever possible.
+If you identify any issues, please contact us.
+Publisher’s note
+All claims expressed in this article are solely those of the
+authors and do not necessarily represent those of their aﬃliated
+organizations, or those of the publisher, the editors and the
+reviewers. Any product that may be evaluated in this article, or
+claim that may be made by its manufacturer, is not guaranteed or
+endorsed by the publisher.
+Supplementary material
+The Supplementary Material for this article can be found
+online at: https://www.frontiersin.org/articles/10.3389/fneur.2026.
+1952100/full#supplementary-material
+References
+1. Dorsey ER, Bloem BR. The Parkinson pandemic - a call to action. JAMA Neurol.
+(2018) 75:9–10. doi: 10.1001/jamaneurol.2017.3299
+2. Bloem BR, Okun MS, Klein C. Parkinson’s disease. Lancet. (2021) 397:2284–303.
+doi: 10.1016/S0140-6736(21)00218-X
+3. Goetz CG, Tilley BC, Shaftman SR, Stebbins GT, Fahn S, Martinez-Martin P, et al.
+Movement disorder society-sponsored revision of the uniﬁed Parkinson’s disease rating
+scale (MDS-UPDRS): scale presentation and clinimetric testing results. Mov Disord.
+(2008) 23:2129–70. doi: 10.1002/mds.22340
+4. Makarious MB, Leonard HL, Vitale D, Iwaki H, Sargent L, Dadu A, et al. Multi-
+modality machine learning predicting Parkinson’s disease. NPJ Parkinsons Dis. (2022)
+8:35. doi: 10.1038/s41531-022-00288-w
+5. Yang B, Zhu Y, Li K, Wang F, Liu B, Zhou Q, et al. Machine learning
+model base on metabolomics and proteomics to predict cognitive impairment in
+Parkinson’s disease. NPJ Parkinsons Dis. (2024) 10:187. doi: 10.1038/s41531-024-
+00795-y
+6. Eguchi K, Takigawa I, Shirai S, Takahashi-Iwata I, Matsushima M, Kano T,
+et al. Gait video-based prediction of uniﬁed Parkinson’s disease rating scale
+score: a retrospective study. BMC Neurol. (2023) 23:358. doi: 10.1186/s12883-023-
+03385-2
+7. Yang YY, Ho MY, Tai CH, Wu RM, Kuo MC, Tseng YJ. FastEval Parkinsonism:
+an instant deep learning-assisted video-based online system for Parkinsonian motor
+symptom evaluation. NPJ Digit Med. (2024) 7:31. doi: 10.1038/s41746-024-01022-x
+8. Morinan G, Dushin Y, Sarapata G, Rupprechter S, Peng Y, Girges C, et al. Computer
+vision quantiﬁcation of whole-body Parkinsonian bradykinesia using a large multi-site
+population. NPJ Parkinsons Dis. (2023) 9:10. doi: 10.1038/s41531-023-00454-8
+9. Hoﬀman SL, Schmiedmayer P, Gala AS, Wilkins KB, Parisi L, Karjagi S, et al.
+Comprehensive real time remote monitoring for Parkinson’s disease using quantitative
+digitography. NPJ Parkinsons Dis. (2024) 10:137. doi: 10.1038/s41531-024-00751-w
+10. Rusz J, Cmejla R, Tykalova T, Ruzickova H, Klempir J, Majerova V, et al. Imprecise
+vowel articulation as a potential early marker of Parkinson’s disease: eﬀect of speaking
+task. J Acoust Soc Am. (2013) 134:2171–81. doi: 10.1121/1.4816541
+11. Magee M, Copland D, Vogel AP. Motor speech and non-motor language
+endophenotypes of Parkinson’s disease. Expert Rev Neurother. (2019) 19:1191–200.
+doi: 10.1080/14737175.2019.1649142
+12. Hlavnicka J, Cmejla R, Tykalova T, Šonka K, RuŽiˇcka E, Rusz J. Automated
+analysis of connected speech reveals early biomarkers of Parkinson’s disease in
+patients with rapid eye movement sleep behaviour disorder. Sci Rep. (2017) 7:12.
+doi: 10.1038/s41598-017-00047-5
+Frontiers in Neurology
+14
+frontiersin.org
+
+--- PAGE 15 ---
+Tsutsumi et al.
+10.3389/fneur.2026.1952100
+13. Costantini G, Cesarini V, Di Leo P, Amato F, Suppa A, Asci F, et al. Artiﬁcial
+intelligence-based voice assessment of patients with Parkinson’s disease oﬀand
+on treatment: machine vs. deep-learning comparison. Sensors. (2023) 23:2293.
+doi: 10.3390/s23042293
+14. Pah ND, Motin MA, Kumar DK. Phonemes based detection of Parkinson’s
+disease for telehealth applications. Sci Rep. (2022) 12:9687. doi: 10.1038/s41598-022-
+13865-z
+15. Rahmatallah Y, Kemp AS, Iyer A, Pillai L, Larson-Prior LJ, Virmani T,
+et al. Pre-trained convolutional neural networks identify Parkinson’s disease from
+spectrogram images of voice samples. Sci Rep. (2025) 15:7337. doi: 10.1038/s41598-025-
+92105-6
+16. Eguchi K, Yaguchi H, Kudo I, Kimura I, Nabekura T, Kumagai R, et al.
+Diﬀerentiation of speech in Parkinson’s disease and spinocerebellar degeneration using
+deep neural networks. J Neurol. (2024) 271:1004–12. doi: 10.1007/s00415-023-12091-5
+17. Little MA, McSharry PE, Hunter EJ, Spielman J, Ramig LO. Suitability of dysphonia
+measurements for telemonitoring of Parkinson’s disease. IEEE Trans Biomed Eng.
+(2009) 56:1015–22. doi: 10.1109/TBME.2008.2005954
+18. Tsanas A, Little MA, McSharry PE, Spielman J, Ramig LO. Novel speech
+signal
+processing
+algorithms
+for
+high-accuracy
+classiﬁcation
+of
+Parkinson’s
+disease. IEEE Trans Biomed Eng. (2012) 59:1264–71. doi: 10.1109/TBME.2012.21
+83367
+19. Orozco-Arroyave JR, Honig F, Arias-Londono JD, Vargas-Bonilla JF, Daqrouq K,
+Skodda S, et al. Automatic detection of Parkinson’s disease in running speech spoken
+in three diﬀerent languages. J Acoust Soc Am. (2016) 139:481–500. doi: 10.1121/1.49
+39739
+20. Sakar CO, Serbes G, Gunduz A, Tunç HC, Nizam H, Sakar BE, et al. A comparative
+analysis of speech signal processing algorithms for Parkinson’s disease classiﬁcation and
+the use of the tunable Q-factor wavelet transform. Appl Soft Comput. (2019) 74:255–63.
+doi: 10.1016/j.asoc.2018.10.022
+21. Moro-Velazquez L, Gomez-Garcia JA, Godino-Llorente JI, Villalba J, Orozco-
+Arroyave JR, Dehak N. Analysis of speaker recognition methodologies and the
+inﬂuence of kinetic changes to automatically detect Parkinson’s disease. Appl Soft
+Comput. (2018) 62:649–66. doi: 10.1016/j.asoc.2017.11.001
+22. Vaiciukynas E, Verikas A, Gelzinis A, Bacauskiene M. Detecting Parkinson’s
+disease from sustained phonation and speech signals. PLoS ONE. (2017) 12:e0185613.
+doi: 10.1371/journal.pone.0185613
+23. Suppa A, Costantini G, Asci F, Di Leo P, Al-Wardat MS, Di Lazzaro G, et al.
+Voice in Parkinson’s disease: a machine learning study. Front Neurol. (2022) 13:831428.
+doi: 10.3389/fneur.2022.831428
+24. Campi M, Peters GW, Toczydlowska D. Ataxic speech disorders and Parkinson’s
+disease diagnostics via stochastic embedding of empirical mode decomposition. PLoS
+ONE. (2023) 18:e0284667. doi: 10.1371/journal.pone.0284667
+25. Wang M, Zhao X, Li F, Wu L, Li Y, Tang R, et al. Using sustained vowels to identify
+patients with mild Parkinson’s disease in a Chinese dataset. Front Aging Neurosci.
+(2024) 16:1377442. doi: 10.3389/fnagi.2024.1377442
+26. Thies T, Mallick E, Troger J, Baykara E, Mücke D, Barbe MT. Automatic
+speech analysis combined with machine learning reliably predicts the motor
+state in people with Parkinson’s disease. NPJ Parkinsons Dis. (2025) 11:105.
+doi: 10.1038/s41531-025-00959-4
+27. Ozbolt AS, Moro-Velazquez L, Lina I, Butala AA, Dehak N. Things to
+consider when automatically detecting Parkinson’s disease using the phonation
+of sustained vowels: analysis of methodological issues. Appl Sci. (2022) 12:991.
+doi: 10.3390/app12030991
+28. Hires M, Gazda M, Drotar P, Pah ND, Motin MA, Kumar DK. Convolutional neural
+network ensemble for Parkinson’s disease detection from voice recordings. Comput Biol
+Med. (2022) 141:105021. doi: 10.1016/j.compbiomed.2021.105021
+29. Jeong SM, Kim S, Lee EC, Kim HJ. Exploring spectrogram-based audio
+classiﬁcation for Parkinson’s disease: a study on speech classiﬁcation and qualitative
+reliability veriﬁcation. Sensors. (2024) 24:4625. doi: 10.3390/s24144625
+30. Suhas BN, Mallela J, Illa A, Yamini BK, Atchayaram N, Yadav R, et al. Speech
+task based automatic classiﬁcation of ALS and Parkinson’s disease and their severity
+using log Mel spectrograms. In: 2020 International Conference on Signal Processing and
+Communications (SPCOM). Bangalore: IEEE (2020). p. 1–5.
+31. Quan C, Ren K, Luo Z. A deep learning based method for Parkinson’s
+disease detection using dynamic features of speech. IEEE Access. (2021) 9:10239–52.
+doi: 10.1109/ACCESS.2021.3051432
+32. Xu H, Xie W, Pang M, Li Y, Jin L, Huang F, et al. Non-invasive detection of
+Parkinson’s disease based on speech analysis and interpretable machine learning. Front
+Aging Neurosci. (2025) 17:1586273. doi: 10.3389/fnagi.2025.1586273
+33. Favaro A, Moro-Velazquez L, Butala A, Motley C, Cao T, Stevens RD,
+et al. Multilingual evaluation of interpretable biomarkers to represent language
+and speech patterns in Parkinson’s disease. Front Neurol. (2023) 14:1142642.
+doi: 10.3389/fneur.2023.1142642
+34. Mendes-Laureano J, Gomez-Garcia JA, Guerrero-Lopez A, Luque-Buzo E, Arias-
+Londoño JD, Grandas-Pérez FJ, et al. NeuroVoz: a Castillian Spanish corpus of
+Parkinsonian speech. Sci Data. (2024) 11:1367. doi: 10.1038/s41597-024-04186-z
+35. Dimauro G, Di Nicola V, Bevilacqua V, Caivano D, Girardi F. Assessment of speech
+intelligibility in Parkinson’s disease using a speech-to-text system. IEEE Access. (2017)
+5:22199–208. doi: 10.1109/ACCESS.2017.2762475
+36. Jadoul Y, Thompson B, de Boer B. Introducing Parselmouth: a python interface to
+Praat. J Phonetics. (2018) 71:1–15. doi: 10.1016/j.wocn.2018.07.001
+37. Boersma P, Weenink D. Praat: Doing Phonetics by Computer (Version 6.1.38)
+(2021). Available online at: http://www.praat.org/ (Accessed December 26, 2025).
+38. Skodda S, Visser W, Schlegel U. Vowel articulation in Parkinson’s disease. J Voice.
+(2011) 25:467–72. doi: 10.1016/j.jvoice.2010.01.009
+39. He K, Zhang X, Ren S, Sun J. Deep residual learning for image recognition. In: 2016
+IEEE Conference on Computer Vision and Pattern Recognition (CVPR). Las Vegas, NV:
+IEEE (2016). p. 770–8.
+40. Wilimitis D, Walsh CG. Practical considerations and applied examples of cross-
+validation for model development and evaluation in health care: tutorial. JMIR AI.
+(2023) 2:e49023. doi: 10.2196/49023
+41. Selvaraju RR, Cogswell M, Das A, Vedantam R, Parikh D, Batra D. Grad-CAM:
+visual explanations from deep networks via gradient-based localization. In: 2017 IEEE
+International Conference on Computer Vision (ICCV). Venice: IEEE (2017). p. 618–26.
+42. Huzaifah M. Comparison of Time-Frequency Representations for Environmental
+Sound Classiﬁcation Using Convolutional Neural Networks (2017). Available online at:
+https://arxiv.org/abs/1706.07156 (Accessed December 26, 2025).
+43. Hasegawa-Johnson M, Pizza S, Alwan A, Alwan A, Cha JS, Haker K. Vowel
+category dependence of the relationship between palate height, tongue height, and oral
+area. J Speech Lang Hear Res. (2003) 46:738–53. doi: 10.1044/1092-4388(2003/059)
+44. Perkell JS, Matthies ML, Svirsky MA, Jordan MI. Trading relations between
+tongue-body raising and lip rounding in production of the vowel /u/: a pilot “motor
+equivalence” study. J Acoust Soc Am. (1993) 93:2948–61. doi: 10.1121/1.405814
+45. Meﬀerd
+AS,
+Dietrich
+MS.
+Tongue-
+and
+jaw-speciﬁc
+articulatory
+underpinnings of reduced and enhanced acoustic vowel contrast in talkers
+with
+Parkinson’s
+disease.
+J
+Speech
+Lang
+Hear
+Res.
+(2019)
+62:2118–32.
+doi: 10.1044/2019_JSLHR-S-MSC18-18-0192
+46. Sapir S, Ramig L, Fox C. Speech and swallowing disorders in Parkinson
+disease.
+Curr
+Opin
+Otolaryngol
+Head
+Neck
+Surg.
+(2008)
+16:205–10.
+doi: 10.1097/MOO.0b013e3282febd3a
+47. Umemoto
+G,
+Furuya
+H.
+Management
+of
+dysphagia
+in
+patients
+with
+Parkinson’s
+disease
+and
+related
+disorders.
+Intern
+Med.
+(2020)
+59:7–14.
+doi: 10.2169/internalmedicine.2373-18
+48. Wright
+H,
+Aharonson
+V.
+Vocal
+feature
+changes
+for
+monitoring
+Parkinson’s
+disease
+progression
+-
+a
+systematic
+review.
+Brain
+Sci.
+(2025) 15:320. doi: 10.3390/brainsci15030320
+49. Rusz J, Cmejla R, Ruzickova H, Ruzicka E. Quantitative acoustic measurements for
+characterization of speech and voice disorders in early untreated Parkinson’s disease. J
+Acoust Soc Am. (2011) 129:350–67. doi: 10.1121/1.3514381
+50. Khasanov I, Khasanova D. Digital voice biomarkers for Parkinson’s disease: a study
+on sustained vowel analysis in the Russian population. Adv Neurol. (2026) 5:025180042.
+doi: 10.36922/AN025180042
+51. Carron J, Campos-Roca Y, Madruga M, Perez CJ. A mobile-assisted voice condition
+analysis system for Parkinson’s disease: assessment of usability conditions. Biomed Eng
+Online. (2021) 20:114. doi: 10.1186/s12938-021-00951-y
+52. Ahammad I. Generalization over accuracy: a cross-dataset, explainable, and
+federated learning framework for Parkinson’s disease detection. Digit Health. (2026)
+12:20552076261467837. doi: 10.1177/20552076261467837
+53. Jurkovic B, Krupicka R, Klempir O. Cross-database performance of speech-based
+graph neural networks for Parkinson’s disease detection. In: Text, Speech, and Dialogue.
+Lecture Notes in Computer Science, vol 16940. Cham: Springer (2026). p. 491–504.
+Frontiers in Neurology
+15
+frontiersin.org

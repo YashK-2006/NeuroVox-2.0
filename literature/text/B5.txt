@@ -1,0 +1,1472 @@
+Academic Editor: Kwang Woo Ahn
+Received: 29 October 2025
+Revised: 13 November 2025
+Accepted: 18 November 2025
+Published: 20 November 2025
+Citation: Sedigh Malekroodi, H.; Lee,
+B.-i.; Yi, M. Voice-Based Detection of
+Parkinson’s Disease Using Machine
+and Deep Learning Approaches: A
+Systematic Review. Bioengineering
+2025, 12, 1279. https://doi.org/
+10.3390/bioengineering12111279
+Copyright: © 2025 by the authors.
+Licensee MDPI, Basel, Switzerland.
+This article is an open access article
+distributed under the terms and
+conditions of the Creative Commons
+Attribution (CC BY) license
+(https://creativecommons.org/
+licenses/by/4.0/).
+Review
+Voice-Based Detection of Parkinson’s Disease Using Machine
+and Deep Learning Approaches: A Systematic Review
+Hadi Sedigh Malekroodi 1, Byeong-il Lee 1,2,3,*
+and Myunggi Yi 1,2,4,*
+1
+Industry 4.0 Convergence Bionics Engineering, Pukyong National University, Busan 48513, Republic of Korea;
+hadi_sedigh@pukyong.ac.kr
+2
+Digital Healthcare Research Center, College of Information Technology and Convergence, Pukyong National
+University, Busan 48513, Republic of Korea
+3
+Major of Human Bioconvergence, Division of Smart Healthcare, Pukyong National University, Busan 48513,
+Republic of Korea
+4
+Major of Biomedical Engineering, Division of Smart Healthcare, Pukyong National University, Busan 48513,
+Republic of Korea
+*
+Correspondence: bilee@pknu.ac.kr (B.-i.L.); myunggi@pknu.ac.kr (M.Y.)
+Abstract
+Parkinson’s disease (PD) is a progressive neurodegenerative disorder characterized by
+motor and non-motor symptoms, among which vocal impairment is one of the earliest
+and most prevalent. In recent years, voice analysis supported by machine learning (ML)
+and deep learning (DL) has emerged as a promising non-invasive method for early PD
+detection. We conducted a systematic review searching PubMed, Scopus, IEEE Xplore,
+and Web of Science databases for studies published between 2020 and September 2025.
+A total of 69 studies met the inclusion criteria and were analyzed in terms of dataset
+characteristics, speech tasks, feature extraction techniques, model architectures, valida-
+tion strategies, and performance outcomes. Classical ML models such as Support Vector
+Machines (SVMs) and Random Forests (RFs) achieved high accuracy on small, homo-
+geneous datasets, while DL architectures, particularly Convolutional Neural Networks
+(CNNs), Recurrent Neural Networks (RNNs), and Transformer-based foundation models,
+demonstrated greater robustness and scalability across languages and recording conditions.
+Despite these advances, persistent challenges such as dataset heterogeneity, class imbalance,
+and inconsistent validation practices continue to hinder reproducibility and clinical transla-
+tion. Overall, the field is transitioning from handcrafted feature-based pipelines toward
+self-supervised, representation-learning frameworks that promise improved generalizabil-
+ity. Future progress will depend on the development of large, multilingual, and openly
+accessible datasets, standardized evaluation protocols, and interpretable AI frameworks to
+ensure clinically reliable and equitable voice-based PD diagnostics.
+Keywords: parkinson’s disease; speech analysis; signal processing; machine learning; deep
+learning; early diagnosis
+1. Introduction
+Parkinson’s Disease (PD) is a prevalent and progressive neurodegenerative disorder,
+ranking as the second most common neurodegenerative condition after Alzheimer’s dis-
+ease [1,2]. It arises from the gradual death or dysfunction of 60–80% of dopamine-producing
+neurons in the substantia nigra, an organic chemical vital for controlling movement. PD is
+typically characterized by motor symptoms such as tremors (shaking), rigidity (inflexibil-
+ity), bradykinesia (slow movement), and impaired balance [3,4]. Non-motor symptoms,
+Bioengineering 2025, 12, 1279
+https://doi.org/10.3390/bioengineering12111279
+
+Bioengineering 2025, 12, 1279
+2 of 29
+including cognitive impairment, depression, and sleep disturbances, are also common [5].
+With a rising global aging population, the prevalence of PD, which is estimated at 1%
+among individuals over 60 years old, is expected to increase markedly [6,7].
+Traditional diagnosis of PD is a complex process relying on clinical assessments,
+neurological examinations, and the observation of symptoms, often resulting in diagnostic
+delay. Clinical diagnosis is formalized using scales like the Movement Disorder Society-
+sponsored revision of the Unified Parkinson’s Disease Rating Scale (MDS-UPDRS) [8] and
+the Hoehn & Yahr (H&Y) scale [9]. Crucially, by the time motor dysfunctions manifest
+clinically, up to 50% of dopaminergic neurons may be irreversibly damaged [10,11]. In
+this context, recent advances in artificial intelligence (AI), cloud analytics, and the Internet
+of Things (IoT) are reshaping neurodegenerative diseases diagnosis by enabling earlier
+detection through real-time monitoring, large-scale data integration, and automated clinical
+decision support [12–16].
+Vocal impairment is a prominent and early non-motor symptom of PD. Approximately
+70% to 90% of PD patients experience voice disorders, which may appear years before
+motor symptoms, sometimes up to five years prior [17,18]. Voice analysis can provide
+a non-invasive, cost-effective, and easily accessible method for early PD detection and
+remote health monitoring [19,20]. In recent years, the increasing accessibility of digital
+recording devices and the rapid advancement of computational intelligence have opened
+new frontiers in automated voice-based PD detection. Beyond PD, speech-based deep
+learning frameworks have demonstrated strong potential for identifying other neurological
+and psychiatric conditions, such as depression. Studies have shown that vocal tone, rhythm,
+and prosodic changes can serve as reliable biomarkers of emotional state and mental
+health [21–24]. Machine learning (ML) and deep learning (DL) methods are now capable of
+analyzing subtle acoustic deviations beyond the perceptual limits of human clinicians.
+Early research in this domain primarily relied on traditional ML techniques, such as
+Support Vector Machines (SVMs), Random Forests (RFs), and k-Nearest Neighbors (KNNs),
+trained on handcrafted acoustic features like Mel-Frequency Cepstral Coefficients (MFCCs),
+jitter, shimmer, and Harmonics-to-Noise Ratio (HNR) [25–28]. While these approaches
+demonstrated promising classification performance, they were limited by their dependency
+on manual feature design and their sensitivity to recording conditions [29,30].
+More recently, DL architectures, including Convolutional Neural Networks (CNNs),
+Recurrent Neural Networks (RNNs), and Transformer-based models, have been introduced
+to capture temporal and spectral variations directly from raw or minimally processed
+audio signals [31–34]. These end-to-end frameworks can often be enhanced through self-
+supervised pretraining, enabling the automatic extraction of robust representations and
+holding potential for improved generalization across speakers, languages, and recording
+setups. Overall, the shift towards AI aims to provide objective, automated diagnostic tools
+to enhance diagnostic accuracy, reduce costs, and improve patient quality of life through
+timely intervention.
+Despite these advancements, several challenges persist. The heterogeneity of datasets,
+small sample sizes, differences in recording protocols, and lack of standardized evaluation
+practices hinder the comparability and reproducibility of reported results. Moreover, few
+studies have assessed different aspects of methodological choices, such as feature extraction,
+model type, or validation strategy [30,35,36].
+Given the growing body of literature and the diversity of experimental paradigms,
+this systematic review tries to address this need by providing a comprehensive examination
+of studies employing ML and DL techniques for PD detection through voice and speech
+analysis, covering research published between January 2020 and September 2025. Earlier
+reviews, such as those by Ngo et al. [37] and Rabie et.al [38], examined ML/DL approaches,
+
+Bioengineering 2025, 12, 1279
+3 of 29
+including speech, gait, physiological signals, and neuroimaging. For example, Altham
+et al. [39] assessed the feasibility and impact of ML approaches, highlighting the versatility
+of these methods across various modalities like imaging, EEG, and speech, for detecting
+and diagnosing cognitive impairment in PD. In contrast, this review focuses solely on voice-
+based methods. The ML techniques included classical supervised algorithms such as SVM,
+RF, k-NN, and Decision Trees, among others. The DL approaches encompassed CNNs,
+RNNs, LSTM/GRU, Generative Adversarial Networks (GANs), and Transformer-based
+foundation models. It aims to summarize recent ML and DL approaches applied to PD
+detection using speech data, identify the most commonly used datasets, feature extraction
+methods, and model architectures, evaluate their diagnostic accuracy, robustness, and
+generalizability, and examine how current studies have addressed key challenges related
+to dataset bias and model transparency.
+2. Methods
+We conducted a systematic review of studies using ML or DL to detect or classify PD
+from speech or voice. The review followed the PRISMA 2020 guidelines [40]; however, no
+formal protocol was pre-registered. Details of the sources, search process, inclusion criteria,
+study selection, and data extraction are provided below.
+2.1. Search Strategy and Databases Used
+To investigate voice-based detection of PD using ML and DL, we searched four major
+databases, PubMed, Web of Science, IEEE Xplore, and Scopus, for studies published be-
+tween 2020 and 2025, with the final search completed on 7 September 2025. A structured
+set of keywords and Boolean operators was employed to query the selected databases. The
+search strategy included terms related to PD (e.g., “Parkinson* disease”, “Parkinsonism”,
+“PD”), vocal characteristics (e.g., “speech”, “voice”, “vocal*”, “voice signal*”, “acoustic*”),
+and computational methods (e.g., “machine learning”, “deep learning”, “artificial intel-
+ligence”, “AI”, “neural network*”). These were combined with diagnostic-related terms
+such as “detect*”, “diagnos*”, “classif*”, and “screen*”. Filters were applied to limit results
+to full-text, English-language journal articles. Where possible, database-specific filters were
+used to include only English-language, full-text journal articles. Since metadata differ
+between databases, all records were later reviewed manually, and any eligible studies
+missing an “Article” tag were added. The specific search strings tailored for each database
+are provided in Supplementary Table S1. All retrieved records were exported in RIS format
+and managed using Zotero (v7.0) for organization and duplicate removal prior to screening.
+2.2. Inclusion and Exclusion Criteria
+To maintain alignment with the review objectives and provide a thorough overview
+of the research on PD, specific inclusion and exclusion criteria were established. Included
+studies focused on the classification, diagnosis, detection, or identification of PD and
+applied ML or DL techniques for data processing and modeling. They also involved
+datasets related to voice, speech, or language processing. Additionally, only peer-reviewed,
+full-text articles published in English were considered. Although the review explores
+cross-lingual robustness in PD voice analysis, the literature search was limited to English-
+language publications to ensure accurate methodological interpretation and consistent
+data extraction. Nevertheless, bilingual or multilingual datasets (e.g., non-English speech
+corpora accompanied by English documentation) were considered eligible and included.
+At the full-text screening stage, studies were excluded for several specific reasons.
+Articles that did not include voice- or speech-based data were removed when the reported
+biomarkers were derived from non-acoustic modalities such as gait, EEG, handwriting,
+
+Bioengineering 2025, 12, 1279
+4 of 29
+or imaging. Studies that lacked implementation of ML or DL techniques for PD detection
+were excluded when voice features were analyzed using only conventional statistical or
+signal-processing methods without predictive modeling. Works relying on non-original
+datasets without adequate methodological transparency were also excluded. In addition,
+studies focusing primarily on other neurological or neurodegenerative disorders without a
+distinct PD subgroup analysis were omitted. Finally, full-text papers that did not report
+essential methodological or dataset details, such as participant numbers, feature sets, or
+model configurations, were excluded.
+Conference and workshop proceedings, reviews, meta-analyses, books, book chapters,
+and editorials were also excluded, as these sources typically lack full methodological
+transparency and peer-review rigor consistent with journal publications. When an item
+appeared as both an early-access article and a later indexed version, the record with the
+complete citation metadata was kept.
+2.3. Screening and Selection Process
+The study selection was carried out based on clearly defined inclusion and exclusion
+criteria. The final literature search was completed on 7 September 2025 across all four
+databases (PubMed, Scopus, Web of Science, and IEEE Xplore). In the first stage, titles and
+abstracts were screened, where exclusion criteria were applied with a relatively inclusive
+approach. Studies were excluded at this point if the title or abstract clearly indicated that the
+work was not related to PD, was unrelated to voice or speech, lacked ML or DL methods,
+or was not written in English. For records where relevance was unclear, the full texts
+were reviewed to determine eligibility. Full-text screening was then conducted to assess
+methodological and reporting completeness. Studies were included only if they analyzed
+human voice or speech data related to PD, employed ML or DL methods for detection,
+classification, or analysis, and provided sufficient methodological information to ensure
+transparency and reproducibility. Studies were excluded if they lacked full-text access, did
+not focus on PD or voice-based data, failed to employ ML/DL approaches, or provided
+insufficient methodological and dataset details. Screening was performed collaboratively
+by all authors, with any disagreements or uncertainties discussed and resolved collectively
+to ensure consistency and minimize bias.
+2.4. Data Extraction
+For each included study, relevant data were systematically extracted using a struc-
+tured template. This process involved collecting detailed information about the voice and
+language resources employed, including the dataset name, data collection procedures, and
+participant demographics. Technical details such as the recording device, audio format
+with sampling rate, and average duration per sample were also recorded. Additionally,
+the type of voice task performed (such as sustained vowels, reading sentences), the noise
+environment during recording, diagnostic tools used to confirm PD, and the language
+of the recorded speech were documented. Lastly, dataset availability (public or private)
+and the number of studies utilizing each dataset in the review were noted. In parallel,
+methodological details were extracted to analyze how each study approached PD detection.
+This included the authors, year of publication, task type, dataset, voice features, applied
+ML/DL method, evaluation approach (e.g., cross-validation or train-test split), and best
+reported performance metrics such as accuracy, sensitivity, specificity, F1-score, and AUC.
+Performance values were recorded as reported in each study, typically representing average
+accuracy or AUC across folds or the final result for single-split validation. Confidence
+intervals or variance measures were rarely provided and thus not summarized. Task-
+
+Bioengineering 2025, 12, 1279
+5 of 29
+specific sensitivity analyses (e.g., sustained vowels vs. reading) were not conducted due to
+inconsistent reporting.
+Additional observations, such as feature selection methods, external validation, and
+limitations reported by the authors, were included where applicable.
+2.5. Risk of Bias Assessment
+This review focuses on diagnostic approaches using voice and machine learning, not
+clinical interventions, so conventional risk-of-bias tools are not applicable. Nevertheless,
+methodological biases are common in ML/DL studies, particularly from imbalanced or non-
+representative datasets, small sample sizes, overfitting due to improper data splitting, and
+overreliance on accuracy in skewed settings. Rather than applying a formal risk of bias in-
+strument, we address these concerns in the Discussion section by evaluating key indicators
+such as dataset balance, validation rigor, and appropriateness of reported metrics.
+3. Results
+A literature search across four major databases, PubMed, Web of Science, IEEE Xplore,
+and Scopus, identified 2527 records. After removing 951 duplicates, 1576 studies remained
+for title and abstract screening. Of these, 1358 were excluded due to not meeting the
+eligibility criteria or being classified as review articles, systematic reviews, conference
+proceedings, books, or editorials. Full-text retrieval was attempted for 217 records, of which
+99 could not be accessed despite institutional and interlibrary search efforts, leaving 118
+for detailed eligibility assessment. For full-text review, the primary reasons for exclusion
+are summarized in Figure 1. Specifically, among the 49 studies excluded at the full-text
+stage, 9 lacked voice-based data, 15 did not apply ML/DL methods, 9 had insufficient
+methodological or dataset details, and 16 did not focus on PD. Ultimately, 69 studies met all
+inclusion criteria and were included in the final synthesis. The complete selection process
+is illustrated in Figure 1, following the PRISMA 2020 guidelines [40].
+ 
+Figure 1. Description of the study selection process.
+
+Bioengineering 2025, 12, 1279
+6 of 29
+Figure 2 illustrates the annual distribution of studies included in this review from
+2020 to 2025. A steady increase in the number of eligible publications is evident over time,
+rising from just 4 studies in 2020 to a peak of 23 in 2025. The most notable growth occurred
+between 2023 and 2025. This trend suggests increasing research activity in the field during
+the later years of the review period.
+Figure 2. Annual distribution of selected studies from 2020 to 2025.
+The Supplementary Material comprises two comprehensive tables designed to syn-
+thesize and organize critical data extracted from the 69 studies included in this review.
+The first table (Table S1) provides an overview of the datasets used across the selected
+studies, including their source, size, demographic composition, and whether they were
+publicly available or not. The second table (Table S2) outlines the methodological frame-
+works employed, detailing the ML or DL models applied, feature extraction techniques,
+evaluation metrics, and performance outcomes reported in each study. These tables serve
+as a structured reference for readers seeking to compare approaches, identify trends, or
+evaluate methodological consistency across the literature. Most studies employed binary
+classification frameworks to distinguish PD patients from healthy controls (HCs), with
+accuracy or AUC as the primary performance metric.
+3.1. Dataset Characteristics
+Over the last five years, a diverse collection of publicly and privately curated speech
+datasets has supported the development of ML and DL models for PD detection. Across all
+studies in this review, a total of 29 distinct datasets were identified, many of which were
+repeatedly used across publications. These datasets differ in size, participant demographics,
+and data collection methodologies, with sample sizes ranging from under 50 to several
+hundred participants (including both PD patients and HCs), though often exhibiting class
+imbalance. Most participants are aged 50–75, and the gender distribution is often uneven.
+Data was collected in clinics, labs, or via mobile/home devices. Supplementary Table S2
+provides a detailed summary of these datasets. In the following section, we introduce
+the most commonly used dataset in the literature, providing a closer examination of its
+structure and role in PD-related voice research.
+As shown in Figure 3, some datasets appear repeatedly across the literature reviewed:
+PC-GITA [41] (Spanish), the Istanbul PD Speech Dataset [42] (UCI, Turkish), the Oxford PD
+Speech Dataset [43] (UCI, English), the Italian Parkinson’s Voice and Speech [44,45] (Italian),
+
+Bioengineering 2025, 12, 1279
+7 of 29
+and both the Telephone PD Voice Dataset (UAMS) [46] and Mobile Device Voice Recordings
+at King’s College London (MDVR-KCL) [47] (English), which occur with equal frequency.
+Figure 3. Frequency of PD voice datasets used in reviewed studies. PC-GITA [41], Istanbul PD Speech
+(UCI) [42], Oxford PD Speech (UCI) [43], and ItalianPVS [44] were the most frequently used datasets.
+Early benchmark datasets from the UCI Machine Learning Repository continue to
+serve as methodological cornerstones. The Oxford PD Speech Dataset [43] (“parkinsons”;
+31 participants, 195 sustained /a/ phonations) remains widely used in baseline and proof-
+of-concept studies due to its clean acoustic design and public availability. Its companion,
+the Parkinson’s Telemonitoring Dataset [48] (42 participants, 5875 home-recorded phona-
+tions), uniquely links voice features with longitudinal motor and total UPDRS scores,
+establishing it as the go-to resource for symptom severity regression rather than binary
+classification. The dataset appeared in 14 of the studies reviewed here. The main limi-
+tations are limited demographic diversity, small sample sizes, and a lack of linguistic or
+environmental variability. The Istanbul PD Speech Dataset [42] (252 participants: 188 PD,
+64 HC) significantly expands scale and documentation. Recorded in a quiet clinical set-
+ting using a standardized sustained-vowel protocol, it includes detailed metadata on age,
+sex, and Hoehn & Yahr staging. Its scale, accessibility, and acoustic consistency make
+it a frequent choice for comparative ML and feature-engineering studies, appearing in
+15 reviewed works. However, its class imbalance (≈3:1 PD:HC ratio) can constrain its
+utility for generalization-focused research.
+PC-GITA [41] (Spanish; 100 participants, ~6300 recordings) is the most frequently cited
+dataset in this review (19 studies). It offers a rich variety of speech tasks, including sustained
+vowels, diadochokinetic (DDK) syllables, read passages, and spontaneous monologues,
+recorded under controlled conditions with professional equipment. Its demographic
+balance (50% female in both PD and HC groups), clinical validation, and multi-task design
+support both traditional ML pipelines (e.g., prosodic or cepstral features) and end-to-end
+DL. While its scale and internal consistency make it ideal for cross-task and cross-model
+comparisons, its exclusive use of Colombian Spanish limits cross-lingual transferability.
+To address linguistic generalization, several language-specific datasets have become
+influential. The Italian Parkinson’s Voice and Speech (ItalianPVS) dataset [44] (50 partici-
+
+Bioengineering 2025, 12, 1279
+8 of 29
+pants, sustained vowels and phonetically balanced sentences) provides carefully annotated
+recordings from Italian speakers; its open availability has made it a frequent inclusion
+in cross-lingual DL comparisons. It appeared in 12 studies and provides a valuable re-
+source for European languages. Complementary private collections, such as the Italian
+Torino Dataset [49,50] (home- and clinic-recorded /a/ phonations), enable investigations
+into real-world recording variability and medication-state effects. Similarly, the German
+PD Speech Dataset (GermanPD) [51] (Bochum; 88 PD/88 HC) and Czech PD Speech
+(CzechPD) [52] (Prague; 50 PD/50 HC) dataset contributes European-language diversity,
+offering structured recordings (sustained vowels, DDK syllables, monologues) with stan-
+dardized microphones for inter-task robustness studies. Newer Spanish resources further
+enrich the landscape. NeuroVoz [53] (≈112 participants, Castilian Spanish) offers clinically
+annotated, ON-medication recordings across multiple speech tasks, with UPDRS meta-
+data, making it valuable for early biomarker discovery and interpretable modeling. The
+FraLusoPark dataset [54] (140 participants across France and Portugal) incorporates bilin-
+gual speech to assess dopaminergic medication effects, providing material for ON/OFF
+state classification using deep architectures. Its structured protocol, including storytelling,
+reading, and prosody tasks, has made it useful for comparison. The ICEBERG dataset [11]
+(247 participants, French) offers rich multimodal speech tasks, including free monologue,
+sentence repetition, and DDK syllables, recorded both in-clinic and via telephone, support-
+ing early PD detection research in two studies.
+Reflecting a broader shift toward real-world applicability, recent efforts emphasize
+mobile-collected speech. The Telephone PD Voice Dataset (UAMS) [46] (81 participants)
+captures 3 s /a/ phonations via standard telephone lines (8 kHz, narrowband). Despite
+limited spectral fidelity, CNNs trained on mel-spectrograms achieve AUC ≈0.95–0.97,
+underscoring their viability for remote, low-resource screening, particularly in rural or
+underserved populations [55]. The MDVR-KCL Dataset [47] (37 participants) extends this
+paradigm using smartphone-recorded spontaneous dialogue and read speech in naturalistic
+settings, enabling studies of device heterogeneity and ambient noise robustness. In this
+review, both datasets were used in six different studies. At the frontier of scale and
+diversity is the PARK Framework Dataset [56] (1306 participants), which uses the English
+pangram “The quick brown fox jumps over lazy dog” recorded across home, clinical, and
+care-facility environments via consumer devices (iPhones, laptops). Its multi-environment
+design supports generalizability studies across acoustic conditions. Even more expansive
+is the mPower Dataset [57] (>5800 participants, >65,000 recordings), which aggregates
+smartphone-captured /a/ phonations in completely uncontrolled settings. Its massive
+scale, longitudinal structure, and real-world noise profile make it indispensable for transfer
+learning, domain adaptation, and developing noise-resilient digital biomarkers, effectively
+bridging the gap between laboratory-controlled studies and population-scale monitoring.
+Recent efforts have extended PD speech research into East Asian languages, ad-
+dressing a critical gap in global representation. The Korean PD Speech Dataset [58,59]
+(291 participants) includes sustained vowels, syllable repetition, and reading tasks recorded
+via smartphone in clinical settings, and has been used in two studies to validate cross-task
+and cross-cultural acoustic biomarkers. Similarly, multiple Mandarin Chinese datasets,
+including the Mandarin PD Speech Dataset [25] (100 participants), the Chinese Mild-PD
+Voice Dataset [60] (278 participants, with a focus on early-stage, OFF-medication record-
+ings), and the smaller GYENNO Sentence Dataset [17,33] (45 participants), enable inves-
+tigation of tonal and articulatory features unique to Chinese. These datasets, used in
+1–2 studies each, demonstrate that vowel/o/ and tongue twisters carry strong discrimi-
+native power in tonal languages. Despite their clinical value, none are publicly available,
+which limits reproducibility.
+
+Bioengineering 2025, 12, 1279
+9 of 29
+The usage frequency of the datasets in this review, as shown in the bar chart in
+Figure 3, reveals a clear hierarchy. One dataset stands out as the most frequently used, with
+several others following closely behind. This pattern underscores their established role
+as foundational benchmarks, recognized for their comprehensive documentation, open
+accessibility, and standardized protocols. Notably, smartphone-collected datasets like
+MDVR-KCL [47] and Telephone PD Voice Dataset (UAMS) [46] appear in six studies each,
+while emerging resources such as the Korean PD Speech Dataset [58,59] (two studies) and
+Taiwanese Mandarin PD Speech Dataset [58] (one study) signal growing interest in East
+Asian languages. In summary, the field is evolving from small, clean, controlled datasets
+toward large, multilingual, mobile, noisy datasets, better reflecting the heterogeneity and
+constraints of real-world clinical deployment.
+While we focus on the most widely used datasets, further comprehensive details on
+other datasets [30,61–67], including participant counts, tasks, recording conditions, and
+usage frequency, are provided in the Supplementary Table S2.
+3.2. Voice Tasks and Recording Protocols
+Across the reviewed studies, voice data were collected using a range of phonatory and
+speech-based tasks designed to capture the vocal impairments characteristic of PD. The
+most common protocol involved sustained phonation of a single vowel sound, typically
+/a/, held for several seconds at a comfortable pitch and loudness. This task isolates
+fundamental voice parameters such as jitter, shimmer, and harmonic-to-noise ratio, which
+are sensitive to the hypophonia and dysarthria associated with PD. For instance, the
+Istanbul PD Speech Dataset [42] and Oxford PD Speech Dataset [43] both rely exclusively
+on sustained /a/ phonations recorded in controlled acoustic environments, making them
+widely used benchmarks for ML validation. Beyond sustained vowels, many datasets
+incorporated more complex speech tasks to assess articulatory precision, prosody, and
+fluency. DDK syllable repetition tasks, such as /pa/, /ta/, /ka/, or /pa-ta-ka/, were
+widely used to evaluate motor speech speed and coordination [41,53,59]. Reading tasks,
+including phonetically balanced sentences, standardized passages (e.g., “The North Wind
+and the Sun” in the MDVR-KCL dataset [47]), or culturally specific texts, enabled analysis of
+connected speech under controlled conditions. Some datasets further included spontaneous
+monologues, picture description tasks (e.g., the Cookie Theft picture in NeuroLogical
+Signals (NLS) dataset [30]), or free conversation to capture naturalistic speech patterns,
+prosodic variation, and discourse-level features.
+The bar chart in Figure 4 illustrates the distribution of datasets according to the type of
+speech task used in voice-based PD research. Vowel phonation tasks are the most prevalent,
+appearing in 21 datasets, followed by sentence reading in 16 datasets and diadochokinetic
+(DDK) repetition in 10. This distribution highlights a strong preference for controlled, stan-
+dardized speech protocols in current research. Vowel phonation is favored for its simplicity
+and sensitivity to core vocal impairments like jitter and reduced loudness, making it ideal
+for consistent acoustic analysis. Sentence reading allows assessment of prosody and fluency
+in connected speech, offering richer linguistic data. The dominance of these structured
+tasks highlights a focus on reproducibility, but also indicates limited use of spontaneous
+speech, which could better capture real-world communication challenges in PD.
+Task duration varied from brief 2–5 s vowel phonations to multi-minute monologues or
+dialogues, reflecting a trade-off between clinical practicality and real-world richness. Exam-
+ples include the PC-GITA [41], which features a comprehensive collection of tasks in Spanish
+(vowels, DDK, sentences, reading, and monologues), and the FraLusoPark Dataset [54],
+which includes storytelling, prosody-specific sentences, and 3-min free conversations in
+French and European Portuguese. The mPower [57] and PARK Framework [56] datasets
+
+Bioengineering 2025, 12, 1279
+10 of 29
+exemplify real-world approaches, using smartphone-recorded sustained /a/ phonations or
+pangram utterances (“The quick brown fox jumps over the lazy dog”) collected in uncontrolled
+environments to support scalable, remote monitoring.
+Figure 4. Distribution of datasets by speech task type used in PD voice research, showing a predomi-
+nance of vowel phonation tasks, followed by sentence reading and DDK repetition.
+Recording protocols also differed significantly across studies, influenced by setting,
+equipment, and research goals. Controlled environments, such as soundproof booths
+or quiet clinical rooms, were typical in lab-based datasets (e.g., PC-GITA [41], Oxford
+PD Speech Dataset [43]), ensuring high signal quality for acoustic analysis. In contrast,
+real-world or telemonitoring datasets (e.g., mPower [57], PARK Framework [56] datasets)
+embraced uncontrolled environments, using smartphones or telephone systems to enhance
+accessibility and scalability, albeit at the cost of increased acoustic variability. The bar chart,
+as shown in Figure 5, shows the distribution of datasets across four recording conditions.
+Most datasets (17) were collected in controlled clinical or lab settings to ensure high acoustic
+quality. Real-world or mobile recordings (8) reflect growing interest in remote monitoring,
+despite background noise challenges. Semi-controlled environments (4) offer a balance
+between control and realism, while one dataset (Telephone PD Voice Dataset (UAMS) [46])
+represents only telephone-based recordings. This highlights a trade-off between data
+quality and real-world application.
+Microphone types ranged from professional head-mounted condensers placed
+5–10 cm from the mouth to built-in smartphone mics, with sampling rates from 8 kHz to
+96 kHz. These setups reflect a spectrum from controlled clinical protocols to real-world
+data collection for broader applicability. Some studies used studio-quality equipment in
+treated environments (16–44.1 kHz), while others, like the PARK Framework, relied on
+consumer devices in uncontrolled settings [56].
+
+Bioengineering 2025, 12, 1279
+11 of 29
+Figure 5. Distribution of PD Voice Datasets by Recording Condition. * The Telephone PD Voice
+Dataset (UAMS) is the only dataset exclusively telephone-based; ICEBERG includes it as a modality
+alongside high-quality recordings.
+Demographic characteristics also varied. Age ranges typically spanned from approxi-
+mately 60 to 70 years, aligning with the peak PD incidence window. Gender distribution
+was moderately balanced in some datasets (e.g., PC-GITA: 25M/25F per group [41]) but
+skewed in others (e.g., Oxford PD Dataset: 16M/7F PD group [43]). Such imbalances
+may bias model performance if gender-related vocal characteristics are not properly con-
+trolled [68]. Figure 6 shows the gender distribution of PD patients across datasets. Most
+datasets have a higher percentage of male participants, peaking between 50–60%, while fe-
+male representation is more varied, with a peak between 40–50%. This male predominance
+likely reflects the higher incidence of PD observed in men compared to women [69,70].
+Figure 6. Distribution of male and female PD patients across datasets, showing a higher prevalence
+of males in most studies.
+In addition, as depicted in Figure 7, the datasets collectively represent three major
+languages, English, Spanish, and Italian, reflecting the international scope of PD voice re-
+search. However, language-specific phonetic structures introduce variability in the acoustic
+correlates of PD symptoms, which may complicate cross-dataset generalization. For in-
+stance, the PC-GITA dataset (Spanish) and the Oxford PD dataset (English) differ markedly
+in vowel duration and articulation norms, potentially influencing feature distributions.
+
+Bioengineering 2025, 12, 1279
+12 of 29
+Figure 7. Number of PD voice datasets by language. English-based datasets dominate (7 studies),
+followed by Italian (5), Spanish (4), and Chinese, Czech (3). Other languages are represented by only
+one or two datasets. * The FraLusoPark Dataset is a bilingual resource that includes both French
+and Portuguese.
+3.3. Feature Extraction and Input Data
+Across the reviewed studies, two primary paradigms emerged for representing speech
+signals: handcrafted (feature-based) approaches and learned (raw-audio-based) representa-
+tions. As illustrated in Figure 8, approximately two-thirds of the analyzed studies employed
+handcrafted acoustic descriptors derived from sustained vowel phonations or controlled
+reading tasks. A growing subset, particularly those published from 2023 onward, lever-
+aged DL models that learn representations directly from raw waveforms, spectrograms, or
+self-supervised embeddings.
+Figure 8. Distribution of input types used in reviewed studies for PD detection, with pre-computed
+acoustic features being the most commonly used. Some studies fall into multiple categories.
+Handcrafted features are typically extracted using established toolkits such as
+Praat [71], openSMILE [72], or DisVoice [73]. These features draw from well-documented
+acoustic biomarkers associated with PD-related dysphonia, including perturbation mea-
+sures (jitter, shimmer), harmonics-to-noise ratios (HNR, NHR), nonlinear dynamics (RPDE,
+DFA, PPE), and spectral descriptors (MFCCs, formants, RASTA-PLP). These features are
+commonly paired with classical ML classifiers, such as SVM, RF, or XGBoost, and often en-
+
+Bioengineering 2025, 12, 1279
+13 of 29
+hanced through techniques like Recursive Feature Elimination (RFE), Principal Component
+Analysis (PCA), or class balancing (e.g., SMOTE).
+In contrast, learned representations bypass manual feature engineering by feeding raw
+audio or time–frequency representations directly into DL architectures. This includes con-
+volutional neural networks (CNNs; e.g., ResNet, VGG, Inception), recurrent models (LSTM,
+GRU), Transformers, and self-supervised foundation models such as Wav2Vec 2.0 [74],
+HuBERT [75], Whisper [76], and WavLM [77]. Input modalities under this paradigm vary
+widely; some studies use raw waveform segments, others transform audio into spectro-
+grams (Mel, STFT, Superlet) or leverage pretrained embeddings generated via fine-tuning
+or mean-pooling over intermediate layers. Notably, the adoption of speech embeddings
+from foundation models has grown significantly in recent years, reflecting a broader trend
+toward leveraging large-scale pretraining for downstream clinical tasks.
+A few works explored generative approaches, primarily to address data scarcity and
+class imbalance [78,79]. For instance, Xu et al. [78] introduced an S-DCGAN (Spectrogram
+Deep Convolutional Generative Adversarial Network) to synthesize high-fidelity spectro-
+grams for data augmentation, while Rey-Paredes et al. [79] used a GAN called BigVSAN
+to generate realistic raw waveform segments. These approaches aim to improve model
+robustness by expanding the training distribution without collecting additional clinical
+data, though concerns remain about the fidelity and clinical validity of synthetic samples.
+Another emerging direction involves the integration of text or linguistic features, typically
+derived from automatic speech recognition (ASR) transcriptions [58,80]. Escobar-Grisales
+et al. [80] combined Wav2Vec 2.0 embeddings with Spanish BERT (BETO) embeddings
+from transcribed spontaneous speech, though the multimodal fusion underperformed
+compared to audio-only models. Similarly, Lim et al. [58] extracted linguistic descriptors,
+such as speech rate, pause percentage, and word error rate, from ASR (Automatic Speech
+Recognition) outputs (via Google Speech-to-Text) and fused them with acoustic features,
+finding that longer, linguistically rich tasks like reading full passages yielded stronger
+diagnostic signals than isolated vowels.
+Figure 8 summarizes the input data types across the reviewed studies. “Pre-computed
+acoustic features” were most prevalent (33 studies), reflecting their established role in voice
+pathology research. Spectrograms or time-frequency representations followed (20 studies),
+aligning with the widespread use of CNNs. Speech embeddings from foundation mod-
+els appeared in 10 studies, signaling rapid adoption. Raw audio was used in 10 studies,
+typically within end-to-end DL frameworks. Less common were text/linguistic features
+(2 studies), synthetic/augmented data (2 studies). Overall, the field is shifting from inter-
+pretable, task-specific features toward flexible, data-driven representations.
+3.4. Machine-Learning and Deep-Learning Models
+In the studies selected, voice-based PD shows a balanced use of ML and DL methods,
+with some adopting hybrid models combining both. As illustrated in Figure 9A, among
+the 69 reviewed studies, 40.6% (n = 28) relied exclusively on classical ML models, 42.0%
+(n = 29) employed DL architectures, and 17.4% (n = 12) utilized hybrid systems that used
+DL for feature extraction and ML for classification or ensembles/hybrids of both. This
+distribution underscores a field in transition, while handcrafted features and interpretable
+classifiers remain foundational, DL, particularly foundation models and transformer-based
+architectures, is rapidly gaining ground, driven by advances in self-supervised representa-
+tion learning [56,81–83]. In addition, the box plot in Figure 9B compares the best accuracy
+(%) achieved by these three types of models across studies reviewed. Each model type
+shows high median accuracy, with all medians above 90%.
+
+Bioengineering 2025, 12, 1279
+14 of 29
+(A) 
+(B) 
+Figure 9. (A) Distribution of Model Types. The pie chart illustrates the distribution of model types
+used, with classical ML accounting for 40.6% (28 studies), DL for 42.0% (29 studies), and hybrid
+approaches combining both techniques representing 18.8% (12 models). (B) Distribution of the best
+accuracy (%) of model types used reported by reviewed studies. Boxplots show median and spread
+points represent individual studies.
+ML methods continue to dominate in settings where interpretability, computational
+efficiency, and performance on small datasets are important. The most frequently used
+classifiers include SVM, RF, KNN, Gradient Boosting Machines (XGBoost, LightGBM), and
+Decision Trees. SVM was the single most prevalent model, appearing in over half of all ML-
+based studies, such as Alalayah et al. [84], Qasim et al. [85], Amato et al. [49], and Karapinar
+Senturk [86], often paired with RBF kernels and enhanced through feature selection and
+class balancing techniques like SMOTE. These models were typically, as explained in the
+previous section, trained on handcrafted acoustic features extracted from sustained vowel
+phonations or controlled reading tasks [28,87]. When applied to benchmark feature-based
+datasets [42,43,61], these pipelines consistently achieved high accuracy, often exceeding
+90–99% under subject-independent cross-validation [27,84,85,88,89]. However, this success
+is largely confined to small, controlled, and homogeneous datasets. Performance tends to
+degrade significantly when models are tested on external or in real-world conditions with
+variable recording environments [17,29,35,90,91].
+DL models have emerged as powerful alternatives, capable of automatically learning
+hierarchical representations directly from raw waveforms, spectrograms, or pre-trained
+embeddings. The dominant architectures include CNNs for spectral pattern recognition,
+Long Short-Term Memory (LSTM) networks for modeling temporal dynamics, and, more
+recently, transformer-based models for capturing long-range dependencies across speech
+segments. As shown in Figure 10, CNNs remain the most frequently used architecture in
+the current review, followed closely by transformer-based models, while RNN/Hybrid and
+Autoencoder/GAN approaches are less common.
+Studies using CNNs and LSTMs, often applied to log-Mel spectrograms or time-
+frequency representations, have reported high performance, with several achieving
+>95% accuracy in subject-independent validation [34,55,88,92–96]. For instance, Bhatt
+et al. [96] introduced a High-Resolution Superlet Transform (SLT) to generate time–
+frequency inputs for VGG-16 and ResNet50V2, achieving 96% accuracy on the Italian-
+PVS dataset. Similarly, Iyer et al. [97] used an Inception V3 CNN on spectrogram images
+derived from telephone recordings, attaining an AUC of 0.97, demonstrating feasibility
+even with low-resolution audio. However, when evaluated across different languages and
+recording conditions, performance frequently declines. For example, Quan et al. [17] found
+
+Bioengineering 2025, 12, 1279
+15 of 29
+that a federated CNN model achieved only 67–82% accuracy in cross-lingual scenarios
+(Spanish →Chinese, Italian →Chinese), underscoring the challenge of generalization.
+Moreover, DL models can be computationally intensive and prone to overfitting without
+careful regularization, data augmentation, or transfer learning strategies [78,79].
+Figure 10. Distribution of studies employing different DL model groups. Convolutional Neu-
+ral Networks (CNNs) were the most frequently used (12 studies), followed closely by Trans-
+former/Foundation models (11 studies). Note that several studies incorporated multiple model
+architectures within the same work.
+A notable evolution in recent years is the adoption of transformer-based architectures,
+which leverage self-attention mechanisms to model global context in speech sequences more
+effectively than CNNs or LSTMs. Adnan et al. [56] proposed a Transformer–Projection
+Fusion Model that integrates WavLM [77] and ImageBind [98] embeddings, achieving
+high accuracy on the large-scale PARK Framework Dataset (N = 1306). Similarly, Tougui
+et al. [81] fine-tuned an Audio Spectrogram Transformer (AST) on the mPower dataset [57],
+reaching 91.35% accuracy using smartphone-recorded vowels. Dao et al. [36] fine-tuned an
+ensemble of wav2vec 2.0, Whisper, and SeamlessM4T [99], attaining an AUC of 91.35% and
+strong correlation with clinical scores like MDS-UPDRS on the ICEBERG dataset [11]. In
+another study, Nijhawan et al. [100] proposed a transformer-based deep neural network,
+termed Vocal Tab Transformer, that classifies PD using complex dysphonia measures from
+voice recordings, outperforming gradient-boosted decision trees by about 1% AUC and
+improving precision and recall through XGBoost-based feature selection. These models
+offer several advantages, including the ability to capture both local and global phonatory
+variations related to dysarthria and tremor, adaptability to PD detection using limited
+labeled data through large-scale pretraining, and seamless integration of diverse acoustic,
+linguistic, and clinical features within a unified latent representation.
+A small fraction of studies specifically used hybrid frameworks that aim to combine
+the strengths of both paradigms. These models typically use deep networks for feature
+extraction or representation learning and classical ML classifiers for decision-making,
+thereby balancing discriminative power with interpretability. Notable examples include
+Ali et al. [101], who developed an L1-regularized SVM →Deep Neural Network (L1SVM-
+DNN) cascade, achieving 100% accuracy on the Oxford PD dataset and 96.42% on Istanbul
+PD. The SVM first pruned redundant features before deep classification, enhancing both
+performance and stability. Celik et al. [102], who proposed a SkipConNet + RF hybrid,
+where a CNN extracted multidimensional feature vectors that were then classified by RF,
+yielding 99.11% accuracy on the Oxford PD dataset and 98.30% on the Istanbul PD. Other
+
+Bioengineering 2025, 12, 1279
+16 of 29
+studies integrate clinically informed features with self-supervised embeddings via stacked
+ensembles that fuse acoustic, prosodic, and linguistic descriptors [30,59,83,103–107]. These
+hybrid approaches suggest a promising middle ground, leveraging DL for feature discovery
+while retaining classical ML for transparent, stable decision-making. They are particularly
+valuable in clinical settings where model explainability and reproducibility are critical
+for adoption.
+In summary, while traditional ML remains highly effective for small, well-controlled
+datasets and offers superior interpretability, DL, especially foundation models and hy-
+brid pipelines, offers a path toward scalable, multilingual, and real-world applicable
+systems. The near-parity in usage between ML and DL reflects a field at an inflection
+point, where researchers are increasingly moving beyond manual feature engineering to-
+ward self-supervised, representation-learning paradigms that can generalize across diverse
+populations and recording conditions.
+3.5. Model Validations
+The validation strategies employed across the reviewed studies exhibit substantial
+heterogeneity, reflecting differences in dataset scale, model complexity, and research objec-
+tives. As illustrated in Figure 11, k-fold cross-validation was the most prevalent approach,
+adopted in 28 studies, followed by fixed train/test splits (25 studies). A small fraction
+employed subject-independent methods such as Leave-One-Subject-Out (LOSO) or Leave-
+One-Out Cross-Validation (LOOCV) (eight studies) and external/federated validation (nine
+studies), nested/multi-stage validation (three studies), or specifically repeated/aggregated
+evaluation (one study). This distribution underscores a field still dominated by internal val-
+idation paradigms but also highlights a critical gap in external generalizability assessment.
+Figure 11. The frequency of different validation strategies across studies. k-Fold Cross-Validation is
+the most common approach (28 studies), followed by Fixed Train/Test Split (25). Less frequently used
+methods include External/Federated (9), Subject-Independent (LOSO/LOO) (8), Nested/Multi-Stage
+(3), and Repeated/Aggregated (1). Some studies used several approaches.
+Internal validation remains the norm, with k-fold CV being the preferred method
+for its balance between statistical robustness and computational feasibility. Studies like
+Chintalapudi et al. [92] and Bhatt et al. [96] used a 10-fold CV to evaluate LSTM and CNN
+architectures on the Oxford dataset, achieving high accuracy (98.97% and 96%, respectively).
+Similarly, Hireš et al. [32,90] applied a 10-fold CV to compare XGBoost and Xception CNN
+across four datasets, reporting within-dataset accuracies above 90%.
+Fixed train/test splits (e.g., 70/30, 80/20) were commonly used when datasets were
+already balanced or when researchers sought to preserve sufficient training samples for
+complex models. For instance, Adnan et al. [56] employed a 70/15/15 split for their
+
+Bioengineering 2025, 12, 1279
+17 of 29
+transformer-based fusion model on the large PARK Framework dataset, while Alshammri
+et al. [107] used a 70/30 split with SMOTE oversampling on the small Oxford dataset [43].
+However, these approaches carry inherent risks. When applied to small datasets, par-
+ticularly those with fewer than 50 subjects, the apparent performance gains may reflect
+overfitting rather than true generalizability. For example, Rehman et al. [88] reported
+100% accuracy using a hybrid LSTM-GRU model on the Oxford dataset under random
+oversampling, but this result is unlikely to hold in larger, more heterogeneous cohorts. Sim-
+ilarly, Ali et al. [101] achieved 100% accuracy with an L1SVM-DNN cascade on the Oxford
+dataset, yet performance dropped to 96.42% on the larger Istanbul dataset, underscoring
+the fragility of high scores on small benchmarks. Another example, Velu and Jaisankar [108]
+achieved an AUC of 0.99 on the Istanbul PD Speech Dataset (N = 252, 188 PD), but this
+result must be interpreted in context; the dataset is highly imbalanced (75% PD, 25% HC),
+and evaluation used a single 80/20 train–test split without external validation. While the
+high AUC confirms excellent separation of classes within this specific cohort, it does not
+necessarily imply generalizability.
+Nine studies [17,29,30,35,56,59,90,109] explicitly evaluated their models on indepen-
+dent, external datasets, a clear underrepresentation given the importance of real-world
+generalizability. Hireš et al. [90] conducted cross-dataset testing across CzechPD, PC-GITA,
+ItalianPVS, and RMIT-PD, finding that both XGBoost and CNN models experienced dra-
+matic performance drops (accuracy falling to 33–74%) when tested outside their training
+corpus. This confirms that models trained on one dataset often fail to generalize to oth-
+ers due to differences in recording conditions, language, demographics, and task design.
+Federated learning, a privacy-preserving approach that trains models across decentralized
+datasets without sharing raw data, was also explored in a study by Quan et al. [17] using
+the FedOcw framework. These works demonstrated that dynamic client weighting can im-
+prove cross-lingual performance, but even federated models showed reduced performance
+(≈50–71%) when evaluated across linguistically distant datasets, highlighting persistent
+challenges in cross-dataset alignment. A smaller (n = 8) yet methodologically distinct
+set [26,49,58,84,94,110,111] implemented subject-independent validation, including LOSO
+or speaker-excluded designs, which better approximate real-world generalizability. For
+example, Alalayah et al. [84] reported 99% accuracy using RF with LOSO CV, while Qasim
+et al. achieved 98.2% accuracy after reducing 753 features to 18 via RFE and PCA. Nested
+or multi-stage validation, used in only three studies [30,35,56], offered a more rigorous
+approach by incorporating inner loops for hyperparameter tuning and feature selection,
+followed by outer loops for unbiased performance estimation. Favaro et al. [30] employed
+nested CV across six multilingual datasets, reporting mean F1 scores of 85% for multi-
+lingual tasks and 79% for cross-lingual tasks, providing a more realistic benchmark for
+real-world deployment. One study [11] stood out for its repeated/aggregated validation
+approach, using ensemble voting over numerous random subsamples.
+Note that performance was primarily assessed using accuracy, precision, recall, F1-
+score, and AUC. Accuracy measures the overall correctness of predictions, while recall
+and precision assess the identification and correctness of positive cases, respectively. The
+F1-score balances precision and recall. Reported accuracies ranged widely, from 68.56%
+for the CNN + MLP end-to-end system [112] to 100% for classical ML models like RF or
+SVM on small datasets [84]. However, these near-perfect scores should be interpreted with
+caution, as mentioned earlier, they frequently originate from small, homogeneous datasets
+and are not accompanied by external validation. The best accuracy reported by reviewed
+studies is shown in Figure 9B for different model types. AUC evaluates a model’s ability to
+distinguish between classes and is especially reliable in imbalanced or diverse datasets. In
+PD studies, AUC was not favored over accuracy, with 38 studies reporting values between
+
+Bioengineering 2025, 12, 1279
+18 of 29
+0.73, as reported from a study using a generative model [79], and 1.00 based on the classical
+ML model [113], highlighting its value in assessing model quality.
+Interpretability for clinical validation remains a critical yet underdeveloped aspect
+in voice-based PD detection models [114]. While the majority of high-performing studies
+rely on the black-box nature of ML and DL models, only a limited number integrate
+formal explainability methods to support clinical trust and adoption. Notable exceptions
+include the use of Shapley Additive Explanations (SHAPs) [115] in studies by Momeni
+et al. [68], Velu & Jaisankar [108], and Xu et al. [116], which identified clinically meaningful
+features like jitter, shimmer, and monotone speech patterns as key predictors, aligning with
+known PD-related dysarthria. Grad-CAM visualizations in Sedigh Malekroodi et al. [82]
+further localized decision-relevant segments within speech utterances, while Gimeno-
+Gómez et al. [35] introduced an interpretable cross-attention framework that fused self-
+supervised embeddings with 35 clinician-informed acoustic features, enabling transparent,
+multilingual PD detection. Despite these advances, most models still lack mechanisms to
+trace predictions back to pathophysiological speech impairments, and clinical validation of
+interpretability outputs remains rare.
+4. Discussion
+This systematic review of 69 studies reveals a rapidly evolving landscape in voice-
+based PD detection, marked by a near-equal split between traditional ML and DL ap-
+proaches, and emphasis on hybrid and self-supervised paradigms. While high in-sample
+accuracies demonstrate the potential of vocal biomarkers for early screening, a critical
+gap persists between controlled experimental settings and real-world clinical applicability.
+The following discussion synthesizes key findings across feature representation, model
+architecture, dataset limitations, and outlines a path toward robust, generalizable, and
+clinically meaningful voice-based PD detection systems.
+4.1. Dataset Design, Recording Variability, and Accessibility
+The design, recording conditions, and accessibility of PD speech datasets reveal a field
+shaped by competing priorities between clinical depth, real-world applicability, and open
+science. Reviewed datasets differ markedly in speech task complexity and clinical annota-
+tion. High-quality collections such as PC-GITA [41], FraLusoPark [54], and NeuroVoz [53]
+employ linguistically rich protocols, ranging from sustained vowels and diadochokinetic
+syllables to reading passages, spontaneous monologues, and prosody-specific sentences,
+often developed in collaboration with speech-language pathologists and neurologists to
+capture dysarthria across phonatory, articulatory, and prosodic dimensions. In contrast,
+large-scale mobile or telemonitoring datasets like mPower [57], PARK Framework [56],
+and Telephone PD Voice Dataset (UAMS) [46] favor simpler tasks, such as a single vowel
+or short sentence, to enhance participant compliance and scalability, albeit at the cost of
+reduced sensitivity to subtle or context-dependent impairments. Clinical metadata follow
+a similar pattern, with some datasets containing detailed clinical scores and medication
+states, while others depend on self-reported diagnoses or lack key variables. As shown in
+Figure 12A, most datasets include fewer than 100 participants, highlighting a persistent
+trade-off: smaller studies offer richer clinical detail, whereas larger ones prioritize scale
+over annotation depth and task diversity.
+This trade-off extends to recording environments, which span a spectrum from acous-
+tically controlled clinical settings to uncontrolled real-world contexts. Datasets such as
+PC-GITA [41] and ItalianPVS [44] used professional microphones in quiet or sound-treated
+rooms, ensuring high signal fidelity. Conversely, mobile- and telephone-based collec-
+tions [47,57,65,97] rely on built-in device microphones in ambient conditions, introducing
+
+Bioengineering 2025, 12, 1279
+19 of 29
+variability from background noise, microphone quality, and speaker distance. While this
+shift supports remote monitoring and real-world relevance, it challenges model robust-
+ness and cross-dataset generalization. The ICEBERG dataset [11] stands out by provid-
+ing parallel recordings under both high-fidelity and telephone conditions, offering rare
+insight into device-related performance gaps. However, inconsistent reporting of signal-
+to-noise ratios, preprocessing methods, or microphone specifications continues to impede
+systematic evaluation.
+(A) 
+ 
+(B) 
+(C) 
+Figure 12. (A) Distribution of datasets by participant size category, showing that most datasets
+contain fewer than 100 participants. (B) Distribution of the ratio of PD patients to HC across datasets.
+The green shaded area (0.8–1.2) indicates the threshold for balanced datasets. (C) The number of
+studies by the number of datasets used shows that the majority relied on a single dataset.
+Limited dataset accessibility further compounds these issues. Despite growing empha-
+sis on open science, many valuable resources, including PC-GITA [41], FraLusoPark [54],
+ICEBERG, and nearly all Chinese [17,25,33,60], Korean [58,59], and CzechPD [52] datasets,
+remain restricted or available only upon request. Publicly accessible datasets are largely
+limited to legacy UCI repositories that provide only extracted features [42,43] or a hand-
+ful of newer collections offering raw audio [44,45,47,53,97]. Critically, several studies,
+including the Lithuanian PD Speech Dataset [64], PARK Framework [56], and various
+Chinese [17,25,33,60] and Italian [49,50,66] datasets, share only precomputed features or
+de-identified summaries, restricting independent validation, feature re-engineering, and
+multimodal analysis. This access bottleneck hinders reproducibility and cross-study com-
+parisons and limits the development of standardized benchmarks [49,90].
+
+Bioengineering 2025, 12, 1279
+20 of 29
+The dataset used greatly affects both accuracy and generalizability. Controlled and
+homogeneous datasets such as the Oxford [43] or Istanbul PD Speech [42] datasets often
+yield very high accuracies due to limited variability, yet these models rarely generalize
+to new speakers or environments. In contrast, larger and more diverse datasets like PC-
+GITA [41] and PARK Framework [56] provide more realistic variability that slightly lowers
+accuracy but improves robustness across languages, microphones, and demographics. This
+highlights that dataset diversity, not only algorithm choice, is key to building clinically
+reliable voice-based PD detection systems.
+4.2. Advancements in Machine Learning
+Early studies predominantly relied on traditional ML pipelines, where handcrafted
+acoustic features were fed into classifiers like SVMs, RF, or logistic regression. These ap-
+proaches remain prevalent, particularly in studies using small, clinically rich datasets where
+interpretability and feature transparency are prioritized [31,84–86,108,117–120]. However,
+this strength becomes a liability in heterogeneous settings, as models trained in controlled
+environments show sharp performance drops on home recordings, revealing the fragility
+of handcrafted features to recording conditions, noise, and demographics [49,90].
+In recent years, however, there has been a noticeable shift toward deep learning ar-
+chitectures, including CNNs, RNNs, and hybrid models, which can automatically learn
+representations from raw or minimally processed audio. Such models are more commonly
+applied to larger, less clinically annotated datasets, where the abundance of data compen-
+sates for limited metadata and enables end-to-end training [32,56,81]. In contrast, deep
+architectures learn hierarchical and highly nonlinear feature representations that often
+operate as black boxes. The inability to trace how specific acoustic features contribute to
+model outputs limits clinician trust and hinders regulatory approval for AI-assisted diag-
+nostic tools [30,36]. To bridge this divide, a growing number of studies [62,101,102] propose
+hybrid architectures that combine the best of both paradigms. These hybrid approaches
+demonstrate that feature refinement and representation learning need not be mutually
+exclusive; instead, they can be integrated to balance discriminative power, robustness, and
+clinical interpretability.
+Concurrently, the field is shifting toward foundation models [30,35,56,82]. These
+models, pretrained on thousands of hours of unlabeled general-domain speech, can be fine-
+tuned on modest clinical datasets to achieve strong discriminative performance without
+manual feature engineering [74,75]. Dao et al. [36] demonstrated this potential using an en-
+semble of fine-tuned Wav2Vec 2.0, Whisper, and SeamlessM4T on the ICEBERG dataset [11],
+reporting an AUROC of 91.35% under subject-independent 5-fold cross-validation. Simi-
+larly, Sedigh Malekroodi et al. [82] achieved an AUROC of 0.92 with Wav2Vec 2.0 enhanced
+by supervised contrastive learning on the NeuroVoz dataset, outperforming traditional
+acoustic features. Despite their promise, foundation models have key clinical limitations.
+Their embeddings lack interpretability, making it difficult to identify which vocal biomark-
+ers drive predictions, critical for clinician trust [30]. Moreover, most studies fine-tuned
+only the top layers of foundation models due to computational limits, which may hinder
+adaptation to pathological speech. Without careful domain adaptation and robust valida-
+tion, these models risk overfitting or failing to generalize, especially when the target PD
+dataset differs acoustically or linguistically from the pretraining data. While foundation
+models enable cross-lingual PD detection, their clinical deployment depends on improving
+interpretability, addressing data scarcity, and ensuring rigorous validation.
+
+Bioengineering 2025, 12, 1279
+21 of 29
+4.3. Methodological and Reporting Limitations
+A critical limitation across the current literature is the pervasive reliance on inter-
+nal validation strategies that fail to reflect real-world deployment conditions. Of the
+69 reviewed studies, approximately 70% employed internal methods, such as k-fold or
+fixed train–test splits, while less than 15% of studies conducted external or cross-dataset
+validation. This overreliance on internal evaluation inflates confidence in model perfor-
+mance [36,90]. Without subject-independent or external validation, reported metrics may
+reflect overfitting to dataset-specific artifacts, such as recording equipment, language, or
+demographic composition, rather than genuine disease-related biomarkers.
+Demographic bias further limits fairness and external validity. Most datasets are heav-
+ily skewed toward older males; for example, the Istanbul PD dataset includes 188 male ver-
+sus only 64 female participants. Nevertheless, only a few studies explicitly evaluate model
+performance across demographic subgroups [29,33,36,56,68,103,121]. Momeni et al. [68]
+demonstrated that by applying group-wise normalization based on age and gender in
+the mPower dataset [57], they improved classification accuracy by 9.5%, highlighting that
+demographic factors are not mere confounders but physiologically meaningful variables
+that must be explicitly modeled. Klempíˇr et al. [103] reported that Wav2Vec embeddings
+generalized well across languages but performed poorly on gender-imbalanced subsets.
+Class imbalance can be considered another issue across studies, as shown in Figure 12B,
+with some clustering around a PD-to-HC ratio near 1.0 but almost half within the balanced
+range (0.8–1.2). Many datasets are heavily skewed [42–44,56,57], leading researchers to use
+synthetic oversampling to compensate. However, while such methods can inflate accuracy,
+they often mask weak real-world performance, particularly low specificity. For example,
+Hawi et al. [10] achieved 88.8% accuracy using Random Forest with SMOTE on the Istanbul
+dataset but only 71.1% specificity, indicating a high false-positive rate and limited clinical
+reliability. Similar trends in studies by Alshammri et al. [107], Rehman et al. [88], and Velu
+& Jaisankar [108] show that high reported accuracy often coincides with poor sensitivity–
+specificity balance, raising concerns about the robustness of oversampled evaluations.
+Of all reviewed studies, as shown in Figure 12C, almost two-thirds rely exclusively
+on a single dataset, most commonly the small, homogeneous. Ten studies used two
+datasets [33,49,55,58,96,101,102,111,113,122], seven used three [62,68,83,94,103,123,124],
+and only six studies (Hireš et al. [90]; Scimeca et al. [50], Favaro et al. [30]; Ibarra et al. [29];
+Quan et al. [17]; Gimeno-Gómez et al. [35]) performed rigorous cross-dataset validation
+using four or more datasets. This heavy reliance on single datasets severely constrains
+generalizability. These studies illustrated the consequences; models achieving >90% accu-
+racy within individual datasets saw performance collapse when evaluated across datasets,
+revealing that many high-performing systems are effectively overfit to dataset-specific
+artifacts rather than true disease biomarkers. However, even these multi-dataset studies
+faced challenges due to heterogeneity in recording protocols, medication state, and task
+design, which introduced bias and reduced performance in cross-dataset scenarios.
+Furthermore, most datasets are monolingual, predominantly in English, Spanish, or
+Italian. This linguistic homogeneity introduces language-specific biases, as articulatory
+patterns and phonetic structures vary across languages. For example, Wang et al. [25] found
+that articulation features (F1, F2, BBE, and MFCC) were more predictive than phonation
+features in Mandarin-speaking PD patients, while Favaro et al. [30] demonstrated that non-
+interpretable embeddings outperformed interpretable features in cross-lingual experiments.
+Across the reviewed studies, model performance was primarily evaluated using
+accuracy, F1-score, AUC, sensitivity, and specificity, reflecting the models’ classification
+precision and clinical discriminative power. Despite high in-sample accuracies, several
+recurring challenges were observed, including dataset imbalance, small participant size,
+
+Bioengineering 2025, 12, 1279
+22 of 29
+limited cross-dataset validation, and inconsistent metric reporting. These gaps highlight
+the need for standardized evaluation frameworks and external benchmarking to improve
+the reliability and generalizability of voice-based Parkinson’s detection models.
+Compounding these issues is a striking lack of standardization across the field. There
+is no consensus on speech tasks (e.g., sustained /a/ vs. DDK vs. free speech), feature
+sets (e.g., MFCCs vs. RPDE vs. Wav2Vec embeddings), or performance metrics (e.g.,
+accuracy vs. AUROC vs. F1), making cross-study comparisons difficult and reproducibility
+elusive. For instance, while some studies report AUC to account for imbalance [36,68],
+others rely solely on accuracy, even on highly skewed datasets [84,88]. Similarly, validation
+protocols vary widely, from LOSO to single 70/30 splits, with little justification for the
+chosen approach. This methodological heterogeneity fragments the literature and impedes
+the establishment of reliable benchmarks, ultimately slowing progress toward clinically
+deployable systems. Additionally, most studies reported only mean or best-run results
+without confidence intervals, which limits statistical comparability and hinders meaningful
+cross-study comparison. Future work should report variance, fold-wise averages, and
+task-specific analyses.
+Addressing these gaps requires community-wide adoption of standardized protocols,
+including mandatory external validation, transparent reporting of sensitivity–specificity
+trade-offs, and shared task definitions, to ensure that advances in voice-based PD translate
+into trustworthy, real-world tools.
+4.4. Limitations of the Current Review
+This review, while comprehensive, has several limitations. It was conducted with-
+out a pre-registered protocol, which may affect reproducibility. It primarily focuses on
+binary classification tasks (PD vs. HC), with limited coverage of studies on disease staging,
+progression tracking, or differential diagnosis. The inclusion of only English-language,
+full-text studies may have excluded valuable research in other languages, introducing
+linguistic and geographic bias. While the review adhered to PRISMA 2020 guidelines, it
+did not include a formal meta-analysis due to the high heterogeneity of datasets, model
+architectures, and evaluation metrics among studies. Consequently, the results emphasize
+qualitative trends rather than quantitative effect sizes. Moreover, the literature search was
+limited to four databases and specific search terms, which might have narrowed the study
+coverage. Performance metrics across studies are not fully comparable due to heteroge-
+neous validation protocols, dataset sizes, and class distributions, with many relying solely
+on internal validation. Finally, the emphasis on sustained phonation tasks may not capture
+the full complexity of spontaneous or conversational speech in real-world scenarios.
+4.5. Future Directions
+Advancing voice-based PD detection toward real-world clinical utility requires ad-
+dressing key challenges in scalability, generalizability, and regulatory integration. Many
+studies report high in-sample accuracy but rely on small, controlled datasets lacking ex-
+ternal validation, which limits generalizability. Models trained on clean recordings often
+degrade in real-world conditions due to background noise, variable microphone quality,
+and uncontrolled acoustics. Most studies use cross-sectional data, single snapshots that can-
+not capture individual disease trajectories, missing opportunities for longitudinal tracking
+of progression or treatment response. Current research is also constrained by demographic
+and linguistic biases. Most datasets overrepresent a few languages (English, Spanish, Ital-
+ian), and subgroup metrics by gender, age, or language are rarely reported, limiting fairness
+and cross-population evaluation. Compounding these issues is the scarcity of large-scale,
+publicly available, and clinically annotated speech datasets, which fragments the field and
+
+Bioengineering 2025, 12, 1279
+23 of 29
+impedes reproducible benchmarking. To move toward clinically viable systems, future
+research must prioritize standardized validation protocols, including subject-independent
+and external testing, develop multilingual and multi-environment datasets that reflect real-
+world diversity, adopt fairness- and diversity-aware modeling practices with standardized
+reporting and subgroup analysis, and establish open-access benchmarks with shared tasks
+and evaluation metrics. Crucially, beyond performance metrics, the lack of interpretable
+models remains a major barrier; clinicians need transparency into why a prediction is made
+to trust, validate, and act on it. Moreover, integrating complementary modalities, such
+as applying deep learning to map speech signals to 3D facial expressions, could further
+enhance interpretability and offer visual biomarkers of motor decline [125,126].
+Overall, Voice-based PD detection has shown technical maturity but limited clinical
+adoption. The field should shift from maximizing in-sample accuracy to ensuring real-
+world robustness, fairness, and utility. Only through such coordinated efforts can it evolve
+from a promising research prototype into a reliable, scalable, and equitable tool for both
+clinical and at-home use.
+5. Conclusions
+This systematic review highlights the shift from traditional ML to DL models for
+voice-based PD detection. While these models show strong performance in controlled envi-
+ronments, they struggle to generalize across languages, datasets, and real-world conditions.
+Key challenges include a lack of diverse, publicly accessible speech datasets and inconsis-
+tent evaluation standards. To enable clinical use, future research needs standardized testing
+frameworks, fairness-aware models to address demographic diversity, and explainability
+methods to build clinician trust. These improvements are essential for making voice-based
+PD detection reliable and effective in practice. Finally, AI-driven voice analysis holds
+great promise as a cost-effective, accessible, and non-invasive tool for early PD detection
+and longitudinal disease monitoring, provided methodological rigor and interpretability
+remain at the forefront of innovation.
+Supplementary Materials: The following supporting information can be downloaded: https://www.
+mdpi.com/article/10.3390/bioengineering12111279/s1, Table S1: Detailed search queries applied
+in each database for article retrieval.; Table S2: Summary of Parkinson’s speech datasets reviewed.;
+Table S3: Summary of Methods and Findings from the reviewed studies.
+Author Contributions: Conceptualization, H.S.M., B.-i.L. and M.Y.; methodology, H.S.M. and M.Y.;
+software, H.S.M.; validation, B.-i.L. and M.Y.; formal analysis, H.S.M., and M.Y.; investigation, B.-i.L.
+and M.Y.; resources, B.-i.L. and M.Y.; data curation, H.S.M.; writing—original draft preparation,
+H.S.M., and M.Y.; writing—review and editing, H.S.M., B.-i.L. and M.Y.; visualization, H.S.M.;
+supervision, B.-i.L. and M.Y.; project administration, B.-i.L. and M.Y.; funding acquisition B.-i.L. All
+authors have read and agreed to the published version of the manuscript.
+Funding: This research was supported by the National Research Foundation of Korea (NRF) and
+funded by the Ministry of Science and ICT (No. 2022M3A9B6082791).
+Institutional Review Board Statement: Not applicable.
+Informed Consent Statement: Not applicable.
+Data Availability Statement: No original data were produced in this study.
+Conflicts of Interest: The authors declare that they have no conflicts of interest.
+
+Bioengineering 2025, 12, 1279
+24 of 29
+Abbreviations
+The following abbreviations are used in this manuscript:
+AI
+Artificial Intelligence
+ASR
+Automatic Speech Recognition
+AST
+Audio Spectrogram Transformer
+AUC/AUROC
+Area Under the Receiver Operating Characteristic Curve
+CNN
+Convolutional Neural Network
+CV
+Cross-Validation
+DDK
+Diadochokinetic
+DL
+Deep Learning
+GAN
+Generative Adversarial Network
+Grad-CAM
+Gradient-weighted Class Activation Mapping
+GRU
+Gated Recurrent Unit
+HC
+Healthy Control
+HNR
+Harmonics-to-Noise Ratio
+H&Y
+Hoehn & Yahr scale
+KNN (k-NN)
+k-Nearest Neighbors
+LOOCV
+Leave-One-Out Cross-Validation
+LOSO
+Leave-One-Subject-Out
+LSTM
+Long Short-Term Memory
+MFCCs
+Mel-Frequency Cepstral Coefficients
+ML
+Machine Learning
+PCA
+Principal Component Analysis
+PD
+Parkinson’s Disease
+RF
+Random Forest
+RFE
+Recursive Feature Elimination
+RNN
+Recurrent Neural Network
+SHAP
+Shapley Additive Explanations
+SLT
+Superlet Transform
+SMOTE
+Synthetic Minority Oversampling Technique
+SVM
+Support Vector Machine
+UPDRS/MDS-UPDRS
+(Movement Disorder Society)-Unified Parkinson’s Disease Rating Scale
+Wav2Vec 2.0
+Self-supervised speech model developed by Facebook AI
+References
+1.
+Dorsey, E.R.; Elbaz, A.; Nichols, E.; Abbasi, N.; Abd-Allah, F.; Abdelalim, A.; Adsuar, J.C.; Ansha, M.G.; Brayne, C.; Choi, J.-Y.J.;
+et al. Global, Regional, and National Burden of Parkinson’s Disease, 1990–2016: A Systematic Analysis for the Global Burden of
+Disease Study 2016. Lancet Neurol. 2018, 17, 939–953. [CrossRef]
+2.
+Aarsland, D.; Batzu, L.; Halliday, G.; Geurtsen, G.; Ballard, C.; Chaudhuri, R.; Weintraub, D. Parkinson Disease-Associated
+Cognitive Impairment. Nat. Rev. Dis. Primers 2021, 7, 47. [CrossRef]
+3.
+Mei, J.; Desrosiers, C.; Frasnelli, J. Machine Learning for the Diagnosis of Parkinson’s Disease: A Review of Literature. Front.
+Aging Neurosci. 2021, 13, 633752. [CrossRef]
+4.
+Moustafa, A.A.; Chakravarthy, S.; Phillips, J.R.; Gupta, A.; Keri, S.; Polner, B.; Frank, M.J.; Jahanshahi, M. Motor Symptoms in
+Parkinson’s Disease: A Unified Framework. Neurosci. Biobehav. Rev. 2016, 68, 727–740. [CrossRef]
+5.
+Albers, J.A.; Chand, P.; Anch, A.M. Multifactorial Sleep Disturbance in Parkinson’s Disease. Sleep Med. 2017, 35, 41–48. [CrossRef]
+6.
+Marras, C.; Beck, J.; Bower, J.; Roberts, E.; Ritz, B.; Ross, G.; Abbott, R.; Savica, R.; Eeden, S.K.V.D.; Willis, A.; et al. Prevalence of
+Parkinson’s Disease across North America. npj Park. Dis. 2018, 4, 21. [CrossRef]
+7.
+Su, D.; Cui, Y.; He, C.; Yin, P.; Bai, R.; Zhu, J.; Lam, J.S.T.; Zhang, J.; Yan, R.; Zheng, X.; et al. Projections for Prevalence of
+Parkinson’s Disease and Its Driving Factors in 195 Countries and Territories to 2050: Modelling Study of Global Burden of Disease
+Study 2021. BMJ 2025, 388, e080952. [CrossRef] [PubMed]
+8.
+Goetz, C.G.; Tilley, B.C.; Shaftman, S.R.; Stebbins, G.T.; Fahn, S.; Martinez-Martin, P.; Poewe, W.; Sampaio, C.; Stern, M.B.; Dodel,
+R.; et al. Movement Disorder Society-Sponsored Revision of the Unified Parkinson’s Disease Rating Scale (MDS-UPDRS): Scale
+Presentation and Clinimetric Testing Results. Mov. Disord. 2008, 23, 2129–2170. [CrossRef] [PubMed]
+
+Bioengineering 2025, 12, 1279
+25 of 29
+9.
+Goetz, C.G.; Poewe, W.; Rascol, O.; Sampaio, C.; Stebbins, G.T.; Counsell, C.; Giladi, N.; Holloway, R.G.; Moore, C.G.; Wenning,
+G.K.; et al. Movement Disorder Society Task Force Report on the Hoehn and Yahr Staging Scale: Status and Recommendations.
+Mov. Disord. 2004, 19, 1020–1028. [CrossRef] [PubMed]
+10.
+Hawi, S.; Alhozami, J.; AlQahtani, R.; AlSafran, D.; Alqarni, M.; Sahmarany, L.E. Automatic Parkinson’s Disease Detection Based
+on the Combination of Long-Term Acoustic Features and Mel Frequency Cepstral Coefficients (MFCC). Biomed. Signal Process.
+Control 2022, 78, 104013. [CrossRef]
+11.
+Jeancolas, L.; Petrovska-Delacrétaz, D.; Mangone, G.; Benkelfat, B.-E.; Corvol, J.-C.; Vidailhet, M.; Lehéricy, S.; Benali, H.
+X-Vectors: New Quantitative Biomarkers for Early Parkinson’s Disease Detection from Speech. Front. Neuroinform. 2021, 15,
+578369. [CrossRef]
+12.
+Li, X.; Xiang, J.; Wu, F.-X.; Li, M. A Dual Ranking Algorithm Based on the Multiplex Network for Heterogeneous Complex
+Disease Analysis. IEEE/ACM Trans. Comput. Biol. Bioinform. 2022, 19, 1993–2002. [CrossRef]
+13.
+d’Angelis, O.; Di Biase, L.; Vollero, L.; Merone, M. IoT Architecture for Continuous Long Term Monitoring: Parkinson’s Disease
+Case Study. Internet Things 2022, 20, 100614. [CrossRef]
+14.
+Sundas, A.; Badotra, S.; Shahi, G.S.; Verma, A.; Bharany, S.; Ibrahim, A.O.; Abulfaraj, A.W.; Binzagr, F. Smart Patient Monitoring
+and Recommendation (SPMR) Using Cloud Analytics and Deep Learning. IEEE Access 2024, 12, 54238–54255. [CrossRef]
+15.
+Emmanuel, A.A.; Awokola, J.A.; Alam, S.; Bharany, S.; Agboola, P.; Shuaib, M.; Ahmed, R. A Hybrid Framework of Blockchain
+and IoT Technology in the Pharmaceutical Industry: A Comprehensive Study. Mob. Inf. Syst. 2023, 2023, 3265310. [CrossRef]
+16.
+Dixit, S.; Bohre, K.; Singh, Y.; Himeur, Y.; Mansoor, W.; Atalla, S.; Srinivasan, K. A Comprehensive Review on AI-Enabled Models
+for Parkinson’s Disease Diagnosis. Electronics 2023, 12, 783. [CrossRef]
+17.
+Quan, C.; Chen, Z.; Ren, K.; Luo, Z. FedOcw: Optimized Federated Learning for Cross-Lingual Speech-Based Parkinson’s Disease
+Detection. npj Digit. Med. 2025, 8, 357. [CrossRef]
+18.
+Mohammadi, A.G.; Mehralian, P.; Naseri, A.; Sajedi, H. Parkinson’s Disease Diagnosis: The Effect of Autoencoders on Extracting
+Features from Vocal Characteristics. Array 2021, 11, 100079. [CrossRef]
+19.
+Cao, F.; Vogel, A.P.; Gharahkhani, P.; Renteria, M.E. Speech and Language Biomarkers for Parkinson’s Disease Prediction, Early
+Diagnosis and Progression. npj Park. Dis. 2025, 11, 57. [CrossRef]
+20.
+Auclair-Ouellet, N.; Lieberman, P.; Monchi, O. Contribution of Language Studies to the Understanding of Cognitive Impairment
+and Its Progression over Time in Parkinson’s Disease. Neurosci. Biobehav. Rev. 2017, 80, 657–672. [CrossRef]
+21.
+Lin, Z.; Wang, Y.; Zhou, Y.; Du, F.; Yang, Y. MLM-EOE: Automatic Depression Detection via Sentimental Annotation and
+Multi-Expert Ensemble. IEEE Trans. Affect. Comput. 2025, 14, 1–18. [CrossRef]
+22.
+Ding, K.; Chetty, M.; Noori Hoshyar, A.; Bhattacharya, T.; Klein, B. Speech Based Detection of Alzheimer’s Disease: A Survey of
+AI Techniques, Datasets and Challenges. Artif. Intell. Rev. 2024, 57, 325. [CrossRef]
+23.
+Xue, C.; Karjadi, C.; Paschalidis, I.C.; Au, R.; Kolachalama, V.B. Detection of Dementia on Voice Recordings Using Deep Learning:
+A Framingham Heart Study. Alzheimer′s Res. Ther. 2021, 13, 146. [CrossRef]
+24.
+Wang, Y.; Lin, Z.; Yang, C.; Zhou, Y.; Yang, Y. Automatic Depression Recognition with an Ensemble of Multimodal Spatio-Temporal
+Routing Features. IEEE Trans. Affect. Comput. 2025, 16, 1855–1872. [CrossRef]
+25.
+Wang, Q.; Fu, Y.; Shao, B.; Chang, L.; Ren, K.; Chen, Z.; Ling, Y. Early Detection of Parkinson’s Disease from Multiple Signal
+Speech: Based on Mandarin Language Dataset. Front. Aging Neurosci. 2022, 14, 1036588. [CrossRef] [PubMed]
+26.
+Motin, M.A.; Pah, N.D.; Raghav, S.; Kumar, D.K. Parkinson’s Disease Detection Using Smartphone Recorded Phonemes in Real
+World Conditions. IEEE Access 2022, 10, 97600–97609. [CrossRef]
+27.
+Karabayir, I.; Goldman, S.M.; Pappu, S.; Akbilgic, O. Gradient Boosting for Parkinson’s Disease Diagnosis from Voice Recordings.
+BMC Med. Inform. Decis. Mak. 2020, 20, 228. [CrossRef]
+28.
+Hossain, M.A.; Amenta, F. Machine Learning-Based Classification of Parkinson’s Disease Patients Using Speech Biomarkers. J.
+Park. Dis. 2023, 14, 95–109. [CrossRef] [PubMed]
+29.
+Ibarra, E.J.; Arias-Londoño, J.D.; Zañartu, M.; Godino-Llorente, J.I. Towards a Corpus (and Language)-Independent Screening of
+Parkinson’s Disease from Voice and Speech through Domain Adaptation. Bioengineering 2023, 10, 1316. [CrossRef]
+30.
+Favaro, A.; Tsai, Y.-T.; Butala, A.; Thebaud, T.; Villalba, J.; Dehak, N.; Moro-Velázquez, L. Interpretable Speech Features vs. DNN
+Embeddings: What to Use in the Automatic Assessment of Parkinson’s Disease in Multi-Lingual Scenarios. Comput. Biol. Med.
+2023, 166, 107559. [CrossRef]
+31.
+Naeem, I.; Ditta, A.; Mazhar, T.; Anwar, M.; Saeed, M.M.; Hamam, H. Voice Biomarkers as Prognostic Indicators for Parkinson’s
+Disease Using Machine Learning Techniques. Sci. Rep. 2025, 15, 12129. [CrossRef] [PubMed]
+32.
+Hireš, M.; Gazda, M.; Drotár, P.; Pah, N.D.; Motin, M.A.; Kumar, D.K. Convolutional Neural Network Ensemble for Parkinson’s
+Disease Detection from Voice Recordings. Comput. Biol. Med. 2022, 141, 105021. [CrossRef]
+33.
+Quan, C.; Ren, K.; Luo, Z.; Chen, Z.; Ling, Y. End-to-End Deep Learning Approach for Parkinson’s Disease Detection from Speech
+Signals. Biocybern. Biomed. Eng. 2022, 42, 556–574. [CrossRef]
+
+Bioengineering 2025, 12, 1279
+26 of 29
+34.
+Valarmathi, P.; Suganya, Y.; Saranya, K.R.; Shanmuga Priya, S. Enhancing Parkinson Disease Detection through Feature Based
+Deep Learning with Autoencoders and Neural Networks. Sci. Rep. 2025, 15, 8624. [CrossRef] [PubMed]
+35.
+Gimeno-Gómez, D.; Botelho, C.; Pompili, A.; Abad, A.; Martínez-Hinarejos, C.-D. Unveiling Interpretability in Self-Supervised
+Speech Representations for Parkinson’s Diagnosis. IEEE J. Sel. Top. Signal Process. 2025, 1–14. [CrossRef]
+36.
+Dao, Q.; Jeancolas, L.; Mangone, G.; Sambin, S.; Chalançon, A.; Gomes, M.; Lehéricy, S.; Corvol, J.-C.; Vidailhet, M.; Arnulf, I.;
+et al. Detection of Early Parkinson’s Disease by Leveraging Speech Foundation Models. IEEE J. Biomed. Health Inform. 2025, 29,
+5181–5190. [CrossRef]
+37.
+Ngo, Q.C.; Motin, M.A.; Pah, N.D.; Drotár, P.; Kempster, P.; Kumar, D. Computerized Analysis of Speech and Voice for Parkinson’s
+Disease: A Systematic Review. Comput. Methods Programs Biomed. 2022, 226, 107133. [CrossRef]
+38.
+Rabie, H.; Akhloufi, M.A. A Review of Machine Learning and Deep Learning for Parkinson’s Disease Detection. Discov. Artif.
+Intell. 2025, 5, 24. [CrossRef]
+39.
+Altham, C.; Zhang, H.; Pereira, E. Machine Learning for the Detection and Diagnosis of Cognitive Impairment in Parkinson’s
+Disease: A Systematic Review. PLoS ONE 2024, 19, e0303644. [CrossRef]
+40.
+Page, M.J.; McKenzie, J.E.; Bossuyt, P.M.; Boutron, I.; Hoffmann, T.C.; Mulrow, C.D.; Shamseer, L.; Tetzlaff, J.M.; Akl, E.A.;
+Brennan, S.E.; et al. The PRISMA 2020 Statement: An Updated Guideline for Reporting Systematic Reviews. BMJ 2021, 372, n71.
+[CrossRef] [PubMed]
+41.
+Orozco-Arroyave, J.R.; Arias-Londoño, J.D.; Vargas-Bonilla, J.F.; González-Rátiva, M.C.; Nöth, E. New Spanish Speech Corpus
+Database for the Analysis of People Suffering from Parkinson’s Disease. In Proceedings of the Ninth International Conference
+on Language Resources and Evaluation (LREC’14), Reykjavik, Iceland, 26–31 May 2014; Calzolari, N., Choukri, K., Declerck,
+T., Loftsson, H., Maegaard, B., Mariani, J., Moreno, A., Odijk, J., Piperidis, S., Eds.; European Language Resources Association
+(ELRA): Reykjavik, Iceland, 2014; pp. 342–347.
+42.
+Sakar, B.E.; Isenkul, M.E.; Sakar, C.O.; Sertbas, A.; Gurgen, F.; Delil, S.; Apaydin, H.; Kursun, O. Collection and Analysis of a
+Parkinson Speech Dataset with Multiple Types of Sound Recordings. IEEE J. Biomed. Health Inform. 2013, 17, 828–834. [CrossRef]
+43.
+Little, M.A.; McSharry, P.E.; Roberts, S.J.; Costello, D.A.; Moroz, I.M. Exploiting Nonlinear Recurrence and Fractal Scaling
+Properties for Voice Disorder Detection. Biomed. Eng. OnLine 2007, 6, 23. [CrossRef]
+44.
+Dimauro, G.; Di Nicola, V.; Bevilacqua, V.; Caivano, D.; Girardi, F. Assessment of Speech Intelligibility in Parkinson’s Disease
+Using a Speech-To-Text System. IEEE Access 2017, 5, 22199–22208. [CrossRef]
+45.
+Dimauro, G.; Caivano, D.; Bevilacqua, V.; Girardi, F.; Napoletano, V. VoxTester, Software for Digital Evaluation of Speech Changes
+in Parkinson Disease. In Proceedings of the 2016 IEEE International Symposium on Medical Measurements and Applications
+(MeMeA), Benevento, Italy, 15–18 May 2016; IEEE Press: Benevento, Italy, 2016; pp. 1–6.
+46.
+Virmani, T.; Lotia, M.; Glover, A.; Pillai, L.; Kemp, A.S.; Iyer, A.; Farmer, P.; Syed, S.; Larson-Prior, L.J.; Prior, F.W. Feasibility of
+Telemedicine Research Visits in People with Parkinson’s Disease Residing in Medically Underserved Areas. J. Clin. Transl. Sci.
+2022, 6, e133. [CrossRef]
+47.
+Jaeger, H.; Trivedi, D.; Stadtschnitzer, M. Mobile Device Voice Recordings at King’s College London (MDVR-KCL) from Both Early and
+Advanced Parkinson’s Disease Patients and Healthy Controls; Zenodo: Geneva, Switzerland, 2019.
+48.
+Tsanas, A.; Little, M.A.; McSharry, P.E.; Ramig, L.O. Accurate Telemonitoring of Parkinson’s Disease Progression by Noninvasive
+Speech Tests. IEEE Trans. Biomed. Eng. 2010, 57, 884–893. [CrossRef]
+49.
+Amato, F.; Borzi, L.; Olmo, G.; Artusi, C.A.; Imbalzano, G.; Lopiano, L. Speech Impairment in Parkinson’s Disease: Acoustic
+Analysis of Unvoiced Consonants in Italian Native Speakers. IEEE Access 2021, 9, 166370–166381. [CrossRef]
+50.
+Scimeca, S.; Amato, F.; Olmo, G.; Asci, F.; Suppa, A.; Costantini, G.; Saggio, G. Robust and Language-Independent Acoustic
+Features in Parkinson’s Disease. Front. Neurol. 2023, 14, 1198058. [CrossRef]
+51.
+Bocklet, T.; Steidl, S.; Nöth, E.; Skodda, S. Automatic Evaluation of Parkinson’s Speech—Acoustic, Prosodic and Voice Related
+Cues. In Proceedings of the Interspeech 2013, Lyon, France, 25–29 August 2013; ISCA: Singapore, 2013; pp. 1149–1153.
+52.
+Rusz, J.; Cmejla, R.; Tykalova, T.; Ruzickova, H.; Klempir, J.; Majerova, V.; Picmausova, J.; Roth, J.; Ruzicka, E. Imprecise
+Vowel Articulation as a Potential Early Marker of Parkinson’s Disease: Effect of Speaking Task. J. Acoust. Soc. Am. 2013, 134,
+2171–2181. [CrossRef]
+53.
+Mendes-Laureano, J.; Gómez-García, J.A.; Guerrero-López, A.; Luque-Buzo, E.; Arias-Londoño, J.D.; Grandas-Pérez, F.J.; Godino-
+Llorente, J.I. NeuroVoz: A Castillian Spanish Corpus of Parkinsonian Speech. Sci. Data 2024, 11, 1367. [CrossRef] [PubMed]
+54.
+Pinto, S.; Cardoso, R.; Sadat, J.; Guimarães, I.; Mercier, C.; Santos, H.; Atkinson-Clement, C.; Carvalho, J.; Welby, P.; Oliveira, P.;
+et al. Dysarthria in Individuals with Parkinson’s Disease: A Protocol for a Binational, Cross-Sectional, Case-Controlled Study in
+French and European Portuguese (FraLusoPark). BMJ Open 2016, 6, e012885. [CrossRef] [PubMed]
+55.
+Rahmatallah, Y.; Kemp, A.S.; Iyer, A.; Pillai, L.; Larson-Prior, L.J.; Virmani, T.; Prior, F. Pre-Trained Convolutional Neural Networks
+Identify Parkinson’s Disease from Spectrogram Images of Voice Samples. Sci. Rep. 2025, 15, 7337. [CrossRef]
+56.
+Adnan, T.; Abdelkader, A.; Liu, Z.; Hossain, E.; Park, S.; Islam, M.S.; Hoque, E. A Novel Fusion Architecture for Detecting
+Parkinson’s Disease Using Semi-Supervised Speech Embeddings. npj Park. Dis. 2025, 11, 176. [CrossRef] [PubMed]
+
+Bioengineering 2025, 12, 1279
+27 of 29
+57.
+Bot, B.M.; Suver, C.; Neto, E.C.; Kellen, M.; Klein, A.; Bare, C.; Doerr, M.; Pratap, A.; Wilbanks, J.; Dorsey, E.R.; et al. The mPower
+Study, Parkinson Disease Mobile Data Collected Using ResearchKit. Sci. Data 2016, 3, 160011. [CrossRef] [PubMed]
+58.
+Lim, W.S.; Chiu, S.-I.; Peng, P.-L.; Jang, J.-S.R.; Lee, S.-H.; Lin, C.-H.; Kim, H.-J. A Cross-Language Speech Model for Detection of
+Parkinson’s Disease. J. Neural Transm. 2024, 132, 579–590. [CrossRef] [PubMed]
+59.
+Jeong, S.-M.; Song, Y.-D.; Seok, C.-L.; Lee, J.-Y.; Lee, E.C.; Kim, H.-J. Machine Learning-Based Classification of Parkinson’s Disease
+Using Acoustic Features: Insights from Multilingual Speech Tasks. Comput. Biol. Med. 2024, 182, 109078. [CrossRef]
+60.
+Wang, M.; Zhao, X.; Li, F.; Wu, L.; Li, Y.; Tang, R.; Yao, J.; Lin, S.; Zheng, Y.; Ling, Y.; et al. Using Sustained Vowels to Identify
+Patients with Mild Parkinson’s Disease in a Chinese Dataset. Front. Aging Neurosci. 2024, 16, 1377442. [CrossRef]
+61.
+Naranjo, L.; Pérez, C.J.; Martín, J. Addressing Voice Recording Replications for Tracking Parkinson’s Disease Progression. Med.
+Biol. Eng. Comput. 2016, 55, 365–373. [CrossRef]
+62.
+Klempíˇr, O.; Pˇríhoda, D.; Krupiˇcka, R. Evaluating the Performance of Wav2vec Embedding for Parkinson’s Disease Detection.
+Meas. Sci. Rev. 2023, 23, 260–267. [CrossRef]
+63.
+Hlavniˇcka, J.; ˇCmejla, R.; Klempíˇr, J.; R˚užiˇcka, E.; Rusz, J. Acoustic Tracking of Pitch, Modal, and Subharmonic Vibrations of
+Vocal Folds in Parkinson’s Disease and Parkinsonism. IEEE Access 2019, 7, 150339–150354. [CrossRef]
+64.
+Vaiciukynas, E.; Verikas, A.; Gelzinis, A.; Bacauskiene, M. Detecting Parkinson’s Disease from Sustained Phonation and Speech
+Signals. PLoS ONE 2017, 12, e0185613. [CrossRef]
+65.
+Viswanathan, R.; Khojasteh, P.; Aliahmad, B.; Arjunan, S.P.; Ragnav, S.; Kempster, P.; Wong, K.; Nagao, J.; Kumar, D.K. Efficiency
+of Voice Features Based on Consonant for Detection of Parkinson’s Disease. In Proceedings of the 2018 IEEE Life Sciences
+Conference (LSC), Montreal, QC, Canada, 28–30 October 2018; pp. 49–52.
+66.
+Suppa, A.; Costantini, G.; Asci, F.; Di Leo, P.; Al-Wardat, M.S.; Di Lazzaro, G.; Scalise, S.; Pisani, A.; Saggio, G. Voice in Parkinson’s
+Disease: A Machine Learning Study. Front. Neurol. 2022, 13, 831428. [CrossRef]
+67.
+Giuliano, M.; Fernandez, L.; Pérez, S. Selección de Medidas de Disfonía Para La Identificación de Enfermos de Parkinson [Not
+Available in English]. In Proceedings of the 2020 IEEE Congreso Bienal de Argentina (ARGENCON), Resistencia, Argentina, 1–4
+December 2020; pp. 1–8.
+68.
+Momeni, N.; Whitling, S.; Jakobsson, A. Interpretable Parkinson’s Disease Detection Using Group-Wise Scaling. IEEE Access 2025,
+13, 29147–29161. [CrossRef]
+69.
+Cerri, S.; Mus, L.; Blandini, F. Parkinson’s Disease in Women and Men: What’s the Difference?
+J. Park.
+Dis.
+2019, 9,
+501–515. [CrossRef]
+70.
+Georgiev, D.; Georgiev, D.; Hamberg, K.; Hariz, M.; Hariz, M.; Forsgren, L.; Hariz, G. Gender Differences in Parkinson’s Disease:
+A Clinical Perspective. Acta Neurol. Scand. 2017, 136, 570–584. [CrossRef]
+71.
+Boersma, P.; Weenink, D. PRAAT, a System for Doing Phonetics by Computer. Glot Int. 2001, 5, 341–345.
+72.
+Eyben, F.; Weninger, F.; Groß, F.; Schuller, B. Recent Developments in openSMILE, the Munich Open-Source Multimedia Feature
+Extractor. In Proceedings of the 21st ACM International Conference on Multimedia, Brisbane, Australia, 23–27 October 2013;
+Available online: https://dl.acm.org/doi/10.1145/2502081.2502224 (accessed on 23 October 2025).
+73.
+Vásquez-Correa, J.C.; Fritsch, J.; Orozco-Arroyave, J.R.; Nöth, E.; Magimai-Doss, M. On Modeling Glottal Source Information for
+Phonation Assessment in Parkinson′s Disease. In Proceedings of the Interspeech 2021, Brno, Czechia, 30 August–3 September
+2021; ISCA: Singapore, 2021; pp. 26–30.
+74.
+Baevski, A.; Zhou, H.; Mohamed, A.; Auli, M. Wav2vec 2.0: A Framework for Self-Supervised Learning of Speech Representations.
+In Proceedings of the 34th International Conference on Neural Information Processing Systems, Vancouver, BC, Canada, 6–12
+December 2020; Curran Associates Inc.: Red Hook, NY, USA, 2020; pp. 12449–12460.
+75.
+Hsu, W.-N.; Bolte, B.; Tsai, Y.-H.H.; Lakhotia, K.; Salakhutdinov, R.; Mohamed, A. HuBERT: Self-Supervised Speech Representation
+Learning by Masked Prediction of Hidden Units. IEEE/ACM Trans. Audio Speech Lang. Process. 2021, 29, 3451–3460. [CrossRef]
+76.
+Radford, A.; Kim, J.W.; Xu, T.; Brockman, G.; McLeavey, C.; Sutskever, I. Robust Speech Recognition via Large-Scale Weak
+Supervision. In Proceedings of the 40th International Conference on Machine Learning, Honolulu, HI, USA, 23–29 July 2023;
+JMLR.org: Honolulu, HI, USA, 2023; Volume 202, pp. 28492–28518.
+77.
+Chen, S.; Wang, C.; Chen, Z.; Wu, Y.; Liu, S.; Chen, Z.; Li, J.; Kanda, N.; Yoshioka, T.; Xiao, X.; et al. WavLM: Large-Scale
+Self-Supervised Pre-Training for Full Stack Speech Processing. IEEE J. Sel. Top. Signal Process. 2022, 16, 1505–1518. [CrossRef]
+78.
+Xu, Z.-J.; Wang, R.-F.; Wang, J.; Yu, D.-H. Parkinson’s Disease Detection Based on Spectrogram-Deep Convolutional Generative
+Adversarial Network Sample Augmentation. IEEE Access 2020, 8, 206888–206900. [CrossRef]
+79.
+Rey-Paredes, M.; Pérez, C.J.; Mateos-Caballero, A. Time Series Classification of Raw Voice Waveforms for Parkinson’s Disease De-
+tection Using Generative Adversarial Network-Driven Data Augmentation. IEEE Open J. Comput. Soc. 2025, 6, 72–84. [CrossRef]
+80.
+Escobar-Grisales, D.; Ríos-Urrego, C.D.; Orozco-Arroyave, J.R. Deep Learning and Artificial Intelligence Applied to Model Speech
+and Language in Parkinson’s Disease. Diagnostics 2023, 13, 2163. [CrossRef]
+81.
+Tougui, I.; Zakroum, M.; Karrakchou, O.; Ghogho, M. Transformer-Based Transfer Learning on Self-Reported Voice Recordings
+for Parkinson’s Disease Diagnosis. Sci. Rep. 2024, 14, 30131. [CrossRef]
+
+Bioengineering 2025, 12, 1279
+28 of 29
+82.
+Sedigh Malekroodi, H.; Madusanka, N.; Lee, B.; Yi, M. Speech-Based Parkinson’s Detection Using Pre-Trained Self-Supervised
+Automatic Speech Recognition (ASR) Models and Supervised Contrastive Learning. Bioengineering 2025, 12, 728. [CrossRef]
+83.
+Klempir, O.; Skryjova, A.; Tichopad, A.; Krupicka, R. Ranking Pre-Trained Speech Embeddings in Parkinson’s Disease Detection:
+Does Wav2Vec 2.0 Outperform Its 1.0 Version across Speech Modes and Languages? Comput. Struct. Biotechnol. J. 2025, 27,
+2584–2601. [CrossRef]
+84.
+Alalayah, K.M.; Senan, E.M.; Atlam, H.F.; Ahmed, I.A.; Shatnawi, H.S.A. Automatic and Early Detection of Parkinson’s Disease
+by Analyzing Acoustic Signals Using Classification Algorithms Based on Recursive Feature Elimination Method. Diagnostics
+2023, 13, 1924. [CrossRef]
+85.
+Qasim, H.M.; Ata, O.; Ansari, M.A.; Alomary, M.N.; Alghamdi, S.; Almehmadi, M. Hybrid Feature Selection Framework for the
+Parkinson Imbalanced Dataset Prediction Problem. Medicina 2021, 57, 1217. [CrossRef] [PubMed]
+86.
+Karapinar Senturk, Z. Early Diagnosis of Parkinson’s Disease Using Machine Learning Algorithms. Med. Hypotheses 2020, 138,
+109603. [CrossRef] [PubMed]
+87.
+Yang, Z.; Zhou, H.; Srivastav, S.; Shaffer, J.G.; Abraham, K.E.; Naandam, S.M.; Kakraba, S. Optimizing Parkinson’s Disease
+Prediction: A Comparative Analysis of Data Aggregation Methods Using Multiple Voice Recordings via an Automated Artificial
+Intelligence Pipeline. Data 2025, 10, 4. [CrossRef]
+88.
+Rehman, A.; Saba, T.; Mujahid, M.; Alamri, F.S.; ElHakim, N. Parkinson’s Disease Detection Using Hybrid LSTM-GRU Deep
+Learning Model. Electronics 2023, 12, 2856. [CrossRef]
+89.
+Hadjaidji, E.; Amara Korba, M.C.; Khelil, K. Improving Detection of Parkinson’s Disease with Acoustic Feature Optimization
+Using Particle Swarm Optimization and Machine Learning. Mach. Learn. Sci. Technol. 2025, 6, 015026. [CrossRef]
+90.
+Hireš, M.; Drotár, P.; Pah, N.D.; Ngo, Q.C.; Kumar, D.K. On the Inter-Dataset Generalization of Machine Learning Approaches to
+Parkinson’s Disease Detection from Voice. Int. J. Med. Inf. 2023, 179, 105237. [CrossRef]
+91.
+Kumari, R.; Ramachandran, P. Novel Multistage Deep Convolution Neural Network-Based Parkinson’s Disease Detection and
+Severity Grading of Running Speech Using LSF Spectrums for Detection and STFT Spectrums for Grading. Results Eng. 2025, 27,
+106642. [CrossRef]
+92.
+Chintalapudi, N.; Battineni, G.; Hossain, M.A.; Amenta, F. Cascaded Deep Learning Frameworks in Contribution to the Detection
+of Parkinson’s Disease. Bioengineering 2022, 9, 116. [CrossRef]
+93.
+Zahid, L.; Maqsood, M.; Durrani, M.Y.; Bakhtyar, M.; Baber, J.; Jamal, H.; Mehmood, I.; Song, O.-Y. A Spectrogram-Based Deep
+Feature Assisted Computer-Aided Diagnostic System for Parkinson’s Disease. IEEE Access 2020, 8, 35482–35495. [CrossRef]
+94.
+Pandey, P.V.K.; Sahu, S.S. Parkinson’s Disease Detection Using Hybrid Siamese Neural Network and Support Vector Machine in
+Multilingual Voice Signal. J. Voice 2025, in press. [CrossRef]
+95.
+Shen, M.; Mortezaagha, P.; Rahgozar, A. Explainable Artificial Intelligence to Diagnose Early Parkinson’s Disease via Voice
+Analysis. Sci. Rep. 2025, 15, 11687. [CrossRef]
+96.
+Bhatt, K.; Jayanthi, N.; Kumar, M. High-Resolution Superlet Transform Based Techniques for Parkinson’s Disease Detection Using
+Speech Signal. Appl. Acoust. 2023, 214, 109657. [CrossRef]
+97.
+Iyer, A.; Kemp, A.; Rahmatallah, Y.; Pillai, L.; Glover, A.; Prior, F.; Larson-Prior, L.; Virmani, T. A Machine Learning Method to
+Process Voice Samples for Identification of Parkinson’s Disease. Sci. Rep. 2023, 13, 20615. [CrossRef] [PubMed]
+98.
+Girdhar, R.; El-Nouby, A.; Liu, Z.; Singh, M.; Alwala, K.V.; Joulin, A.; Misra, I. ImageBind One Embedding Space to Bind Them
+All. In Proceedings of the 2023 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR), Vancouver, BC,
+Canada, 18–22 June 2023; pp. 15180–15190. [CrossRef]
+99.
+Communication, S.; Barrault, L.; Chung, Y.-A.; Meglioli, M.C.; Dale, D.; Dong, N.; Duquenne, P.-A.; Elsahar, H.; Gong, H.;
+Heffernan, K.; et al. SeamlessM4T: Massively Multilingual & Multimodal Machine Translation. arXiv 2023, arXiv:2308.11596.
+100. Nijhawan, R.; Kumar, M.; Arya, S.; Mendirtta, N.; Kumar, S.; Towfek, S.K.; Khafaga, D.S.; Alkahtani, H.K.; Abdelhamid, A.A. A
+Novel Artificial-Intelligence-Based Approach for Classification of Parkinson’s Disease Using Complex and Large Vocal Features.
+Biomimetics 2023, 8, 351. [CrossRef]
+101. Ali, L.; Javeed, A.; Noor, A.; Rauf, H.T.; Kadry, S.; Gandomi, A.H. Parkinson’s Disease Detection Based on Features Refinement
+through L1 Regularized SVM and Deep Neural Network. Sci. Rep. 2024, 14, 1333. [CrossRef] [PubMed]
+102. Celik, G.; Ba¸saran, E. Proposing a New Approach Based on Convolutional Neural Networks and Random Forest for the Diagnosis
+of Parkinson’s Disease from Speech Signals. Appl. Acoust. 2023, 211, 109476. [CrossRef]
+103. Klempíˇr, O.; Krupiˇcka, R. Analyzing Wav2Vec 1.0 Embeddings for Cross-Database Parkinson’s Disease Detection and Speech
+Features Extraction. Sensors 2024, 24, 5520. [CrossRef]
+104. Costantini, G.; Cesarini, V.; Di Leo, P.; Amato, F.; Suppa, A.; Asci, F.; Pisani, A.; Calculli, A.; Saggio, G. Artificial Intelligence-Based
+Voice Assessment of Patients with Parkinson’s Disease Off and On Treatment: Machine vs. Deep-Learning Comparison. Sensors
+2023, 23, 2293. [CrossRef]
+105. Hoq, M.; Uddin, M.N.; Park, S.-B. Vocal Feature Extraction-Based Artificial Intelligent Model for Parkinson’s Disease Detection.
+Diagnostics 2021, 11, 1076. [CrossRef]
+
+Bioengineering 2025, 12, 1279
+29 of 29
+106. Kiran Reddy, M.; Alku, P. Automatic Detection of Parkinsonian Speech Using Wavelet Scattering Features. JASA Express Lett.
+2025, 5, 055202. [CrossRef]
+107. Alshammri, R.; Alharbi, G.; Alharbi, E.; Almubark, I. Machine Learning Approaches to Identify Parkinson’s Disease Using Voice
+Signal Features. Front. Artif. Intell. 2023, 6, 1084001. [CrossRef]
+108. Velu, K.; Jaisankar, N. Design of an Early Prediction Model for Parkinson’s Disease Using Machine Learning. IEEE Access 2025,
+13, 17457–17472. [CrossRef]
+109. Karaman, O.; Çakın, H.; Alhudhaif, A.; Polat, K. Robust Automated Parkinson Disease Detection Based on Voice Signals with
+Transfer Learning. Expert Syst. Appl. 2021, 178, 115013. [CrossRef]
+110. Oliveira, G.C.; Pah, N.D.; Ngo, Q.C.; Yoshida, A.; Gomes, N.B.; Papa, J.P.; Kumar, D. A Pilot Study for Speech Assessment to
+Detect the Severity of Parkinson’s Disease: An Ensemble Approach. Comput. Biol. Med. 2025, 185, 109565. [CrossRef] [PubMed]
+111. Pah, N.D.; Indrawati, V.; Kumar, D.K. Voice-Based SVM Model Reliability for Identifying Parkinson’s Disease. IEEE Access 2023,
+11, 144296–144305. [CrossRef]
+112. Narendra, N.P.; Schuller, B.; Alku, P. The Detection of Parkinson’s Disease from Speech Using Voice Source Information.
+IEEE/ACM Trans. Audio Speech Lang. Process. 2021, 29, 1925–1936. [CrossRef]
+113. He, T.; Chen, J.; Xu, X.; Wang, W. Exploiting Smartphone Voice Recording as a Digital Biomarker for Parkinson’s Disease
+Diagnosis. IEEE Trans. Instrum. Meas. 2024, 73, 1–12. [CrossRef]
+114. S Band, S.; Yarahmadi, A.; Hsu, C.-C.; Biyari, M.; Sookhak, M.; Ameri, R.; Dehzangi, I.; Chronopoulos, A.T.; Liang, H.-W.
+Application of Explainable Artificial Intelligence in Medical Health: A Systematic Review of Interpretability Methods. Inform.
+Med. Unlocked 2023, 40, 101286. [CrossRef]
+115. Lundberg, S.M.; Lee, S.-I. A Unified Approach to Interpreting Model Predictions. In Proceedings of the Advances in Neural
+Information Processing Systems, Long Beach, CA, USA, 4–9 December 2017; Curran Associates, Inc.: Red Hook, NY, USA, 2017;
+Volume 30.
+116. Xu, H.; Xie, W.; Pang, M.; Li, Y.; Jin, L.; Huang, F.; Shao, X. Non-Invasive Detection of Parkinson’s Disease Based on Speech
+Analysis and Interpretable Machine Learning. Front. Aging Neurosci. 2025, 17, 1586273. [CrossRef]
+117. Kumar, A.; Singh, J.P.; Paygude, P.; Daimary, R.; Prasad, S. Advanced Comparative Analysis of Machine Learning Algorithms for
+Early Parkinson’s Disease Detection Using Vocal Biomarkers. Digit. Health 2025, 11, 20552076251342878. [CrossRef] [PubMed]
+118. Meral, M.; Ozbilgin, F.; Durmus, F. Fine-Tuned Machine Learning Classifiers for Diagnosing Parkinson’s Disease Using Vocal
+Characteristics: A Comparative Analysis. Diagnostics 2025, 15, 645. [CrossRef]
+119. Noaman Kadhim, M.; Al-Shammary, D.; Sufi, F. A Novel Voice Classification Based on Gower Distance for Parkinson Disease
+Detection. Int. J. Med. Inf. 2024, 191, 105583. [CrossRef]
+120. Srinivasan, S.; Ramadass, P.; Mathivanan, S.K.; Panneer Selvam, K.; Shivahare, B.D.; Shah, M.A. Detection of Parkinson Disease
+Using Multiclass Machine Learning Approach. Sci. Rep. 2024, 14, 13813. [CrossRef]
+121. Mohapatra, S.; Swain, B.K.; Mishra, M. Early Parkinson’s Disease Identification via Hybrid Feature Selection from Multi-Feature
+Subsets and Optimized CatBoost with SMOTE. Syst. Sci. Control Eng. 2025, 13, 2498909. [CrossRef]
+122. Veetil, I.K.; Sowmya, V.; Orozco-Arroyave, J.R.; Gopalakrishnan, E.A. Robust Language Independent Voice Data Driven
+Parkinson’s Disease Detection. Eng. Appl. Artif. Intell. 2024, 129, 107494. [CrossRef]
+123. Vásquez-Correa, J.C.; Rios-Urrego, C.D.; Arias-Vergara, T.; Schuster, M.; Rusz, J.; Nöth, E.; Orozco-Arroyave, J.R. Transfer
+Learning Helps to Improve the Accuracy to Classify Patients with Different Speech Disorders in Different Languages. Pattern
+Recognit. Lett. 2021, 150, 272–279. [CrossRef]
+124. Singh, N.; Tripathi, P. An Ensemble Technique to Predict Parkinson’s Disease Using Machine Learning Algorithms. Speech
+Commun. 2024, 159, 103067. [CrossRef]
+125. Song, W.; Wang, X.; Zheng, S.; Li, S.; Hao, A.; Hou, X. TalkingStyle: Personalized Speech-Driven 3D Facial Animation with Style
+Preservation. IEEE Trans. Vis. Comput. Graph. 2025, 31, 4682–4694. [CrossRef] [PubMed]
+126. Bergamasco, L.; Coletta, A.; Olmo, G.; Cermelli, A.; Rubino, E.; Rainero, I. AI-Based Facial Emotion Analysis for Early and
+Differential Diagnosis of Dementia. Bioengineering 2025, 12, 1082. [CrossRef] [PubMed]
+Disclaimer/Publisher’s Note: The statements, opinions and data contained in all publications are solely those of the individual
+author(s) and contributor(s) and not of MDPI and/or the editor(s). MDPI and/or the editor(s) disclaim responsibility for any injury to
+people or property resulting from any ideas, methods, instructions or products referred to in the content.

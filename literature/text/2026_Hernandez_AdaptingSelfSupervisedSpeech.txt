@@ -1,0 +1,737 @@
+
+--- PAGE 1 ---
+Adapting Self-Supervised Speech Representations for
+Cross-lingual Dysarthria Detection in Parkinson’s Disease
+Abner Hernandez1,∗∗, Eunjung Yeo2, Kwanghee Choi2, Chin-Jou Li3, Zhengjun Yue7, Rohan Kumar
+Das8, Jan Rusz4, Mathew Magimai Doss5, Juan Rafael Orozco-Arroyave1,6, Tom´as Arias-Vergara1,6,
+Andreas Maier1, Elmar N¨oth1, David R. Mortensen3, David Harwath2, Paula Andrea Perez-Toro1,6
+1FAU Erlangen-N¨urnberg, Germany, 2UT Austin, USA, 3CMU, USA, 4Czech Technical University
+in Prague, Czech Republic, 5Idiap Research Institute, Switzerland, 6Universidad de Antioquia,
+Colombia, 7Shenzhen Loop Area Institute, China, 8Fortemedia, Singapore
+abner.hernandez@fau.de
+Abstract
+The limited availability of dysarthric speech data makes cross-
+lingual detection an important but challenging problem. A key
+difficulty is that speech representations often encode language-
+dependent structure that can confound dysarthria detection. We
+propose a representation-level language shift (LS) that aligns
+source-language self-supervised speech representations with
+the target-language distribution using centroid-based vector
+adaptation estimated from healthy control speech. We evaluate
+the approach on oral diadochokinesis recordings from Parkin-
+son’s disease speech datasets in Czech, German, and Spanish
+under both cross-lingual and multilingual settings.
+LS sub-
+stantially improves sensitivity and F1 in cross-lingual settings,
+while yielding smaller but consistent gains in multilingual set-
+tings. Representation analysis further shows that LS reduces
+language identity in the embedding space, supporting the inter-
+pretation that LS removes language-dependent structure.
+Index Terms: Dysarthria detection, Parkinson’s Disease, Oral
+Diadochokinesis (DDK), Self-Supervised Learning, Cross-
+lingual, Domain Adaptation
+1. Introduction
+Parkinson’s disease (PD) is a progressive neurodegenerative
+disorder that frequently affects motor control, including speech
+production. A common speech impairment associated with PD
+is dysarthria [1], a motor speech disorder characterized by ab-
+normalities in respiration, phonation, articulation, resonance,
+and prosody [2, 3]. These speech changes motivate automatic
+speech analysis methods for PD, yet most prior dysarthria de-
+tection studies have been conducted in monolingual settings.
+Given the global burden of neurological disorders associated
+with dysarthria [4], developing models that generalize across
+languages remains an important challenge, motivating recent
+cross-lingual and multilingual approaches [5–8].
+However, speech impairments may not manifest identi-
+cally across languages. A speaker’s native language influences
+phonology, syllable structure, and speech rhythm, which can
+shape how motor impairments appear in acoustic speech pat-
+terns [9–12]. Even controlled motor speech tasks may exhibit
+language-dependent differences. For example, cross-language
+studies of oral diadochokinesis (DDK) report systematic dif-
+ferences in repetition rate and rhythmic patterns across lan-
+guages [13].
+These findings suggest that language-specific
+**indicates the corresponding author.
+Diﬀerent Languages
+Monolingual
+Cross-lingual
+Healthy control (HC)
+Language Shift
+PD
+ HC
+Centroid
+Decision Boundary
+Parkinsonʼs Disease (PD)
+PD
+ HC
+PD
+ HC
+Figure 1:
+Illustration of the proposed language shift (LS).
+Source-language HC and PD representations are adapted to-
+ward the target-language distribution to reduce language-
+dependent representation mismatch.
+structure may remain present in speech representations and can
+confound cross-lingual dysarthria detection.
+These language-dependent differences pose challenges for
+cross-lingual modeling.
+Although cross-lingual transfer has
+shown promise in pathological speech processing [14–16], prior
+studies also indicate that language-specific representation dif-
+ferences can limit cross-lingual generalization. This highlights
+the need for methods that mitigate language-dependent varia-
+tion in speech representations.
+From a machine learning perspective, cross-lingual mis-
+match can be viewed as a form of domain shift.
+Exist-
+ing domain adaptation methods, such as correlation alignment
+(CORAL) [17], MMD-based alignment [18], and adversarial
+learning [19, 20], address such shifts. However, many of these
+approaches require model retraining, additional optimization
+objectives, or target-domain data, in some cases with labels,
+which may be limited in clinical speech applications, partic-
+ularly for dysarthric speech in the target language.
+Instead
+of introducing a new trainable domain-adaptation architec-
+ture, we examine whether cross-language differences in frozen
+Self-Supervise Speech (S3M) representations can be approxi-
+mated by a simple centroid shift estimated from healthy control
+speech.
+This hypothesis is motivated by recent analyses show-
+ing that S3M representations encode rich phonetic informa-
+tion [21] and exhibit structured geometric properties, includ-
+ing approximately linear directions corresponding to phonolog-
+ical features [22, 23]. If language-specific realization patterns
+induce systematic shifts in this shared representation space,
+2699
+Interspeech 2026
+27 September - 1 October 2026, Sydney, Australia
+10.21437/Interspeech.2026-773
+
+--- PAGE 2 ---
+Table 1: Demographic and clinical characteristics of the PD
+datasets in Czech (CZ), German (DE), and Spanish (ES). Values
+are reported as mean (std. dev.). HC denotes healthy controls.
+Lang.
+Clinical Characteristics
+PD
+HC
+CZ
+Gender (F/M)
+20F / 30M
+20F / 30M
+Age (yrs.)
+63.4 (9.5)
+61.6 (11.2)
+UPDRS-III
+20.1 (10.9)
+n/a
+DE
+Gender (F/M)
+41F / 47M
+44F / 44M
+Age (yrs.)
+66.5 (8.9)
+63.2 (13.9)
+UPDRS-III
+22.7 (10.9)
+n/a
+ES
+Gender (F/M)
+25F / 25M
+25F / 25M
+Age (yrs.)
+61.0 (9.4)
+60.9 (9.4)
+MDS-UPDRS-III
+36.5 (16.5)
+n/a
+then aligning source-language embeddings toward the target-
+language distribution may reduce classifier bias in cross-lingual
+dysarthria detection. We therefore propose a representation-
+level language shift (LS)1 that estimates language-specific cen-
+troids from healthy speech and shifts source-language represen-
+tations toward the target-language space prior to classification
+(Figure 1). The method operates directly in representation space
+and does not require retraining the underlying speech model.
+The contributions of this work are threefold:
+• We show that language-dependent structure in DDK repre-
+sentations can confound cross-lingual dysarthria detection.
+• We introduce a simple centroid-based LS that performs adap-
+tation directly in representation space without retraining the
+speech model.
+• We demonstrate that this representation-level adaptation im-
+proves cross-lingual dysarthria detection across Czech, Ger-
+man, and Spanish PD speech datasets.
+2. Datasets
+We evaluate our proposed approach on three PD speech datasets
+in Czech, German (from Germany), and Spanish (the PC-GITA
+corpus from Colombia [24]). Patients were clinically evaluated
+using the Unified Parkinson’s Disease Rating Scale (UPDRS-
+III) [25] in the Czech [26] and German datasets [27], and the
+Movement Disorder Society revision (MDS-UPDRS-III) [28]
+in the Spanish dataset [29]. A summary of the demographic and
+clinical characteristics of the datasets is presented in Table 1.
+While the datasets include multiple speech tasks, we con-
+strain our analysis to oral DDK. In this task, speakers repeatedly
+produce the syllable sequence /pa-ta-ka/, which probes articu-
+latory speed, coordination, and rhythmic control and is widely
+used in clinical evaluation of dysarthria. We focus on this task
+because its phonemic content is fixed across recordings, which
+reduces linguistic variation across languages. Each speaker pro-
+duced at least one recording of rapid /pa-ta-ka/ repetitions, with
+some speakers providing two or three recordings.
+3. Method
+We investigate cross-language dysarthria detection using self-
+supervised representations extracted from DDK recordings. Let
+the target language (TGT) denote the language on which the
+model is evaluated, and source languages (SRC) denote the re-
+1Code and experiment scripts are available at:
+https://
+github.com/abnerLing/language-shift-dysarthria.
+maining languages that may provide additional training data.
+Speech embeddings are extracted from pretrained S3Ms and
+aggregated to obtain speaker-level representations. A logistic
+regression classifier is trained to distinguish PD from healthy
+control (HC) speakers. To mitigate language-related variation
+in the representation space, we introduce a centroid-based lan-
+guage shift that aligns SRC embeddings with the distribution of
+the TGT prior to classification (Figure 1).
+3.1. Self-supervised Representations
+We extract representations from HuBERT-Large [30], WavLM-
+Large [31], and XLS-R-300M [32].
+We use the final layer
+for HuBERT and WavLM and the 12th layer for XLS-R, mo-
+tivated by prior layer-wise analyses showing that phonological
+structure varies across S3M architectures and layers [23]. The
+layer choice was also validated separately for each model in
+our setup. Recordings are processed in non-overlapping chunks
+of up to 20s, frame-level outputs are mean-pooled within each
+chunk, chunk-level embeddings are averaged into utterance rep-
+resentations, and utterance representations are averaged into
+one speaker-level vector.
+3.2. Centroid-Based Language Shift
+Recent work has shown that S3M representations encode
+phonological feature vectors that correspond to approximately
+linear directions in the embedding space [23]. Motivated by
+this finding, we model cross-language differences as systematic
+shifts in the representation space and compensate for them us-
+ing centroid-based vector arithmetic.
+Let xsrc ∈Rd denote a representation extracted from a
+source-language recording. We shift this representation toward
+the target-language space as:
+˜xtgt = xsrc −µsrc + µtgt,
+(1)
+where µsrc and µtgt are the centroids of the source and tar-
+get languages, respectively. Intuitively, this operation subtracts
+the average representation of the source language and replaces it
+with that of the target language (illustrated by the dotted arrow
+in Figure 1).
+We compute the centroid using only HC speakers:
+µℓ=
+1
+Nℓ,HC
+X
+i∈HCtrain
+ℓ
+xi,
+(2)
+where Nℓ,HC is the number of training HC speakers in language
+ℓ∈{src, tgt}. Language centroids are estimated within each
+cross-validation fold to avoid test-set leakage.
+Using HC speakers isolates language-specific variation
+from pathology-related deviations, allowing the transformation
+to act as a language normalization step prior to dysarthria clas-
+sification.
+Further, as our analysis focuses on DDK record-
+ings, where the phonemic content (/pa-ta-ka/) is fixed across
+languages, the centroid shift in eq. (1) can be interpreted as reg-
+ularizing these language-dependent representation shifts.
+4. Experiments
+4.1. Experimental settings
+We evaluate dysarthria detection under two settings depending
+on whether PD speech from TGT is available during training:
+(1) without TGT PD (Section 4.2), and (2) with TGT PD (Sec-
+tion 4.3). In both settings, we assume that HC and PD speech
+2700
+
+--- PAGE 3 ---
+Table 2: Cross-lingual dysarthria detection results before and after applying the proposed language shift (LS). Each metric is reported
+as Cross. / Ours, where Cross. denotes the baseline without LS and Ours denotes results after applying LS. Bold indicates the better
+value between the two settings. Blue indicates improvements with non-overlapping confidence intervals.
+Lang.
+S3M
+Spec. (Cross. / Ours)
+Sens. (Cross. / Ours)
+F1 (Cross. / Ours)
+CZ
+HuBERT
+0.98±0.02 / 0.43±0.10
+0.35±0.11 / 0.93±0.05
+0.48±0.10 / 0.74±0.04
+WavLM
+0.97±0.03 / 0.32±0.12
+0.26±0.08 / 0.90±0.05
+0.38±0.10 / 0.70±0.03
+XLS-R
+0.80±0.10 / 0.31±0.10
+0.59±0.12 / 0.81±0.09
+0.64±0.08 / 0.65±0.04
+DE
+HuBERT
+0.90±0.04 / 0.54±0.07
+0.28±0.06 / 0.65±0.09
+0.39±0.07 / 0.61±0.06
+WavLM
+0.87±0.03 / 0.48±0.06
+0.28±0.07 / 0.67±0.06
+0.39±0.08 / 0.61±0.04
+XLS-R
+0.79±0.06 / 0.40±0.07
+0.60±0.08 / 0.75±0.07
+0.65±0.05 / 0.64±0.04
+ES
+HuBERT
+0.99±0.02 / 0.61±0.10
+0.29±0.06 / 0.83±0.09
+0.44±0.07 / 0.74±0.05
+WavLM
+0.96±0.03 / 0.53±0.11
+0.20±0.07 / 0.83±0.09
+0.30±0.10 / 0.71±0.04
+XLS-R
+0.80±0.08 / 0.46±0.10
+0.55±0.09 / 0.85±0.08
+0.61±0.06 / 0.70±0.04
+Table 3: Multilingual dysarthria detection results before and after applying the proposed language shift (LS). Mono. and Multi. denote
+results without LS, while Ours denotes results after applying LS. Bold indicates the best value among the three settings. Blue indicates
+improvements with non-overlapping confidence intervals.
+Lang.
+S3M
+Specificity (Mono. / Multi. / Ours)
+Sensitivity (Mono. / Multi. / Ours)
+F1 (Mono. / Multi. / Ours)
+CZ
+HuBERT
+0.53±0.12 / 0.59±0.10 / 0.66±0.10
+0.89±0.07 / 0.83±0.05 / 0.83±0.07
+0.76±0.05 / 0.74±0.04 / 0.76±0.04
+WavLM
+0.55±0.11 / 0.58±0.11 / 0.58±0.10
+0.91±0.05 / 0.85±0.05 / 0.83±0.08
+0.77±0.03 / 0.75±0.03 / 0.74±0.05
+XLS-R
+0.31±0.09 / 0.47±0.13 / 0.48±0.07
+0.93±0.03 / 0.77±0.09 / 0.81±0.07
+0.71±0.03 / 0.67±0.06 / 0.69±0.04
+DE
+HuBERT
+0.47±0.06 / 0.48±0.06 / 0.49±0.05
+0.91±0.03 / 0.84±0.06 / 0.89±0.05
+0.75±0.02 / 0.71±0.04 / 0.74±0.02
+WavLM
+0.39±0.05 / 0.40±0.05 / 0.39±0.07
+0.90±0.04 / 0.87±0.05 / 0.86±0.07
+0.72±0.02 / 0.70±0.04 / 0.69±0.03
+XLS-R
+0.41±0.06 / 0.45±0.07 / 0.46±0.06
+0.90±0.04 / 0.86±0.06 / 0.85±0.05
+0.72±0.02 / 0.71±0.03 / 0.71±0.03
+ES
+HuBERT
+0.41±0.09 / 0.50±0.10 / 0.57±0.09
+0.88±0.06 / 0.88±0.06 / 0.85±0.07
+0.71±0.04 / 0.73±0.03 / 0.74±0.04
+WavLM
+0.31±0.10 / 0.52±0.08 / 0.54±0.09
+0.88±0.06 / 0.87±0.07 / 0.88±0.06
+0.68±0.02 / 0.73±0.03 / 0.75±0.04
+XLS-R
+0.35±0.09 / 0.61±0.08 / 0.62±0.09
+0.91±0.04 / 0.81±0.10 / 0.80±0.09
+0.70±0.02 / 0.72±0.06 / 0.72±0.04
+from the SRC1 and SRC2, as well as HC speech from TGT, are
+available during training.
+Speaker-level classification uses logistic regression with 5-
+fold stratified cross-validation, treating one language as the tar-
+get and the others as sources. Motivated by the use of high-
+sensitivity operating points in clinical screening, where missed
+cases are particularly undesirable [33, 34], decision thresholds
+are selected using nested cross-validation to enforce a mini-
+mum sensitivity of 0.9, choosing the highest specificity among
+valid thresholds. The same threshold-selection rule is applied
+uniformly to all baselines and LS variants, therefore, perfor-
+mance differences reflect changes in the representations rather
+than method-specific threshold tuning. Experiments are eval-
+uated using mean F1-score, sensitivity, and specificity across
+folds and 3 random seeds.
+To control class imbalance, the number of speakers per
+class is capped to the smallest class size across datasets, en-
+suring balanced HC and PD contributions during training. All
+experiments use speaker-independent train–test splits.
+4.2. Cross-Lingual Transfer with Language Shift
+Settings.
+This setup simulates a scenario where PD speech
+from TGT is unavailable during training. Therefore, the model
+must rely on cross-lingual transfer to learn HC–PD separation.
+Specifically, the model is trained using HC and PD speakers
+from SRC1 and SRC2, and HC speakers from TGT. Evaluation
+is performed on TGT using both HC and PD.
+Baseline. We compare our method with a cross-lingual (Cross.)
+baseline. For both the baseline and ours, the classifier is trained
+using HC data from SRC1, SRC2, and TGT, and PD data from
+SRC1 and SRC2.
+Results. Table 2 shows that cross-lingual transfer without lan-
+guage shifting produces highly imbalanced predictions. Models
+tend to achieve very high specificity but low sensitivity, indi-
+cating that PD speakers are frequently misclassified as healthy
+controls. For instance, HuBERT reaches specificity of 0.98,
+0.90, and 0.99 for Czech, German, and Spanish, while sensi-
+tivity drops to 0.35, 0.28, and 0.29, respectively.
+This imbalance suggests that language-related representa-
+tion differences interfere with pathology classification (Fig-
+ure 1). Because training data contain PD speakers only from the
+source languages, the model may implicitly rely on language-
+dependent patterns rather than pathology cues when evaluated
+on target-language PD speakers.
+Applying the proposed language shift alleviates this is-
+sue.
+After shifting source-language representations toward
+the target-language centroid, sensitivity increases substantially
+across all models and languages. For HuBERT, F1 improves
+to 0.74, 0.61, and 0.74 on Czech, German, and Spanish, re-
+spectively, with sensitivity recovering to 0.93, 0.65, and 0.83.
+Similar improvements are observed for WavLM and XLS-R, al-
+though German remains the most challenging target language.
+4.3. Multilingual Transfer with Language Shift
+Settings. Compared to Section 4.2, this setup considers a more
+relaxed scenario where PD speech from TGT is available dur-
+2701
+
+--- PAGE 4 ---
+8
+10
+12
+14
+16
+UMAP-1
+11
+12
+13
+14
+15
+16
+17
+18
+19
+UMAP-2
+Target: CZ
+7
+6
+5
+4
+3
+2
+UMAP-1
+10
+12
+14
+16
+18
+20
+Target: DE
+4
+6
+8
+10
+12
+14
+16
+18
+UMAP-1
+3
+4
+5
+6
+7
+8
+Target: ES
+CZ
+DE
+ES
+RAW (PD)
+LS 
+ TGT (PD)
+Centroid RAW
+Centroid LS
+Figure 2: UMAP visualization of HuBERT PD speaker representations with and without shifting. Circles denote raw source represen-
+tations and triangles show representations shifted to the target-language (LS→TGT).
+ing training. The model is trained using HC and PD from all
+SRC1, SRC2, and TGT. Same with Section 4.2, evaluation is
+performed on TGT using both HC and PD.
+Baseline. We compare ours with two baselines: monolingual
+(mono.) and multilingual (multi.). In the monolingual setting,
+the classifier is trained using only HC and PD of TGT. In the
+multilingual setting, the classifier is trained using HC and PD
+from all SRC1, SRC2, and TGT.
+Results.
+Table 3 presents results when PD recordings from
+the target language are available during training. In this multi-
+lingual setting, the severe sensitivity–specificity imbalance ob-
+served in the cross-lingual experiments largely disappears, as
+the classifier can directly learn pathological cues in the target
+language.
+Consequently, the differences between monolingual, multi-
+lingual, and proposed method are smaller, with most F1 varia-
+tions falling within overlapping confidence intervals. Neverthe-
+less, applying LS often improves specificity without substan-
+tially degrading sensitivity. For example, with HuBERT, speci-
+ficity increases from 0.59 to 0.66 for Czech and from 0.50 to
+0.57 for Spanish while maintaining similar sensitivity levels.
+Overall, these results indicate that the proposed language
+shift is most beneficial in the cross-lingual setting where target-
+language PD data are unavailable.
+When PD data from the
+target language are included during training, both monolingual
+and multilingual models already capture much of the language-
+specific structure, and the additional gains from LS become
+more modest.
+5. Discussion
+We analyze the representation space to better understand why
+LS improves cross-lingual dysarthria detection. Specifically,
+we examine whether S3M representations encode language-
+dependent structure even for the controlled DDK task, and how
+LS alters this structure. A qualitative overview using HuBERT
+is shown inFigure 2.
+Language distances in representation space. Before applying
+LS, Czech and Spanish are closest in S3M space (L2 = 1.47),
+whereas German is more distant from both (CZ: 2.56, ES:
+2.49). This larger separation may help explain why German
+shows smaller gains from LS in the cross-lingual experiments:
+while a centroid shift compensates for average language off-
+sets, larger distributional differences may require more complex
+transformations. The distances are computed as the Euclidean
+distance between per-language centroids in the original 1024-
+dimensional S3M space, e.g., L2(CZ, ES) = ||µCZ −µES||.
+These patterns may partly reflect linguistic differences be-
+tween the languages [35]. For example, German is typically
+classified as stress-timed, whereas Czech and Spanish are more
+syllable-timed [36], which may influence temporal patterns in
+DDK production. Cross-language evidence suggests that speak-
+ers of stress-timed and syllable-timed languages can differ in
+DDK timing variability [13], potentially contributing to the ob-
+served centroid structure.
+Language identity in S3M representations. To examine how
+LS affects language-dependent structure in the representations,
+we train a linear support vector machine (SVM) with default
+regularization (C = 1) on HC representations to predict lan-
+guage identity.
+Input features are z-normalized using statis-
+tics from the HC training set, and the classifier is evaluated
+on PD speakers.
+Without LS, the probe achieves 96% ac-
+curacy, confirming that language identity is strongly encoded
+in S3M representations even for dysarthric speech. After ap-
+plying LS toward any target language, accuracy drops to near
+chance level (34%, 33%, and 29% for Czech, German, and
+Spanish, respectively). This suggests that the proposed shift
+effectively removes language-dependent structure in the repre-
+sentation space, reducing cues that could otherwise confound
+cross-lingual pathology classification.
+6. Conclusion
+This work shows that even controlled motor speech tasks
+such as DDK contain language-dependent structure in self-
+supervised speech representations, which can hinder cross-
+lingual dysarthria detection.
+To address this, we proposed
+a simple centroid-based language shift that aligns source-
+language representations with the target-language distribution
+directly in representation space.
+Experiments on Czech, German, and Spanish PD datasets
+demonstrate that this shift consistently improves cross-lingual
+detection, substantially increasing sensitivity and F1 scores
+across models and target languages. In multilingual settings, the
+gains are smaller but often improve specificity, suggesting that
+access to target-language PD data already captures much of the
+language-specific variation. Overall, these findings highlight
+that language effects persist and should be considered when de-
+signing cross-lingual clinical speech models.
+One limitation of this study is that each language is drawn
+from a different dataset, making it difficult to disentangle lin-
+guistic effects from corpus-specific characteristics. In addition,
+our analysis focuses on oral DDK recordings, which represent
+a highly controlled speech task. Future work should therefore
+extend the analysis to less controlled and more natural speech
+settings.
+2702
+
+--- PAGE 5 ---
+7. Generative AI Use Disclosure
+Generative artificial intelligence tools were used to assist
+with language editing, clarity of presentation, and code draft-
+ing/debugging. All research ideas, methodology, experiments,
+analyses, and interpretations were conceived, verified, and car-
+ried out by the authors, who take full responsibility for the orig-
+inality, validity, and integrity of the work.
+8. References
+[1] M. S. Atalar, O. Oguz, and G. Genc, “Hypokinetic Dysarthria in
+Parkinson’s Disease: A Narrative Review,” Medical Bulletin of
+Sisli Etfal Hospital, vol. 57, no. 2, 2023.
+[2] F. L. Darley, A. E. Aronson, and J. R. Brown, “Differential di-
+agnostic patterns of dysarthria,” Journal of speech and hearing
+research, vol. 12, no. 2, 1969.
+[3] J. R. Duffy, Motor Speech Disorders: Substrates, Differential Di-
+agnosis, and Management, 4th ed.
+Elsevier, 2020.
+[4] World Health Organization, “Over 1 in 3 people affected by neu-
+rological conditions, the leading cause of illness and disability
+worldwide,” 2024.
+[5] J. R. Orozco-Arroyave, F. H¨onig, J. Arias-Londo˜no, J. Vargas-
+Bonilla, K. Daqrouq, S. Skodda, J. Rusz, and E. N¨oth, “Auto-
+matic detection of Parkinson’s disease in running speech spoken
+in three different languages,” The Journal of the Acoustical Soci-
+ety of America, vol. 139, no. 1, pp. 481–500, 2016.
+[6] E. J. Yeo, K. Choi, S. Kim, and M. Chung, “Cross-lingual
+dysarthria severity classification for English, Korean, and Tamil,”
+in Proc. of APSIPA, 2022, pp. 566–574.
+[7] A. Favaro, L. Moro-Vel´azquez, A. Butala, C. Motley, T. Cao,
+R. D. Stevens, J. Villalba, and N. Dehak, “Multilingual evalua-
+tion of interpretable biomarkers to represent language and speech
+patterns in Parkinson’s disease,” Frontiers in Neurology, vol. 14,
+2023.
+[8] D. Kovac, J. Mekyska, Z. Galaz, L. Brabenec, M. Kostalova, S. Z.
+Rapcsak, and I. Rektorova, “Multilingual analysis of speech and
+voice disorders in patients with parkinson’s disease,” in Proc. of
+International conference on Telecommunications and Signal Pro-
+cessing (TSP), 2021, pp. 273–277.
+[9] J. M. Liss, R. Utianski, and K. Lansford, “Crosslinguistic appli-
+cation of English-centric rhythm descriptors in motor speech dis-
+orders,” Folia Phoniatrica et Logopaedica, vol. 65, no. 1, 2013.
+[10] Y. Kim and Y. Choi, “A cross-language study of acoustic predic-
+tors of speech intelligibility in individuals with Parkinson’s dis-
+ease,” Journal of speech and hearing research, vol. 60, no. 9,
+2017.
+[11] Y. Kim, “Introduction to the Forum: Native Language, Dialect,
+and Foreign Accent in Dysarthria,” Journal of Speech, Language,
+and Hearing Research, vol. 67, no. 9, 2024.
+[12] E. Yeo, J. M. Liss, V. Berisha, and D. R. Mortensen, “Applica-
+tions of artificial intelligence for cross-language intelligibility as-
+sessment of dysarthric speech,” Perspectives of the ASHA Special
+Interest Groups, vol. 10, no. 6, pp. 2298–2308, 2025.
+[13] Y. Kim, J. Berry, S. J. Lee, and L. Lin, “A Cross-Language Study
+of Oral Diadochokinesis: Rates and Rhythm,” Folia Phoniatrica
+et Logopaedica, 2025.
+[14] J. C. V´asquez-Correa, T. Arias-Vergara, C. D. Rios-Urrego,
+M. Schuster, J. Rusz, J. R. Orozco-Arroyave, and E. N¨oth, “Con-
+volutional neural networks and a transfer learning strategy to clas-
+sify Parkinson’s disease from speech in three different languages,”
+in Iberoamerican Congress on Pattern Recognition.
+Springer,
+2019, pp. 697–706.
+[15] P. A. P´erez-Toro, P. Klumpp, A. Hernandez, T. Arias, P. Lillo,
+A. Slachevsky, A. M. Garc´ıa, M. Schuster, A. K. Maier, E. Noeth,
+and J. R. Orozco-Arroyave, “Alzheimer’s Detection from English
+to Spanish Using Acoustic and Linguistic Embeddings,” in Proc.
+of Interspeech, 2022, pp. 2483–2487.
+[16] P. A. P´erez-Toro, T. Arias-Vergara, F. Braun, F. H¨onig, C. A.
+Tob´on-Quintero, D. Aguill´on, F. Lopera, L. Hincapi´e-Henao,
+M. Schuster, K. Riedhammer, A. Maier, E. N¨oth, and J. R.
+Orozco-Arroyave, “Automatic Assessment of Alzheimer’s across
+Three Languages Using Speech and Language Features,” in Proc.
+of Interspeech, 2023, pp. 1748–1752.
+[17] B. Sun, J. Feng, and K. Saenko, “Correlation alignment for unsu-
+pervised domain adaptation,” in Domain adaptation in computer
+vision applications.
+Springer, 2017, pp. 153–171.
+[18] X. Cheng and Y. Xie, “Neural tangent kernel maximum mean dis-
+crepancy,” Advances in Neural Information Processing Systems,
+vol. 34, pp. 6658–6670, 2021.
+[19] Y. Li, X. Tian, M. Gong, Y. Liu, T. Liu, K. Zhang, and D. Tao,
+“Deep domain generalization via conditional invariant adversarial
+networks,” in European Conference on Computer Vision, 2018.
+[20] E. Tzeng, J. Hoffman, K. Saenko, and T. Darrell, “Adversarial dis-
+criminative domain adaptation,” Proc. of CVPR, pp. 2962–2971,
+2017.
+[21] K. Choi, E. Yeo, K. Chang, S. Watanabe, and D. R. Mortensen,
+“Leveraging allophony in self-supervised speech models for atyp-
+ical pronunciation assessment,” in Proc. of NAACL, 2025, pp.
+2613–2628.
+[22] K. Choi, E. Yeo, C. J. Cho et al., “[b]=[d]-[t]+[p]: Self-supervised
+Speech Models Discover Phonological Vector Arithmetic,” Proc.
+of ACL Findings, 2026.
+[23] K. Choi, E. Yeo, C. J. Cho, D. R. Mortensen, and D. Har-
+wath, “Self-supervised speech models encode phonetic context
+via position-dependent orthogonal subspaces,” arXiv preprint
+arXiv:2603.12642, 2026.
+[24] J. R. Orozco-Arroyave, J. D. Arias-Londo˜no, J. F. Vargas-Bonilla
+et al., “New Spanish speech corpus database for the analysis of
+people suffering from parkinson’s disease.” in Proc. of LREC,
+2014, pp. 342–347.
+[25] M. D. S. T. F. on Rating Scales for Parkinson’s Disease, “The uni-
+fied Parkinson’s disease rating scale (UPDRS): status and recom-
+mendations,” Movement Disorders, vol. 18, no. 7, pp. 738–750,
+2003.
+[26] C. D. Rios-Urrego, J. Rusz, and J. R. Orozco-Arroyave, “Auto-
+matic speech-based assessment to discriminate Parkinson’s dis-
+ease from essential tremor with a cross-language approach,” npj
+Digital Medicine, vol. 7, no. 1, p. 37, 2024.
+[27] T. Bocklet, E. N¨oth, G. Stemmer, H. Ruzickova, and J. Rusz, “De-
+tection of persons with Parkinson’s disease by acoustic, vocal, and
+prosodic analysis,” in Proc. of ASRU, 2011, pp. 478–483.
+[28] C.
+G.
+Goetz,
+B.
+Tilley,
+S.
+R.
+Shaftman,
+G.
+T.
+Steb-
+bins, S. Fahn, P. Martinez-Martin, W. Poewe, C. Sampaio,
+M. B. Stern,
+R. Dodel et al.,
+“MDS-Unified Parkinson’s
+Disease Rating Scale (MDS-UPDRS),” International Parkin-
+son and Movement Disorder Society, 2008. [Online]. Avail-
+able:
+https://www.movementdisorders.org/MDS-Files1/PDFs/
+Rating-Scales/MDS-UPDRS English FINAL.pdf
+[29] P. A. P´erez-Toro, J. C. V´asquez-Correa, T. Arias-Vergara,
+P. Klumpp, M. Schuster, E. N¨oth, and J. R. Orozco-Arroyave,
+“Emotional state modeling for the assessment of depression in
+Parkinson’s disease,” in Proc. of International Conference on Text,
+Speech, and Dialogue.
+Springer, 2021, pp. 457–468.
+[30] W.-N. Hsu, B. Bolte, Y.-H. H. Tsai, K. Lakhotia, R. Salakhutdi-
+nov, and A. Mohamed, “Hubert: Self-supervised speech represen-
+tation learning by masked prediction of hidden units,” IEEE/ACM
+transactions on audio, speech, and language processing, vol. 29,
+pp. 3451–3460, 2021.
+[31] S. Chen, C. Wang, Z. Chen, Y. Wu, S. Liu, Z. Chen, J. Li,
+N. Kanda, T. Yoshioka, X. Xiao et al., “WavLM: Large-Scale
+Self-Supervised Pre-Training for Full Stack Speech Processing,”
+Journal of Selected Topics in Signal Processing, vol. 16, no. 6, pp.
+1505–1518, 2022.
+2703
+
+--- PAGE 6 ---
+[32] A. Babu, C. Wang, A. Tjandra, K. Lakhotia, Q. Xu, N. Goyal,
+K. Singh, P. von Platen, Y. Saraf, J. Pino, A. Baevski, A. Conneau,
+and M. Auli, “XLS-R: Self-supervised Cross-lingual Speech Rep-
+resentation Learning at Scale,” in Proc. of Interspeech, 2022, pp.
+2278–2282.
+[33] L. D. Maxim, R. Niebo, and M. J. Utell, “Screening tests: a review
+with examples,” Inhalation toxicology, vol. 26, no. 13, pp. 811–
+828, 2014.
+[34] N. Smits, “A note on youden’s j and its cost ratio,” BMC medical
+research methodology, vol. 10, no. 1, p. 89, 2010.
+[35] F. Ramus, M. Nespor, and J. Mehler, “Correlates of linguistic
+rhythm in the speech signal,” Cognition, vol. 73, no. 3, pp. 265–
+292, 1999.
+[36] M. Nespor, M. Shukla, and J. Mehler, “49 Stress-timed vs.
+Syllable-timed Languages,” 2011.
+2704

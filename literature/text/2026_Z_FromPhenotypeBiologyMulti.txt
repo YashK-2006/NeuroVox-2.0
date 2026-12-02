@@ -1,0 +1,3537 @@
+
+--- PAGE 1 ---
+Yu et al. Translational Neurodegeneration           (2026) 15:25  
+https://doi.org/10.1186/s40035-026-00558-0
+REVIEW
+From phenotype to biology: a multi‑modal 
+roadmap of biofluid, tissue, imaging, and digital 
+biomarkers in Parkinson’s disease
+Zhenwei Yu1,2†, Dongning Su1†, Siming Li1, Shinuan Lin3,4, Kang Ren3,4* and Tao Feng1,5* 
+Abstract 
+The definition of Parkinson’s disease (PD) is undergoing a profound transformation from a “clinical syndrome” to a “bio-
+logical entity”, with development of two objective biological classification systems, the NSD-ISS (Neuronal Alpha-
+Synuclein Disease Integrated Staging System) and the SynNeurGe framework. Multimodal diagnostic tools further 
+improve the detection of PD. This review synthesizes advances in three key domains of PD detection. First, fluid 
+and tissue biomarkers, particularly using α-synuclein (αSyn) seed amplification assays, allow detection of synucleinop-
+athy in cerebrospinal fluid, blood, saliva, and skin. This supports pathological diagnosis and differential classification. 
+Extracellular vesicles provide cell-type-specific cargo profiles, while neurofilament light chain indicates neuroaxonal 
+injury. Second, neuroimaging captures in vivo pathology. MRI identifies nigral degeneration (nigrosome-1 loss, iron 
+accumulation, neuromelanin depletion), MRS reveals metabolic and neurotransmitter imbalances, and αSyn positron 
+emission tomography tracers enable direct visualization of aggregation. Third, digital biomarkers derived from wear-
+able devices, videos, and audios quantify real-world motor and non-motor symptoms, enabling continuous, ecologi-
+cal monitoring. Integration of these complementary biomarker streams is essential for biological definition and strati-
+fication of PD patients, and development of targeted therapies. Standardization of assays, multicenter validations, 
+and clear guidance on who should be tested, when testing is appropriate, and how results should inform diagnosis, 
+stratification, or monitoring are required for the translation of these methods into clinical practice in PD.
+Keywords  Parkinson’s disease, Biomarker, α-Synuclein, Seed amplification assay, Neuroimaging, Digital biomarker, 
+Translational medicine
+Open Access
+© The Author(s) 2026. Open Access  This article is licensed under a Creative Commons Attribution 4.0 International License, which 
+permits use, sharing, adaptation, distribution and reproduction in any medium or format, as long as you give appropriate credit to the 
+original author(s) and the source, provide a link to the Creative Commons licence, and indicate if changes were made. The images or 
+other third party material in this article are included in the article’s Creative Commons licence, unless indicated otherwise in a credit line 
+to the material. If material is not included in the article’s Creative Commons licence and your intended use is not permitted by statutory 
+regulation or exceeds the permitted use, you will need to obtain permission directly from the copyright holder. To view a copy of this 
+licence, visit http://​creat​iveco​mmons.​org/​licen​ses/​by/4.​0/. The Creative Commons Public Domain Dedication waiver (http://​creat​iveco​
+mmons.​org/​publi​cdoma​in/​zero/1.​0/) applies to the data made available in this article, unless otherwise stated in a credit line to the data.
+Translational
+Neurodegeneration
+†Zhenwei Yu and Dongning Su have contributed equally to this review.
+*Correspondence:
+Kang Ren
+renkang@gyenno.com
+Tao Feng
+bxbkyjs@sina.com
+1 Center for Movement Disorders, Department of Neurology, Beijing 
+Tiantan Hospital, Capital Medical University, Beijing, China
+2 Department of Pathophysiology, Beijing Neurosurgical Institute, Capital 
+Medical University, Beijing, China
+3 GYENNO SCIENCE CO., LTD., 8F, Building B2, Creative City, Chuang Ke 
+Road, Xili Street, Nanshan District, Shenzhen 518000, China
+4 HUST‑GYENNO CNS Intelligent Digital Medicine Technology Center, 
+School of Artificial Intelligence and Automation, Huazhong University 
+of Science and Technology, Wuhan 430074, China
+5 China National Clinical Research Center for Neurological Diseases, 
+Beijing, China
+
+--- PAGE 2 ---
+Page 2 of 34
+Yu et al. Translational Neurodegeneration           (2026) 15:25 
+Introduction
+Traditionally, the diagnosis of Parkinson’s disease (PD) 
+relies on the identification of motor features including 
+bradykinesia, rigidity, and resting tremor [1]. However, 
+the conceptualization of PD is now shifting toward a bio-
+logical definition, driven by the realization that the clini-
+cal phenomenology is not sufficient for the definition of 
+molecular pathology of PD [2–4]. To understand the sig-
+nificance of this shift, it is essential to trace the historical 
+evolution of the disease’s definition.
+In 1817, James Parkinson published his seminal paper 
+“An Essay on the Shaking Palsy”, providing the first com-
+prehensive description of the condition he termed paral-
+ysis agitans [5]. Decades later, the French neurologist 
+Jean-Martin Charcot refined this clinical picture at the 
+Salpêtrière Hospital. The understanding of PD pathology 
+took another quantum leap in 2003 when Heiko Braak 
+and colleagues proposed a staging system based on the 
+predictable topographic spread of Lewy body pathology 
+(misfolded α-synuclein [αSyn]) [6]. Despite these histori-
+cal advances, the reliance on clinical motor symptoms for 
+diagnosis has resulted in a critical “disconnect” between 
+pathophysiology and clinical presentation [2]. By the 
+time a clinical diagnosis is established, 60%–80% of dopa-
+minergic neurons in the substantia nigra pars compacta 
+(SNc) have already been lost, rendering neuroprotective 
+interventions largely ineffective [7, 8]. Furthermore, PD is 
+increasingly recognized not as a single cohesive disorder, 
+but as a highly heterogeneous cluster of disorders with 
+varying genetic, molecular, and pathological drivers [2–4, 
+9]. The heterogeneity of patients with different underly-
+ing biologies (e.g., LRRK2 mutations, GBA variants, or 
+idiopathic forms) in the same cohorts is now recognized 
+as an important driver for the failure of disease-modify-
+ing clinical trials to date [2, 9, 10].
+This historical trajectory sets the stage for the 2024 
+paradigm shift: the transition to a biological definition. 
+To enable precision medicine, the field is moving away 
+from the subjective assessment of symptoms toward the 
+objective biological classification systems like the Neu-
+ronal Alpha-Synuclein Disease Integrated Staging System 
+(NSD-ISS) 
+and 
+Synucleinopathy-Neurodegeneration-
+Genetics (SynNeurGe) [2, 3]. These frameworks define 
+the disease by its biology (the presence of pathogenic 
+αSyn and neurodegeneration) rather than its late-stage 
+clinical consequences. This transition depends on the 
+validation of robust biomarkers capable of detecting spe-
+cific molecular pathologies, tracking disease progression, 
+and distinguishing PD from atypical parkinsonism with 
+high specificity [9, 11]. In this review, we synthesize the 
+multimodal group of fluid- and tissue-based biomark-
+ers, as well as imaging and digital biomarkers required to 
+finally realize the promise of precision neurology.
+Conceptual framework restructuring: the dialectic 
+and integration of two major systems
+NSD-ISS and SynNeurGe, two frameworks proposed 
+in 2024, are pioneering biological classification systems 
+that redefine PD as a biological entity [2, 3]. They rep-
+resent two distinct, yet interconnected, philosophical 
+perspectives on the nature of PD, moving the field from 
+a purely clinical syndromic model toward a profound 
+transformation based on definitions.
+Conceptual divergence between NSD‑ISS and SynNeurGe: 
+disease redefinition vs biological classification
+The NSD-ISS framework, proposed by Simuni et  al., 
+is centered on a radical redefinition [3]. It advo-
+cates that the traditional clinical term “Parkinson’s 
+disease” should be replaced by a biomarker-defined 
+precise entity—”Neuronal Alpha-Synuclein Disease 
+(NSD)”[3]. Its diagnosis follows a strict, exclusive for-
+mula: NSD = ­S+ (αSyn pathology) + ­D+ (dopaminergic 
+dysfunction). This system constructs a linear disease 
+progression model from Stage 0 (genetic risk) to Stage 
+6 (severe disability), emphasizing the continuous evo-
+lution of biological abnormalities. However, its exclu-
+sivity is a primary point of controversy: it excludes 
+approximately 10%–15% of patients with clinically 
+typical PD (e.g., carriers of LRRK2 or Parkin mutations, 
+who often test negative on αSyn seed amplification 
+assays [αSyn-SAAs]) from an NSD diagnosis, spark-
+ing criticism that its definition is overly narrow [9, 10]. 
+Furthermore, some scholars point to a potential risk of 
+“circular reasoning”—the assumption that biomarker 
+positivity equates to clinical disease, overlooking the 
+possibility that such pathology may remain asympto-
+matic for a lifetime [2, 10].
+In contrast, the SynNeurGe system, proposed by 
+Höglinger et al., embodies a philosophy more inclined 
+toward inclusive description and classification [4]. It 
+does not seek to replace clinical diagnosis but rather 
+provides a three-dimensional matrix (S-synuclein 
+pathology/G-genetics/N-neurodegeneration) to char-
+acterize the unique biological profile of each individual. 
+This is a framework that embraces heterogeneity. For 
+example, a patient who tests negative for αSyn pathol-
+ogy but has a specific genetic mutation and typical 
+neurodegeneration could be classified as ­S− ­G+ ­N+. 
+Thus, SynNeurGe functions more as a “biological map” 
+for research, acknowledging multiple pathways to PD 
+rather than forcing all patients into a single linear tra-
+jectory. Key conceptual differences between the NSD-
+ISS and SynNeurGe frameworks, including their aims, 
+biological criteria, and intended clinical applications, 
+are summarized in Table 1.
+
+--- PAGE 3 ---
+Page 3 of 34
+Yu et al. Translational Neurodegeneration           (2026) 15:25 
+	
+Key evolution: clinical anchors in NSD‑ISS
+A core weakness of the initial version of NSD-ISS was 
+its disconnect from clinical manifestations—it clarified 
+“biological disease” (Stage 2) but did not clearly define 
+the transition to “clinical disease”[3]. Leveraging data 
+from several large perspective cohorts, the updated 
+version introduced clinical anchors based on motor 
+and cognitive functional impairment, making the stag-
+ing system clinically operational. For motor function 
+anchor, specific score thresholds on the MDS-UPDRS 
+(e.g., Part II for daily activities or Part III for motor 
+examination) were established as the core criteria for 
+progression from Stage 2 (prodromal) to Stage 3 (func-
+tional impairment, marking clinical onset). For cogni-
+tive function anchor, corresponding thresholds on the 
+MoCA score were concurrently introduced to define 
+relevant cognitive decline [12].
+This evolution is important. It transforms NSD-ISS 
+from a theoretical biological framework into a prac-
+tical tool applicable for clinical trial design, patient 
+stratification, and targeted intervention. With this tool, 
+researchers can now precisely identify the patient pop-
+ulation at a critical stage of being “biologically positive 
+with newly quantifiable functional impairment”. This is 
+essential for testing the efficacy of disease-modifying 
+therapies within this time window, marking a pivotal 
+step towards the practical implementation of precision 
+medicine in PD.
+Implementation of such frameworks requires a mul-
+timodal group of biomarkers, including body fluid- and 
+tissue-based biomarkers, neuroimaging biomarkers, 
+and digital biomarkers. Biomarkers present in body flu-
+ids and tissues are employed to detect ­S+ lesions (αSyn 
+pathology); imaging biomarkers detect dopaminergic 
+dysfunction or neurodegeneration of the nervous sys-
+tem; and digital biomarkers detect clinical features such 
+as motor function.
+Body fluid‑ and tissue‑based biomarkers
+Clinical diagnosis of PD remains imperfect in early dis-
+ease and in atypical presentations, and the rate of mis-
+classification may exceed clinically acceptable thresholds 
+in real-world settings. Biomarkers are therefore needed 
+to (1) detect disease-defining pathology, (2) differenti-
+ate PD from atypical parkinsonism, and (3) track disease 
+progression and treatment response. Two recent posi-
+tion papers on NSD/NSD-ISS and SynNeurGe, respec-
+tively, formalize a biology-first view of PD, in which αSyn 
+pathology (S), neurodegeneration (N), and genetic con-
+tribution (G) are integrated to define and stage disease 
+for research and, increasingly, for clinical translation [3, 
+4]. In the following, we summarize body fluid- and tis-
+sue-based biomarkers emphasizing four translationally 
+mature areas: (1) biopsy and αSyn-SAA, (2) extracellular 
+vesicle (EV) biomarkers, (3) atypical parkinsonism differ-
+ential diagnosis, and (4) co-pathology biomarkers (amy-
+loid/tau). We additionally highlight emerging peripheral 
+tissue SAAs and the key requirements for reliable clinical 
+use, including sampling, assay standardization, and mul-
+ticenter validation [13–16].
+Biopsy and αSyn‑SAAs
+Total αSyn immunoassays in CSF and blood have shown 
+limited diagnostic value when used alone, due to the 
+overlap between groups, blood contamination, and 
+dependence on the αSyn species measured. Accord-
+ingly, contemporary strategies focus on either measuring 
+disease-relevant 
+conformers 
+(oligomeric/phosphoryl-
+ated species) or amplifying pathological seeds using SAA 
+technologies [13] (Fig. 1).
+Biofluid αSyn‑SAAs
+αSyn-SAAs, including real-time quaking induced con-
+version (RT-QuIC) and protein misfolding cyclic 
+Table 1  Comparison of the NSD-ISS and SynNeurGe frameworks for Parkinson’s disease
+Abbreviations: NSD-ISS Neural Synuclein Disease Integrated Staging System, SynNeurGe Biological classification based on Genetics, Synuclein, and Neurodegeneration, 
+PD Parkinson’s disease, MDS-UPDRS Movement Disorder Society Unified Parkinson’s Disease Rating Scale, MoCA Montreal Cognitive Assessment
+Feature
+NSD-ISS [3]
+SynNeurGe [4]
+Definition
+Disease definition & biological staging
+Disease classification system
+Core biomarkers
+S+ (Synucleinopathy) & D+ (Dopaminergic deficit)
+S (Synuclein)–N (Neurodegeneration)–G (Genetic)
+Inclusion criteria
+Restricted to individuals with Lewy body pathology (exclud-
+ing ­SAA– cases)
+Encompasses all subtypes with clinical/biological features 
+of PD
+Primary use
+Design of disease-modifying therapy (DMT) clinical trials
+Exploring disease heterogeneity and pathological mechanisms 
+in research
+Role of clinical features Used to assign clinical stages after biological definition
+Used to describe the clinical phenotype alongside S, N, and G 
+biological features
+Key updates (2024)
+Introduction of specific anchor points (MDS-UPDRS, MoCA) 
+for staging
+No major updates reported
+
+--- PAGE 4 ---
+Page 4 of 34
+Yu et al. Translational Neurodegeneration           (2026) 15:25 
+amplification (PMCA), detect misfolded αSyn by uti-
+lizing the intrinsic self-replicative nature of misfolded 
+αSyn aggregates (seeds). Trace amounts of seeding-
+competent misfolded αSyn in a biospecimen can cata-
+lyze the conversion of recombinant αSyn monomers 
+into amyloid fibrils, tracked by real-time fluorescence 
+kinetics. The assay performance is highly dependent 
+on protocols (substrate sequence/preparation, buffer 
+composition, cofactors, shaking/incubation cycles, and 
+positivity thresholds), which can influence not only 
+the sensitivity and specificity but also strain selectivity 
+(e.g., preferential amplification of Lewy-type vs MSA-
+type seeds) and cross-laboratory reproducibility [13, 
+17]. Accordingly, interpretation should be indication- 
+and matrix-specific. Harmonization of pre-analytics, 
+quality control, and standardized kinetic reporting are 
+increasingly viewed as prerequisites for broad clinical 
+use [14, 15].
+Recognizing the impact of protocol variations, the field 
+is now shifting its focus toward standardizing αSyn-SAAs 
+for clinical use. To facilitate the transition from hetero-
+geneous research protocols to clinically deployable (e.g., 
+CLIA-grade) testing, a recent consensus outlines critical 
+steps, including: (1) data sharing that includes aggrega-
+tion kinetics data and pre-analytical raw data, (2) a con-
+sensus on which specific parameters or combination 
+of parameters should be reported, and (3) establishing 
+universal reference samples as standard calibrations to 
+evaluate the assay performance across laboratories [14].
+Recombinant αSyn substrate preparation (purity, mon-
+omerization state, and lot-to-lot stability), shaking/incu-
+bation procedures, and buffer composition (including pH 
+and ionic strength) can substantially shift kinetic read-
+outs such as lag time and ThT maxima, thereby generat-
+ing inter-laboratory variability [14].
+Although current αSyn-SAAs are mostly reported as 
+binary positive/negative results, quantitative extensions 
+are rapidly emerging. End-point dilution analysis (e.g., 
+SD50 estimation), kinetic calibration approaches, and 
+digital seed amplification assays (which partition the 
+reaction into microcompartments to detect single αSyn) 
+can improve the precision of quantitation. They may be 
+used as pharmacodynamic biomarkers of target engage-
+ment and treatment response in disease-modifying trials 
+[14, 18– 20]. Representative αSyn-SAA protocols and the 
+major sources of inter-laboratory variability are summa-
+rized in Table 2.
+CSF αSyn‑SAAs  CSF is currently the most widely used 
+biological specimen for αSyn-SAAs [21, 22], providing an 
+analytically favorable background and proximity to central 
+nervous system (CNS) pathology. In a meta-analysis, CSF 
+αSyn-SAA robustly detects seeding activity in Lewy body 
+synucleinopathies and shows high diagnostic accuracy 
+Fig. 1  α-Synuclein (αSyn) pathology detection across biofluids and tissues. Schematic overview of αSyn pathology detection across accessible 
+matrices. Biofluid specimens (CSF, blood, saliva, tear fluid) and peripheral tissues (skin, olfactory mucosa, oral mucosa, salivary gland, 
+gastrointestinal/enteric plexus) feed into αSyn seed amplification assays (αSyn-SAA; RT-QuIC/PMCA formats) and/or immunodetection 
+approaches (e.g., phosphorylated/aggregated αSyn in tissue). Outputs are shown as representative positive versus negative kinetic curves 
+and a pathology-anchored interpretation supporting synucleinopathy biology, suitable for diagnosis support, prodromal enrichment, and trial 
+stratification
+
+--- PAGE 5 ---
+Page 5 of 34
+Yu et al. Translational Neurodegeneration           (2026) 15:25 
+	
+Table 2  Representative αSyn-SAA protocols and limitations
+Platform
+Specimens
+Assay features
+Strengths
+Limitations
+Amprion αSyn-SAA (formerly SYNTap)
+CSF (PPMI Gold Standard)
+Substrate: Wild-type α-synuclein;
+Condition: Optimized shaking (evolu-
+tion from original sonication); specific 
+bead/buffer mix;
+Readout: Fluorescence kinetics
+(Tmax, AUC)
+Source: Commercial/Centralized 
+(Amprion)
+Highest sensitivity: Validated in PPMI 
+(n > 1000); excellent detection of “S+ ” 
+in prodromal and early PD;
+Standardization: Highly standardized 
+SOPs; minimal inter-batch variability 
+due to centralization;
+Regulatory: FDA Letter of Support; 
+CLIA-validated
+Access: Proprietary nature and central-
+ized testing model hinder independent 
+validation and replication by academic 
+laboratories
+Strain specificity: Lower sensitivity 
+for MSA compared to PD
+RT-QuIC (Classic/Academic)
+CSF (Research & Specialized Clinical 
+Centers)
+Substrate: Often K23Q mutant (faster 
+kinetics) or Wild-type
+Method: Double-orbital shaking; 
+Temp > 42 °C
+Readout: Lag phase, Vmax
+Validation: Extensively replicated 
+globally across academic centers;
+Specificity: Excellent (> 95–99%);
+Versatility: Protocols adaptable 
+for strain discrimination (e.g., MSA vs 
+PD profiles)
+Variability across labs in recombinant 
+protein preparation and shakers;
+Substrate bias: K23Q mutant may 
+miss certain pathological conformers 
+compared to wild-type
+Tissue SAA
+Skin biopsy, mucosa peripheral
+Pre-processing: Homogenization 
+(bead beating) & digestion essential 
+to release seeds
+Substrate: Typically wild-type
+Minimally invasive compared to lum-
+bar puncture;
+Subtyping: Distinguishes Body-first 
+(high sensitivity) vs Brain-first PD;
+Accuracy: High concordance with CSF 
+in recent 2025 studies
+Interference: Tissue lipids/blood can 
+inhibit reaction;
+Sampling: Site selection is critical 
+to avoid false negatives in Brain-first 
+cases
+Inconsistent tissue homogenization 
+methods compromise inter-laboratory 
+reproducibility
+Blood-based SAA (IP-RT-QuIC, EV-SAA) Serum/plasma
+Enrichment: Critical upstream step 
+(Immunoprecipitation or EV capture) 
+to concentrate seeds and remove 
+albumin
+Amplification: Extended cycles often 
+required
+Scalability: Potentially suitable 
+for large cohort studies and bio-
+marker-enriched trial recruitment 
+after analytical validation;
+Patient burden: Lower procedural 
+burden than CSF collection;
+Throughput: Ideal for large pharma-
+ceutical trials
+High technical barrier (extremely low 
+seed vs high background)
+Reproducibility: Enrichment efficiency 
+(e.g., antibody clones, EV methods) 
+varies widely;
+Still largely Research Use Only (RUO)
+Quantitative / Digital SAA (Emerging)
+CSF, Biofluids Pharmacodynamics 
+(Target Engagement)
+Method: Endpoint dilution (SD50) 
+or Digital partitioning (nanowells/
+droplets);
+Readout: Absolute quantification 
+of seeding units
+Converts binary +/-  into quantitative 
+data;
+Monitoring: can potentially track 
+therapy-induced reduction in seed 
+load
+Cost/Complexity: Requires specialized 
+microfluidic equipment;
+Validation: Longitudinal correlation 
+with clinical decline remains to be 
+established
+
+--- PAGE 6 ---
+Page 6 of 34
+Yu et al. Translational Neurodegeneration           (2026) 15:25 
+versus controls and non-synucleinopathies. This supports 
+its use for diagnostic confirmation, biologically anchored 
+cohort stratification, and clinical-trial enrichment [16, 
+23]. Importantly, αSyn-SAA should be conceptualized as 
+a test for underlying αSyn pathology rather than a one-to-
+one surrogate for any single clinical syndrome; therefore, 
+discordant clinical–biological profiles (e.g., parkinsonism 
+with negative CSF αSyn-SAA, or atypical phenotypes with 
+positive CSF αSyn-SAA) should prompt careful re-pheno-
+typing and consideration of mixed or evolving pathology 
+[14, 15]. A recurring observation is the substantially lower 
+sensitivity for MSA in several CSF SAA datasets, which 
+is consistent with the presence of distinct αSyn strains 
+in MSA CSF and/or the reaction conditions that prefer-
+entially amplify Lewy-type seeds [16, 24, 25]. Protocol 
+innovations in substrate variants, reaction conditions, or 
+tailored kinetic cutoffs may improve MSA detection, but 
+studies for multi-center replication and inter-laboratory 
+comparability are needed before routine clinical use [17]. 
+For clinical translation, recent reviews emphasize the 
+importance of standardized sample handling (collection 
+tubes, time-to-processing, centrifugation, storage tem-
+perature, and freeze–thaw limits), transparent reporting 
+of kinetic metrics (lag time/threshold crossing, maximum 
+fluorescence, area-under-curve), and use of well-charac-
+terized positive/negative controls and replicate wells as 
+minimum reporting standards [13–15].
+In August 2024, the U.S. FDA (Center for Drug Evalu-
+ation and Research) issued a Drug Development Tool 
+Letter of Support (DDT-BMQ-000157) to the Criti-
+cal Path for Parkinson’s (CPP) consortium, encouraging 
+further studies and use of αSyn-SAAs in human CSF to 
+improve the efficiency of early-intervention clinical trials 
+for neurodegenerative diseases defined by a shared synu-
+clein biology [26]. Notably, the letter positioned binary 
+αSyn-SAA positivity as a biomarker of susceptibility/risk 
+enrichment that can be used to select participants who 
+are biologically positive for synuclein pathology, inde-
+pendent of the clinical syndrome. This explicitly aligns 
+with the biology-first staging systems (e.g., NSD-ISS). 
+This regulatory signal reframed αSyn-SAAs from an 
+investigational research assay to a practical trial-enabling 
+tool: by enriching for synuclein-positive participants, 
+studies can reduce pathological heterogeneity (including 
+clinically similar but synuclein-negative presentations), 
+thereby increasing power to detect disease-modifying 
+effects.
+In parallel, αSyn-SAAs are already offered clinically as 
+CAP/CLIA laboratory-developed testing (e.g., Amprion 
+SAAmplify-αSYN) [27, 28], and are increasingly embed-
+ded in therapeutic development programs as an explora-
+tory or enrichment tool. This highlights the urgency 
+of cross-platform reference standards and transparent 
+reporting to ensure that “positive/negative” calls are 
+comparable across settings.
+Blood αSyn‑SAAs  Blood-based αSyn-SAAs aim to 
+extend seeding readouts beyond lumbar puncture but 
+face major analytical barriers, including extremely low 
+seed burden, high background protein/lipid content, and 
+potential inhibitors of fibrillization [29]. To address these 
+constraints, most reported blood workflows incorporate 
+an upstream seed enrichment step (e.g., immunoprecipi-
+tation of αSyn species, capture of neuron-enriched EV 
+fractions, or other affinity-based concentration steps) fol-
+lowed by RT-QuIC readout, with performance dependent 
+on both enrichment efficiency and downstream reaction 
+conditions [30]. Pre-analytical variables that are relatively 
+modest for CSF can become dominant, including plasma 
+versus serum selection, hemolysis, platelet activation, 
+tube additives, processing delays, storage duration, and 
+repeated freeze–thaw cycles; these factors can alter αSyn 
+abundance, introduce interfering species, or generate 
+false-positive/false-negative kinetics [14, 15]. Early studies 
+combining enrichment with RT-QuIC reported encour-
+aging discrimination of synucleinopathies from controls 
+and suggested feasibility for scalable screening and trial 
+enrichment. However, the heterogeneity in protocols and 
+outcome definitions currently limits cross-study com-
+parability and clinical generalizability [30]. Accordingly, 
+head-to-head protocol comparisons, specimen-specific 
+quality control processes, external validation in multi-
+center cohorts, and harmonization of kinetics reporting 
+(including prespecified thresholds and handling of bor-
+derline curves) are needed in priority [14, 15].
+Saliva αSyn‑SAAs  Saliva represents an attractive, non-
+invasive specimen for αSyn-SAAs, with potential utility 
+for population-scale sampling and longitudinal monitor-
+ing [31, 32]. However, its complex and variable composi-
+tion may introduce substantial technical variability. Sali-
+vary flow, the presence of mucins and proteases, microbial 
+content, and intermittent blood contamination can all 
+modulate seed recovery and reaction kinetics. Therefore, 
+standardized collection (collection time of the day, fasting 
+status, stimulation, oral hygiene), immediate stabilization, 
+and defined preprocessing (clarification, concentration, 
+and/or seed enrichment) are critical for the reproducibil-
+ity [14, 15]. Compared with CSF, saliva is expected to con-
+tain lower concentrations of seeding-active species, so its 
+performance relies heavily on the enrichment strategies 
+and stringent criteria for defining positivity from kinetic 
+curves. In this context, saliva-based assays conceptu-
+ally bridge biofluid and tissue approaches. Biologically, 
+the signal may reflect peripheral autonomic and cranial 
+innervation, as well as oral–nasal mucosal involvement. 
+
+--- PAGE 7 ---
+Page 7 of 34
+Yu et al. Translational Neurodegeneration           (2026) 15:25 
+	
+Methodologically, these assays utilize workflows adapted 
+from tissue/mucosal SAAs (e.g., careful avoidance of 
+surface contamination and the use of matrix-matched 
+controls). Although published cohorts report promising 
+diagnostic signals, broader validation remains limited and 
+protocol heterogeneity is substantial; thus, saliva αSyn-
+SAAs should currently be considered investigational. 
+Multi-center standardization, blinded replication, and 
+harmonization of kinetics reporting and quality control 
+metrics are required before routine clinical use [14, 15].
+Tear fluid αSyn‑SAAs  Tear fluid is another emerging, 
+non-invasive specimen of interest. Early studies have 
+reported altered levels of total and oligomeric αSyn in 
+PD [33, 34], and more recent work suggests that tear fluid 
+αSyn-SAA may detect seeding activity in a subset of PD 
+cases [35]. However, evidence remains limited and further 
+validation is required before clinical application.
+Tissue‑based biopsy and αSyn‑SAAs
+Peripheral tissues provide an additional clinically acces-
+sible peripheral window into αSyn pathology and may 
+complement biofluid assays in selected diagnostic or 
+research settings. Peripheral tissues can be used for (1) 
+immunohistochemical/immunofluorescent detection of 
+oligomeric, phosphorylated, or aggregated αSyn and (2) 
+αSyn-SAAs (tissue homogenates or swabs). For the for-
+mer, the performance depends on site selection and sam-
+pling depth, fixation, sectioning, staining, reader training, 
+and blinding, while for the latter the αSyn-SAA/RT-QuIC 
+readouts depend on pre-analytical handling and seed-
+enrichment steps. For both, standardized operating pro-
+cedures and blinded inter-laboratory validation remain 
+prerequisites for reproducibility of sensitivity/specificity 
+and for clinical translation [21, 22].
+Skin biopsy and SAAs  Skin biopsy is currently the most 
+clinically mature tissue-based method for detecting path-
+ological αSyn. The dominant approach uses immunohis-
+tochemistry or immunofluorescence to detect phospho-
+rylated αSyn (pS129 αSyn) within cutaneous autonomic 
+nerve fibers. The detection of pS129 αSyn is interpreted 
+with reference to a pan-axonal marker (e.g., PGP9.5) to 
+confirm localization to nerves. A multi-site sampling 
+strategy (commonly distal leg, proximal thigh, and cer-
+vical/paravertebral regions) is often used to address the 
+patchy distribution of pathology and increase sensitiv-
+ity. A large cross-sectional study reported high detection 
+rates of cutaneous phosphorylated αSyn across clinically 
+defined synucleinopathies (PD, MSA, dementia with 
+Lewy bodies [DLB], and pure autonomic failure) with a 
+low positivity rate in controls, supporting strong case–
+control discrimination [36]. More recently, a blinded, 
+multicenter prospective study enrolling patients with 
+very early parkinsonism (< 18 months) reported that the 
+baseline skin biopsy for intraneural p-αSyn in those with 
+a final diagnosis of PD after 18–46 months of follow-up, 
+was often positive before clinical diagnostic criteria were 
+met, and showed high longitudinal consistency on repeat 
+biopsies [37]. While the performance in real-world “all-
+comers” movement clinics may be lower than in enriched 
+cohorts, accumulating data suggest that skin pS129 αSyn 
+can be a practical tool for increasing the diagnostic con-
+fidence in uncertain parkinsonism, particularly when the 
+key question is whether a synucleinopathy is present [36, 
+37]. Skin pS129 αSyn is expected to be positive in synucle-
+inopathies and negative in primary tauopathies (e.g., pro-
+gressive supranuclear palsy [PSP]/corticobasal syndrome 
+[CBS]) and many non-synuclein degenerative conditions, 
+making it conceptually analogous to CSF αSyn SAA as 
+a “synuclein anchor”. However, it per se does not distin-
+guish PD from other synucleinopathies (notably MSA and 
+DLB). Therefore, if the clinical problem is PD vs MSA or 
+PD vs DLB, skin biopsy should be combined with pheno-
+type, autonomic profile, imaging, and other biomarkers 
+such as NfL, which tends to be higher in atypical parkin-
+sonism than in PD.
+A fast-evolving complementary direction is apply-
+ing αSyn SAAs to skin and other non-CSF tissues. Early 
+work suggests that the seeding activity can be detected 
+in non-CSF specimens, though the performance varied 
+by specimen type and pre-analytical handling [22]. As 
+with the CSF assays, standardization (sampling depth, 
+storage, homogenization, substrate, kinetic thresholds) 
+and blinded multi-center validation are key barriers to 
+translation. Skin biopsy requires careful standardization 
+and consistency in biopsy site(s), depth, fixation, stain-
+ing protocol, and interpretation criteria. False negatives 
+may arise from sampling error, early disease, or method-
+ological variability; occasional false positives have been 
+reported in controls in some cohorts. These underscore 
+the need for strict quality control and blinded reads. 
+Beyond binary positivity, emerging data suggest that 
+cutaneous αSyn pathology may carry topographic and 
+fiber-type “signatures” that could stratify PD into puta-
+tive body-first and brain-first subtypes [38]. Finally, the 
+practical role of skin biopsy may differ across clinical 
+contexts: it may be most useful as a “rule-in synucleinop-
+athy” test in diagnostically uncertain cases, rather than as 
+a population-screening tool.
+Gastrointestinal biopsy  Constipation is among the 
+most common and often earliest non-motor symptoms 
+in PD. The enteric nervous system has long been pro-
+posed as a potential initiation or amplification site for 
+αSyn pathology in at least a subset of patients. This aligns 
+
+--- PAGE 8 ---
+Page 8 of 34
+Yu et al. Translational Neurodegeneration           (2026) 15:25 
+with the “body-to-brain” model in which misfolded αSyn 
+may appear in peripheral autonomic structures and 
+propagate centrally along connected pathways. There-
+fore, gastrointestinal tissue may offer evidence of early 
+synuclein pathology. Early work reported αSyn pathol-
+ogy in colonic tissues obtained years before the onset of 
+cardinal motor symptoms, supporting the concept of a 
+premotor enteric signal in at least some individuals [39, 
+40]. Studies in prodromal cohorts, including idiopathic 
+REM sleep behavior disorder (iRBD), further suggest 
+that the enteric synuclein pathology can precede or par-
+allel early neurodegeneration [41].
+Gastrointestinal studies have examined pS129 αSyn 
+pathology in biopsies from the colon and upper gastro-
+intestinal tract, as well as broader αSyn immunoreactivity 
+patterns. However, systematic evaluations and meta-
+analyses emphasize that the diagnostic performance is 
+highly sensitive to biopsy location (upper vs lower GI), 
+tissue layer (mucosa vs submucosa/full-thickness), anti-
+body choice (native vs phosphorylated epitopes), co-
+localization strategies (e.g., pan-neuronal markers), and 
+pathology scoring criteria—factors that likely contribute 
+to the marked inter-study heterogeneity reported to date 
+[42–45]. Accordingly, despite strong mechanistic inter-
+est, gastrointestinal biopsy remains less mature as a diag-
+nostic test than skin biopsy.
+Key obstacles include (1) heterogeneous and patchy 
+pathology; (2) variable representation of enteric nerves 
+in routine mucosal biopsies; (3) non-specific staining 
+if protocols are not optimized; and (4) uncertain incre-
+mental value over skin or CSF-based approaches in most 
+clinical contexts. Indeed, several cohorts have reported 
+limited or inconsistent discrimination between PD and 
+controls using conventional immunostaining approaches, 
+underscoring the need for rigorous standardization and 
+blinded validation [46, 47].
+A complementary and fast-evolving direction is apply-
+ing αSyn-SAAs to gastrointestinal tissue, which may 
+improve the specificity by detecting seeding-competent 
+conformers rather than relying solely on immunoreac-
+tivity [48, 49]. For example, SAA/RT-QuIC-based stud-
+ies have demonstrated detectable αSyn seeding activity 
+in upper gastrointestine (e.g., duodenum or stomach) 
+biopsies in PD, and comparative work suggests that the 
+performance can differ substantially across gastrointes-
+tinal sites and disease stages, with some datasets show-
+ing higher yield in gastric/upper gastrointestinal samples 
+than in lower gastrointestinal biopsies [48, 49]. In prac-
+tice, gastrointestinal tissue may be best positioned as a 
+research tool for mechanistic stratification (e.g., gut-first 
+signatures) rather than as a first-line diagnostic proce-
+dure, as obtaining these samples typically requires a clini-
+cally indicated endoscopy.
+Salivary gland biopsy  Salivary glands (labial minor sali-
+vary glands or submandibular gland) are innervated by 
+autonomic fibers and have been investigated for pS129 
+αSyn detection. Salivary gland pathology gained atten-
+tion in prodromal synucleinopathy (notably isolated REM 
+sleep behavior disorder), supporting peripheral involve-
+ment before classic motor PD diagnosis [42, 50]. Salivary 
+gland biopsy can provide direct tissue evidence of synu-
+clein pathology, but it is more invasive than skin sampling, 
+and diagnostic yields have been variable across studies due 
+to the differences in gland type, technique, tissue quality, 
+and pathology criteria. A recent systematic review/meta-
+analysis focusing on methods of salivary gland biopsy 
+highlights both promise and substantial methodologi-
+cal heterogeneity [50]. Clinically, salivary gland biopsy is 
+therefore less commonly pursued than skin biopsy. It is 
+best reserved for selected scenarios such as when other 
+tests are inconclusive and the specific salivary gland 
+biopsy expertise is accessible, or in research settings that 
+employ strictly standardized procedures for tissue pro-
+cessing and pathological evaluation [50].
+Olfactory mucosa and  oral mucosa  Hyposmia is one 
+of the most prevalent and earliest non-motor symptoms 
+in PD, and olfactory structures are among the earliest 
+affected in Braak-like staging concepts. This has motivated 
+sampling of the olfactory mucosa using nasal brushings/
+swabs and applying αSyn SAA to detect seeding activ-
+ity. Experimental and translational studies showed that 
+olfactory mucosa samples can seed αSyn aggregation in 
+RT-QuIC and may even carry strain-like information that 
+helps differentiate PD from MSA in some settings (based 
+on kinetic/biochemical properties of the amplified prod-
+uct), although broader replication is needed [17, 51]. Even 
+more accessible than olfactory mucosa, the oral mucosa 
+has recently emerged as a feasible substrate for αSyn 
+SAA. A recent study evaluated oral mucosa αSyn SAA in 
+synucleinopathies and isolated REM sleep behavior dis-
+order, showing that oral mucosal sampling could serve as 
+a minimally invasive tool for detecting synucleinopathy 
+biology [52]. Mucosal SAAs are appealing because they 
+may offer an “SAA-like” biological anchor without lumbar 
+puncture. However, performance can be sensitive to the 
+sampling technique, contamination, specimen handling, 
+and assay thresholds, and the evidence base is still smaller 
+than CSF SAA.
+EVs: from separation to single‑EV precision analysis
+EVs, including exosomes and microvesicles, are lipid 
+bilayer-enclosed particles that carry proteins, lipids, 
+and nucleic acids and protect their cargo from extracel-
+lular degradation. As EVs are released by both CNS and 
+peripheral cells and are detectable in CSF, blood, saliva, 
+
+--- PAGE 9 ---
+Page 9 of 34
+Yu et al. Translational Neurodegeneration           (2026) 15:25 
+	
+and urine, they offer a biologically plausible route for 
+sampling PD-related molecular signatures from accessi-
+ble fluids. Critically, EVs in the blood are from a mixture 
+of sources (e.g., brain, endothelium, immune cells, plate-
+lets, and other tissues); thus, EV studies on CNS-derived 
+EVs must explicitly address the origin, contamination, 
+and normalization [53–58].
+Biomarker studies of EVs in PD typically follow three 
+strategies: (1) measuring cargo in bulk EV preparations 
+from plasma/serum or CSF; (2) enriching for putative 
+CNS-originating EVs using neuronal- or oligodendro-
+glial markers to improve the signal-to-noise ratio; and (3) 
+deploying ultrasensitive single-EV readouts (nano-flow 
+cytometry, digital immunoassays, microfluidic platforms) 
+to detect low-abundance pathogenic species in defined 
+EV subpopulations [53–56] (Fig. 2).
+The performance of all three strategies is highly sen-
+sitive to pre-analytics and isolation. EV subsets isolated 
+by differential ultracentrifugation, size-exclusion chro-
+matography (SEC), polymer precipitation, and micro-
+fluidic/immunoaffinity capture overlap but are not 
+identical. They also suffer different degrees of contami-
+nation by lipoproteins and soluble proteins, an issue 
+that is particularly important for αSyn quantification in 
+plasma. The MISEV2018 guidelines and the EV-TRACK 
+reporting framework highlight minimal requirements 
+for EV characterization (particle sizing/counting, EV 
+marker confirmation, and assessment of major contam-
+inants) and standardized reporting of sample handling 
+(processing delay, platelet depletion, hemolysis, stor-
+age, and freeze–thaw cycles) [59, 60].
+“CNS-enriched” workflows most commonly use 
+immunocapture against surface proteins such as 
+L1CAM, NCAM, or other cell-type–associated anti-
+gens to isolate EVs directly from plasma/serum. While 
+this approach has generated promising diagnostic, 
+prodromal, and differential diagnostic signals, marker 
+specificity remains debated. This is because that some 
+neuronal antigens may also exist in blood in a soluble 
+or a non–EV-associated form and that the capture effi-
+ciency can vary with the antibody clone, the epitope 
+accessibility, and the EV subpopulation targeted. 
+Recent reviews and opinion pieces therefore recom-
+mended treating these fractions as “putative neuronally 
+enriched EVs”, requiring orthogonal validation (e.g., 
+EV marker colocalization, proteomic enrichment, or 
+single-EV imaging) and cautious clinical interpretation 
+[56, 61].
+Fig. 2  Conceptual framework for extracellular vesicle (EV) biomarkers in Parkinsonian disorders. EVs released from diverse cellular sources 
+(neurons, oligodendrocytes, astrocytes, immune cells, platelets) carry proteins and nucleic acids, including α-synuclein species (total, aggregated, 
+and phosphorylated forms) and regulatory RNAs. The figure shows three analytical strategies with increasing biological specificity: (1) bulk EV 
+isolation (e.g., ultracentrifugation or size-exclusion chromatography) with potential confounding lipoprotein/soluble protein contaminants; 
+(2) immunocapture of putative CNS-relevant EV subfraction, enabling cell-type-informed readouts; and (3) single-EV technologies (nano-flow 
+cytometry, droplet digital immunoassays) that quantify marker-positive EV fractions and per-EV cargo. The inset highlights a differential diagnostic 
+concept whereby neuronal EV α-synuclein signals may be relatively enriched in PD, whereas oligodendroglial EV α-synuclein signals may be 
+relatively enriched in MSA, motivating cell-type ratios as supportive classifiers
+
+--- PAGE 10 ---
+Page 10 of 34
+Yu et al. Translational Neurodegeneration           (2026) 15:25 
+A field-defining controversy emerged in 2021 when 
+Norman and colleagues reported that L1CAM in human 
+plasma and CSF is predominantly present as a soluble 
+protein rather than being associated with EVs, challeng-
+ing the assumption that L1CAM immunocapture reliably 
+isolates bona fide neuron-derived EVs [61]. This finding 
+raised the possibility that some earlier “neuron-derived 
+extracellular vesicle (NDEV)” biomarker signals may 
+reflect co-isolation of soluble proteins or other non-EV 
+particles, causing a reproducibility crisis for bulk immu-
+nocapture workflows.
+To address this problem, methodology is switching 
+toward orthogonal validation (e.g., detergent sensitivity, 
+protease protection, density gradients, and single-par-
+ticle imaging) under the community guidelines such as 
+MISEV and EV-TRACK. More importantly, single-EV 
+analytics can be used to verify membrane association and 
+the true co-localization of surface markers with patho-
+genic cargo on individual vesicles [59, 60].
+αSyn is the most extensively studied EV cargo. Meta-
+analyses indicate that αSyn concentrations measured 
+in putative CNS-enriched EVs, and in some studies in 
+total EV preparations, differ between PD and controls; 
+however, the effect size and the diagnostic accuracy vary 
+widely across cohorts and protocols. The heterogeneity is 
+largely attributed to differences in EV isolation method, 
+enrichment markers used, and assay calibration [53, 54, 
+56]. In a plasma EV study without neuronal enrichment, 
+αSyn in plasma-derived EVs showed diagnostic potential, 
+but its reliability is heavily compromised by pre-analyt-
+ical variations and normalization methods, highlighting 
+the need for standardized analytical pipelines [53, 56].
+Multiple groups have moved beyond “total αSyn” to 
+pathogenic species, including oligomeric/aggregated 
+αSyn and phosphorylated αSyn (pS129), which may bet-
+ter reflect conformational abnormality or disease-rele-
+vant states. Using antibody-based nano-flow cytometry, 
+a recent study reported that the plasma levels of neuron-
+derived EVs positive for total αSyn, aggregated αSyn, and 
+pS129-αSyn were increased in iRBD compared with con-
+trols, suggesting potential utility for prodromal identifi-
+cation and early clinical diagnosis [62].
+Emerging single-EV technologies aim to reduce matrix 
+effects and to localize biomarkers to the EV surface 
+versus the lumen. A droplet-based microfluidic digital 
+immunoassay identified membrane-associated αSyn on 
+L1CAM-positive EVs immunocaptured from human 
+serum (supported by super-resolution microscopy) and 
+reported strong discrimination for prodromal iRBD (area 
+under the ROC curve (AUC) ≈ 0.93) and clinically diag-
+nosed PD (AUC ≈  0.95) [63]. Such platforms, together 
+with nano-flow cytometry, provide a mechanistic han-
+dle to reconcile discrepant results from bulk EV assays 
+by quantifying defined EV subpopulations and explicitly 
+reporting EV counts, marker positivity, and cargo metrics 
+in individual EVs [55].
+EV-based αSyn measurements have also been explored 
+for differential diagnosis across synucleinopathies. In a 
+multi-cohort study, αSyn measured in blood exosomes 
+immunoprecipitated with neuronal and oligodendroglial 
+markers distinguished PD from MSA. Notably, the ratio 
+between αSyn concentrations in putative oligodendro-
+glial exosomes and those in putative neuronal exosomes 
+improved separation of PD from MSA (AUC = 0.902), 
+when used in combination with αSyn concentration in 
+exosomes and the total exosome concentration [64]. 
+These results align with the cell-type-specific pathology 
+(Lewy neuronal pathology in PD versus glial cytoplasmic 
+inclusions in MSA) and conceptually bridge EV biomark-
+ers with the αSyn strain/cellular-context differences [56, 
+64].
+Beyond αSyn, EVs contain pathway biomarkers related 
+to etiology, subtype, and therapy monitoring. Urinary 
+EVs/exosomes have been used to quantify LRRK2 abun-
+dance and phosphorylation (including pS1292-LRRK2) 
+and phosphorylation of Rab substrates, offering both 
+disease-related signals and pharmacodynamic readouts 
+for LRRK2-targeting trials [65, 66]. EV proteomic and 
+miRNA panels have also been proposed for PD diag-
+nosis and progression. EV pathology cargoes including 
+amyloid-β (Aβ) and tau species may inform cognitive 
+risk; however, the clinical utility of these multiplexed 
+panels remains unverified due to a lack of harmonized 
+pre-analytical protocols and blinded, multi-center valida-
+tion [54–56, 67, 68].
+Overall, EV biomarkers represent a rapidly evolv-
+ing “liquid biopsy” layer that contains cell-type-linked 
+pathology and signaling. Their clinical translation 
+requires (1) transparent and standardized EV work-
+flows, (2) orthogonal confirmation of EV identity and 
+biomarker localization, (3) pre-registered multi-site vali-
+dation with blinded analyses, and (4) integration with 
+complementary biomarker domains (αSyn SAAs, NfL, 
+and co-pathology markers).
+Atypical parkinsonism differential diagnosis
+NfL and related injury markers for differential diagnosis 
+and prognosis
+NfL is a non-specific marker of neuroaxonal injury that 
+on average shows higher levels in atypical parkinsonian 
+disorders (APS) such as MSA, PSP, CBS/CBD than in 
+idiopathic PD at the group level. CSF and blood studies 
+showed that the discriminatory performance is generally 
+stronger for PD versus MSA/PSP [69, 70], but the effect 
+sizes vary with age, assay platform, disease duration, and 
+case-mix. Contemporary work therefore emphasizes 
+
+--- PAGE 11 ---
+Page 11 of 34
+Yu et al. Translational Neurodegeneration           (2026) 15:25 
+	
+age-adjusted interpretation and cross-assay harmoniza-
+tion (including head-to-head comparisons of commercial 
+immunoassays) for both CSF and plasma/serum NfL [71, 
+72, 69, 70, 73, 74].
+Platform selection is increasingly practical for clini-
+cal laboratories. In a head‑to‑head comparison of major 
+commercial assays (including Simoa, Ella, and Lumi-
+pulse) using both CSF and plasma, the diagnostic accu-
+racy remained high in selected research cohorts, despite 
+systematic differences in absolute concentrations [70]. 
+However, these data should not be over-interpreted as 
+implying stand-alone reliability for individual diagnostic 
+decisions. Importantly, the absence of NfL value eleva-
+tion cannot exclude atypical parkinsonism, particularly 
+earlier or less aggressive cases. NfL should be viewed as 
+a supportive biomarker rather than a rule-in or rule-out 
+test for atypical parkinsonism.
+Beyond differential diagnosis, higher baseline NfL lev-
+els predict a more aggressive course (faster motor and 
+cognitive decline and shorter survival) across parkinso-
+nian syndromes [75, 76]. In biomarker algorithms, αSyn-
+SAA (or tissue αSyn assays) can be conceptualized as 
+confirming synucleinopathy (“S”), whereas NfL captures 
+neurodegeneration intensity (“N”). NfL may add support-
+ive information for differentiating PD from rapidly pro-
+gressive APS even when αSyn pathology is present, such 
+as in MSA.
+Pathology detection with αSyn and tau biomarkers
+As NfL is non-specific, its interpretability improves when 
+paired with biomarkers of the underlying proteinopa-
+thy. CSF αSyn-SAA provides strong evidence of Lewy-
+type αSyn pathology and can therefore help distinguish 
+PD/DLB and other Lewy body synucleinopathies from 
+primary tauopathies. However, the lower sensitivity of 
+several RT-QuIC/PMCA protocols for MSA highlights 
+that the assay conditions may preferentially amplify 
+Lewy-type strains [13–16]. Recent refinements further 
+improved the differential discrimination between PD and 
+MSA. This analytical variability aligns with the diversity 
+of αSyn structural strains, a phenomenon that may also 
+underlie the clinical heterogeneity of the disease [23, 24, 
+25, 77]. In parallel, tissue-based assays, particularly skin 
+immunohistochemistry for phosphorylated αSyn and 
+skin RT-QuIC, provide minimally invasive confirmation 
+of peripheral synuclein deposition and can differentiate 
+synucleinopathies from non-synucleinopathies with high 
+accuracy in multicenter cohorts [36].
+Recent 
+work 
+has 
+extended 
+seed 
+amplification 
+approaches to tauopathies that clinically mimic PD (PSP 
+and CBS/CBD). The 4-repeat tau (4R-tau) seeding activ-
+ity has been detected in skin biopsies of PSP/CBD, and 
+skin tau-SAA (4R-focused substrates) can differentiate 
+tauopathies from synucleinopathies and controls, with 
+performance influenced by biopsy site and clinical phe-
+notype [78, 79]. In addition, quantification of total tau 
+and 4R-tau isoforms in skin lysates separated PSP/CBD 
+from α-synucleinopathies, supporting skin as a practi-
+cal “peripheral window” for both synuclein and tau pro-
+teinopathies [80].
+Additional biofluid biomarkers beyond NfL
+Other biofluid biomarkers can further refine APS differ-
+ential diagnosis and capture disease biology. Unbiased 
+CSF proteomic screening (including proximity extension 
+assay-based panels) has highlighted candidates such as 
+midkine and dopa decarboxylase (DDC) that may aid in 
+PD/atypical parkinsonism stratification, complementing 
+injury biomarkers [81, 82]. In addition, CSF ecto-GPR37 
+has been proposed as a PD-associated biomarker reflect-
+ing disease-relevant biology [83]. Glial activation and 
+inflammatory biomarkers (e.g., GFAP, YKL-40) show 
+group-level differences between PD and APS in several 
+studies and meta-analyses, although the overlap limits 
+stand-alone diagnostic use and standardization remains 
+incomplete [84, 85]. Accordingly, GFAP is best inter-
+preted as a supportive marker of astroglial activation 
+and/or neurodegenerative comorbidity, rather than a 
+stand-alone discriminator between PD and atypical par-
+kinsonism. Among synucleinopathies, EV-based strat-
+egies are being explored to separate PD from MSA by 
+analyzing cell-type-enriched EV cargo. For example, dif-
+ferential distribution of αSyn between neuronal and oli-
+godendroglial exosomes in the blood has been proposed 
+as a sensitive biomarker for distinguishing between PD 
+and MSA [64]. Disease-specific metabolic markers (e.g., 
+reduced coenzyme Q10 in MSA as reported in some 
+cohorts) and autonomic-related measures may provide 
+supportive evidence, but currently broader validation and 
+harmonized assays are needed [74, 86].
+Biomarker panels and practical algorithms
+Clinically, biomarker panels provide the highest yield. 
+Biomarker panels combine (1) a pathology biomarker 
+(αSyn-SAA or tissue αSyn assay; and, where appropri-
+ate, tau-SAA), (2) an injury biomarker (NfL), and (3) 
+supportive biomarkers (glial/inflammatory and, when 
+cognitive symptoms are present, Alzheimer’s disease 
+[AD] co-pathology markers). Measuring biomarker pan-
+els in CNS-originating EVs can also enhance classifica-
+tion across parkinsonian syndromes [67]. Recent plasma 
+panel studies combining NfL with GFAP and Aβ meas-
+ures (Aβ42, Aβ40, or Aβ42/40) reported improved sepa-
+ration of PD from APS compared with any single marker 
+[87]. A multimodal diagnostic workflow for parkinson-
+ism aligning with the 2024 biological criteria frameworks 
+
+--- PAGE 12 ---
+Page 12 of 34
+Yu et al. Translational Neurodegeneration           (2026) 15:25 
+is illustrated in Fig.  3. Flexible combinations (e.g., NfL 
+with αSyn species and amyloid markers) can improve 
+classification across parkinsonian syndromes, but pro-
+spective validation in unselected diagnostic clinics and 
+pre-defined cut-offs are needed before routine adoption 
+[72, 70, 87]. Within the multimarker panels, GFAP may 
+add supportive information when combined with NfL 
+and amyloid/tau-related measures, but its role is adjunc-
+tive rather than decisive.
+Amyloid/tau co‑pathology and multimorbidity in Lewy 
+body disorders
+Cognitive outcomes in PD and DLB are strongly influ-
+enced by concomitant Alzheimer-type pathology (amy-
+loid-beta and tau), as well as mixed proteinopathies that 
+are common in older individuals. Recent systematic 
+reviews conclude that the amyloid/tau co-pathology in 
+Lewy body dementia is associated with worse outcomes, 
+including faster cognitive decline and increased mortality 
+[88].
+Plasma and CSF biomarkers of phospho-tau and amy-
+loid enable stratification of Lewy body disorders by AD 
+co-pathology. A contemporary review has summarized a 
+plasma biomarker profile in DLB, which consists of amy-
+loid/tau, axonal injury, and neuroinflammation markers, 
+and highlighted the value of combining co-pathology 
+markers with αSyn-SAA to define biologically homoge-
+neous subgroups for trials [89, 90].
+Imaging biomarkers
+Magnetic resonance imaging (MRI)
+MRI of the substantia nigra
+Substantia nigra pathology in PD is characterized by 
+neuronal loss in the SNc. There are 5 nigrosomes of 
+high concentrations of neuromelanin (NM) distributed 
+non-uniformly in the SNpc. Among these, nigrosome-1 
+(N1) appears to be the largest and the earliest affected 
+subregion, which is located in the dorsal medial aspect 
+of the tail of the SNpc [91]. High-resolution susceptibil-
+ity-weighted imaging (SWI) revealed that N1 is charac-
+terized by high neuronal density and relatively low iron 
+content in healthy individuals. It is surrounded by the 
+hypointense SNc and substantia nigra pars reticulata 
+(SNr), which have higher iron concentrations. This con-
+figuration forms a bifurcated, swallow-tail-like appear-
+ance, known as the “swallowtail sign (STS)” [92, 93]. In 
+PD patients, the STS disappeared due to neurodegen-
+eration and neuronal loss in N1 followed by increased 
+iron deposition. A meta-analysis demonstrated that 
+the appearance of N1 on 3 T MRI has high diagnostic 
+accuracy in differentiating PD patients from healthy 
+adults, with an overall sensitivity and specificity of 0.94 
+and 0.90, respectively [94, 95]. In comparison, 7 T MRI 
+Fig. 3  A conceptual proposition of biomarker-supported differential diagnosis of PD. Step 1 anchors synucleinopathy biology using αSyn-SAA 
+or tissue αSyn assays. Step 2 evaluates neurodegeneration severity and atypical parkinsonism likelihood using NfL with supportive imaging 
+where appropriate. Step 3 assesses co-pathology and supportive biology markers relevant to cognitive prognosis, multimorbidity, and trial 
+enrichment, including amyloid/tau-related measures and, where appropriate, adjunctive glial markers such as GFAP
+
+--- PAGE 13 ---
+Page 13 of 34
+Yu et al. Translational Neurodegeneration           (2026) 15:25 
+	
+allows a more precise characterization of the substan-
+tia nigra and visualization of its inner organization. 
+Three-dimensional multiecho susceptibility-weighted 
+7  T MRI revealed a three-layered organization of the 
+SN, which could discriminate between PD patients and 
+healthy subjects with sensitivity and specificity of 100% 
+and 96.2%, respectively [96]. The diagnostic specificity 
+of the loss of STS on 3  T MRI remains controversial; 
+therefore, 7 T MRI is recommended as the gold stand-
+ard for structural biomarker research, as it can clearly 
+resolve the microstructure of N1.
+Quantitative susceptibility mapping (QSM) can also 
+improve the accuracy of iron measurement, and has 
+been shown to pinpoint iron accumulation specifically 
+in the SNc. A 3 T MRI study involving 87 patients with 
+sporadic PD demonstrated that quantitative analysis 
+of substantia nigra pathology using QSM achieved a 
+sensitivity of 89% and a specificity of 87% in diagnos-
+ing PD [97]. Furthermore, the substantia nigra QSM 
+values correlated with disease duration, UPDRS Part 
+III scores, and levodopa equivalent daily dose, indicat-
+ing its potential as a reliable neuroimaging biomarker 
+for PD [98]. 7 T MRI studies further revealed that QSM 
+values in the substantia nigra correlated with disease 
+duration, MDS-UPDRS total scores, and bradykinesia-
+rigidity sub-scores, but not with tremor or postural 
+instability scores [99].
+Neuromelanin is a dark complex pigment found in 
+dopaminergic neurons in the SNc and the ventral teg-
+mental area, as well as in noradrenergic neurons of the 
+locus coeruleus. High-resolution T1-weighted imaging 
+with fast spin-echo and magnetization transfer pulses 
+has been used to visualize neuromelanin in the midbrain 
+and other pigmented nuclei [100]. In PD, the substantia 
+nigra exhibits a loss of neuromelanin-rich dopaminer-
+gic neurons. Consequently, neuromelanin-sensitive MRI 
+shows decreased signal intensity and reduced volume 
+of the substantia nigra in PD patients compared with 
+healthy controls. A 2019 meta-analysis reported that 
+neuromelanin-sensitive MRI differentiated PD patients 
+from healthy controls with sensitivity and specificity both 
+of 82% [101]. Longitudinal studies indicate that the neu-
+romelanin-derived substantia nigra volume progressively 
+declines with disease duration in PD. The neuromelanin 
+signal changes appeared to start in the posterolateral 
+motor areas of the substantia nigra and then progressed 
+to more medial areas of this region [102]. The analysis of 
+neuromelanin-sensitive MRI is transitioning from “visual 
+rating” to “AI-assisted automated quantification”. The use 
+of deep learning models to automatically segment SNc 
+and calculate neuromelanin volume significantly reduces 
+inter-observer variability and shows a strong correlation 
+with dopamine transporter (DAT) loss [103, 104].
+Diffusion tensor imaging (DTI) is an MRI technique 
+that can indirectly evaluate the integrity of white matter 
+tracts by measuring water diffusion and its direction-
+ality in three dimensions. A DTI-based study revealed 
+significantly decreased fractional anisotropy (FA) in the 
+substantia nigra and lower part of the putamen/caudate 
+complex of PD patients, in which most of the nigrostriatal 
+dopaminergic neurons are included. Loss of FA in this 
+region was obvious even during the early clinical stages 
+of PD [105]. Current evidence remains inconclusive 
+regarding whether DTI can reflect disease progression in 
+PD. Several longitudinal studies have demonstrated that 
+DTI metrics can effectively predict PD progression and 
+correlate with bradykinesia as well as cognitive function 
+in patients. However, a 2017 meta-analysis concluded 
+that DTI parameters show no significant association with 
+PD disease duration [106, 107].
+When evaluating structural and functional imaging, it 
+is crucial to distinguish between established clinical tools 
+and experimental methodologies. Standard structural 
+MRI primarily serves to exclude secondary causes of par-
+kinsonism (e.g., vascular lesions, tumors) and remains a 
+routine clinical standard. Conversely, advanced structural 
+techniques like 7T N1 imaging, QSM, and DTI remain 
+experimental. While they offer high sensitivity and speci-
+ficity in controlled research settings, their routine clinical 
+application is currently limited by the need of specialized 
+equipments, lack of standardized acquisition protocols, 
+and the high cost.
+Magnetic resonance spectroscopy (MRS) of the GABAergic 
+and glutamatergic systems
+MRS enables in  vivo quantification of neurochemical 
+alterations in PD, including inhibitory (GABA) and excit-
+atory (glutamate) neurotransmitters. Altered GABA/Glu 
+homeostasis within the cortical–basal ganglia–thalamo-
+cortical circuit contributes to abnormal firing patterns 
+underlying bradykinesia and rigidity.
+Several MRS studies showed reduced GABA concen-
+trations in the thalamus and basal ganglia in PD, reflect-
+ing impaired inhibitory control within motor circuits 
+[108]. Conversely, glutamate alterations are more het-
+erogeneous. Some studies demonstrated elevated gluta-
+mate levels in the putamen and motor cortex, consistent 
+with excitotoxic stress, whereas others reported reduced 
+glutamate levels depending on disease stage and region 
+[109].
+Elevated glutamate in specific regions is associ-
+ated with worse motor symptoms and may predict 
+the development of dyskinesia, aligning with the role 
+of glutamatergic hyperactivity in levodopa-induced 
+dyskinesia. Overall, the MRS-based neurotransmit-
+ter assessment provides a non-invasive approach to 
+
+--- PAGE 14 ---
+Page 14 of 34
+Yu et al. Translational Neurodegeneration           (2026) 15:25 
+mapping circuit-level imbalance beyond dopaminergic 
+mechanisms. Similarly, MRS is strictly an experimental 
+approach. Despite its ability to provide profound mecha-
+nistic insights into metabolic and neurotransmitter dys-
+functions, its diagnostic accuracy remains insufficiently 
+validated.
+Energy metabolism crisis
+Mitochondrial dysfunction is increasingly recognized as 
+a central pathogenic mechanism in PD, and MRS pro-
+vides a non-invasive approach to quantify in vivo metab-
+olites related to cellular energy metabolism and oxidative 
+stress [110]. 31P-MRS and 1H-MRS have been applied to 
+detect high-energy phosphates such as phosphocreatine 
+(PCr) and ATP, as well as anaerobic glycolysis products 
+(e.g. lactate) and antioxidants (e.g. glutathione, GSH), 
+which together reflect the functional integrity of oxi-
+dative phosphorylation and redox homeostasis in the 
+human brain[111].
+In a study including early and advanced PD patients, 
+combined phosphorus and proton MRS at 3 T revealed 
+bilateral reductions of ATP and PCr in the putamen and 
+midbrain compared with age-matched controls, while 
+low-energy metabolites such as inorganic phosphate 
+remained within normal range. These findings provide 
+strong in  vivo evidence that mitochondrial impairment 
+in mesostriatal neurons occurs early and persists in PD 
+[110]. More recently, a multimodal investigation combin-
+ing putaminal and midbrain 31P-MRS with mitochondrial 
+phenotyping in peripheral skin fibroblasts demonstrated 
+that PD patients have impaired oxidative phosphoryla-
+tion in striatal nerve terminals, altered mitochondrial 
+membrane potential, and dysregulated mitochondrial/
+lysosomal homeostasis, supporting the hypothesis of sys-
+temic mitochondrial dysfunction in early PD [112].
+Regarding oxidative stress, a 7  T MRS pilot study 
+detected significantly lower GSH levels in the substan-
+tia nigra of PD patients compared with healthy controls, 
+indicating compromised antioxidant defense capacity 
+[113]. In the same cohort, increased magnetic suscepti-
+bility (by QSM) suggested elevated iron deposition, con-
+sistent with a state of oxidative stress and iron-induced 
+free radical generation. Earlier MRS studies also reported 
+elevated lactate in PD brains, consistent with a shift 
+toward anaerobic glycolysis when mitochondrial oxida-
+tive phosphorylation is impaired [111].
+Taken together, these metabolic signatures provide 
+evidence of a widespread bioenergetic crisis and oxida-
+tive imbalance in PD. While the use of MRS-derived 
+measures to estimate disease risk or monitor therapeutic 
+response remains preliminary, recent multimodal studies 
+suggest that this approach holds promise for mechanistic 
+stratification and evaluation of neuroprotective interven-
+tions targeting mitochondrial pathways. A summary of 
+key MRI-based biomarkers of PD is provided in Table 3.
+PET
+Major PET and molecular imaging targets in PD and 
+related synucleinopathies, spanning pathology-anchoring 
+tracers (e.g., αSyn PET), neuroinflammation ligands, and 
+multi-system neurotransmitter mapping, are summa-
+rized in Table 4.
+αSyn pathology: build‑up and spread
+The abnormal misfolding, aggregation, and propaga-
+tion of αSyn represent the central pathological cascade 
+Table 3  Structural, metabolic, and clearance profiles of MRI biomarkers
+7 T 7 Tesla, ATP Adenosine triphosphate, DTI Diffusion tensor imaging, DTI-ALPS Diffusion tensor image analysis along the perivascular space, FA fractional anisotropy, 
+GABA Gamma-aminobutyric acid, Glu Glutamate, MDS-UPDRS III Movement Disorder Society-Unified Parkinson’s Disease Rating Scale Part III, MRS MR spectroscopy, 
+PCr phosphocreatine, PD Parkinson’s disease, QSM quantitative susceptibility mapping, SNc substantia nigra pars compacta, SWI susceptibility-weighted imaging
+Technique
+Pathological target
+Clinical utility & key findings
+Nigrosome-1 Imaging (SWI/7 T) Nigrosome-1 loss, iron accumulation, and loss 
+of the “swallow-tail sign”
+Achieved high diagnostic accuracy (sensitivity 0.94–1.0; 
+specificity 0.90–0.96) in differentiating PD from healthy 
+controls
+QSM
+Iron accumulation in the SNc
+Correlates with disease duration and MDS-UPDRS III motor 
+scores, serving as a reliable progression marker
+Neuromelanin-sensitive MRI
+Depletion of neuromelanin-rich dopaminergic 
+and noradrenergic neurons
+Differentiated PD with ~ 82% sensitivity/specificity; signal 
+loss progressively declines with disease duration
+DTI
+Loss of microstructural white matter integrity and FA
+Detectable in early stages of PD, though its ability 
+to reflect disease progression remains inconclusive 
+across meta-analyses
+MRS
+Alterations in GABA/glutamate homeostasis and high-
+energy phosphates (ATP/PCr)
+Reveals early mitochondrial dysfunction (reduced ATP/PCr) 
+and circuit-level neurotransmitter imbalances
+DTI-ALPS
+Impaired glymphatic and interstitial fluid clearance 
+pathways
+Lower ALPS indices are linked to inefficient removal of mis-
+folded αSyn and poor cognitive outcomes
+
+--- PAGE 15 ---
+Page 15 of 34
+Yu et al. Translational Neurodegeneration           (2026) 15:25 
+	
+driving PD and related synucleinopathies. Molecular 
+imaging approaches, particularly αSyn-targeting PET, 
+have rapidly advanced in recent years, transforming αSyn 
+from an inaccessible intracellular protein into a quan-
+tifiable in  vivo biomarker. Yet, αSyn imaging remains 
+uniquely challenging due to the extremely low abun-
+dance of aggregates in PD, the predominantly intracellu-
+lar localization, and the strain-dependent conformational 
+differences across PD, DLB, and MSA [114, 115].
+Second- and third-generation αSyn PET tracers are 
+emerging to overcome these barriers. ­[18F]ACI-12589 
+provides the most robust evidence to date for in  vivo 
+detection of αSyn pathology, demonstrating high-affinity 
+and high-selectivity binding to oligodendroglial cytoplas-
+mic inclusions in MSA and achieving scan-to-autopsy 
+validation of tracer–pathology correspondence [116]. 
+However, a critical limitation is its weak binding to Lewy 
+bodies in typical PD patients. This finding underscores 
+a profound difference in the structural biology between 
+PD and MSA: Lewy bodies have a fibril density approxi-
+mately 100 times lower and a looser structure com-
+pared to glial cytoplasmic inclusions (GCI). The minimal 
+uptake of ­[18F]ACI-12589 in typical PD highlights the 
+necessity for subtype-specific tracer design [117].
+In contrast, the benzothiazole-derived ligand ­[18F]C05-
+05 represents a key milestone for PD imaging: it success-
+fully visualizes midbrain αSyn deposition, with substantia 
+nigra uptake correlating with the MDS-UPDRS III motor 
+severity [118]. This establishes αSyn PET as a promis-
+ing candidate biomarker not only for disease staging and 
+phenotypic stratification but also for quantifying target 
+engagement in αSyn-lowering therapeutic trials [119]. 
+However, a significant challenge is the off-target bind-
+ing, particularly cross-reactivity with AD pathologies (Aβ 
+and tau). This complicates image interpretation in older 
+PD patients, who often have co-existing AD pathology, 
+necessitating “subtraction” analysis in conjunction with 
+Aβ-PET.
+Beyond direct visualization of aggregates, complemen-
+tary molecular imaging approaches capture the brain’s 
+secondary responses to αSyn accumulation. Microglial 
+and astrocytic activation, long recognized as amplifiers 
+of αSyn pathology, can be quantified using inflammation-
+targeted PET tracers. TSPO and next-generation inflam-
+matory ligands reveal elevated binding in PD within the 
+substantia nigra, striatum, and associative cortices, pat-
+terns consistent with the histopathological evidence of 
+glial reactivity surrounding αSyn inclusions [120, 121]. As 
+such, inflammation PET serves as a microenvironmental 
+biomarker, reflecting pathological activity that may pre-
+cede or accelerate clinical progression.
+A complementary view on the build-up and spread 
+of αSyn pathology comes from MRI-based markers of 
+impaired glymphatic and interstitial fluid clearance. 
+DTI-ALPS (diffusion-tensor analysis along perivascular 
+spaces) and assessment of enlarged perivascular spaces 
+(PVS) suggest compromised waste-clearance pathways in 
+PD [122, 123]. Reduced ALPS indices and increased PVS 
+burden imply inefficient removal of misfolded proteins 
+and metabolites, which may facilitate αSyn accumulation 
+and promote its dissemination along structural and func-
+tional networks [124]. These MRI signatures therefore 
+operate as systems-level biomarkers, capturing clearance 
+failure that interacts with molecular pathology.
+Together, αSyn PET, inflammation PET, and clearance-
+related MRI form an emerging multimodal biomarker 
+framework that maps the initiation, amplification, 
+and propagation of αSyn pathology. With continuing 
+improvement of tracer specificity and increasing lon-
+gitudinal studies, these modalities will enable earlier 
+and more accurate diagnosis, refined biological subtyp-
+ing across synucleinopathies, and rigorous evaluation of 
+Table 4  PET and molecular imaging
+ɑSyn ɑ-synuclein, AADC Aromatic L-amino acid decarboxylase, DAT Dopamine transporter, FEOBV ­[18F]-Fluoroethoxybenzovesamicol, GCI Glial cytoplasmic inclusion, 
+MDS-UPDRS III Movement Disorder Society-Unified Parkinson’s Disease Rating Scale Part III, MSA Multiple system atrophy, NET Noradrenaline transporter, PET Positron 
+emission tomography, PSP Progressive supranuclear palsy, SERT Serotonin transporter, TSPO Translocator protein, VAChT Vesicular acetylcholine transporter, VMAT2 
+Vesicular monoamine transporter 2
+Category
+Targeted biomarkers
+Key clinical applications & translational evidence
+Direct α-synuclein PET
+[18F]ACI-12589 and ­[18F]C05–05
+[18F]ACI-12589 is highly specific for MSA (GCI); ­[18F]C05–05 
+correlates with PD motor severity and trial target engagement
+Neuroinflammation PET
+TSPO and next-generation inflammatory ligands
+Quantifies glial activation surrounding αSyn inclusions, reflect-
+ing pathological activity that may precede progression
+Dopaminergic system
+Presynaptic (DAT, VMAT2, AADC) and Postsynaptic (D2) Presynaptic markers distinguish early PD; D2 differentiates PD 
+from MSA/PSP
+Other monoaminergic systems SERT (Serotonin) and NET (Noradrenaline)
+Reductions correlate with depression, anxiety, fatigue (SERT) 
+and postural instability or orthostatic hypotension (NET)
+Cholinergic system
+VAChT (18F-FEOBV)
+Severe cortical denervation correlates with cognitive impair-
+ment, dementia, freezing of gait, and fall risk
+
+--- PAGE 16 ---
+Page 16 of 34
+Yu et al. Translational Neurodegeneration           (2026) 15:25 
+therapeutic efficacy in clinical trials. Ultimately, molec-
+ular imaging of αSyn build-up and spread represents 
+one of the most transformative frontiers in biomarker 
+research for PD.
+Dopamine system
+Dopaminergic neuronal loss in the substantia nigra is 
+a hallmark pathology of PD, resulting in striatal dopa-
+mine deficiency. PET and Single-Photon Emission Com-
+puted Tomography (SPECT) allow in  vivo assessment 
+of presynaptic dopamine terminal integrity by quantify-
+ing DAT, aromatic L-amino acid decarboxylase (AADC) 
+activity, vesicular monoamine transporter 2 (VMAT2) 
+expression, and dopamine receptor binding. DAT imag-
+ing with both PET (e.g., 11C-RTI-32, 18F-FP-CIT) and 
+SPECT tracers (e.g., 123I-FP-CIT, 99mTc-TRODAT-1) 
+consistently shows reduced uptake in the caudate and 
+putamen of PD patients compared with controls [125, 
+126]. In contrast to experimental PET tracers, DAT 
+imaging (e.g., 123I-FP-CIT SPECT or DaTscan) is a well-
+established, regulatory-approved clinical tool. Decreases 
+in 18F-FP-CIT/123I-FP-CIT uptake and TRODAT-1 ratios 
+provide high diagnostic accuracy for early PD [127, 128], 
+and DAT SPECT effectively distinguishes PD from essen-
+tial tremor (ET) (sensitivity 91%, specificity 100%) [129]. 
+Nonetheless, discrimination between PD and atypical 
+parkinsonian syndromes (APS) remains limited, although 
+deep-learning approaches demonstrate improved per-
+formance [130]. Longitudinal DAT imaging reveals an 
+annual striatal decline of 11% and follows an exponential 
+loss pattern in early–moderate PD [131, 132].
+18F-Dopa PET assesses AADC function and corre-
+lates with nigral cell loss [133, 134]. PD patients exhibit 
+early, marked reductions in dorsal putamen uptake, with 
+relative sparing of the ventral putamen until later disease 
+stages [135]. 18F-Dopa kinetic parameters such as Kocc 
+and Effective Distribution Volume Ratio (EDVR) show 
+excellent diagnostic accuracy for PD from controls (> 97% 
+sensitivity) [136], while specific regional ratios improve 
+differentiation from APS [137].
+VMAT2 imaging using 11C-DTBZ or 18F-FP-DTBZ 
+reflects monoaminergic terminal integrity and correlates 
+with disease severity [138]. Posterior putamen binding 
+ratios reach 100% sensitivity and specificity for separat-
+ing PD from healthy subjects [139]. Younger-onset PD 
+shows greater initial DTBZ loss but slower subsequent 
+decline, and reduced DTBZ uptake is also detectable in 
+isolated RBD [140].
+Postsynaptic dopamine receptor imaging shows rela-
+tively preserved D1 binding but early alterations in D2 
+receptors [141]. PD is associated with an initial upregula-
+tion of D2 receptors, which reverses to downregulation 
+after approximately 4.4 years. In contrast, PSP and MSA 
+demonstrate markedly lower striatal D2 receptor bind-
+ing, aiding in differential diagnosis [142].
+Serotonergic and noradrenergic system
+Non-dopaminergic monoaminergic degeneration rep-
+resents a key pathological component of PD and con-
+tributes significantly to symptoms such as depression, 
+anxiety, fatigue, gait dysfunction, and sleep disorders. 
+Serotonin (5-HT) neurons arising from the dorsal raphe 
+and noradrenergic (NA) neurons originating in the locus 
+coeruleus, exhibit early and progressive degeneration in 
+PD. PET ligands targeting serotonin transporters (SERT) 
+and noradrenaline transporters (NET) provide in  vivo 
+evidence for this neuronal loss.
+SERT imaging using radiotracers such as 11C-DASB 
+has consistently demonstrated widespread SERT bind-
+ing reductions in cortical, limbic, and brainstem in PD 
+patients, even at early stages of disease [143]. Reduced 
+SERT binding correlates with non-motor symptoms 
+including depression, anxiety, and fatigue [144]. Longi-
+tudinal studies suggest that the SERT decline may pre-
+cede the onset of motor symptoms, aligning with Braak 
+staging and supporting a multisystem neurodegenerative 
+model of PD.
+Similarly, noradrenergic dysfunction can be assessed 
+using NET ligands such as 11C-MeNER, which have 
+shown significantly reduced NET binding in the locus 
+coeruleus, thalamus, and hypothalamus [145]. The 
+degree of NET loss is associated with postural instabil-
+ity and gait difficulty, orthostatic hypotension, and RBD 
+[146]. Because SERT and NET deficits occur earlier than 
+dopaminergic changes, these markers hold promise for 
+prodromal PD stratification.
+Collectively, these PET-based measures provide com-
+plementary readouts of neurotransmitter integrity, 
+metabolic dysfunction, protein aggregation, and neuroin-
+flammatory responses.
+Vesicular acetylcholine transporter (VAChT) PET 
+in the cholinergic system
+Cholinergic degeneration is another hallmark of PD and 
+is increasingly recognized as a major contributor to cog-
+nitive impairment, gait disturbance, olfactory dysfunc-
+tion, and falls. PET imaging of VAChT, most commonly 
+using 18F-FEOBV, allows measurement of presynaptic 
+cholinergic terminal integrity.
+Studies using 18F-FEOBV PET have revealed severe and 
+widespread cortical cholinergic denervation, particularly 
+in the temporal and parietal regions, in PD patients with 
+mild cognitive impairment and dementia [147]. Cholin-
+ergic loss in the basal forebrain and pedunculopontine 
+nucleus also correlates with postural instability, freezing 
+of gait, and fall risk [148]. Notably, PD and DLB differ in 
+
+--- PAGE 17 ---
+Page 17 of 34
+Yu et al. Translational Neurodegeneration           (2026) 15:25 
+	
+the severity and distribution of cholinergic loss, suggest-
+ing utility for differential diagnosis [149].
+Moreover, cholinergic deficits interact with dopaminer-
+gic dysfunction: reduced VAChT binding in the striatum 
+predicts poor motor response to dopaminergic medica-
+tions, supporting a multisystem framework for PD motor 
+symptoms.
+Imaging of Aβ and tau co‑pathology
+While PD is primarily defined by synucleinopathy, pro-
+tein co-pathology is highly prevalent and exerts a pro-
+found impact on the clinical phenotype, particularly 
+cognitive decline [150]. Aβ PET imaging using tracers 
+such as 18F-Florbetapir, 18F-Flutemetamol and 11C-PiB, 
+is an important tool for identifying Alzheimer’s-type co-
+pathology [151]. The presence of cortical Aβ deposition 
+in PD and PD with mild cognitive impairment is a strong 
+predictor of faster cognitive decline and a higher risk of 
+conversion to PD dementia or DLB [152]. Assessing this 
+co-pathology via PET not only aids in the differential 
+diagnosis of distinct cognitive profiles, but is also increas-
+ingly used as a prognostic biomarker and an enrichment 
+tool for clinical trials targeting cognitive impairment in 
+synucleinopathies.
+Overview of digital biomarkers
+Digital biomarkers and traditional biomarkers (e.g., 
+imaging and biofluid) pursue similar clinical goals, 
+including disease risk identification, disease characteri-
+zation, therapeutic efficacy evaluation, and progression 
+tracking [153–156]. However, they differ fundamentally 
+in sources, sensing, construction, and evaluation systems. 
+Digital biomarkers are becoming a distinct methodologi-
+cal system in PD.
+A conceptual framework for digital biomarkers in PD
+Source
+Traditional biomarkers are typically obtained from 
+standardized, static and short-duration assessments (e.g., 
+posture, a single movement) in clinical settings and target 
+biological entities (e.g., brain structure, brain function, 
+cellular components, and protein molecules). In contrast, 
+digital biomarkers arise from task-based or naturalistic 
+behaviors across in-clinic (standardized, low-noise, con-
+trolled against gold standards), home (high-frequency, 
+continuous, ecological validity), and outdoors (natural 
+load, real-world environment) scenarios. The targets of 
+observation cover clinical phenotypes such as movement, 
+behavior, facial expression, and speech as well as general 
+physiology (e.g., heart rate) associated with these pheno-
+types [154, 157, 158159].
+Sensing
+Traditional biomarkers rely on imaging or biofluid 
+testing to probe internal pathology; whereas digital 
+biomarkers leverage multimodal sensing technologies 
+such as wearable Inertial Measurement Unit (IMUs), 
+machine vision, acoustic analysis, wireless sensing, 
+device interaction, eye-tracking, and photoplethys-
+mography (PPG), to capture high-dimensional dynamic 
+signals across body sites (e.g., upper limbs). Digital bio-
+markers enable phenotyping of gross motor activity, 
+fine movements, natural behaviors, complex speech, 
+and general physiological domains [154, 160–166].
+Construction
+Traditional biomarkers typically rely on single-dimen-
+sional or independent features after standardization, 
+normalization, and integration with population ref-
+erence values. Recently, they have gradually shifted 
+toward combination into composite indices by machine 
+learning (ML) or deep learning (DL). In contrast, digital 
+biomarkers typically rely on the construction of specific 
+models and formation of composite indices by com-
+bining artificial intelligence (AI) algorithms with mul-
+timodal high-dimensional features for specific clinical 
+outcomes and tasks. Therefore, digital biomarkers are 
+more appropriately viewed as model-derived composite 
+indices rather than single stand-alone signals.
+Interpretability
+Traditional biomarkers have more direct correlations 
+with disease mechanisms. In contrast, digital biomark-
+ers primarily quantify observable clinical phenotypes 
+and then correlate them with underlying mechanisms 
+by referencing known pathophysiological pathways and 
+clinical experience, thereby supporting interpretabil-
+ity across levels of models, features, mechanisms, and 
+clinical aspects.
+Evaluation
+Traditional biomarkers emphasize sensitivity, specific-
+ity, reliability and validity, whereas digital biomarkers 
+additionally require responsiveness, reproducibility, 
+cross-device consistency, ecological generalizability, 
+fairness, and long-term stability [158, 167–169.
+Regulatory acceptability
+This evaluation philosophy is also reflected in regula-
+tory systems worldwide. As digital biomarkers are still 
+evolving but show clear advantages for multidimen-
+sional characterization of disease dynamics, regula-
+tory agencies in different countries have established 
+relevant provisions, from safety and effectiveness to 
+
+--- PAGE 18 ---
+Page 18 of 34
+Yu et al. Translational Neurodegeneration           (2026) 15:25 
+the rigor and compliance of their use as digital end-
+points, with continuing optimization and exploration. 
+However, to date, fully validated examples in global, 
+multicenter, multi-ethnic settings remain limited and 
+largely preliminary [170–174]. The regulatory accept-
+ability primarily refers to the methodological maturity 
+in evidence generation, validation routes, and endpoint 
+definition, rather than formal regulatory approval by a 
+single agency.
+Here, we propose a complete methodological frame-
+work for digital biomarker development. The framework 
+includes source (paradigm–scenario–target), sensing 
+(technology–body site–features), construction (AI mod-
+els  oriented to specific tasks and outcomes), interpret-
+ability, evaluation systems, and regulatory acceptability 
+(Fig.  4). To avoid conceptual ambiguity, we distinguish 
+between two related but distinct regulatory concepts. 
+The first is the regulatory authorization or clearance of a 
+digital health technology including software as a medical 
+device for a specified intended use. This type of review 
+primarily concerns whether the technology is safe, per-
+forms as intended, and is appropriate for its claimed 
+clinical use. The second is the regulatory acceptability of 
+a digital biomarker for a defined context of use in drug 
+development, such as patient enrichment, disease moni-
+toring, or use as a clinical trial endpoint. Evidence frame-
+works such as V3 (verification, analytical validation, and 
+clinical validation), together with task-specific evidence 
+mapping, can help structure the evidence package for 
+regulatory review. However, these frameworks do not by 
+themselves imply that a digital biomarker is acceptable 
+for diagnostic use or as a primary efficacy endpoint. In 
+PD, most digital biomarkers are therefore currently bet-
+ter positioned for enrichment, monitoring, and explora-
+tory or secondary endpoint applications, while broader 
+use as diagnostic tools or primary endpoints will require 
+further prospective, multi-center validation.
+Sources and phenotypic space
+Task‑based vs real‑world paradigms
+Digital biomarkers in PD can first be understood from 
+the perspective of “signal sources”. At the measurement-
+paradigm level, they mainly originate from two modes: 
+task-based paradigms and unconstrained real-world 
+paradigms.
+In task-based paradigms, patients complete standard-
+ized motor tasks and other specific paradigm assess-
+ments (e.g., speech or cognitive tasks) under controlled 
+or semi-controlled conditions, during which multiple 
+digital sensing modalities (e.g., wearable devices, micro-
+phones, cameras, and other systems) synchronously 
+collect signals related to external manifestations such 
+as movement, behavior, and speech. Examples include 
+device-based Timed Up and Go, straight-line walking 
+and turning, standardized standing and balance tests, 
+MDS-UPDRS III scale paradigms (e.g., finger tapping), 
+spiral or line drawing, standard eye saccades, and speech 
+tasks such as sustained phonation or reading aloud [161, 
+167, 175–178].
+In contrast, real-world paradigms collect data during 
+daily activities (e.g., walking and transfers, housework, 
+sleep, spontaneous speech and communication, and daily 
+interactions with devices such as smartphones and key-
+boards) [157, 168, 179, 180]. A waist-worn accelerometer 
+can function as an objective “motor diary”, deriving ON/
+OFF and dyskinesia biomarkers from continuous record-
+ings [181]. Nocturnal actigraphy and combined sensor 
+monitoring can quantify sleep behaviors ecologically, 
+including isolated REM sleep behavior disorder [157, 
+165].
+Overall, task-based paradigms rely on controlled, 
+repeatable trials to extract high signal-to-noise indices 
+targeting specific motor or cognitive pathways, whereas 
+real-world paradigms prioritize ecological validity and 
+phenotypic diversity, better reflecting the real-world 
+functional status. Together, they capture maximal capa-
+bility under standardized conditions and daily func-
+tional performance in real life, respectively, and are 
+complementary.
+Clinical–home–outdoor continuum
+From the perspective of measurement environments, 
+PD digital biomarkers are collected across scenarios 
+ranging from standardized laboratories to naturalis-
+tic community environments. In-clinic or laboratory 
+assessments emphasize standardization, controlla-
+ble noise, and alignment with clinical gold standards: 
+patients perform predefined tests under supervision 
+using calibrated sensors, video, microphones, or other 
+devices such as tablets, supporting technology vali-
+dation and algorithm development [166, 182–184]. 
+Home-based deployment prioritizes high-frequency, 
+longitudinal, and ecologically valid sensing [157, 167]. 
+In remote settings, smartphones can administer brief 
+tasks (walking, tapping, speech); their multisensors 
+capture multimodal motor and speech data for trans-
+mission and analysis via the Internet of Medical Things 
+(IoMT, a network of medical/health devices and plat-
+forms enabling secure data transfer and integration), 
+enabling automated identification and screening of 
+subtle early-PD symptoms [185]. Compared with out-
+patient follow-up, these platforms have increased 
+assessment frequency and ecological validity but 
+demand robust infrastructure, particularly privacy pro-
+tection and patient digital literacy. Community and out-
+door assessments place biomarkers in natural behavior 
+
+--- PAGE 19 ---
+Page 19 of 34
+Yu et al. Translational Neurodegeneration           (2026) 15:25 
+	
+of daily living [158, 186]. From regulatory and imple-
+mentation perspectives, clinic/lab settings enable early 
+validation of technical feasibility and measurement 
+properties [187], whereas free-behavior assessments at 
+home/community/outdoors are primary data sources 
+for real-world research and extended endpoints in clin-
+ical trials [158]. Together, they form a continuum for 
+digital biomarkers from “feasibility” to “applicability” to 
+“regulatory acceptance” [173, 188].
+Fig. 4  A conceptual framework for digital biomarkers in Parkinson’s disease, consisting of source, sensing, construction, interpretability, evaluation, 
+and regulatory acceptability. SVM Support vector machine, GBDT Gradient boosting decision tree, LightGBM Light gradient boosting machine, 
+HSMM Hidden semi-Markov model, CNN Convolutional neural network, KNN k-nearest neighbors, RF Random forest, LR Logistic regression, Lasso 
+Least absolute shrinkage and selection operator, XGBoost eXtreme gradient boosting
+
+--- PAGE 20 ---
+Page 20 of 34
+Yu et al. Translational Neurodegeneration           (2026) 15:25 
+Phenotypic dimensions
+Gross motor features capture global impairment 
+(bradykinesia, gait, postural stability) [153, 175, 189], 
+whereas 
+fine-grained 
+motor 
+signals 
+characterize 
+tremor, fine hand movements, and subtle limb move-
+ments [167, 182, 190]. Natural behavior signals can 
+be detected using long-term wearable devices and 
+environmental sensors to quantify activity, circadian 
+rhythms, daily-walking, home-activity, and sleep pat-
+terns, reflecting functional status and compensatory 
+strategies in real life [157, 186]. Active and passive 
+facial measures quantify changes in expressive behav-
+iors such as facial expressions, blinking, and gaze shifts, 
+indicating subtle phenotypic features such as “masked 
+face”, reduced emotional expression, and visuo–gait 
+coordination [154, 191, 192]. Complex speech signals 
+from structured tasks or natural conversations pro-
+vide acoustic–linguistic information covering phona-
+tion, articulation, prosody, and language use, enabling 
+objective quantification of hypokinetic dysarthria (e.g., 
+degraded voice quality) and supporting early detection 
+and phenotypic differentiation [154, 180, 184]. General 
+physiological signals mainly originate from wearable 
+electrocardiography (ECG)/heart rate sensors and pol-
+ysomnography (PSG) devices [159, 193]. Overall, these 
+multidimensional targets jointly constitute the basis of 
+PD digital biomarkers. Importantly, these signals and 
+phenotypic dimensions should be regarded as digital 
+phenotypes rather than digital biomarkers before fit-
+for-purpose validation.
+Sensing technologies and feature categories
+Sensing modalities
+IMUs worn on the limbs, trunk, and head remain the pri-
+mary tools for gait and posture assessment, particularly 
+for targets requiring continuous monitoring. They sup-
+port quantitative assessment and continuous monitoring 
+of tremor, bradykinesia, gait impairment, postural and 
+balance impairments, dyskinesia, and on–off phenom-
+ena, and have been widely used in structured tests and 
+daily life [162, 182, 190, 194, 195]. Single-wrist acceler-
+ometers have been shown to approximate more complex 
+multi-sensor configurations for tracking motor fluctua-
+tions, providing a low-burden solution suitable for home 
+environments [190, 196].
+Camera-based computer vision methods complement 
+IMU approaches: videos collected in hospitals, homes, or 
+semi-natural corridor settings have been used to recon-
+struct three-dimensional hands and body pose, enabling 
+finger-tapping tests, bradykinesia scoring, and contex-
+tualized gait assessment without wearable sensors [160, 
+183, 197].
+Speech sensing, using microphones in smartphones, 
+headphones, or dedicated devices, typically uses quan-
+titative acoustic features and modeling to support com-
+mon tasks, including (1) speech sensorimotor control 
+mechanisms, phenotypic differentiation, and treatment 
+response, (2) cognition–speech coupling and cognitive-
+state classification, (3) automated identification and 
+longitudinal progression monitoring [154, 184, 198–
+202]. For example, key speech dimensions under tasks 
+with different cognitive loads can distinguish PD with 
+different cognitive states from healthy controls [200]. 
+Recently, self-supervised speech foundation models 
+have been explored for feature extraction or adapted for 
+speech phenotyping of PD. These models may improve 
+robustness in noisy and small-data settings, but their 
+learned high-dimensional speech representations are 
+often less interpretable than conventional acoustic 
+features. Therefore, model explanation strategies are 
+needed when these representations are proposed as 
+digital biomarkers or clinical trial endpoints.
+Wireless sensing enables contactless monitoring. For 
+example, a low-power radio sensor in a participant’s 
+bedroom can extract nocturnal breathing signals by 
+analyzing radio-frequency reflection signals during 
+sleep, supporting AI-based PD detection, disease sever-
+ity assessment, and disease-course progression track-
+ing [165]. This approach enables continuous contactless 
+monitoring at home and can better balance between 
+usability and privacy.
+Smartphones and tablets serve as multimodal sensing 
+and interaction terminals, integrating IMU, cameras, 
+touch input, and audio to support unified digital assess-
+ment platforms [163, 166, 185]. Eye-tracking technol-
+ogy quantifies characteristic eye-movement patterns 
+across neurodegenerative disorders (e.g., AD/mild cog-
+nitive impairment), reveals significant between-group 
+differences, and may provide potential digital biomark-
+ers for disease differentiation [203]. In PD, it also char-
+acterizes oculomotor function under different stimuli 
+and task conditions [161]. In the PPMI cohort, some 
+participants wore multisensor smartwatches integrat-
+ing PPG to passively collect digital measures such as 
+activity and sleep; these features correlate with non-
+motor symptom scales for cognition, autonomic nerv-
+ous system, and activities of daily living, suggesting 
+that the multimodal features derived from technologies 
+such as PPG may serve as digital biomarkers for remote 
+monitoring of PD non-motor symptoms [164].
+Together, these modalities, including IMU, vision, 
+speech, wireless sensing, and physiological monitoring, 
+illustrate the breadth of sensing strategies underpin-
+ning PD digital biomarkers.
+
+--- PAGE 21 ---
+Page 21 of 34
+Yu et al. Translational Neurodegeneration           (2026) 15:25 
+	
+Body location strategies
+Body-location sensing technologies can span the body. 
+Head- and trunk-mounted sensors capture balance, pos-
+tural sway, and overall axial control [162, 204]. Eye-move-
+ment and eye–gait fusion systems, combining visual-cue 
+tasks with wearable eye tracking systems, IMU, and AI 
+computer vision system, assess visuo–gait coordination 
+patterns in PD (with and without freezing of gait [FoG]). 
+They add value in daily/real-world settings for gait fea-
+ture extraction, fall-risk assessment, and subtype stratifi-
+cation (e.g., FoG vs non-FoG) [205, 206]. Video and audio 
+monitoring of the facial and perioral regions can quan-
+tify facial masking and dysarthria [154, 191, 198, 199]. 
+Upper-limb (including distal hand) function is assessed 
+using IMU and/or video-based pose estimation during 
+tasks such as finger tapping and hand rotation, or via spi-
+ral drawing on smart touchscreens [160, 162, 178, 183]. 
+Wrist-worn sensor devices are widely used in structured 
+tests and continuous home monitoring to record tremor, 
+bradykinesia, gait, motor complications, and overall 
+activity levels [182, 189, 190]. Waist- and lower-limb 
+sensors (e.g., ankle or in-shoe IMUs) can record activity 
+levels, gait initiation, gait stance and swing phases, turn-
+ing, and FoG events in laboratory and real-world condi-
+tions [163, 195]. Based on patient burden and adherence, 
+body-location selection should match assessment pur-
+poses [207, 208].
+Feature categories
+Based on the body locations, representative features can 
+be extracted (Table  5). Common gross motor features 
+include spatiotemporal ambulatory gait parameters, 
+postural sway indices, arm-swing kinematic, turning 
+dynamic, and sit-to-stand/stand-to-sit transitions meas-
+ures [153, 175, 195]. Fine motor features primarily reflect 
+tremor and micro-motor abnormalities, including tremor 
+amplitude and its spectral distribution, finger-tapping 
+speed and rhythmicity, and spiral-drawing smoothness 
+and micrographia [167, 178, 182, 190].
+Natural-behavior features capture diurnal activity 
+rhythms, sedentary bouts, nocturnal activity, and con-
+text-dependent gait adaptations, reflecting real-world 
+functional status and compensatory strategies [157, 165]. 
+Expressive behavior features (facial expressiveness rich-
+ness, blink rate, and facial-keypoint-based geometric 
+and muscular movement) quantify manifestations such 
+as facial masking and affective changes [154, 191, 192]. 
+Complex speech features span voice quality, articulatory 
+precision, speech rate rhythm, and prosodic structure; 
+they comprehensively reflect changes in speech control, 
+supporting identification of PD phenotype differentiation 
+and quantification of impairment severity [154, 180, 184].
+General physiological signals from ECG, PPG, and 
+PSG provide measures of heart rate variability, auto-
+nomic nervous system function, and sleep physiology, 
+supplementing motor phenotypes [159, 193]. Cardio-
+vascular features (e.g., heart rate) reflect autonomic 
+responses related to motor intention in laboratory-
+evoked gait tasks and distinguish FoG from voluntary 
+stopping, resolving the limitation that motion sensors 
+alone often cannot distinguish FoG events [193]. Noc-
+turnal PSG simultaneously obtain non-motor physi-
+ological indices such as sleep architecture and heart 
+rate variability to quantify non-motor symptoms such 
+as sleep disorders. In PD, reduced REM density is asso-
+ciated with impaired gait and motor ability and can be 
+influenced by sustained-release dopaminergic medica-
+tions in the evening, suggesting that the REM-related 
+sleep alterations reflect neuroregulation abnormalities 
+beyond motor function [159]. These feature categories 
+provide basis for constructing digital biomarkers. How-
+ever, AI-based mining and multi-approach validations 
+are required before they can be used as clinical trial 
+endpoints or for supporting clinical decision-making 
+[209, 210].
+From signal to digital biomarkers: AI construction
+Classical ML vs DL
+ML and DL are typically used in PD digital biomarker 
+systems. The classical ML pipeline starts from manually 
+designed (“handcrafted”) features from IMU, videos, 
+audios, or physiological signals. These features include 
+time-domain and frequency-domain descriptors, gait 
+spatiotemporal parameters, variability and entropy 
+indices, and simple composite scores. They are input 
+to models such as support vector machines, random 
+forests, and gradient boosting trees to perform tasks 
+such as differentiation of PD versus controls, differen-
+tial diagnosis, and regression of symptom severity [158, 
+175, 182]. In contrast, DL directly learns from raw sig-
+nals (IMU time series, audio waveforms, video frames) 
+using models such as convolutional networks, recurrent 
+architectures (including long short-term memory net-
+works), temporal convolutional networks, GNN (graph 
+neural networks), and Transformers; however, they 
+often face problems of overfitting, requirement of large 
+amounts of data, and insufficient interpretability [185, 
+197, 211, 212]. The GFN (graph fusion neural network) 
+architecture combined with footstep pressure maps and 
+video recording showed promising performance in FoG 
+detection [197]. In the IoMT-based frameworks, deep 
+learning models can integrate IMU signals, tapping-
+task data, and voice signals to support early PD detec-
+tion [185].
+
+--- PAGE 22 ---
+Page 22 of 34
+Yu et al. Translational Neurodegeneration           (2026) 15:25 
+Table 5  Overview of feature families, targets, sensing technologies, sensing locations, and feature examples
+Feature categories
+Target
+Sensing technology
+Sensing location
+Feature examples
+References
+Gross motor feature
+Movement
+Wearable IMU
+Ankles, Wrists, Lumbar, Sternum
+Gait speed, Cadence, Coronal range 
+of motion, Sway area radius [coronal], etc
+[153]
+Thighs, Shanks, Chest, Hands, Waist, Feet
+Stride length, Arm-backward swing Max, 
+Stride velocity asymmetry, Stand to Sit-
+trunk-min lean angle, Lumar-sway max, 
+180° Turn-steps (#), etc
+[175]
+Lumbar, Feet
+Average turning angle, Average turn peak 
+velocity, Average turning duration, Gait 
+speed, etc
+[195]
+Thighs, Shanks, Chest, Hands, Waist, Feet
+MAS step length, MAS cadence, MAS shank 
+forward swing maximum, Turning-average 
+duration, SiSt-trunk sagittal peak velocity, 
+StSi-trunk sagittal peak velocity, etc
+[162]
+Shoes, Lower back
+Gait speed, Cadence, Stride length, Stride 
+time variability, etc
+[155]
+Wrists, Feet, Shanks, Sternum, and Lumbar 
+spine
+Gait speed, Stride length, Foot strike angle, 
+Stride time, and Stride time variability, etc
+[206]
+Wearable IMU (Smartwatch)
+Wrist
+Arm swing acceleration, Arm twist ampli-
+tude, etc
+[189]
+Behavior
+Wearable video glasses, Wearable IMU
+Waist, Eye
+Step time, Swing time asymmetry, Stairs/
+steps within the immediate path, etc
+[205]
+Fine motor features
+Movement
+Wearable IMU
+Feet
+Power in the “freeze band” (3.5–8 Hz), 
+Power in the “locomotor band” (0.5–3 Hz), 
+etc
+[195]
+Upper arm and Forearm
+MeanT, MeanV, etc
+[194]
+Eye tracking
+Eye
+Saccade latency, Velocity, Duration, 
+and Amplitude, etc
+[161]
+Saccade count, Duration, Distance, Veloc-
+ity, and Latency of prosaccade or antisac-
+cade, etc
+[203]
+Tablet (Touchscreen interaction)
+Hand
+Smoothness of the spiral, etc
+[178]
+Hand, Finger
+Movement speed, Movement amplitude, 
+etc
+[166]
+Smartphone (Touchscreen interaction)
+Finger
+Kurtosis, Number of peaks, Partial autocor-
+relation, etc
+[167]
+Video
+Body, Hand
+Joint collection distances, Two scale 
+motion, etc
+[160]
+Sensor insoles
+Plantar surface
+Pressure distribution, etc
+[163]
+Video (Camera)
+Upper Limb, Lower limb
+Absolute jerk, Absolute acceleration, etc
+[183]
+Mobile infrared eye-tracker
+Eye
+Accade frequency, Duration, Peak velocity, 
+amplitude, and Fixation duration, etc
+[206]
+
+--- PAGE 23 ---
+Page 23 of 34
+Yu et al. Translational Neurodegeneration           (2026) 15:25 
+	
+Table 5  (continued)
+Feature categories
+Target
+Sensing technology
+Sensing location
+Feature examples
+References
+Smartphone (Gyroscope, Accelerometer, 
+and Touchscreen interaction, Micro-
+phone)
+Body, Fingers, Mouth
+Mel-Frequency cepstral coefficient, Zero-
+crossing rate of the time signal, Root mean 
+square signal frame energy, etc
+[185]
+Movement, Behavior
+Wearable IMU (Smartwatch)
+Wrist
+Tremor displacement, Existence of a sharp 
+peak in our FFT within the 3–7 Hz bins, 
+Motion strength, Spectral entropy, etc
+[190]
+Wearable IMU
+Wrist
+Signal entropy, Dominant frequency, 
+Spectral flatness, etc
+[182]
+Wrists and Ankles, Lower back
+Total power in the 0.5- to 10-Hz band, 
+width of the dominant frequency, etc
+[158]
+Speech
+Microphone
+Mouth
+First formant frequency acuity, Vocal funda-
+mental frequency, etc
+[198]
+Harmonics-to-noise ratio, Cepstral peak 
+prominence, Resonant frequency attenu-
+ation, etc
+[199]
+Jitter, The number of voiced segments 
+per second, The average and standard 
+deviation of the duration of voiced, 
+unvoiced, and pauses, etc
+[200]
+Cepstral peak prominence, MFCC, Recur-
+rence period density entropy and correla-
+tion dimension, etc
+[202]
+Natural-behavior features
+Behavior
+Wrist-worn triaxial accelerometer
+Wrist
+Number of nocturnal awakenings, Length 
+of uninterrupted sleep, Overall sleep hours, 
+etc
+[157]
+Wristband
+Wrist
+Sleep duration, Number of wakeups, Ratio 
+of time asleep to total sleep, Total length 
+of restless, etc
+[163]
+Smartwatch (with PPG)
+Wrist
+Step count, Walking minutes, Rapid eye 
+movement time, etc
+[164]
+Expressive behavior features
+Facial expression
+Video (Camera)
+Face
+Eye-blinking time, Mouth height/width 
+variance, Mouth angle variance, Mouth-
+to-eye distance variances, Peri-oral area 
+movement variances, etc
+[154]
+Sizes and muscle movement 
+between facial landmarks, etc
+[191]
+Facial expression amplitude, Shaking 
+of small facial muscle groups, etc
+[192]
+
+--- PAGE 24 ---
+Page 24 of 34
+Yu et al. Translational Neurodegeneration           (2026) 15:25 
+Table 5  (continued)
+Feature categories
+Target
+Sensing technology
+Sensing location
+Feature examples
+References
+Complex speech features
+Speech
+Microphone (Smartphone)
+Mouth
+Reading time, Phonetic score, Pause per-
+centage, Voice volume variance, Average 
+pitch, and Pitch variance, etc
+[154]
+Microphone
+Mouth
+Rate of verbs, Case particles (dispersion), 
+Verb utterances, Rate of common noun 
+utterances, Proper noun utterances, 
+and Filler utterances, etc
+[180]
+Head-mounted condenser microphone
+Mouth
+Maximum phonation time, Relative loud-
+ness of respiration, Harmonics-to-noise 
+ratio, and Cepstral peak prominence, etc
+[184]
+General physiological signals
+General physiology
+ECG
+Chest
+Heart rate, Heart rate variability, Event-
+related heart rate change, etc
+[193]
+Heart rate variability: NN heartbeat interval, 
+Standard deviation of NN, High-frequency 
+power normalized units, low frequency 
+to high-frequency ratio, etc
+[159]
+wristband
+Wrist
+Heart rate, Galvanic skin response, and Skin 
+temperature data, etc
+[163]
+Smartwatch (with PPG)
+Wrist
+Pulse rate, Mean RMSSD (heart beat), 
+Median RMSSD, RMSSD variance, etc
+[164]
+IMU Inertial measurement unit, MAS More affected side, LAS Less affected side, Sist Sit to stand, Stsi Stand to sit, PPG Photoplethysmography, ECG Electrocardiography, FFT Fast Fourier Transform, MFCC Mel-frequency 
+cepstral coefficients, NN Normal-to-normal intervals, RMSSD Root mean squared successive differences
+
+--- PAGE 25 ---
+Page 25 of 34
+Yu et al. Translational Neurodegeneration           (2026) 15:25 
+	
+Task‑driven modeling
+Digital biomarker modeling is typically task- and end-
+point-driven, and multimodal fusion strategies are con-
+stantly employed. At the sensing level, IMU, video, 
+speech, respiration, and heart rate modalities can be used 
+simultaneously or separately. At the feature level, hand-
+crafted features or deep representations are aligned for 
+joint modeling. At the decision level, classical ML, DL, or 
+ensembles are combined with outputs from multiple sub-
+models to improve the robustness and generalization in 
+real-world settings [185].
+Clinical tasks and digital endpoints
+Screening & risk stratification
+For early screening and risk prediction, studies using 
+wearable devices, video-based assessments, smart-
+phones, and speech tasks have demonstrated that digital 
+biomarkers enable low-cost, scalable risk stratification 
+and case-finding in self-selected or enriched at-risk pop-
+ulations in clinic [154, 157, 213]. A speech-based study 
+proposed a federated learning framework (FedOcw) for 
+automated PD detection across diverse linguistic and 
+institutional settings. This framework improved cross-
+lingual knowledge transfer and convergence stability 
+while protecting privacy; and it outperformed traditional 
+methods in diagnostic accuracy [213]. A UK Biobank 
+wrist-worn accelerometer study showed that the accel-
+erometry features can serve as potential digital biomark-
+ers for prodromal and diagnosed PD; ML models based 
+on these data outperformed models based separately 
+on genetics, lifestyle, blood indicators, and traditional 
+prodromal signs in precision-recall performance [157]. 
+Overall, current evidence supports digital biomarkers as 
+tools for risk enrichment, prioritization for formal clini-
+cal assessment, and clinical-trial recruitment, but not yet 
+as stand-alone instruments for population-wide screen-
+ing in asymptomatic individuals.
+Diagnosis & differential diagnosis
+Digital biomarkers—including tremor patterns, gait and 
+balance features, speech features, and REM sleep behav-
+iors, have been used for distinguishing PD, healthy indi-
+viduals, ET, and other movement disorders in clinical and 
+remote settings [157, 167, 175, 214–216]. In the PD-ver-
+sus-ET scenario, instrumented Timed Up and Go (TUG) 
+tests using wearable IMUs extract gait and postural-tran-
+sition features and classify participants with ensemble 
+ML, achieving good discrimination of early PD versus ET 
+(AUC 0.91) [175]. Wearable IMU-derived TUG kinemat-
+ics can also distinguish tremor-dominant (TD) and pos-
+tural instability/gait difficulty (PIGD) PD from healthy 
+controls respectively at early stages (AUC 0.7–0.9) [162]. 
+For speech, Yokoi et al. used natural language processing 
+on spontaneous speech and found systematic differences 
+between PD and controls in morphemes counts, part-of-
+speech distributions, and syntactic features; ML models 
+distinguished PD from healthy individuals with over 80% 
+accuracy [180].
+Quantification
+In quantitative assessment, digital biomarkers can 
+approximate or complement MDS-UPDRS motor scores 
+to evaluate the severity of motor symptoms (e.g., tremor, 
+bradykinesia, gait and postural stability) and non-motor 
+symptoms (e.g., sleep, cognition, and mood) [189, 200, 
+217–219]. Zhu et  al. developed a machine-vision and 
+machine-learning framework to score all MDS-UPDRS 
+III subitems and validated its feasibility in 2610 videos 
+from 149 PD patients; most subitem models showed 
+good-to-excellent agreement with clinical ratings, sug-
+gesting that the video-derived objective features can 
+complement subjective scales for motor assessment 
+[219]. A video-based finger-tapping system (e.g., FastE-
+val Parkinsonism) using MediaPipe to extract 3D hand 
+keypoints from finger-tapping videos, quantified MDS-
+UPDRS finger tapping severity with the best-performing 
+model achieving an acceptable accuracy of 88%, sup-
+porting short-video quantification of bradykinesia [220]. 
+A large crowdsourcing study showed that smartphone 
+and wrist-worn sensor features predict the severity of 
+tremor, dyskinesia, and bradykinesia with high accuracy 
+(e.g., bradykinesia area under the precision–recall curve 
+(AUPR) ≈ 0.95), enabling objective, population-scale 
+symptom scoring that can be comparable or more sensi-
+tive [218].
+Longitudinal monitoring
+For continuous monitoring, digital biomarkers can 
+dynamically track core motor symptoms (e.g., tremor, 
+bradykinesia, gait, and posture), non-motor symptoms 
+(e.g., sleep), and motor complications (e.g., motor fluc-
+tuations and dyskinesia) objectively at high frequen-
+cies over days to months [157, 181, 182, 190, 195, 196]. 
+An FoG detection algorithm using foot- and waist-worn 
+inertial sensors achieved moderate-to-high agreement in 
+the number of FoG episodes with expert laboratory rat-
+ings. During 7-day home monitoring, the percent time 
+spent freezing and the variability of time spent freezing, 
+detected with this method, distinguished patients with 
+and without FoG [195]. A hierarchical modeling approach 
+using unilateral wrist-worn accelerometer enables real-
+world monitoring of resting tremor and bradykinesia; the 
+sensor-derived indices showed good-to-high agreement 
+with clinical symptom ratings and detected treatment-
+related motor-state changes [182]. Powers et al. proposed 
+and validated a smartwatch-based monitoring system to 
+
+--- PAGE 26 ---
+Page 26 of 34
+Yu et al. Translational Neurodegeneration           (2026) 15:25 
+continuously quantify tremor and dyskinesia fluctuations 
+in PD; the outputs were highly consistent with clinical 
+assessments and reflected treatment responses, showing 
+potential for individualized medication management and 
+long-term follow-up [190].
+Prognosis & event prediction
+Prognosis and event prediction models mostly use sens-
+ing technologies to capture digital features to predict 
+medication treatment effects, trajectories of motor and 
+non-motor symptoms progression, and risk of specific 
+outcomes such as falls and severe motor complications 
+(e.g., motor fluctuations), supporting individualized 
+treatment decision-making and prognostic stratification 
+[156, 176, 221, 222]. One study used short-duration in-
+clinic wearable IMU assessments (2-min walk, 30-s pos-
+tural sway) to predict first-fall risk in PD within 24 and 
+60 months [222]. Features extracted from wearable and 
+environmental sensors have also been used to quantify 
+efficacies of invasive and noninvasive neuromodulation 
+interventions (e.g., deep brain stimulation and transcra-
+nial magnetic stimulation), although current work is 
+largely descriptive rather than strictly predictive [155, 
+223].
+Mapping to endpoint roles
+The above five tasks differ in potential use as digital end-
+points. The screening & risk stratification task is more 
+suitable for population risk stratification and clinical 
+trial recruitment, rather than as stand-alone diagnostic 
+standards. The diagnosis & differential diagnosis task 
+focuses on feasibility, accuracy, and consistency, and is  
+still far from formal diagnostic standards or consensus 
+diagnostic indicators [175, 224]. The longitudinal moni-
+toring task is more likely to serve as sensitive secondary 
+or exploratory endpoints, or even primary endpoints, in 
+drug and device clinical trials, particularly for capturing 
+subtle symptom changes and continuous symptom fluc-
+tuations, and assessing real-world quality of life [171, 181, 
+190]. The prognosis & event prediction task is mostly 
+retrospective or small-scale prospective. Translation 
+into clinical tools with transparency, interpretability, and 
+quantifiable risk–benefit, and integration into guidelines 
+and regulatory frameworks, are important future direc-
+tions [222]. Therefore, these different tasks should be 
+taken into consideration in further study design and vali-
+dation [225].
+Evaluation, validation, and regulatory considerations
+PD digital biomarkers are typically evaluated in measure-
+ment performance (e.g., reliability, reproducibility, valid-
+ity, and responsiveness), classification performance (e.g., 
+accuracy, sensitivity, specificity, precision), generalization 
+(cross-center and cross-device consistency) and fairness 
+(e.g., equitable performance across regions).
+Measurement properties & fit‑for‑purpose validation
+At the measurement level, reliability is often assessed by 
+repeating the same digital assessment in clinically stable 
+patients over short intervals and quantifying agreement 
+using tools such as intraclass correlation coefficients, 
+correlation coefficients, or Bland–Altman analysis 
+[165, 189]. Reproducibility emphasizes the consistency 
+obtained by repeated measurements under identical con-
+ditions (including experimental protocol and devices) 
+[226]. Validity is examined by relating digital indices to 
+existing clinical definitions and external criteria, includ-
+ing associations with MDS-UPDRS scores, clinician-
+rated motor states, and patient-centered outcomes such 
+as motor fluctuations, dyskinesia, or ON/OFF states 
+[227]. Responsiveness means whether the measurements 
+change appropriately with clinically meaningful interven-
+tions or disease progression [158, 228].
+At the model-performance level, classification (e.g., PD 
+versus controls, disease differential diagnosis, FoG occur-
+rence) is typically evaluated using accuracy, sensitivity, 
+specificity, precision–recall, F1 score, and area under 
+the receiver operating characteristic curve. Correspond-
+ing reports can be found in studies on FoG detection and 
+PD screening, diagnosis, and differential diagnosis [154, 
+167, 175, 229]. Regression tasks (e.g., severity prediction), 
+such as mapping digital features to continuous clinical 
+scales, are typically evaluated using standard regression 
+metrics (e.g., R2 and mean absolute error) [164, 169].
+Generalizability and fairness
+Some studies have partially addressed fairness by report-
+ing age and sex distributions across subtypes [167]. 
+Cross-device consistency has been examined by compar-
+ing identical parameters measured by different devices 
+[169]; and cross-center consistency and generalizability 
+by comparing model performance across centers [230]. 
+Future standard evaluation framework for digital bio-
+markers should systematically assess the fairness (sex, 
+age, language/region), robustness and comparability of 
+biomarker measurements across devices, and generaliz-
+ability across regions, centers, and cohorts.
+Alignment with the V3 framework
+To align with commonly used validation terminology, 
+the above evaluation layers can be mapped onto the V3 
+framework, which consists of (1) verification, address-
+ing whether the sensors and systems measure the signals 
+accurately; (2) analytical validation, assessing whether 
+algorithms reliably derive measures; and (3) clinical 
+
+--- PAGE 27 ---
+Page 27 of 34
+Yu et al. Translational Neurodegeneration           (2026) 15:25 
+	
+validation, demonstrating associations with clinical 
+anchors and meaningful outcomes.
+Regulatory considerations
+Future research on PD digital biomarkers should comple-
+ment traditional measurement properties or AI model 
+performance metrics with validation tiers aligned with 
+regulatory and guideline requirements. Prospective vali-
+dation across multinational, multicenter, and multi-eth-
+nic populations is needed to support the development of 
+digital endpoint measures that can be adopted in clinical 
+trial, drug or device development programs, and regula-
+tory decision-making [173, 225]. Emerging approaches 
+such as synthetic data generation and privacy-preserving 
+data augmentation may help address data scarcity and 
+improve model robustness. However, additional vali-
+dation is needed to confirm that the generated or aug-
+mented data are physiologically plausible and do not 
+introduce artificial or biased patterns. Synthetic data 
+should therefore be considered supportive evidence, not 
+a substitute for prospective, real-world validation.
+Mechanistic interpretation
+Mechanistic interpretability does not require digital 
+biomarkers to directly measure specific neural circuits; 
+rather, digital phenotypic changes should be interpret-
+able within established pathophysiological frameworks.
+Interpretability and disease mechanistic consistency 
+are essential for incorporating digital biomarkers into a 
+multidimensional pathophysiological characterization 
+framework of PD. In previous work, clinically intuitive 
+features of motor function, behavior, facial expression, 
+and speech, were interpreted from the clinical and dis-
+ease perspectives. For example, fusion of models based 
+on articulation, phonation, and prosody can accurately 
+distinguish PD from ET (and healthy controls). This is 
+derived from the pathological relevance of speech motor 
+control in PD and ET. Other studies reported that video-
+based hand-tracking kinematics (movement amplitude, 
+tapping speed, rhythm stability, amplitude decrement) 
+correlate with clinical bradykinesia ratings and can dis-
+tinguish PD from controls. This aligns with the classic 
+phenotypes of hand motor impairment in PD, suggest-
+ing the potential of video-based hand motor features as 
+interpretable digital biomarkers [211, 224]. Overall, these 
+strategies are beginning to link sensor-derived quantita-
+tive indices to potential disease mechanisms. In paral-
+lel, explainable AI techniques (e.g., feature-attribution 
+methods such as SHAP [SHapley Additive exPlanations]) 
+can help quantify contributions of inputs to model out-
+puts, bridging algorithmic decisions and clinically inter-
+pretable phenotypes. Interpretability evidence that 
+connects digital biomarker features with known disease 
+mechanisms and clinically meaningful symptoms is par-
+ticularly important when digital biomarkers are intended 
+to support key clinical trial endpoints or treatment deci-
+sions. Together with traditional statistical measures and 
+AI performance metrics, such evidence provides an 
+important basis for evaluating the acceptability of digital 
+biomarkers [231, 232].
+Integration with traditional biomarkers and future outlook
+As a new-generation biomarker system, digital biomark-
+ers have broader acquisition settings, higher temporal 
+resolution, and higher sensitivity, enabling continuous, 
+dynamic, and precise characterization of disease progres-
+sion. In the context of PD, digital biomarkers can directly 
+capture features of motor and behavioral abnormalities 
+and thus offer advantages in treatment-response evalua-
+tion, capturing short-term disease-modification effects, 
+and continuous monitoring of motor fluctuations [157, 
+182, 186, 228].
+More importantly, digital biomarkers are complemen-
+tary to traditional biomarkers. The digital measures cap-
+ture external dynamic phenotypes of disease, whereas 
+traditional biomarkers reflect internal structural, func-
+tional, and molecular pathology. Their integration can 
+not only improve early identification, diagnostic charac-
+terization, therapeutic efficacy evaluation, and progres-
+sion assessment, but also strengthen the basis for digital 
+endpoints in drug/device trials and augment traditional 
+clinical evidence with real-world evidence [233, 234].
+Summary and future directions
+The landscape of PD biomarkers has evolved dramati-
+cally from clinical phenomenology towards a multi-
+modal, biology-driven framework. The convergence and 
+integration of these biomarker domains hold the key to 
+precision medicine in PD. Fluid/tissue biomarkers offer 
+molecular and pathological specificity, imaging provides 
+anatomical and functional localization within the brain, 
+and digital biomarkers deliver continuous, real-world 
+phenotypic quantification.
+The αSyn-SAA using CSF or tissues (such as the skin) 
+serves as the gold standard for confirming the ‘S + ’ sta-
+tus. Emerging αSyn PET tracers (such as ­[18F]C05-05) 
+offer a promising proof-of-concept for visualizing intrac-
+erebral pathological burden in vivo. However, these trac-
+ers currently remain experimental. Future refinements to 
+overcome existing technical barriers, such as off-target 
+binding and strain-dependent sensitivity, are required 
+before they can be used to support early diagnosis or pre-
+cise disease staging in clinical settings. The imaging bio-
+markers alongside early digital motor function tests (such 
+as frequency variations in fine finger movements), can be 
+leveraged to characterize the degree of impairment in the 
+
+--- PAGE 28 ---
+Page 28 of 34
+Yu et al. Translational Neurodegeneration           (2026) 15:25 
+‘D’ dimension. Blood NfL concentration levels, the disap-
+pearance of the MRI swallowtail sign in the substantia 
+nigra, and clinical motor impairment scores are utilized 
+as measuring indicators for the ‘I’ dimension.
+Future research must focus on longitudinal valida-
+tion, standardization of assays and protocols (especially 
+for αSyn-SAA, EVs, and digital feature extraction), and 
+development of integrated multimodal algorithms. For 
+clinical translation, future studies should also define the 
+intended use of each biomarker, establish the evidence 
+needed for its use in clinical trials or patient care, and 
+determine whether digital measures can serve as reliable 
+endpoints for monitoring disease progression or treat-
+ment response.
+We here propose a preliminary tiered risk-stratifi-
+cation and case-finding funnel for precision medicine 
+in PD. To be acknowledged, this framework is concep-
+tual and requires prospective validation before broader 
+implementation.
+•	 Tier 1: Risk stratification and case-finding in enriched 
+at-risk populations. Leveraging smartphone appli-
+cations for speech analysis and movement analysis 
+(including gait monitoring), this tier uses low-cost, 
+non-invasive digital biomarkers to identify high-risk 
+individuals within the enriched population. Algo-
+rithms are then employed to select those who require 
+further examination.
+•	 Tier 2: Clinic-feasible biological confirmation. In 
+individuals with subjective motor concerns and/or 
+quantifiable motor abnormalities on digital assess-
+ment from Tier 1, clinic-based peripheral testing 
+may be considered to anchor synucleinopathy biol-
+ogy. This may include blood-based αSyn-SAA or skin 
+αSyn testing. These minimally invasive approaches 
+should not be used for population screening, nor 
+should they be applied routinely to truly asympto-
+matic individuals. A positive result should be inter-
+preted as evidence supportive of synucleinopathy 
+biology (“S + ”) rather than as a stand-alone clinical 
+diagnosis.
+•	 Tier 3: Staging and subtyping. In a hospital setting, 
+multimodal imaging (NM-MRI, DAT-SPECT) can 
+help establish the “D + ” anchor and support staging 
+within the NSD-ISS, while CSF or blood testing (e.g. 
+NfL, Aβ/Tau) may further refine biological charac-
+terization and evaluate co-pathology.
+•	 Tier 4: Monitoring. Medical-grade wearable sensors 
+are used in home settings for longitudinal monitor-
+ing. During clinical trials, digital biomarkers enable 
+high-frequency tracking of motor and non-motor 
+impairments to capture subtle treatment-related 
+changes over time.
+A summary linking biological, imaging, and digital 
+features with the NSD-ISS framework is provided in 
+Table 6.
+Table 6  A summary of multimodal features in relation to NSD-ISS staging
+This is a conceptual synthesis intended to illustrate how representative multimodal features may relate to the NSD-ISS. It is not based on prospective trial datasets, 
+and it should not be interpreted as an established staging algorithm. α-Syn-SAA αSyn seed amplification assay, CSF Cerebrospinal fluid, NfL Neurofilament light 
+chain, MRI Magnetic resonance imaging, DAT Dopamine transporter, SPECT Single-photon emission computed tomography, RBD REM sleep behavior disorder, SWI 
+Susceptibility-weighted imaging, FDG-PET Fluorodeoxyglucose positron emission tomography, p-tau Phosphorylated tau
+NSD-ISS stage
+Biological features 
+(Biofluids/Tissue)
+Anatomical features 
+(Imaging)
+Functional
+(Digital Features)
+Clinical implications
+Stage 1 (Pre-Clinical)
+αSyn-SAA positive (CSF/skin)
+Neurofilament light chain 
+(NfL) normal
+Structural MRI: normal
+Dopamine transporter (DAT) 
+SPECT: possibly mild reduc-
+tion
+Subclinical digital signals:
+Altered keystroke dynamics
+Increased motor activity dur-
+ing sleep (RBD)
+Optimal window for longitu-
+dinal observation and preven-
+tion-trial enrichment
+Stage 2 (Prodromal)
+SAA positive
+Inflammatory markers pos-
+sibly elevated
+Loss of nigrosome-1 (SWI)
+Reduced neuromelanin 
+volume
+Increased gait variability
+Reduced arm swing (passive 
+monitoring)
+Subtle voice changes
+Potential stage for prodromal 
+enrichment and neuroprotec-
+tion-oriented studies
+Stage 3
+(Clinical PD)
+SAA positive
+NfL normal or mildly elevated
+[18F]C05-05 signal in midbrain
+Significant striatal DAT loss
+Quantified bradykinesia/
+tremor
+Detectable digital response 
+to levodopa
+Clinical stage in which symp-
+tomatic treatment optimiza-
+tion and biomarker-enabled 
+monitoring may be relevant
+Stage 4 + (Advanced)
+NfL markedly elevated (neuro-
+degeneration)
+Co-pathology markers (e.g., 
+p-tau) present
+Cortical atrophy
+Altered metabolic patterns 
+on FDG-PET
+Fall-risk alerts
+Freezing-of-gait (FoG) algo-
+rithm detection
+Monitoring of cognitive/
+speech impairment
+Advanced stage in which com-
+plication monitoring and sup-
+portive care planning become 
+increasingly important
+
+--- PAGE 29 ---
+Page 29 of 34
+Yu et al. Translational Neurodegeneration           (2026) 15:25 
+	
+Conclusion
+Multimodal biomarkers are reshaping PD from a purely 
+clinical syndrome into a biologically defined spectrum. 
+Integration of fluid and tissue biomarkers, imaging, and 
+digital phenotyping may help operationalize frame-
+works such as NSD-ISS and SynNeurGe. With further 
+validation and standardization, this approach could 
+support earlier diagnosis, biologically informed patient 
+stratification, and more sensitive evaluation of disease 
+progression and treatment response.
+Acknowledgements
+Nothing to report.
+Author contributions
+Conceptualization: ZY, DS, KR, TF; Methodology: ZY, DS, SML, KR, TF; Resources: 
+ZY, DS, SNL, KR, TF; Visualization: ZY, DS, KR; Writing—original draft: ZY, DS, 
+SNL, KR, TF; Writing—review & editing: ZY, DS, SNL, KR, TF. All authors read and 
+approved the final manuscript.
+Funding
+This review was funded by the Capital′s Funds for Health Improvement 
+and Research (2026-1Q-1112), the Beijing Municipal Natural Science 
+Foundation (7212031), the National Natural Science Foundation of China 
+(82271459, 82071422), and a project from Beijing Neurosurgical Institute 
+(11000025T000003319495-3).
+Data availability
+No datasets were generated or analysed during the current study.
+Declarations
+Ethics approval and consent to participate
+Not applicable.
+Consent for publication
+Not applicable.
+Competing interests
+The authors declare no competing interests.
+Received: 30 December 2025   Accepted: 4 May 2026
+References
+	
+1.	 Postuma RB, Berg D, Stern M, Poewe W, Olanow CW, Oertel W, et al. 
+MDS clinical diagnostic criteria for Parkinson’s disease. Mov Disord. 
+2015;30(12):1591–601.
+	
+2.	 Cardoso F, Goetz CG, Mestre TA, Sampaio C, Adler CH, Berg D, et al. A 
+statement of the mds on biological definition, staging, and classifica-
+tion of Parkinson’s disease. Mov Disord. 2024;39(2):259–66.
+	
+3.	 Simuni T, Chahine LM, Poston K, Brumm M, Buracchio T, Campbell 
+M, et al. A biological definition of neuronal α-synuclein disease: 
+towards an integrated staging system for research. Lancet Neurol. 
+2024;23(2):178–90.
+	
+4.	 Höglinger GU, Adler CH, Berg D, Klein C, Outeiro TF, Poewe W, et al. 
+A biological classification of Parkinson’s disease: the SynNeurGe 
+research diagnostic criteria. Lancet Neurol. 2024;23(2):191–204.
+	
+5.	 Parkinson J. An essay on the shaking palsy 1817. J Neuropsychiatry 
+Clin Neurosci. 2002;14(2):223–36.
+	
+6.	 Braak H, Ghebremedhin E, Rub U, Bratzke H, Del Tredici K. Stages in 
+the development of Parkinson’s disease-related pathology. Cell Tissue 
+Res. 2004;318(1):121–34.
+	
+7.	 Bezard E, Dovero S, Prunier C, Ravenscroft P, Chalon S, Guilloteau D, et al. 
+Relationship between the appearance of symptoms and the level of 
+nigrostriatal degeneration in a progressive 1-methyl-4-phenyl-1,2,3,6-
+tetrahydropyridine-lesioned macaque model of Parkinson’s disease. J 
+Neurosci. 2001;21(17):6853–61.
+	
+8.	 Fearnley JM, Lees AJ. Ageing and Parkinson’s disease: substantia nigra 
+regional selectivity. Brain. 1991;114(Pt 5):2283–301.
+	
+9.	 Siderowf A, Concha-Marambio L, Lafontant D-E, Farris CM, Ma Y, Urenia 
+PA, et al. Assessment of heterogeneity among participants in the 
+Parkinson’s progression markers initiative cohort using α-synuclein seed 
+amplification: a cross-sectional study. Lancet Neurol. 2023;22(5):407–17.
+	 10.	 Okubadejo NU, Okun MS, Jankovic J. Tapping the brakes on new Parkin-
+son disease biological staging. JAMA Neurol. 2024;81(8):789.
+	 11.	 Shahnawaz M, Mukherjee A, Pritzkow S, Mendez N, Rabadia P, Liu X, 
+et al. Discriminating α-synuclein strains in Parkinson’s disease and 
+multiple system atrophy. Nature. 2020;578(7794):273–7.
+	 12.	 Goetz CG. Unified Parkinson’s disease rating scale (UPDRS) and move-
+ment disorder society revision of the UPDRS (MDS-UPDRS). Rat Scales 
+Park Dis. 2012;18:62–83.
+	 13.	 Soto C. α-Synuclein seed amplification technology for Parkin-
+son’s disease and related synucleinopathies. Trends Biotechnol. 
+2024;42(7):829–41.
+	 14.	 Lashuel HA, Surmeier DJ, Simuni T, Merchant K, Caughey B, Soto C, et al. 
+Alpha-synuclein seed amplification assays: data sharing, standardiza-
+tion needed for clinical use. Sci Adv. 2025;11(14):eadt7195.
+	 15.	 Espay AJ, Lees AJ, Cardoso F, Frucht SJ, Erskine D, Sandoval IM, et al. The 
+α-synuclein seed amplification assay: interpreting a test of Parkinson’s 
+pathology. Parkinsonism Relat Disord. 2025;131:107256.
+	 16.	 Grossauer A, Hemicker G, Krismer F, Peball M, Djamshidian A, Poewe 
+W, et al. α-Synuclein seed amplification assays in the diagnosis of 
+synucleinopathies using cerebrospinal fluid—a systematic review and 
+meta-analysis. Mov Disord Clin Pract. 2023;10(5):737–47.
+	 17.	 Concha-Marambio L, Pritzkow S, Shahnawaz M, Farris CM, Soto C. Seed 
+amplification assay for the detection of pathologic alpha-synuclein 
+aggregates in cerebrospinal fluid. Nat Protoc. 2023;18(4):1179–96.
+	 18.	 Srivastava A, Wang Q, Orru CD, Fernandez M, Compta Y, Ghetti B, et al. 
+Enhanced quantitation of pathological alpha-synuclein in patient 
+biospecimens by RT-QuIC seed amplification assays. PLoS Pathog. 
+2024;20(9):e1012554.
+	 19.	 Parveen S, Alam P, Orru CD, Vascellari S, Hughson AG, Zou WQ, et al. A 
+same day alpha-synuclein RT-QuIC seed amplification assay for synucle-
+inopathy biospecimens. NPJ Biosens. 2025;2(1):8.
+	 20.	 Bernhardt AM, Longen S, Trossbach SV, Rossi M, Weckbecker D, 
+Schmidt F, et al. A quantitative Lewy-fold-specific alpha-synuclein seed 
+amplification assay as a progression marker for Parkinson’s disease. Acta 
+Neuropathol. 2025;149(1):20.
+	 21.	 Mahlknecht P, Marini K, Werkmann M, Poewe W, Seppi K. Prodromal 
+Parkinson’s disease: hype or hope for disease-modification trials? Transl 
+Neurodegener. 2022;11(1):11.
+	 22.	 Kuang Y, Mao H, Huang X, Chen M, Dai W, Gan T, et al. α-Synuclein seed-
+ing amplification assays for diagnosing synucleinopathies: an innova-
+tive tool in clinical implementation. Transl Neurodegener. 2024;13(1):56.
+	 23.	 Wiseman JA, Turner CP, Faull RLM, Halliday GM, Dieriks BV. Refining 
+alpha-synuclein seed amplification assays to distinguish Parkinson’s dis-
+ease from multiple system atrophy. Transl Neurodegener. 2025;14(1):7.
+	 24.	 Martinez-Valbuena I, Visanji NP, Kim A, Lau HHC, So RWL, Alshimemeri S, 
+et al. Alpha-synuclein seeding shows a wide heterogeneity in Multiple 
+system atrophy. Transl Neurodegener. 2022;11(1):7.
+	 25.	 Wiseman JA, Fu Y, Faull RLM, Turner CP, Curtis MA, Halliday GM, et al. 
+N-terminus alpha-synuclein detection reveals new and more diverse 
+aggregate morphologies in multiple system atrophy and Parkinson’s 
+disease. Transl Neurodegener. 2024;13(1):67.
+	 26.	 Food US, Drug A. Drug Development Tool Letter of Support (DDT-
+BMQ-000157): Alpha-synuclein (α-syn) seed amplification assay (SAA) 
+in human CSF as an enrichment biomarker. Silver Spring, MD, USA: 
+U.S. Food and Drug Administration; 2024 2024/08/19. Report No.: 
+DDT-BMQ-000157.
+
+--- PAGE 30 ---
+Page 30 of 34
+Yu et al. Translational Neurodegeneration           (2026) 15:25 
+	 27.	 Amprion D. The Amprion Answer: α-synuclein (SAAmplify-αSYN; 
+formerly SYNTap): Amprion Diagnostics; 2025 [updated 2025/12/21. 
+Available from: https://​www.​ampri​ondx.​com/​the-​ampri​on-​answer.
+	 28.	 Mayo Clinic L. Mayo Clinic Laboratories and Amprion announce col-
+laboration to advance neurodegenerative disease diagnostics: Mayo 
+Clinic Laboratories News; 2025 [updated 2025/03/26 https://​news.​
+mayoc​linic​labs.​com/​2025/​03/​26/​mayo-​clinic-​labor​atori​es-​and-​ampri​
+on-​annou​nce-​colla​borat​ion-​to-​advan​ce-​neuro​degen​erati​ve-​disea​se-​
+diagn​ostics/.
+	 29.	 Tian C, Liu G, Gao L, Soltys D, Pan C, Stewart T, et al. Erythrocytic 
+alpha-synuclein as a potential biomarker for Parkinson’s disease. Transl 
+Neurodegener. 2019;8:15.
+	 30.	 Kluge A, Bunk J, Schaeffer E, Drobny A, Xiang W, Knacke H, et al. Detec-
+tion of neuron-derived pathological alpha-synuclein in blood. Brain. 
+2022;145(9):3058–71.
+	 31.	 Wang Z, Gilliland T, Kim HJ, Gerasimenko M, Sajewski K, Camacho MV, 
+et al. A minimally invasive biomarker for sensitive and accurate diagno-
+sis of Parkinson’s disease. Acta Neuropathol Commun. 2024;12(1):167.
+	 32.	 Luan M, Sun Y, Chen J, Jiang Y, Li F, Wei L, et al. Diagnostic value of sali-
+vary real-time quaking-induced conversion in Parkinson’s disease and 
+Multiple system atrophy. Mov Disord. 2022;37(5):1059–63.
+	 33.	 Maass F, Rikker S, Dambeck V, Warth C, Tatenhorst L, Csoti I, et al. 
+Increased alpha-synuclein tear fluid levels in patients with Parkinson’s 
+disease. Sci Rep. 2020;10(1):8507.
+	 34.	 Kluge A, Iranzo A. Biofluid detection of pathological alpha-synuclein 
+in the prodromal phase of synucleinopathies. J Parkinsons Dis. 
+2024;14(s2):S323–31.
+	 35.	 Canaslan S, Schmitz M, Maass F, Hermann P, Da Silva CS, Zhang S, et al. 
+Detection of alpha-synuclein seeding activity in tear fluid in patients 
+with Parkinson’s disease. NPJ Parkinsons Dis. 2026;12:1.
+	 36.	 Gibbons CH, Levine T, Adler C, Bellaire B, Wang N, Stohl J, et al. Skin 
+biopsy detection of phosphorylated α-synuclein in patients with synu-
+cleinopathies. JAMA. 2024;331(15):1298.
+	 37.	 Donadio V, Incensi A, Rizzo G, Furia A, Bonvenga S, Olivola E, et al. 
+Skin intraneural phosphorylated alpha-synuclein is a highly specific 
+biomarker for early Parkinson’s disease. Brain. 2026;149(3):856–66.
+	 38.	 Liu M, Wen T, Luo H, Yang T, Kong Y, Jin Y, et al. Distinct cutaneous alpha-
+synuclein signatures in body-first and brain-first Parkinson’s disease 
+subtypes. Brain. 2025;149:1554–67.
+	 39.	 Shannon KM, Keshavarzian A, Mutlu E, Dodiya HB, Daian D, Jaglin JA, 
+et al. Alpha-synuclein in colonic submucosa in early untreated Parkin-
+son’s disease. Mov Disord. 2012;27(6):709–15.
+	 40.	 Hilton D, Stephens M, Kirk L, Edwards P, Potter R, Zajicek J, et al. Accu-
+mulation of alpha-synuclein in the bowel of patients in the pre-clinical 
+phase of Parkinson’s disease. Acta Neuropathol. 2014;127(2):235–41.
+	 41.	 Sprenger FS, Stefanova N, Gelpi E, Seppi K, Navarro-Otano J, Offner F, 
+et al. Enteric nervous system alpha-synuclein immunoreactivity in idi-
+opathic REM sleep behavior disorder. Neurology. 2015;85(20):1761–8.
+	 42.	 Shin C, Kim S-I, Park S-H, Kim J-M, Lee J-Y, Chung SJ, et al. Diagnostic 
+accuracy and predictors of alpha-synuclein accumulation in the gastro-
+intestinal tract of Parkinson’s disease. NPJ Parkinsons Dis. 2024;10(1):155.
+	 43.	 Beach TG, Corbille AG, Letournel F, Kordower JH, Kremer T, Munoz DG, 
+et al. Multicenter assessment of immunohistochemical methods for 
+pathological alpha-synuclein in sigmoid colon of autopsied Parkinson’s 
+disease and control subjects. J Parkinsons Dis. 2016;6(4):761–70.
+	 44.	 Corbille AG, Letournel F, Kordower JH, Lee J, Shanes E, Neunlist M, et al. 
+Evaluation of alpha-synuclein immunohistochemical methods for the 
+detection of Lewy-type synucleinopathy in gastrointestinal biopsies. 
+Acta Neuropathol Commun. 2016;4:35.
+	 45.	 Barrenschee M, Zorenkov D, Bottner M, Lange C, Cossais F, Scharf AB, 
+et al. Distinct pattern of enteric phospho-alpha-synuclein aggregates 
+and gene expression profiles in patients with Parkinson’s disease. Acta 
+Neuropathol Commun. 2017;5(1):1.
+	 46.	 Harapan BN, Frydrychowicz C, Classen J, Wittekind C, Gradistanac T, 
+Rumpf JJ, et al. No enhanced (p-) alpha-synuclein deposition in gas-
+trointestinal tissue of Parkinson’s disease patients. Parkinsonism Relat 
+Disord. 2020;80:82–8.
+	 47.	 Fenyi A, Leclair-Visonneau L, Clairembault T, Coron E, Neunlist M, Melki 
+R, et al. Detection of alpha-synuclein aggregates in gastrointestinal 
+biopsies by protein misfolding cyclic amplification. Neurobiol Dis. 
+2019;129:38–43.
+	 48.	 Vascellari S, Orru CD, Groveman BR, Parveen S, Fenu G, Pisano G, 
+et al. Alpha-synuclein seeding activity in duodenum biopsies from 
+Parkinson’s disease patients. PLoS Pathog. 2023;19(6):e1011456.
+	 49.	 Emmi A, Mammana A, Sandre M, Baiardi S, Weis L, Rossi M, et al. 
+Alpha-synuclein RT-QuIC assay in gastroduodenal and skin 
+biopsies of Parkinson disease patients. Ann Clin Transl Neurol. 
+2025;12(3):637–42.
+	 50.	 Pilotto A, Zanusso G, Antelmi E, Okuzumi A, Zatti C, Lupini A, 
+et al. Biofluid markers and tissue biopsies analyses for the pro-
+dromal and earliest phase of Parkinson’s disease. J Parkinsons Dis. 
+2024;14(s2):S333–44.
+	 51.	 De Luca CMG, Elia AE, Portaleone SM, Cazzaniga FA, Rossi M, Bistaffa 
+E, et al. Efficient RT-QuIC seeding activity for α-synuclein in olfactory 
+mucosa samples of patients with Parkinson’s disease and multiple 
+system atrophy. Transl Neurodegener. 2019;8:24.
+	 52.	 Zheng Y, Yu Z, Cai H, Kou W, Yang C, Li S, et al. Detection of α-synuclein 
+in Oral Mucosa by Seed Amplification Assay in synucleinopathies 
+and Isolated <scp>REM</scp> Sleep Behavior Disorder. Mov Disord. 
+2024;39(8):1300–9.
+	 53.	 Xylaki M, Chopra A, Weber S, Bartl M, Outeiro TF, Mollenhauer B. 
+Extracellular vesicles for the diagnosis of Parkinson’s disease: systematic 
+review and meta‐analysis. Mov Disord. 2023;38(9):1585–97.
+	 54.	 Gualerzi A, Picciolini S, Bedoni M, Guerini FR, Clerici M, Agliardi C. 
+Extracellular vesicles as biomarkers for Parkinson’s disease: how far from 
+clinical translation? Int J Mol Sci. 2024;25(2):1136.
+	 55.	 Wang K, Shen J, Xu Y. An update on peripheral blood extracellular 
+vesicles as biomarkers for Parkinson’s disease diagnosis. Neuroscience. 
+2023;511:131–46.
+	 56.	 Taha HB, Bogoniewski A. Analysis of biomarkers in speculative CNS-
+enriched extracellular vesicles for Parkinsonian disorders: a compre-
+hensive systematic review and diagnostic meta-analysis. J Neurol. 
+2023;271(4):1680–706.
+	 57.	 Bravo-Miana RDC, Arizaga-Echebarria JK, Otaegui D. Central nervous 
+system-derived extracellular vesicles: the next generation of neural 
+circulating biomarkers? Transl Neurodegener. 2024;13(1):32.
+	 58.	 Wang L, Zhang X, Yang Z, Wang B, Gong H, Zhang K, et al. Extracellular 
+vesicles: biological mechanisms and emerging therapeutic opportuni-
+ties in neurodegenerative diseases. Transl Neurodegener. 2024;13(1):60.
+	 59.	 Thery C, Witwer KW, Aikawa E, Alcaraz MJ, Anderson JD, Andriantsito-
+haina R, et al. Minimal information for studies of extracellular vesicles 
+2018 (MISEV2018): a position statement of the International Society 
+for Extracellular Vesicles and update of the MISEV2014 guidelines. J 
+Extracell Vesicles. 2018;7(1):1535750.
+	 60.	 Van Deun J, Mestdagh P, Agostinis P, Akay Ö, Anand S, Anckaert J, et al. 
+EV-TRACK: transparent reporting and centralizing knowledge in extra-
+cellular vesicle research. Nat Methods. 2017;14(3):228–32.
+	 61.	 Norman M, Ter-Ovanesyan D, Trieu W, Lazarovits R, Kowal EJK, Lee JH, 
+et al. L1CAM is not associated with extracellular vesicles in human 
+cerebrospinal fluid or plasma. Nat Methods. 2021;18(6):631–4.
+	 62.	 Wang X, Zheng Y, Cai H, Kou W, Yang C, Li S, et al. alpha-synuclein spe-
+cies in plasma neuron-derived extracellular vesicles as biomarkers for 
+iRBD. Ann Clin Transl Neurol. 2024;11(11):2891–903.
+	 63.	 Yan S, Zhang W, Li X, Dutta S, Castle AR, Liu Y, et al. Single extracellular 
+vesicle detection assay identifies membrane-associated α-synuclein 
+as an early-stage biomarker in Parkinson’s disease. Cell Rep Med. 
+2025;6(3):101999.
+	 64.	 Dutta S, Hornung S, Kruayatidee A, Maina KN, del Rosario I, Paul KC, 
+et al. α-Synuclein in blood exosomes immunoprecipitated using neu-
+ronal and oligodendroglial markers distinguishes Parkinson’s disease 
+from multiple system atrophy. Acta Neuropathol. 2021;142(3):495–511.
+	 65.	 Fraser KB, Moehle MS, Alcalay RN, West AB, Consortium LC. Urinary 
+LRRK2 phosphorylation predicts parkinsonian phenotypes in G2019S 
+LRRK2 carriers. Neurology. 2016;86(11):994–9.
+	 66.	 Taymans JM, Mutez E, Sibran W, Vandewynckel L, Deldycke C, Bleuse 
+S, et al. Alterations in the LRRK2-Rab pathway in urinary extracellular 
+vesicles as Parkinson’s disease and pharmacodynamic biomarkers. NPJ 
+Parkinsons Dis. 2023;9(1):21.
+	 67.	 Taha HB, Hornung S, Dutta S, Fenwick L, Lahgui O, Howe K, et al. Toward 
+a biomarker panel measured in CNS-originating extracellular vesicles 
+for improved differential diagnosis of Parkinson’s disease and multiple 
+system atrophy. Transl Neurodegener. 2023;12(1):14.
+
+--- PAGE 31 ---
+Page 31 of 34
+Yu et al. Translational Neurodegeneration           (2026) 15:25 
+	
+	 68.	 Kim KY, Shin KY, Chang KA. Potential exosome biomarkers for Parkin-
+son’s disease diagnosis: a systematic review and meta-analysis. Int J Mol 
+Sci. 2024. https://​doi.​org/​10.​3390/​ijms2​51053​07.
+	 69.	 Hansson O, Janelidze S, Hall S, Magdalinou N, Lees AJ, Andreasson U, 
+et al. Blood-based NfL: a biomarker for differential diagnosis of parkin-
+sonian disorder. Neurology. 2017;88(10):930–7.
+	 70.	 Baiardi S, Rossi M, Giannini G, Mammana A, Polischi B, Sambati L, et al. 
+Head-to-head comparison of four cerebrospinal fluid and three plasma 
+neurofilament light chain assays in Parkinsonism. NPJ Parkinsons Dis. 
+2025;11(1):98.
+	 71.	 Buhmann C, Magnus T, Choe C-U. Blood neurofilament light chain in 
+Parkinson’s disease. J Neural Transm (Vienna). 2023;130(6):755–62.
+	 72.	 Campagnolo M, Fiorenzato E, Musso G, Misenti V, Cauzzo S, Cagnin 
+A, et al. The role of blood-based biomarkers in Parkinsonian disor-
+ders, Alzheimer’s disease and frontotemporal dementia. J Neurol Sci. 
+2025;476:123617.
+	 73.	 Demiri S, Veltsista D, Siokas V, Spiliopoulos KC, Tsika A, Stamati P, et al. 
+Neurofilament light chain in cerebrospinal fluid and blood in multiple 
+system atrophy: a systematic review and meta-analysis. Brain Sci. 
+2025;15(3):241.
+	 74.	 Krismer F, Fanciulli A, Meissner WG, Coon EA, Wenning GK. Multiple sys-
+tem atrophy: advances in pathophysiology, diagnosis, and treatment. 
+Lancet Neurol. 2024;23(12):1252–66.
+	 75.	 Mollenhauer B, Dakna M, Kruse N, Galasko D, Foroud T, Zetterberg H, 
+et al. Validation of serum neurofilament light chain as a biomarker of 
+Parkinson’s disease progression. Mov Disord. 2020;35(11):1999–2008.
+	 76.	 Marques TM, van Rumund A, Oeckl P, Kuiperij HB, Esselink RAJ, Bloem 
+BR, et al. Serum NFL discriminates Parkinson disease from atypical 
+parkinsonisms. Neurology. 2019;92(13):e1479–86.
+	 77.	 Schmitz M, Candelise N, Canaslan S, Altmeppen HC, Matschke J, Glatzel 
+M, et al. alpha-Synuclein conformers reveal link to clinical heterogeneity 
+of alpha-synucleinopathies. Transl Neurodegener. 2023;12(1):12.
+	 78.	 Dellarole IL, Vacchi E, Ruiz-Barrio I, Pinton S, Raimondi A, Rossi S, et al. 
+Tau seeding activity in skin biopsy differentiates tauopathies from 
+synucleinopathies. NPJ Parkinsons Dis. 2024;10:1.
+	 79.	 Martinez-Valbuena I, Tartaglia MC, Fox SH, Lang AE, Kovacs GG. Four-
+repeat tau seeding in the skin of patients with progressive supranuclear 
+palsy. JAMA Neurol. 2024;81(11):1228.
+	 80.	 Vacchi E, Lazzarini E, Pinton S, Chiaro G, Disanto G, Marchi F, et al. Tau 
+protein quantification in skin biopsies differentiates tauopathies from 
+alpha-synucleinopathies. Brain. 2022;145(8):2755–68.
+	 81.	 Paslawski W, Khosousi S, Hertz E, Markaki I, Boxer A, Svenningsson P. 
+Large-scale proximity extension assay reveals CSF midkine and DOPA 
+decarboxylase as supportive diagnostic biomarkers for Parkinson’s 
+disease. Transl Neurodegener. 2023;12(1):42.
+	 82.	 Appleton E, Khosousi S, Ta M, Nalls M, Singleton AB, Sturchio A, et al. 
+DOPA-decarboxylase is elevated in CSF, but not plasma, in prodromal 
+and de novo Parkinson’s disease. Transl Neurodegener. 2024;13(1):31.
+	 83.	 Morato X, Garcia-Esparcia P, Argerich J, Llorens F, Zerr I, Paslawski W, 
+et al. Ecto-GPR37: a potential biomarker for Parkinson’s disease. Transl 
+Neurodegener. 2021;10(1):8.
+	 84.	 Xiang C, Cong S, Tan X, Ma S, Liu Y, Wang H, et al. A meta-analysis of 
+the diagnostic utility of biomarkers in cerebrospinal fluid in Parkinson’s 
+disease. NPJ Parkinsons Dis. 2022;8:1.
+	 85.	 Magdalinou NK, Paterson RW, Schott JM, Fox NC, Mummery C, Blennow 
+K, et al. A panel of nine cerebrospinal fluid biomarkers may identify 
+patients with atypical Parkinsonian syndromes. J Neurol Neurosurg 
+Psychiatry. 2015;86(11):1240–7.
+	 86.	 Bartošová T, Klempíř J, Hansíková H. Coenzyme Q10: a biomarker in the 
+differential diagnosis of Parkinsonian syndromes. Antioxidants Basel. 
+2023;12(12):2104.
+	 87.	 Chen Y, Huang J, Li Y, Chen X, Ye Q. Diagnostic value of six plasma 
+biomarkers in progressive supranuclear palsy, multiple system atrophy, 
+and Parkinson’s disease. Clin Chim Acta. 2025;565:119975.
+	 88.	 Tan JHK, Laurell AAS, Sidhom E, Rowe JB, O’Brien JT. The effect of 
+amyloid and tau co-pathology on disease progression in Lewy 
+body dementia: a systematic review. Parkinsonism Relat Disord. 
+2025;131:107255.
+	 89.	 Vrillon A, Bousiges O, Götze K, Demuynck C, Muller C, Ravier A, et al. 
+Plasma biomarkers of amyloid, tau, axonal and neuroinflammation 
+pathologies in dementia with Lewy bodies. Alzheimers Res Ther. 
+2024;16(1):146.
+	 90.	 Zarkali A, Bartl M, Fox NC, Tan LCS, Mollenhauer B, Weil RS. Diagnostic 
+and other biomarkers of dementia with Lewy bodies: from research to 
+clinical settings. Lancet Neurol. 2025;24(12):1053–65.
+	 91.	 Damier P, Hirsch EC, Agid Y, Graybiel AM. The substantia nigra of the 
+human brain. Brain. 1999;122(8):1421–36.
+	 92.	 Sotoudeh H, Sarrami AH, JX W, Saadatpour Z, Razaei A, Gaddamanugu 
+S, et al. Susceptibility-weighted imaging in neurodegenerative disor-
+ders: a review. J Neuroimaging. 2021;31(3):459–70.
+	 93.	 Wang Z, Luo XG, Gao C. Utility of susceptibility-weighted imaging in 
+Parkinson’s disease and atypical Parkinsonian disorders. Transl Neurode-
+gener. 2016;5:17.
+	 94.	 Chau MT, Todd G, Wilcox R, Agzarian M, Bezak E. Diagnostic accuracy 
+of the appearance of Nigrosome-1 on magnetic resonance imaging in 
+Parkinson’s disease: a systematic review and meta-analysis. Parkinson-
+ism Relat Disord. 2020;78:12–20.
+	 95.	 Saeed U, Compagnone J, Aviv RI, Strafella AP, Black SE, Lang AE, et al. 
+Imaging biomarkers in Parkinson’s disease and Parkinsonian syndromes: 
+current and emerging concepts. Transl Neurodegener. 2017;6:8.
+	 96.	 Cosottini M, Frosini D, Pesaresi I, Costagli M, Biagi L, Ceravolo R, et al. MR 
+imaging of the substantia nigra at 7 T enables diagnosis of Parkinson 
+disease. Radiology. 2014;271(3):831–8.
+	 97.	 Cheng Z, Zhang J, He N, Li Y, Wen Y, Xu H, et al. Radiomic features of the 
+nigrosome-1 region of the substantia nigra: using quantitative suscep-
+tibility mapping to assist the diagnosis of idiopathic Parkinson’s disease. 
+Front Aging Neurosci. 2019;11:167.
+	 98.	 Du G, Liu T, Lewis MM, Kong L, Wang Y, Connor J, et al. Quantitative sus-
+ceptibility mapping of the midbrain in Parkinson’s disease. Mov Disord. 
+2015;31(3):317–24.
+	 99.	 Guan X, Xuan M, Gu Q, Huang P, Liu C, Wang N, et al. Regionally 
+progressive accumulation of iron in Parkinson’s disease as measured by 
+quantitative susceptibility mapping. NMR Biomed. 2016;30:4.
+	100.	 Chen X, Huddleston DE, Langley J, Ahn S, Barnum CJ, Factor SA, et al. 
+Simultaneous imaging of locus coeruleus and substantia nigra with 
+a quantitative neuromelanin MRI approach. Magn Reson Imaging. 
+2014;32(10):1301–6.
+	101.	 Wang X, Zhang Y, Zhu C, Li G, Kang J, Chen F, et al. The diagnostic value 
+of SNpc using NM-MRI in Parkinson’s disease: meta-analysis. Neurol Sci. 
+2019;40(12):2479–89.
+	102.	 Biondetti E, Gaurav R, Yahia-Cherif L, Mangone G, Pyatigorskaya N, 
+Valabrègue R, et al. Spatiotemporal changes in substantia nigra neu-
+romelanin content in Parkinson’s disease. Brain. 2020;143(9):2757–70.
+	103.	 Shinde S, Prasad S, Saboo Y, Kaushick R, Saini J, Pal PK, et al. Predictive 
+markers for Parkinson’s disease using deep neural nets on neuromela-
+nin sensitive MRI. Neuroimage Clin. 2019;22:101748.
+	104.	 Isaias IU, Trujillo P, Summers P, Marotta G, Mainardi L, Pezzoli G, et al. 
+Neuromelanin imaging and dopaminergic loss in Parkinson’s disease. 
+Front Aging Neurosci. 2016;8:196.
+	105.	 Yoshikawa K, Nakata Y, Yamada K, Nakagawa M. Early pathological 
+changes in the Parkinsonian brain demonstrated by diffusion tensor 
+MRI. J Neurol Neurosurg Psychiatry. 2004;75(3):481–4.
+	106.	 Chan LL, Rumpel H, Yap K, Lee E, Loo HV, Ho GL, et al. Case control study 
+of diffusion tensor imaging in Parkinson’s disease. J Neurol Neurosurg 
+Psychiatry. 2007;78(12):1383–6.
+	107.	 Atkinson-Clement C, Pinto S, Eusebio A, Coulon O. Diffusion tensor 
+imaging in Parkinson’s disease: review and meta-analysis. Neuroimage 
+Clin. 2017;16:98–110.
+	108.	 Emir UE, Tuite PJ, Öz G. Elevated pontine and putamenal GABA levels in 
+mild-moderate Parkinson disease detected by 7 tesla proton MRS. PLoS 
+ONE. 2012;7(1):e30918.
+	109.	 Chassain C, Cladiere A, Tsoutsos C, Pereira B, Boumezbeur F, Debilly 
+B, et al. Glutamate cycle changes in the putamen of patients with de 
+novo Parkinson’s disease using (1)H MRS. Parkinsonism Relat Disord. 
+2022;99:65–72.
+	110.	 Hattingen E, Magerkurth J, Pilatus U, Mozer A, Seifried C, Steinmetz H, 
+et al. Phosphorus and proton magnetic resonance spectroscopy dem-
+onstrates mitochondrial dysfunction in early and advanced Parkinson’s 
+disease. Brain. 2009;132(12):3285–97.
+	111.	 Henchcliffe C, Shungu DC, Mao X, Huang C, Nirenberg MJ, Jenkins 
+BG, et al. Multinuclear magnetic resonance spectroscopy for in vivo 
+
+--- PAGE 32 ---
+Page 32 of 34
+Yu et al. Translational Neurodegeneration           (2026) 15:25 
+assessment of mitochondrial dysfunction in Parkinson’s disease. Ann N 
+Y Acad Sci. 2008;1147(1):206–20.
+	112.	 Payne T, Burgess T, Bradley S, Roscoe S, Sassani M, Dunning MJ, et al. 
+Multimodal assessment of mitochondrial function in Parkinson’s dis-
+ease. Brain. 2023;147(1):267–80.
+	113.	 Shukla D, Goel A, Mandal PK, Joon S, Punjabi K, Arora Y, et al. Glu-
+tathione depletion and concomitant elevation of susceptibility in 
+patients with Parkinson’s disease: state-of-the-art MR spectroscopy and 
+neuropsychological study. ACS Chem Neurosci. 2023;14(24):4383–94.
+	114.	 Korat Š, Bidesi NSR, Bonanno F, Di Nanni A, Hoàng ANN, Herfert K, et al. 
+Alpha-synuclein PET tracer development—an overview about current 
+efforts. Pharmaceuticals. 2021;14(9):847.
+	115.	 Endo H, Ono M, Takado Y, Matsuoka K, Takahashi M, Tagai K, et al. Imag-
+ing alpha-synuclein pathologies in animal models and patients with 
+Parkinson’s and related diseases. Neuron. 2024;112(15):2540–57.
+	116.	 Smith R, Capotosti F, Schain M, Ohlsson T, Vokali E, Molette J, et al. 
+The α-synuclein PET tracer [18F] ACI-12589 distinguishes multiple 
+system atrophy from other neurodegenerative diseases. Nat Commun. 
+2023;14(1):6750.
+	117.	 Kim HY, Chia WK, Hsieh C-J, Saturnino Guarino D, Graham TJA, 
+Lengyel-Zhand Z, et al. A novel brain PET radiotracer for imaging 
+alpha synuclein fibrils in multiple system atrophy. J Med Chem. 
+2023;66(17):12185–202.
+	118.	 Berman SE, Siderowf AD. Current status of alpha-synuclein biomarkers 
+and the need for alpha-synuclein PET tracers. Cells. 2025;14:16.
+	119.	 Ni R. Imaging alpha-synuclein pathology in Parkinson’s disease. Neural 
+Regen Res. 2025;21(4):1566–7.
+	120.	 Lavisse S, Goutal S, Wimberley C, Tonietto M, Bottlaender M, Gervais P, 
+et al. Increased microglial activation in patients with Parkinson disease 
+using [18F]-DPA714 TSPO PET imaging. Parkinsonism Relat Disord. 
+2021;82:29–36.
+	121.	 Zhang P-F, Gao F. Neuroinflammation in Parkinson’s disease: a meta-
+analysis of PET imaging studies. J Neurol. 2021;269(5):2304–14.
+	122.	 Shen T, Yue Y, Ba F, He T, Tang X, Hu X, et al. Diffusion along perivascular 
+spaces as marker for impairment of glymphatic system in Parkinson’s 
+disease. NPJ Parkinsons Dis. 2022;8(1):174.
+	123.	 Ghaderi S, Mohammadi S, Jouzdani AF, Ahmadzadeh AM, Fatehi F. A 
+systematic review and meta-analysis on glymphatic flow dysfunction 
+in Parkinson’s disease and parkinsonism spectrum. NPJ Parkinsons Dis. 
+2025;11(1):306.
+	124.	 Zarkali A, Thomas G, Paterson R, Hannaway N, Dobreva I, Heslegrave 
+AJ, et al. Impaired glymphatic clearance, measured using diffusion 
+tensor image analysis along the perivascular space (DTI-ALPS), is 
+linked to poor cognitive outcomes in Parkinson’s disease. Mov Disord. 
+2025;40(11):2367–80.
+	125.	 Brooks DJ. Molecular imaging of dopamine transporters. Ageing Res 
+Rev. 2016;30:114–21.
+	126.	 Brooks DJ. Technology insight: imaging neurodegeneration in Parkin-
+son’s disease. Nat Clin Pract Neurol. 2008;4(5):267–77.
+	127.	 Kong Y, Zhang C, Liu K, Wagle Shukla A, Sun B, Guan Y. Imaging of 
+dopamine transporters in Parkinson disease: a meta-analysis of 18 F/123 
+I-FP-CIT studies. Ann Clin Transl Neurol. 2020;7(9):1524–34.
+	128.	 Weng YH, Yen TC, Chen MC, Kao PF, Tzen KY, Chen RS, et al. Sensitivity 
+and specificity of 99mTc-TRODAT-1 SPECT imaging in differentiating 
+patients with idiopathic Parkinson’s disease from healthy subjects. J 
+Nucl Med. 2004;45(3):393–401.
+	129.	 Doepp F, Plotkin M, Siegel L, Kivi A, Gruber D, Lobsien E, et al. Brain 
+parenchyma sonography and 123I‐FP‐CIT SPECT in Parkinson’s disease 
+and essential tremor. Mov Disord. 2007;23(3):405–10.
+	130.	 Zhao Y, Wu P, Wu J, Brendel M, Lu J, Ge J, et al. Decoding the dopamine 
+transporter imaging for the differential diagnosis of parkinsonism using 
+deep learning. Eur J Nucl Med Mol Imaging. 2022;49(8):2798–811.
+	131.	 Marek K, Innis R, van Dyck C, Fussell B, Early M, Eberly S, et al. [< 123 I]
+β-CIT SPECT imaging assessment of the rate of Parkinson’s disease 
+progression. Neurology. 2001;57(11):2089–94.
+	132.	 Schwarz J, Storch A, Koch W, Pogarell O, Radau PE, Tatsch K. Loss of 
+dopamine transporter binding in Parkinson’s disease follows a single 
+exponential rather than linear decline. J Nucl Med. 2004;45(10):1694–7.
+	133.	 Karimi M, Tian L, Brown CA, Flores HP, Loftin SK, Videen TO, et al. Valida-
+tion of nigrostriatal positron emission tomography measures: critical 
+limits. Ann Neurol. 2013;73(3):390–6.
+	134.	 Snow BJ, Tooyama I, McGeer EG, Yamada T, Calne DB, Takahashi 
+H, et al. Human positron emission tomographic [18F]Fluorodopa 
+studies correlate with dopamine cell counts and levels. Ann Neurol. 
+1993;34(3):324–30.
+	135.	 Morrish PK, Sawle GV, Brooks DJ. Regional changes in ­[18F]dopa metab-
+olism in the striatum in Parkinson’s disease. Brain. 1996;119(6):2097–103.
+	136.	 Oehme L, Perick M, Beuthien-Baumann B, Wolz M, Storch A, Löhle M, 
+et al. Comparison of dopamine turnover, dopamine influx constant and 
+activity ratio of striatum and occipital brain with 18F-dopa brain PET in 
+normal controls and patients with Parkinson’s disease. Eur J Nucl Med 
+Mol Imaging. 2011;38(8):1550–9.
+	137.	 Stormezand GN, Chaves LT, Vallez Garcia D, Doorduin J, De Jong BM, 
+Leenders KL, et al. Intrastriatal gradient analyses of 18F-FDOPA PET 
+scans for differentiation of Parkinsonian disorders. Neuroimage Clin. 
+2020;25:102161.
+	138.	 Bohnen NI, Albm RL, Koeppe RA, Wernette KA, Kilbourn MR, Minoshima 
+S, et al. Positron emission tomography of monoaminergic vesicular 
+binding in aging and Parkinson disease. J Cereb Blood Flow Metab. 
+2006;26(9):1198–212.
+	139.	 Lin S-C, Lin K-J, Hsiao I-T, Hsieh C-J, Lin W-Y, Lu C-S, et al. In vivo 
+detection of monoaminergic degeneration in early Parkinson disease 
+by 18F-9-fluoropropyl-(+)-dihydrotetrabenzazine PET. J Nucl Med. 
+2013;55(1):73–9.
+	140.	 Albin RL, Koeppe RA, Chervin RD, Consens FB, Wernette K, Frey KA, et al. 
+Decreased striatal dopaminergic innervation in REM sleep behavior 
+disorder. Neurology. 2000;55(9):1410–2.
+	141.	 Shinotoh H, Calne DB. The use of PET in Parkinson’s disease. Brain Cogn. 
+1995;28(3):297–310.
+	142.	 Kaasinen V, Vahlberg T, Stoessl AJ, Strafella AP, Antonini A. Dopamine 
+receptors in Parkinson’s disease: a meta‐analysis of imaging studies. 
+Mov Disord. 2021;36(8):1781–91.
+	143.	 Politis M, Wu K, Loane C, Kiferle L, Molloy S, Brooks DJ, et al. Staging of 
+serotonergic dysfunction in Parkinson’s disease: an in vivo 11C-DASB 
+PET study. Neurobiol Dis. 2010;40(1):216–21.
+	144.	 Qamhawi Z, Towey D, Shah B, Pagano G, Seibyl J, Marek K, et al. Clini-
+cal correlates of raphe serotonergic dysfunction in early Parkinson’s 
+disease. Brain. 2015;138(10):2964–73.
+	145.	 Nahimi A, Sommerauer M, Kinnerup MB, Østergaard K, Wintherdahl M, 
+Jacobsen J, et al. Noradrenergic deficits in Parkinson disease imaged 
+­with11C-MeNER. J Nucl Med. 2017;59(4):659–64.
+	146.	 Sommerauer M, Fedorova TD, Hansen AK, Knudsen K, Otto M, 
+Jeppesen J, et al. Evaluation of the noradrenergic system in Parkin-
+son’s disease: an 11C-MeNER PET and neuromelanin MRI study. Brain. 
+2017;141(2):496–504.
+	147.	 Aghourian M, Legault-Denis C, Soucy JP, Rosa-Neto P, Gauthier S, 
+Kostikov A, et al. Quantification of brain cholinergic denervation in Alz-
+heimer’s disease using PET imaging with [18F]-FEOBV. Mol Psychiatry. 
+2017;22(11):1531–8.
+	148.	 Bohnen NI, Müller MLTM, Koeppe RA, Studenski SA, Kilbourn MA, Frey 
+KA, et al. History of falls in Parkinson disease is associated with reduced 
+cholinergic activity. Neurology. 2009;73(20):1670–6.
+	149.	 Kotagal V, Albin RL, Müller MLTM, Koeppe RA, Chervin RD, Frey KA, et al. 
+Symptoms of rapid eye movement sleep behavior disorder are associ-
+ated with cholinergic denervation in Parkinson disease. Ann Neurol. 
+2012;71(4):560–8.
+	150.	 Palermo G, Tommasini L, Aghakhanyan G, Frosini D, Giuntini M, Tognoni 
+G, et al. Clinical correlates of cerebral amyloid deposition in Parkin-
+son’s disease dementia: evidence from a PET study. J Alzheimers Dis. 
+2019;70(2):597–609.
+	151.	 Akhtar RS, Xie SX, Chen YJ, Rick J, Gross RG, Nasrallah IM, et al. Regional 
+brain amyloid-beta accumulation associates with domain-specific 
+cognitive performance in Parkinson disease without dementia. PLoS 
+ONE. 2017;12(5):e0177924.
+	152.	 Myers PS, O’Donnell JL, Jackson JJ, Lessov-Schlaggar CN, Miller RL, 
+Foster ER, et al. Proteinopathy and longitudinal cognitive decline in 
+Parkinson disease. Neurology. 2022;99(1):e66–76.
+	153.	 Moon S, Song H-J, Sharma VD, Lyons KE, Pahwa R, Akinwuntan AE, 
+et al. Classification of Parkinson’s disease and essential tremor based 
+on balance and gait characteristics from wearable motion sensors via 
+machine learning techniques: a data-driven approach. J Neuroeng 
+Rehabil. 2020;17(1):125.
+
+--- PAGE 33 ---
+Page 33 of 34
+Yu et al. Translational Neurodegeneration           (2026) 15:25 
+	
+	154.	 Lim WS, Chiu S-I, Wu M-C, Tsai S-F, Wang P-H, Lin K-P, et al. An 
+integrated biometric voice and facial features for early detection of 
+Parkinson’s disease. NPJ Parkinsons Dis. 2022;8(1):145.
+	155.	 Cani I, D’Ascanio I, Baldelli L, Lopane G, Ranciati S, Mantovani P, et al. 
+Evaluating gait and postural responses to subthalamic stimulation 
+and levodopa: a prospective study using wearable technology. Eur J 
+Neurol. 2025;32(1):e16580.
+	156.	 Hähnel T, Raschka T, Sapienza S, Klucken J, Glaab E, Corvol J-C, et al. 
+Progression subtypes in Parkinson’s disease identified by a data-
+driven multi cohort analysis. npj Parkinsons Dis. 2024;10(1):95.
+	157.	 Schalkamp A-K, Peall KJ, Harrison NA, Sandor C. Wearable move-
+ment-tracking data identify Parkinson’s disease years before clinical 
+diagnosis. Nat Med. 2023;29(8):2048–56.
+	158.	 Evers LJW, Raykov YP, Krijthe JH, Silva de Lima AL, Badawy R, Claes 
+K, et al. Real-life gait performance as a digital biomarker for motor 
+fluctuations: the Parkinson@home validation study. J Med Internet 
+Res. 2020;22(10):e19068.
+	159.	 Dagay A, Katzav S, Elisha N, Volkov J, Tauman R, Giladi N, et al. REM 
+density in Parkinson’s disease: association with motor, cognitive, 
+autonomic function, and dopaminergic medication. npj Parkinsons 
+Dis. 2025;11(1):211.
+	160.	 Lu M, Zhao Q, Poston KL, Sullivan EV, Pfefferbaum A, Shahid M, et al. 
+Quantifying Parkinson’s disease motor severity under uncertainty 
+using MDS-UPDRS videos. Med Image Anal. 2021;73:102179.
+	161.	 Fooken J, Patel P, Jones CB, McKeown MJ, Spering M. Preservation of 
+eye movements in Parkinson’s disease is stimulus- and task-specific. J 
+Neurosci. 2021;42(3):487–99.
+	162.	 Zhang W, Ling Y, Chen Z, Ren K, Chen S, Huang P, et al. Wearable 
+sensor-based quantitative gait analysis in Parkinson’s disease patients 
+with different motor subtypes. npj Digit Med. 2024;7(1):169.
+	163.	 Gatsios D, Antonini A, Gentile G, Marcante A, Pellicano C, Macchiusi 
+L, et al. Feasibility and utility of mhealth for the remote monitoring 
+of Parkinson disease: ancillary study of the PD_manager randomized 
+controlled trial. JMIR Mhealth Uhealth. 2020;8(6):e16414.
+	164.	 Schalkamp A-K, Harrison NA, Peall KJ, Sandor C. Digital outcome 
+measures from smartwatch data relate to non-motor features of 
+Parkinson’s disease. npj Park Dis. 2024;10(1):110.
+	165.	 Yang Y, Yuan Y, Zhang G, Wang H, Chen Y-C, Liu Y, et al. Artificial intelli-
+gence-enabled detection and assessment of Parkinson’s disease 
+using nocturnal breathing signals. Nat Med. 2022;28(10):2207–15.
+	166.	 Gardoni A, Sarasso E, Basaia S, Corbetta D, Zenere L, Grassi A, et al. 
+Handwriting, touchscreen dexterity and bradykinesia meas-
+ures in Parkinson’s disease: a feature selection study. J Neurol. 
+2025;272(6):389.
+	167.	 Deng K, Li Y, Zhang H, Wang J, Albin RL, Guan Y. Heterogeneous 
+digital biomarker integration out-performs patient self-reports in 
+predicting Parkinson’s disease. Commun Biol. 2022;5(1):58.
+	168.	 Sahandi Far M, Eickhoff SB, Goni M, Dukart J. Exploring test-retest 
+reliability and longitudinal stability of digital biomarkers for Parkinson 
+disease in the m-Power data set: cohort study. J Med Internet Res. 
+2021;23(9):e26608.
+	169.	 Su D, Liu Z, Jiang X, Zhang F, Yu W, Ma H, et al. Simple smartphone-
+based assessment of gait characteristics in Parkinson disease: valida-
+tion study. JMIR Mhealth Uhealth. 2021;9(2):e25451.
+	170.	 Bougea A. Digital biomarkers in Parkinson’s disease. Adv Clin Chem. 
+2024;123:221–53.
+	171.	 Rábano-Suárez P, del Campo N, Benatru I, Moreau C, Desjardins C, 
+Sánchez-Ferro Á, et al. Digital outcomes as biomarkers of disease pro-
+gression in early Parkinson’s disease: a systematic review. Mov Disord. 
+2024;40(2):184–203.
+	172.	 Mancini M, Afshari M, Almeida Q, Amundsen-Huffmaster S, Balfany 
+K, Camicioli R, et al. Digital gait biomarkers in Parkinson’s disease: 
+susceptibility/risk, progression, response to exercise, and prognosis. 
+npj Parkinsons Dis. 2025;11(1):51.
+	173.	 Food US, Drug A. Digital Health Technologies for Remote Data Acqui-
+sition in Clinical Investigations: Guidance for Industry, Investigators, 
+and Other Stakeholders. Silver Spring, MD, USA: U.S. Food and Drug 
+Administration; 2023 2023/12/22.
+	174.	 EMA. Guideline on computerised systems and electronic data in clini-
+cal trials. Em linha] Disponível em: www. ema. europa. eu/contact; 
+2023.
+	175.	 Lin S, Gao C, Li H, Huang P, Ling Y, Chen Z, et al. Wearable sensor-based 
+gait analysis to discriminate early Parkinson’s disease from essential 
+tremor. J Neurol. 2023;270(4):2283–301.
+	176.	 Sturchio A, Dwivedi AK, Marsili L, Hadley A, Sobrero G, Heldman D, et al. 
+Kinematic but not clinical measures predict falls in Parkinson-related 
+orthostatic hypotension. J Neurol. 2020;268(3):1006–15.
+	177.	 Xu X, Zeng Z, Qi Y, Ren K, Zhang C, Sun B, et al. Remote video-based 
+outcome measures of patients with Parkinson’s disease after deep 
+brain stimulation using smartphones: a pilot study. Neurosurg Focus. 
+2021;51(5):E2.
+	178.	 Li Z, Yang J, Wang Y, Cai M, Liu X, Lu K. Early diagnosis of Parkinson’s dis-
+ease using continuous convolution network: handwriting recognition 
+based on off-line hand drawing without template. J Biomed Inform. 
+2022;130:104085.
+	179.	 Roy S, Roy U, Sinha D, Pal RK. Imbalanced ensemble learning in deter-
+mining Parkinson’s disease using keystroke dynamics. Expert Syst Appl. 
+2023;217:119522.
+	180.	 Yokoi K, Iribe Y, Kitaoka N, Tsuboi T, Hiraga K, Satake Y, et al. Analysis 
+of spontaneous speech in Parkinson’s disease by natural language 
+processing. Parkinson Relat Disord. 2023;113:105411.
+	181.	 Rodriguez-Molinero A, Perez-Lopez C, Caballol N, Buongiorno M, Avila 
+Rivera MA, Lopez Ariztegui N, et al. Parkinson’s disease medication 
+adjustments based on wearable device information compared to other 
+methods: randomized clinical trial. NPJ Parkinsons Dis. 2025;11(1):249.
+	182.	 Mahadevan N, Demanuele C, Zhang H, Volfson D, Ho B, Erb MK, et al. 
+Development of digital biomarkers for resting tremor and bradykinesia 
+using a wrist-worn wearable device. npj Digit Med. 2020;3:5.
+	183.	 Morinan G, Dushin Y, Sarapata G, Rupprechter S, Peng Y, Girges C, et al. 
+Computer vision quantification of whole-body Parkinsonian bradykin-
+esia using a large multi-site population. NPJ Parkinsons Dis. 2023;9(1):10.
+	184.	 Rusz J, Tykalová T, Novotný M, Růžička E, Dušek P. Distinct patterns of 
+speech disorder in early-onset and late-onset de-novo Parkinson’s 
+disease. npj Parkinsons Dis. 2021;7(1):98.
+	185.	 He T, Chen J, Hossain MS, Lyu Z. Enhanced detection of early Parkinson’ 
+s disease through multi-sensor fusion on smartphone-based IoMT 
+platforms. Inf Fusion. 2025;117:102889.
+	186.	 Roth N, Ullrich M, Kuderle A, Gladow T, Marxreiter F, Gassner H, et al. 
+Real-world stair ambulation characteristics differ between prospec-
+tive fallers and non-fallers in Parkinson’s disease. IEEE J Biomed Health 
+Inform. 2022;26(9):4733–42.
+	187.	 Flood MW, O’Callaghan BPF, Diamond P, Liegey J, Hughes G, Lowery 
+MM. Quantitative clinical assessment of motor function during and 
+following LSVT-BIG® therapy. J Neuroeng Rehabil. 2020;17(1):92.
+	188.	 Viceconti M, Hernandez Penna S, Dartee W, Mazzà C, Caulfield B, 
+Becker C, et al. Toward a regulatory qualification of real-world mobility 
+performance biomarkers in parkinson’s patients using digital mobility 
+outcomes. Sensors. 2020;20(20):5920.
+	189.	 Burq M, Rainaldi E, Ho KC, Chen C, Bloem BR, Evers LJW, et al. Virtual 
+exam for Parkinson’s disease enables frequent and reliable remote 
+measurements of motor function. NPJ Digit Med. 2022;5(1):65.
+	190.	 Powers R, Etezadi-Amoli M, Arnold EM, Kianian S, Mance I, Gibi-
+ansky M, et al. Smartwatch inertial sensors continuously monitor 
+real-world motor fluctuations in Parkinson’s disease. Sci Transl Med. 
+2021;13(579):eabd7865.
+	191.	 Wu C-T, Hsiao C-C, Wang S-M, Su K-Z, Hsieh T-T, Huang S-W, et al. A 
+facial expression-based artificial intelligence model to aid in screening 
+for Parkinson’s disease: development and validation in a cohort study. 
+Biomed Signal Process Control. 2026;113:108974.
+	192.	 Jin B, Qu Y, Zhang L, Gao Z. Diagnosing Parkinson disease through 
+facial expression recognition: video analysis. J Med Internet Res. 
+2020;22(7):e18697.
+	193.	 Cockx H, Nonnekes J, Bloem BR, van Wezel R, Cameron I, Wang Y. 
+Dealing with the heterogeneous presentations of freezing of gait: how 
+reliable are the freezing index and heart rate for freezing detection? J 
+Neuroeng Rehabil. 2023;20(1):53.
+	194.	 Huo W, Angeles P, Tai YF, Pavese N, Wilson S, Hu MT, et al. A heteroge-
+neous sensing suite for multisymptom quantification of Parkinson’s 
+disease. IEEE Trans Neural Syst Rehabil Eng. 2020;28(6):1397–406.
+	195.	 Mancini M, Shah VV, Stuart S, Curtze C, Horak FB, Safarpour D, et al. 
+Measuring freezing of gait during daily-life: an open-source, wearable 
+sensors approach. J Neuroeng Rehabil. 2021;18(1):1.
+
+--- PAGE 34 ---
+Page 34 of 34
+Yu et al. Translational Neurodegeneration           (2026) 15:25 
+	196.	 Timmermans NA, Terranova R, Soriano DC, Cagnan H, Raykov YP, 
+Bucur IG, et al. A generalizable and open-source algorithm for real-
+life monitoring of tremor in Parkinson’s disease. NPJ Parkinson’s Dis. 
+2025;11(1):205.
+	197.	 Hu K, Wang Z, Martens KAE, Hagenbuchner M, Bennamoun M, Tsoi AC, 
+et al. Graph fusion network-based multimodal learning for freezing of 
+gait detection. IEEE Trans Neural Netw Learn Syst. 2023;34(3):1588–600.
+	198.	 Abur D, Subaciute A, Daliri A, Lester-Smith RA, Lupiani AA, Cilento 
+D, et al. Feedback and feedforward auditory-motor processes for 
+voice and articulation in Parkinson’s disease. J Speech Lang Hear Res. 
+2021;64(12):4682–94.
+	199.	 Rusz J, Tykalova T, Novotny M, Zogala D, Sonka K, Ruzicka E, et al. 
+Defining speech subtypes in de novo Parkinson disease. Neurology. 
+2021;97(21):e2124–35.
+	200.	 García AM, Arias-Vergara T, C Vasquez-Correa J, Nöth E, Schuster M, 
+Welch AE, et al. Cognitive determinants of dysarthria in Parkinson’s 
+disease: an automated machine learning approach. Mov Disord. 
+2021;36(12):2862–73.
+	201.	 Goyal J, Khandnor P, Aseri TC. A hybrid approach for Parkinson’s disease 
+diagnosis with resonance and time-frequency based features from 
+speech signals. Expert Syst Appl. 2021;182:115283.
+	202.	 Naranjo L, Pérez CJ, Campos-Roca Y. Monitoring Parkinson’s disease 
+progression based on recorded speech with missing ordinal responses 
+and replicated covariates. Comput Biol Med. 2021;134:104503.
+	203.	 Li D, Butala AA, Moro-Velazquez L, Meyer T, Oh ES, Motley C, et al. Auto-
+mating the analysis of eye movement for different neurodegenerative 
+disorders. Comput Biol Med. 2024;170:107951.
+	204.	 O’Day J, Lee M, Seagers K, Hoffman S, Jih-Schiff A, Kidziński Ł, et al. 
+Assessing inertial measurement unit locations for freezing of gait 
+detection and patient preference. J Neuroeng Rehabil. 2022;19:1.
+	205.	 Moore J, McMeekin P, Stuart S, Morris R, Celik Y, Walker R, et al. Better 
+understanding fall risk: AI-based computer vision for contextual gait 
+assessment. Maturitas. 2024;189:108116.
+	206.	 Graham L, Armitage J, Vitorio R, Das J, Barry G, Godfrey A, et al. Visual 
+exploration while walking with and without visual cues in Parkin-
+son’s disease: freezer versus non-freezer. Neurorehabil Neural Repair. 
+2023;37(10):734–43.
+	207.	 Ancona S, Faraci FD, Khatab E, Fiorillo L, Gnarra O, Nef T, et al. 
+Wearables in the home-based assessment of abnormal movements 
+in Parkinson’s disease: a systematic review of the literature. J Neurol. 
+2021;269(1):100–10.
+	208.	 Ma Y, Zhang Y, Li R, Cheng W, Wu F. The experience and perception of 
+wearable devices in Parkinson’s disease patients: a systematic review 
+and meta-synthesis of qualitative studies. J Neurol. 2025;272:5.
+	209.	 Goldsack JC, Coravos A, Bakker JP, Bent B, Dowling AV, Fitzer-Attas C, 
+et al. Verification, analytical validation, and clinical validation (V3): the 
+foundation of determining fit-for-purpose for biometric monitoring 
+technologies (BioMeTs). npj Digit Med. 2020;3:55.
+	210.	 Zhai S, Liaw A, Shen J, Xu Y, Svetnik V, FitzGerald JJ, et al. A novel 
+machine learning based framework for developing composite digital 
+biomarkers of disease progression. Front Digit Health. 2025;6:1500811.
+	211.	 Amprimo G, Masi G, Olmo G, Ferraris C. Deep learning for hand tracking 
+in Parkinson’s disease video-based assessment: current and future 
+perspectives. Artif Intell Med. 2024;154:102914.
+	212.	 Zhang H, Qie Y. Applying deep learning to medical imaging: a review. 
+Appl Sci Basel. 2023;13(18):10521.
+	213.	 Quan C, Chen Z, Ren K, Luo Z. FedOcw: optimized federated learning 
+for cross-lingual speech-based Parkinson’s disease detection. npj Digit 
+Med. 2025;8(1):357.
+	214.	 Ferreira GAS, Teixeira JLS, Rosso ALZ, de Sá AMFLM. On the classification 
+of tremor signals into dyskinesia, Parkinsonian tremor, and essential 
+tremor by using machine learning techniques. Biomed Signal Process 
+Control. 2022;73:103430.
+	215.	 Cai G, Shi W, Wang Y, Weng H, Chen L, Yu J, et al. Specific distribu-
+tion of digital gait biomarkers in Parkinson’s disease using body-
+worn sensors and machine learning. J Gerontol A Biol Sci Med Sci. 
+2023;78(8):1348–54.
+	216.	 Quan C, Ren K, Luo Z, Chen Z, Ling Y. End-to-end deep learning 
+approach for Parkinson’s disease detection from speech signals. Biocy-
+bern Biomed Eng. 2022;42(2):556–74.
+	217.	 Tykalova T, Novotny M, Ruzicka E, Dusek P, Rusz J. Short-term effect of 
+dopaminergic medication on speech in early-stage Parkinson’s disease. 
+npj Park Dis. 2022;8(1):22.
+	218.	 Sieberts SK, Schaff J, Duda M, Pataki BÁ, Sun M, Snyder P, et al. Crowd-
+sourcing digital health measures to predict Parkinson’s disease severity: 
+the Parkinson’s disease digital biomarker dream challenge. NPJ Digit 
+Med. 2021;4(1):53.
+	219.	 Zhu X, Chen Z, Ling Y, Luo N, Yin Q, Zhang Y, et al. Motor symptom 
+machine rating system for complete MDS-UPDRS III in Parkin-
+son’s disease: a proof-of-concept pilot study. Chin Med J (Engl). 
+2024;137(13):1632–4.
+	220.	 Yang Y-Y, Ho M-Y, Tai C-H, Wu R-M, Kuo M-C, Tseng YJ. FastEval 
+Parkinsonism: an instant deep learning–assisted video-based online 
+system for Parkinsonian motor symptom evaluation. NPJ Digit Med. 
+2024;7(1):31.
+	221.	 He J, Wu L, Du W, Zhang F, Lin S, Ling Y, et al. Instrumented timed up 
+and go test and machine learning-based levodopa response evalua-
+tion: a pilot study. J Neuroeng Rehabil. 2024;21(1):163.
+	222.	 Sotirakis C, Brzezicki MA, Patel S, Conway N, FitzGerald JJ, Antoniades 
+CA. Predicting future fallers in Parkinson’s disease using kinematic data 
+over a period of 5 years. NPJ Digit Med. 2024;7(1):345.
+	223.	 Gómez-Rodellar A, Mekyska J, Gómez-Vilda P, Brabenec L, Šimko P, 
+Rektorová I. A pilot study on the functional stability of phonation in EEG 
+bands after repetitive transcranial magnetic stimulation in Parkinson’s 
+disease. Int J Neural Syst. 2023;33(6):2350028.
+	224.	 Rios-Urrego CD, Rusz J, Orozco-Arroyave JR. Automatic speech-based 
+assessment to discriminate Parkinson’s disease from essential tremor 
+with a cross-language approach. NPJ Digit Med. 2024;7(1):37.
+	225.	 Espay AJ, Hausdorff JM, Sánchez-Ferro Á, Klucken J, Merola A, Bonato 
+P, et al. A roadmap for implementation of patient-centered digital 
+outcome measures in Parkinson’s disease obtained using mobile health 
+technologies. Mov Disord. 2019;34(5):657–63.
+	226.	 Posada-Ordax J, Cosin-Matamoros J, Losa-Iglesias ME, Becerro-de-
+Bengoa-Vallejo R, Esteban-Gonzalo L, Martin-Villa C, et al. Accuracy 
+and repeatability of spatiotemporal gait parameters measured with an 
+inertial measurement unit. J Clin Med. 2021;10(9):1804.
+	227.	 Lanotte F, Shin SY, O’Brien MK, Jayaraman A. Validity and reliability of a 
+commercial wearable sensor system for measuring spatiotemporal gait 
+parameters in a post-stroke population: the effects of walking speed 
+and asymmetry. Physiol Meas. 2023;44(8):085005.
+	228.	 Löhle M, Timpka J, Bremer A, Khodakarami H, Gandor F, Horne M, et al. 
+Application of single wrist-wearable accelerometry for objective motor 
+diary assessment in fluctuating Parkinson’s disease. NPJ Digit Med. 
+2023;6(1):194.
+	229.	 Wang W, Lin J, Le X, Li Y, Liu T, Pan L, et al. Addressing multiple 
+challenges in early gait freezing prediction for Parkinson’s disease: 
+a practical deep learning approach. IEEE J Biomed Health Inform. 
+2025;29(9):6251–62.
+	230.	 Chen X, Wang T, Lai H, Zhang X, Feng Q, Huang M. Structure-con-
+strained combination-based nonlinear association analysis between 
+incomplete multimodal imaging and genetic data for biomarker detec-
+tion of neurodegenerative diseases. Med Image Anal. 2022;78:102419.
+	231.	 Kruizinga MD, Stuurman FE, Exadaktylos V, Doll RJ, Stephenson DT, 
+Groeneveld GJ, et al. Development of novel, value-based, digital end-
+points for clinical trials: a structured approach toward fit-for-purpose 
+validation. Pharmacol Rev. 2020;72(4):899–909.
+	232.	 Rusz J, Krack P, Tripoliti E. From prodromal stages to clinical trials: the 
+promise of digital speech biomarkers in Parkinson’s disease. Neurosci 
+Biobehav Rev. 2024;167:105922.
+	233.	 Guo H, Shen X, Lyu M, Zhou G, Chen C, Xing B, et al. Research progress 
+of multimodal biomarkers in the early diagnosis of mild cognitive 
+impairment in Parkinson’s disease. Front Neurol. 2025;16:1652378.
+	234.	 Song J, Cho E, Lee H, Lee S, Kim S, Kim J. Development of neurodegen-
+erative disease diagnosis and monitoring from traditional to digital 
+biomarkers. Biosensors Basel. 2025;15(2):102.

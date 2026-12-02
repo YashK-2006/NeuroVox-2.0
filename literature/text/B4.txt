@@ -1,0 +1,1659 @@
+MODELING PARKINSON’S DISEASE PROGRESSION USING
+LONGITUDINAL VOICE BIOMARKERS: A COMPARATIVE STUDY
+OF STATISTICAL AND NEURAL MIXED-EFFECTS MODELS
+Ran Tong
+Department of Mathematical Sciences
+University of Texas at Dallas
+Richardson, TX 75080
+Lanruo Wang
+Naveen Jindal School of Management
+University of Texas at Dallas
+Richardson, TX 75080
+Tong Wang
+Department of Biology
+Duke University
+Durham, NC 27708
+Wei Yan
+Department of Neurosurgery
+The Second Affiliated Hospital, Zhejiang University School of Medicine
+Hangzhou, China
+ABSTRACT
+Longitudinal voice biomarkers provide a non-invasive source of information for monitoring Parkin-
+son’s disease progression, but their statistical analysis is difficult because repeated measurements
+from the same subject are correlated, clinical cohorts are often small, and disease trajectories can vary
+substantially across individuals. This study evaluates statistical and neural mixed-effects approaches
+for modeling Parkinson’s disease progression from telemonitoring voice data. Using the Oxford
+Parkinson’s telemonitoring dataset (N = 42), we compare Neural Mixed Effects (NME) models,
+Generalized Neural Network Mixed Models (GNMMs), and semi-parametric Generalized Additive
+Mixed Models (GAMMs) under the same longitudinal prediction setting. The results show that
+neural mixed-effects models provide flexible nonlinear representations but can overfit severely in
+this small-sample setting, whereas GAMMs achieve stronger predictive performance and retain
+interpretable smooth effects and subject-level structure. In particular, the GAMM-based approach
+attains the lowest prediction error (MSE 6.56), while the neural baselines have substantially larger
+errors (MSE > 90). These findings support the use of interpretable statistical mixed-effects models
+for small longitudinal telemonitoring studies and suggest that larger and more diverse cohorts are
+needed before highly flexible neural mixed-effects models can be reliably assessed in this application.
+Keywords Parkinson’s Disease · Voice Biomarkers · Mixed-effects models · Longitudinal Data · Neural Networks ·
+Statistical Model
+1
+Introduction
+Parkinson’s disease (PD) is a progressive neurodegenerative disorder marked by motor symptoms such as tremor,
+rigidity, and postural instability, each of which lowers quality of life. The condition affects millions worldwide, and
+prevalence rises with age, which makes modeling the progression of Parkinson’s disease increasingly important and
+urgent.
+In order to measure the progression of Parkinson’s disease, researchers have explored several objective digital biomarkers.
+Wearable inertial sensors quantify gait impairment, bradykinesia, and tremor during everyday activity [6]. Smartphone
+accelerometers, gyroscopes, and touch-screen interactions capture movement patterns and tapping speed that relate to
+Published version of record: Computer Methods and Programs in Biomedicine Update, 10.1016/j.cmpbup.2026.100242. Version note:
+10.5281/zenodo.19804672.
+arXiv:2507.20058v4  [stat.ML]  27 Apr 2026
+
+symptom severity [3]. Handwriting and drawing tasks recorded on digitizing tablets reveal micrographia and fine-motor
+deficits [9].
+Among these methods, voice biomarkers have emerged as a promising one for tracking PD progression[37], as it is
+objective, non-invasive and convenient to be obtained. Subtle shifts in pitch, loudness, and stability may appear as the
+disease progresses, and telemonitoring makes it possible to collect frequent longitudinal voice data that complement
+clinic visits.These voice features are typically used to predict scores from clinical assessments like the Unified
+Parkinson’s Disease Rating Scale (UPDRS) [12], which serves as the primary response variable for quantifying
+symptom severity and progression in many PD studies.
+Because the same individual is measured many times, longitudinal voice data contain within-subject correlation, and
+patients differ in baseline severity and rate of change. Models therefore need to represent both population trends and
+subject-specific variation [23]. Furthermore, the link between high-dimensional voice features and UPDRS may be
+highly nonlinear [23].
+Classical statistical methods like Linear Mixed Models (LMMs) [18] and Generalized Linear Mixed Models (GLMMs)
+[5] have long been common tools for analyzing such longitudinal data, as they effectively use random effects to capture
+within-subject correlations and individual differences. However, their primary limitation lies in the inherent assumption
+of linear relationships for the fixed effects component, which may inadequately model the complex, nonlinear patterns
+of change, which are often observed in PD progression [23].
+While Nonlinear Mixed Effects (NLME) models [21] provide greater flexibility for nonlinear trends, their traditional
+optimization algorithms can be computationally demanding and may not scale efficiently to the high-dimensional
+parameter spaces characteristic of modern machine learning approaches [42]. Similarly, semi-parametric extensions
+like Generalized Additive Mixed Models (GAMMs) [20, 41], which use smoothing splines for time trends, can also
+face challenges with intricate interactions among predictors.
+Deep neural networks (DNNs) offer a powerful alternative for modeling complex, nonlinear structures within large
+datasets. However, standard DNNs typically presuppose that observations are independent. Applying them naively to
+longitudinal data by disregarding these inherent correlations can result in biased estimates and suboptimal predictive
+performance [23]. Early adaptations, such as incorporating subject identifiers as input features in ANNs [22], aimed to
+address this but often encountered scalability problems as the parameter space increased with the number of subjects
+[23].
+More recent advancements have focused on combing neural networks with mixed-effects frameworks. A prevalent
+strategy has been the development of Neural Networks with Linear Mixed Effects (NN-LME), where a neural network
+learns nonlinear data representations, and a linear mixed model is subsequently applied to these features or forms
+the final layer [43]. Although these NN-LME models can capture nonlinear population-level trends, they frequently
+restrict person-specific (random) effects to be linear and may inherit the scalability constraints of conventional LME
+optimization methods [42].
+To overcome these limitations, models such as the Generalized Neural Network Mixed Model (GNMM) [23] were
+introduced. The GNMM replaces the linear fixed-effect component of a GLMM with a neural network, thereby
+enhancing the ability to capture nonlinear associations while retaining the GLMM structure for random effects. Further
+extending this method, the Neural Mixed Effects (NME) model [42] allows nonlinear person-specific parameters to be
+optimized at any point within the neural network architecture, offering more flexibility and scalability for modeling
+individual-specific nonlinear trends.
+In this study, we bridge the gap between deep learning and clinical statistics by presenting, to the best of our knowledge,
+the first application of the Neural Mixed Effects (NME) framework [42] to Parkinson’s Disease telemonitoring. Unlike
+prior studies that often treat voice recordings as independent samples or rely solely on linear random effects, we
+implement a fully non-linear mixed-effects architecture designed to disentangle complex subject-specific disease
+trajectories from population-level trends. To rigorously evaluate this approach, we benchmark the NME framework
+against statistical baselines, addressing a critical gap regarding the trade-off between neural flexibility and statistical
+stability in the small-sample regime (N < 50) typical of clinical pilot studies.
+Our contributions are threefold: (1) Methodological Integration: We introduce a novel modeling pipeline that integrates
+the NME [42] and Generalized Neural Network Mixed Model (GNMM) [23] architectures into PD telemonitoring.
+This approach allows for the non-linear optimization of subject-specific parameters, moving beyond the linear random
+effects typically used in prior studies. (2) Rigorous Benchmarking: We perform a comprehensive benchmark against
+semi-parametric statistical standards (GAMMs). We provide empirical evidence that for typical clinical trial cohort
+sizes (N = 42), the high parameter space of deep neural mixed models leads to overfitting, despite their theoretical
+advantages. (3) Clinical Guidance: We provide strategic guidance for biomedical model selection, demonstrating that
+2
+
+while NME offers a powerful framework for large-scale data, Generalized Additive Mixed Models remain the superior
+choice for interpretability, stability, and predictive accuracy in current telemonitoring regimes.
+2
+Related Work
+Even though some studies have leveraged the UCI Parkinson’s Telemonitoring dataset [38] to model disease severity,
+many of them do not account for the longitudinal structure in the data. For example, Eskidere et al. [11] applied
+various linear and nonlinear regression techniques like Support Vector Machines (SVM) and Least Squares SVM
+(LS-SVM) to predict UPDRS scores based on acoustic features. However, their approaches treated each observation as
+an independent sample, neglecting the repeated measures structure of the dataset. Similarly, Nilashi et al. [24] proposed
+a hybrid system combining noise removal, clustering, and prediction methods like Adaptive Neuro-Fuzzy Inference
+System (ANFIS) and Support Vector Regression (SVR), but there is the absence of incorporating random effects to
+model individual differences in progression. Moreover, the interpretability of the model can be complicated by the
+combination of multiple techniques to limit the clinical utility.
+Beyond static regression, recent research has increasingly adopted temporal deep learning architectures to capture
+disease trajectories. Long Short-Term Memory (LSTM) networks have been widely deployed to predict PD severity
+from voice and wearable sensors, often outperforming static baselines by retaining memory of long-term dependencies
+[10, 32]. More recently, Transformer-based models, such as the Temporal Fusion Transformer (TFT), have shown
+promise in forecasting cognitive decline in PD by leveraging self-attention mechanisms to weigh the importance
+of different time points [17]. However, these deep sequence models typically require massive datasets (e.g., PPMI
+with hundreds of subjects) to generalize effectively. In small-N cohorts typical of telemonitoring pilots, they are
+prone to overfitting and often lack an explicit mechanism to decompose variance into population-level trends versus
+subject-specific deviations [23].
+Alternative non-parametric Bayesian approaches, particularly Gaussian Processes (GPs), have also been explored for
+modeling PD trajectories. Comparisons of Gaussian Process Regression (GPR) with other machine learning methods
+have demonstrated GPR’s efficacy in predicting UPDRS scores from speech signals, particularly when combined with
+dimensionality reduction techniques like Laplacian scores [14]. Further advancements using Deep Gaussian Processes
+have attempted to model personalized progression patterns through multi-task learning frameworks [39]. While GPs
+offer excellent uncertainty quantification, their computational complexity typically scales cubically with the number
+of observations (O(N 3)), making them less scalable for high-frequency telemonitoring data compared to the linear
+scalability of neural mixed-effects approximations.
+Finally, the "black box" nature of deep learning has spurred interest in Explainable AI (XAI) for Parkinson’s applications.
+Recent studies have integrated Layer-wise Relevance Propagation (LRP) [29] or SHapley Additive exPlanations (SHAP)
+[1] to interpret complex LSTM or CNN predictions. While these post-hoc methods provide valuable insights, they
+differ fundamentally from mixed-effects models, which offer intrinsic interpretability by explicitly estimating fixed
+effects (population trends) and random effects (individual heterogeneity) as part of the model structure.
+To improve the methods, in our study, we model the longitudinal structure of the data by comparing traditional linear
+mixed models (LMMs) with two recent neural extensions: the GNMM and NME model. Relatedly, we have studied
+longitudinal clinical time series modeling in other settings and found that compact recurrent models can remain
+competitive with more complex transformer-based approaches, which supports the idea that strong temporal inductive
+bias can matter as much as model size [35]. By incorporating both fixed and random effects, these models are better
+equipped to capture both population-level trends and subject-specific variations in disease progression. However, to
+date, the scalability and stability of the NME framework [42] have not been evaluated on Parkinson’s telemonitoring
+data, where the ratio of repeated measures to subjects is high, but the total subject count is typically low. This study fills
+that gap by systematically comparing these neural architectures against established statistical baselines.
+3
+Methodology
+3.1
+Dataset
+This study utilizes the UCI Parkinson’s Telemonitoring Dataset[38], which consists of longitudinal data collected
+from 42 patients (28 males and 14 females) diagnosed with Parkinson’s disease. These patients were in early-stage
+Parkinson’s disease and recruited to a six-month trial of a telemonitoring device for remote symptom progression
+monitoring. The recordings, comprising a range of biomedical voice measurements, were automatically collected in
+patients’ homes. The dataset contains a total of 5,875 records, capturing repeated measures. Each record includes 22
+variables including the following information:
+3
+
+Category
+Variable Name
+Type
+Description
+Demographics
+subject
+Integer
+Unique identifier for each subject
+age
+Integer
+Age of the subject
+sex
+Binary
+Subject sex (0 = male, 1 = female)
+Clinical Scores
+total_UPDRS
+Continuous
+Total UPDRS score, linearly interpolated
+motor_UPDRS
+Continuous
+Motor UPDRS score, linearly interpolated
+test_time
+Continuous
+Time since recruitment (in days)
+Voice Biomarkers
+Jitter(%)
+Continuous
+Several measures of variation in fundamental frequency
+Jitter(Abs)
+Continuous
+Jitter:RAP
+Continuous
+Jitter:PPQ5
+Continuous
+Jitter:DDP
+Continuous
+Shimmer
+Continuous
+Several measures of variation in amplitude
+Shimmer(dB)
+Continuous
+Shimmer:APQ3
+Continuous
+Shimmer:APQ5
+Continuous
+Shimmer:APQ11
+Continuous
+Shimmer:DDA
+Continuous
+NHR
+Continuous
+Ratio of noise to tonal components in the voice
+HNR
+Continuous
+RPDE
+Continuous
+Nonlinear dynamical complexity measure
+DFA
+Continuous
+Fractal scaling exponent
+PPE
+Continuous
+Nonlinear measure of fundamental frequency variation
+Table 1: Variable descriptions for the Parkinson’s Telemonitoring Dataset.
+In the early stages of Parkinson’s disease (PD), many patients show noticeable changes in their speech, such as unstable
+pitch, uneven loudness, hoarseness, and unclear pronunciation. Clinically, this cluster of symptoms is often referred to
+as hypokinetic dysarthria. PD affects the brain’s ability to control the muscles which are used for speaking, including
+those in the throat and chest. These impairments are largely driven by underlying bradykinesia (slowness of movement)
+and muscular rigidity. Since telemedicine and remote health tools become more common, voice recordings have become
+a useful and non-invasive way to monitor how the disease changes over time. The early diagnosis can also be helped.
+Many voice-based measurements are contained in the datasets and can be grouped into four types: frequency changes
+(Jitter), amplitude changes (Shimmer), noise features (NHR and HNR), and nonlinear patterns (RPDE, DFA, and PPE).
+Jitter features including Jitter (%), Jitter (Abs), RAP, PPQ5, and DDP measure small changes in pitch between voice
+cycles. Since the vocal folds of people with PD do not move smoothly due to laryngeal rigidity and micro-tremors, they
+cannot keep a steady pitch which will lead to a higher jitter values.
+Shimmer feature such as Shimmer in percent and decibels, APQ3, APQ5, APQ11, and DDA show how the loudness
+of the voice changes from one cycle to the next. Due to the muscle control problems and reduced respiratory support
+(hypophonia) which make their speech volume less steady, these values are resulted in higher.
+NHR (Noise-to-Harmonics Ratio) and HNR (Harmonics-to-Noise Ratio) are used to check how much noise is in the
+voice. PD patients tend to have more noise and less clear voice sounds due to incomplete glottic closure, which make
+these values worse than healthy individuals.
+Furthermore, Recurrence Period Density Entropy (RPDE), Detrended Fluctuation Analysis (DFA), and Pitch Period
+Entropy (PPE) are nonlinear dynamic measures that capture complexity and unpredictability in vocal patterns. People
+with PD may speak in a way which is less regular or harder to predict. These features can be helpful to identify those
+subtle inssues in voice control.
+Overall, these voice features can help to study speech problems in Parkinson’s disease. These features can be easily
+measured and also related to related to motor symptoms closely, therefore they are valuable digital biomarkers in
+tracking disease progression and supporting remote healthcare systems.
+In this study, we use total_UPDRS as the response variable to explore the impact of voice biomarkers on disease
+progression.
+4
+
+(a) Correlation heatmap
+(b) Scatter plot of total_UPDRS versus
+age
+(c) Subjectspecific log(total_UPDRS) tra-
+jectories over time
+Figure 1: Data analysis of the dataset
+Figure 1(a) shows the pairwise Pearson correlations among all measured variables. Several voice-based features,
+particularly jitter and shimmer measures, show moderate positive correlations with UPDRS scores. This indicates that
+voice instability is related to the severity of the disease.
+Figure 1(b) illustrates the relationship between patient age and total_UPDRS scores. Although the scatterplot reveals
+variability within the age range, the fitted regression line shows a clear positive association, indicating that older
+individuals tend to have more severe symptoms.
+Figure 1(c) presents longitudinal trends in log-transformed total_UPDRS scores for individual patients. The patterns
+differ among patients, with some showing progressive worsening while others remain stable or even slightly improve.
+The heterogeneity in progression patterns shows the necessity for individualized modeling approaches like mixed effects
+models.
+3.2
+Traditional Methods: Linear Mixed–Effects Model (LMM)
+We first apply Linear Mixed-Effects model [18] on our dataset. Let Yij denote the UPDRS score for subject i (i =
+1, . . . , m) at time tij (j = 1, . . . , ni), and let Xijk be the k-th voice feature (k = 1, . . . , K). We use a linear
+mixed–effects model with a subject-specific random intercept b0i and random slope b1i for time:
+Yij = β0 + β1tij +
+K
+X
+k=1
+βk+1 Xijk + b0i + b1itij + εij.
+(1)
+In this model, the terms β0, β1tij, and PK
+k=1 βk+1 Xijk represent the fixed effects. Specifically, β0 is the overall
+intercept, β1 is the average slope for time tij across all subjects, and βk+1 are the coefficients for the K voice features
+Xijk, representing their average effects on Yij. These fixed effects describe the population-average relationships.
+The terms b0i and b1itij represent the random effects for subject i. Here, b0i is the subject-specific random intercept,
+showing how subject i’s baseline UPDRS score deviates from the overall intercept β0. Similarly, b1i is the subject-
+specific random slope for time, indicating how subject i’s rate of change in UPDRS score over time tij deviates from
+the average time slope β1. These random effects capture individual heterogeneity around the population-average trends.
+Finally, εij is the residual error term for subject i at time j, representing within-subject variability not explained by the
+fixed or random effects.
+Distributional assumptions.
+The subject-specific random effects (b0i, b1i)⊤are assumed to be drawn from a bivariate normal distribution with a
+mean of zero and a covariance matrix D:
+
+b0i
+b1i
+
+∼N
+
+0, D =
+
+σ2
+b0
+ρ σb0σb1
+ρ σb0σb1
+σ2
+b1
+
+.
+5
+
+The residual errors εij are assumed to be independent and identically distributed (i.i.d.) normal random variables with a
+mean of zero and variance σ2:
+εij ∼N(0, σ2).
+Furthermore, the random effects bi and residual errors εi are assumed to be independent of each other.
+Matrix formulation.
+Let yi = (Yi1, . . . , Yini)⊤be the vector of ni UPDRS scores for subject i. The fixed effects design matrix Xi and the
+random effects design matrix Zi for subject i are defined as:
+Xi =
+
+
+
+1
+ti1
+Xi1,1
+. . .
+Xi1,K
+...
+...
+...
+...
+...
+1
+tini
+Xini,1
+. . .
+Xini,K
+
+
+,
+Zi =
+
+
+
+1
+ti1
+...
+...
+1
+tini
+
+
+.
+The matrix Xi contains a column of ones for the intercept, a column for time tij, and K columns for the voice features
+Xijk. The matrix Zi contains a column of ones for the random intercept and a column for time tij corresponding to the
+random slope. Then the model for subject i can be written as:
+yi = Xiβ + Zibi + εi,
+bi ∼N(0, D), εi ∼N(0, σ2Ini).
+where β = (β0, β1, . . . , βK+1)⊤is the vector of fixed-effects coefficients, bi = (b0i, b1i)⊤is the vector of random
+effects for subject i, and εi = (εi1, . . . , εini)⊤is the vector of residual errors for subject i.
+The marginal distribution is
+yi ∼N
+Xiβ, Vi
+
+,
+Vi = ZiDZ⊤
+i + σ2Ini.
+Stacking all subjects gives y ∼N(Xβ, V) with V = blockdiag(V1, . . . , Vm).
+The log-likelihood can be written as:
+ℓ(β, θ) = −1
+2
+n
+log |V| + (y −Xβ)⊤V−1(y −Xβ) + n log(2π)
+o
+,
+(2)
+where θ = (σ2
+b0, σ2
+b1, ρ, σ2) represents the vector of variance components. The estimation of β and θ via Maximum
+Likelihood (ML) proceeds as follows. Setting ∂ℓ/∂β = 0 gives the generalised least-squares (GLS) estimator for β,
+conditional on θ:
+ˆβ =
+X⊤V−1X
+−1X⊤V−1y.
+(3)
+For each variance component θj in θ, the ML estimate ˆθj is found by solving the score equation ∂ℓ/∂θj = 0:
+∂ℓ
+∂θj
+= −1
+2
+n
+tr
+V−1∂θjV
+
+−(y −Xβ)⊤V−1(∂θjV)V−1(y −Xβ)
+o
+= 0.
+These equations are typically solved numerically (e.g., Newton–Raphson), often by iterating between estimating β
+given θ, and then θ given β, until convergence to obtain ˆβ and ˆθ.
+While ML provides estimates for all parameters, its estimates of variance components (ˆθ) can be biased, particularly in
+smaller samples, as ML does not fully account for the degrees of freedom used to estimate the fixed effects (β).
+Restricted Maximum Likelihood (REML) is preferred for estimating variance components as it yields less biased
+estimates. REML achieves this by maximizing a likelihood function based on linear combinations of y that are invariant
+to the fixed effects, effectively adjusting for the estimation of β. The REML log-likelihood is:
+ℓREML(θ) = −1
+2
+n
+log |V| + log |X⊤V−1X| + (y −X ˆβ)⊤V−1(y −X ˆβ) + (n −p) log(2π)
+o
+,
+(4)
+where p = dim(β), and ˆβ is the GLS estimator from (3). REML estimates ˆθREML are found by solving ∂ℓREML/∂θj = 0
+numerically. Subsequently, β is estimated using GLS with V evaluated at ˆθREML.
+Numerical Estimation in Practice
+Closed-form solutions for the variance components θ do not exist, so one resorts to iterative algorithms. Two standard
+choices are (i) Newton / Fisher scoring on the log-likelihood and (ii) the expectation–maximisation (EM) algorithm that
+treats the random effects b as latent variables, which can be implemented with standard software (e.g. lme4 in R or
+statsmodels in PYTHON).
+6
+
+Variable Selection
+In modeling Parkinson’s disease progression, the presence of multicollinearity among voice biomarkers poses a
+significant challenge. Several acoustic features, such as the various jitter and shimmer measures, are known to be highly
+correlated (e.g., as shown in Figure 1 (a), correlations exceeding 0.9 between some shimmer metrics). To address
+this and ensure model interpretability and parsimony, we employed a two-stage variable selection strategy: first using
+the Least Absolute Shrinkage and Selection Operator (LASSO) for dimensionality reduction, followed by backward
+stepwise selection on a linear mixed-effects model. Variance Inflation Factor (VIF) diagnostics were also computed to
+assess residual multicollinearity after selection.
+The LASSO was applied on the linear model ignoring random effects, focusing solely on the fixed effects which shrinks
+less informative coefficients to zero, yielding a sparse set of candidate predictors. Importantly, the LASSO helped
+identify redundant jitter and shimmer variables, retaining only the most informative features for further modeling.
+Subsequently, we performed stepwise backward selection using the lmer model, starting from a full linear mixed-effects
+model with all LASSO-selected predictors. This iterative process removed non-significant fixed effects based on AIC,
+leading to a reduced yet effective model. During this step, we also checked VIF values to confirm that no remaining
+variable exhibited severe multicollinearity (all VIF < 5.0).
+The final model retained five predictors: age, test_time, Jitter_PPQ5, NHR, and HNR. This subset balances inter-
+pretability, predictive performance, and model stability, and serves as the foundation for further modeling, including
+transformation, interaction terms, and random slopes. Note that interaction effects and nonlinear terms were considered
+in later modeling stages rather than during variable selection.
+Model Refinement via Interaction and Random Slopes
+After identifying a subset of relevant predictors through variable selection, we further refined the linear mixed-effects
+model by incorporating interaction terms and evaluating the inclusion of subject-specific random slopes. These
+enhancements were designed to capture individual variation more flexibly and to model potential time-varying effects,
+thereby improving overall model fit and predictive performance.
+To ensure the validity of the model assumptions, we examined diagnostic plots of residuals and normality. Figure 2 (top
+row) presents diagnostic plots from the initial model using the raw outcome variable total_UPDRS. The residual plot
+reveals heteroscedasticity, with increasing spread at higher fitted values, while the Q-Q plots for both fixed and random
+effects show noticeable deviations from normality.
+To mitigate these issues, we applied a logarithmic transformation to the outcome variable. This transformation
+significantly stabilized the variance and improved the normality of residuals, as shown in the bottom row of Figure 2. It
+also compressed the scale of extreme values, reducing the influence of high-leverage tail points and producing more
+symmetric residuals overall.
+In addition to transforming the response, we explored potential interactions among the selected covariates. A systematic
+evaluation of all pairwise interactions using likelihood-based model comparison revealed that the interaction between
+test_time and HNR was the most impactful. This interaction was statistically significant and led to a notable
+improvement in model fit, with the AIC decreasing from −10231.6 to −10243.3. The result suggests that the effect
+of HNR on disease progression varies over time. Other interactions provided marginal improvement or introduced
+unnecessary complexity and were therefore excluded from the final model.
+We also investigated whether to include random slopes in addition to random intercepts for each subject. As shown
+in Figure 1 (c), subject-specific log(UPDRS) trajectories over time exhibited heterogeneous slopes, motivating the
+inclusion of a random slope for test_time. The addition of this random slope further reduced AIC to −10261.4,
+resulting in the final model:
+log(UPDRS ∗ij) = β0 + β1agei + β2test_timeij + β3HNRij + β4(test_timeij × HNRij)
++ b0i + b1itest_timeij + εij
+where b0i, b1i ∼N(0, G) represent the subject-specific random intercept and slope for time, and εij ∼N(0, σ2)
+denotes the residual error.
+Table 2 summarizes the model refinement process using AIC as the selection criterion. Each modification, i.e., the
+selection of variables, the transformation, the inclusion of interactions and the random slope, improved the model fit,
+culminating in the final model specification above.
+This finalized model serves as a baseline for comparison against more flexible methods, such as generalized additive
+and deep mixed-effects models, in subsequent sections.
+7
+
+Figure 2: Top row: Residuals, fixed effect Q-Q, and random effect Q-Q plots from the original model using
+total_UPDRS. Bottom row: Diagnostics after log-transforming the response. Transformation improves variance
+stabilization and normality.
+Table 2: Model selection and refinement steps based on AIC comparison.
+Step
+AIC
+Comment
+Full model (all predictors)
+28124.1
+Initial LMM
+After LASSO (fixed effects only)
+27880.6
+Removed highly correlated terms
+After stepwise (LMM) & VIF
+27869.8
+Dropped non-significant effects
+After log-transformation
+–10231.6
+Improved residual normality, variance
+Add interaction (test_time × HNR)
+–10243.3
+Included significant time-varying HNR effect
+Add random slope
+–10261.4
+Final model with varying subject-specific slopes
+3.3
+Generalized Additive Mixed Model (GAMM)
+To capture nonlinear temporal effects in Parkinson’s disease progression, we adopted a Generalized Additive Mixed
+Model (GAMM), which extends the linear mixed-effects framework by allowing smooth, data-driven functions of
+continuous covariates [41]. This formulation maintains the interpretability of linear effects while introducing the
+flexibility necessary to model nonlinear trends over time.
+In our application, the log-transformed total UPDRS score is modeled as a smooth function of test_time, along with
+linear terms for other covariates. The model is expressed as:
+log(UPDRSij) = β0 + β1agei + β2HNRij + f(test_timeij) + b0i + b1itest_timeij + εij,
+(5)
+where f(·) is a smooth function of time, and b0i, b1i ∼N(0, G) are the subject-specific random intercept and slope.
+The residual errors εij ∼N(0, σ2) are assumed to be independent and homoscedastic.
+Spline Basis Representation and Estimation
+The smooth function f(test_time) is approximated via a linear combination of basis functions:
+f(test_time) =
+K
+X
+k=1
+αkBk(test_time),
+(6)
+where Bk(·) are predefined spline basis functions (e.g., cubic regression splines, B-splines, or thin plate splines [30]),
+and αk are coefficients estimated from the data. To control smoothness and avoid overfitting, a roughness penalty is
+8
+
+imposed on the second derivative of the function:
+Penalized log-likelihood = ℓ(β, α) −1
+2λ
+Z
+[f ′′(t)]2 dt,
+(7)
+where λ is a smoothing parameter that balances model fit and regularity. The complexity of the spline is quantified via
+its effective degrees of freedom (edf).
+Estimation proceeds using Penalized Iteratively Reweighted Least Squares (P-IRLS), an efficient approach for maximiz-
+ing the penalized likelihood. The gamm() function in the mgcv R package is used to jointly estimate the fixed effects,
+the smooth term, and the random effects. Internally, gamm() delegates the random effects estimation to the lme()
+function from the nlme package, allowing for flexible modeling of subject-specific deviations via random intercepts
+and slopes.
+Smoothing parameters λ are selected by optimizing the marginal Restricted Maximum Likelihood (REML) criterion,
+which balances model fit with smoothness and has been shown to offer stability and efficiency in practice [40].
+Comparison of LMM and GAMM
+To assess model performance, we compared the final Linear Mixed-Effects Model (LMM) and the Generalized Additive
+Mixed Model (GAMM) using both model fit criteria and predictive accuracy. Table 3 summarizes the estimated fixed
+and random effects, along with model fit and test set performance.
+The GAMM demonstrated a superior model fit based on Akaike Information Criterion (AIC), achieving a lower
+AIC value (−16162.05) than the LMM (−16062.39). This improvement can be attributed to GAMM’s flexibility in
+capturing nonlinear structures, particularly through a spline term applied to test_time. As shown in Figure 3, the
+estimated smooth function of time deviates notably from linearity, reinforcing the presence of nonlinear progression
+patterns in UPDRS scores over time.
+To compare predictive performance, we conducted a hold-out evaluation: the last observation from each of the 42
+subjects was set aside as the test set, while the remaining data were used for training. On this test set, GAMM achieved
+a slightly lower mean squared error (MSE = 6.56) compared to LMM (MSE = 7.70), indicating marginally better
+prediction accuracy in the original scale.
+Notably, the interaction term test_time × HNR was statistically significant in the LMM but became non-significant
+under GAMM. This suggests that the nonlinear main effect of test_time in GAMM may account for variation
+previously explained by the interaction term in the LMM. The estimated standard deviations of the random effects and
+residual terms were similar across models, indicating consistent subject-level variation.
+Table 3: Comparison of LMM and GAMM Estimates and Performance. The AIC value for LMM reported here differs
+from Table 2 because the final models in this comparison were fitted using Restricted Maximum Likelihood (REML)
+for unbiased variance estimation, whereas the model selection process in Table 2 utilized Maximum Likelihood (ML) to
+compare fixed effects.
+Fixed Effects (Est. (p-val))
+LMM
+GAMM
+Notes
+Intercept
+3.316 (<2e-16)
+3.316 (<2e-16)
+Age
+0.136 (0.0219)
+0.136 (0.0145)
+Significant in both
+test_time
+0.0358 (0.0099)
+spline
+Nonlinear in GAMM
+HNR
+0.0036 (0.0035)
+0.0043 (0.0006)
+Consistent positive effect
+test_time:HNR
+-0.0077 (1e-08)
+n.s.
+Only significant in LMM
+Smooth Terms (GAMM only)
+s(test_time): edf = 6.17, p < 2e-16
+Random Effects (Std. Dev (Corr))
+Intercept
+0.382
+0.373
+Similar
+Slope (test_time)
+0.085 (−0.08)
+0.084 (−0.061)
+Similar
+Residual
+0.058
+0.057
+Similar
+Model Fit (AIC)
+-16062.39
+-16162.05
+GAMM better (fit)
+Test MSE (orig. scale)
+7.70
+6.56
+GAMM better (predictive)
+In summary, GAMM provided a more flexible fit by capturing nonlinear temporal patterns, as evident in its superior
+AIC and spline visualization. However, LMM offered comparable generalization performance on the test set and more
+interpretable fixed effects. The choice between models thus depends on whether the goal prioritizes interpretability or
+modeling flexibility.
+9
+
+Figure 3: Estimated spline effect of test_time from GAMM, showing nonlinear progression over time.
+3.4
+Generalized Neural Network Mixed Model (GNMM) for Non-linear Longitudinal Modeling
+Building on Mandel [23] we use a Generalized Neural Network Mixed Model (GNMM) to predict the longitudinal
+Total_UPDRS scores collected in the tele-monitoring study of Parkinson’s disease.
+We retain the notation introduced earlier: Yij is the Total_UPDRS score for subject i at visit j, Xij ∈Rp is the
+p = 17-vector of predictors (test time + 16 voice features).
+Let i = 1, . . . , m label the m = 42 patients in the Oxford telemonitoring study and j = 1, . . . , ni their successive
+visits. At visit j we record the response Yij (the Total_UPDRS score) and a predictor vector
+Xij = (test_time, 16 voice features)⊤∈R17,
+where test_time is the elapsed study time and the remaining 16 entries are acoustic measures extracted from the
+voice recording.
+Following the mixed-effects formulation of [23] , we allow observations from the same subject to be correlated through
+a cluster-specific random-effect vector bi ∈Rq, where q ≥1. Conditional on bi, the outcomes Yij are assumed to
+follow an exponential-family distribution
+E
+
+Yij | bi
+
+= µb
+ij,
+Var
+Yij | bi
+
+= ϕ aij v
+µb
+ij
+
+,
+with known variance function v(·), fixed dispersion ϕ, and aij is a known constant.
+Generalized Neural Network Mixed Model (GNMM) On Our Case
+Consider a feed-forward artificial neural network (ANN) with L hidden layers, the predictor vector Xij ∈Rp (p = 17)
+as input, and a univariate output µb
+ij representing the conditional mean of Yij (Total_UPDRS) for subject i at visit j.
+Following [23], the network output is built up through a sequence of nested activation functions gℓ(·), ℓ= 0, . . . , L.
+Network layers.
+The input Xij enters the L-th (bottom) hidden layer with kL nodes:
+α(L)
+ij
+= gL
+
+ω(L)Xij + δ(L)	
+,
+(8)
+where ω(L) is a kL × p weight matrix and δ(L) is a bias vector of length kL. For hidden layer ℓ= L −1, . . . , 1 with kℓ
+nodes,
+α(ℓ)
+ij = gℓ
+
+ω(ℓ)α(ℓ+1)
+ij
++ δ(ℓ)	
+,
+(9)
+with ω(ℓ) of size kℓ× kℓ+1 and δ(ℓ) ∈Rkℓ.
+10
+
+Output layer and random effects.
+The univariate network output determines the conditional mean through
+µb
+ij = g0
+
+ω(0)α(1)
+ij + δ(0) + Z⊤
+ijbi
+	
+,
+(10)
+where ω(0) is a 1 × k1 weight vector, δ(0) a scalar bias, Zij ∈Rq the design vector for the cluster-specific random
+effect, and bi ∼N(0, D). In a classical generalized linear mixed model [5],
+E
+
+Yij | bi
+
+= h
+X⊤
+ijα + Z⊤
+ijbi
+
+,
+(11)
+where h(·) is the inverse link, X⊤
+ijα the fixed-effect component, and Z⊤
+ijbi the random effect. In the GNMM we replace
+the fixed-effect term by the nonlinear network output and use the final activation g0(·) in place of h(·):
+E
+
+Yij | bi
+
+= g0
+ω(0)α(1)
+ij + δ(0) + Z⊤
+ijbi
+
+.
+(12)
+Quasi-likelihood.
+Let ω = vec
+ω(0), ω(1)
+and δ =
+δ(0), δ(1)
+collect all weights and biases of the single-hidden–layer network. With
+q = 1 (a random intercept) we set Zij ≡1 and bi ∼N(0, D). The quasi-likelihood used to estimate
+ω, δ, D
+
+is
+exp{ql(ω, δ, θ)} ∝|D|−1/2
+Z
+exp
+(
+1
+ϕ
+42
+X
+i=1
+ni
+X
+j=1
+Z µb
+ij
+Yij
+yij −u
+aijv(u) du −
+b2
+2D −λ
+ω⊤ω + δ⊤δ
+
+)
+db.
+(13)
+Laplace approximation.
+Following [5] and [23], write
+κ(b) = −
+ni
+X
+j=1
+Z µb
+ij
+Yij
+yij −u
+ϕ aijv(u) du + b2
+2D + λ
+2
+ω⊤ω + δ⊤δ
+
+,
+so that (13) is proportional to |D|−1/2R
+exp{−κ(b)} db. Let ˜b be the mode obtained from ∂κ/∂b = 0; first- and
+second-order derivatives give
+κ′(b) = −
+ni
+X
+j=1
+(Yij −µb
+ij)g′
+0
+ηb
+ij
+
+ϕ aijv
+µb
+ij
+
++ b
+D,
+κ′′(b) = Z⊤
+i WiZi + D−1,
+where Zi = 1ni and Wi = diag
+
+ϕ−1a−1
+ij v
+µ˜b
+ij
+−1g′
+0
+η˜b
+ij
+2	
+. Ignoring the remainder term yields the Laplace approxi-
+mation of the Quasi-likelihood function, which will be used in the following steps.
+ql(ω, δ, θ) ≈−1
+2 log |D| −1
+2 log
+Z⊤
+i WiZi + D−1
+−λ
+2
+ω⊤ω + δ⊤δ
+
+.
+(14)
+Training objective.
+Treating the Wi term in (14) as negligible (as in [23]) leads to the objective maximised during network training:
+ql(ω, δ, θ) ∝1
+ϕ
+42
+X
+i=1
+ni
+X
+j=1
+Z µ
+˜b
+ij
+Yij
+yij −u
+aijv(u) du −
+˜b2
+2D −λ
+ω⊤ω + δ⊤δ
+
+.
+(15)
+11
+
+Quasi-score equations (single hidden layer).
+Differentiating (15) with respect to the network parameters yields the quasi-score system
+∂ql
+∂ω(0)
+k
+= 1
+ϕ
+42
+X
+i=1
+ni
+X
+j=1
+(Yij −µ
+˜b
+ij) g′
+0
+η
+˜b
+ij
+
+α(1)
+ij,k −2λ ω(0)
+k ,
+(QS1)
+∂ql
+∂δ(0) = 1
+ϕ
+42
+X
+i=1
+ni
+X
+j=1
+(Yij −µ
+˜b
+ij) g′
+0
+η
+˜b
+ij
+
+−2λ δ(0),
+(QS2)
+∂ql
+∂ω(1)
+lk
+= 1
+ϕ
+42
+X
+i=1
+ni
+X
+j=1
+(Yij −µ
+˜b
+ij) g′
+0
+η
+˜b
+ij
+
+ω(0)
+k
+g′
+1
+sij,k
+
+Xij,l −2λ ω(1)
+lk ,
+(QS3)
+∂ql
+∂δ(1)
+k
+= 1
+ϕ
+42
+X
+i=1
+ni
+X
+j=1
+(Yij −µ
+˜b
+ij) g′
+0
+η
+˜b
+ij
+
+ω(0)
+k
+g′
+1
+sij,k
+
+−2λ δ(1)
+k .
+(QS4)
+Here η˜b
+ij = ω(0)α(1)
+ij + δ(0) + ˜bi, sij,k = (ω(1)
+k )⊤Xij + δ(1)
+k , and α(1)
+ij,k = g1(sij,k). Equation (15) is maximised by
+solving (QS1)–(QS4) jointly with κ′(˜b) = 0; we use back-propagation for the network parameters and stochastic
+gradient descent on ˜b, updating ˜b at each epoch while keeping D fixed at its REML estimate (as in GLMM, with X⊤
+ijβ
+replaced by ω(0)α(1)
+ij + δ(0)).
+Summary of the Algorithm
+The GNMM network transforms the 17-dimensional vector of voice features into a latent disease score, allowing
+nonlinear interactions and saturation effects to influence the predicted Total_UPDRS. The random intercept bi absorbs
+persistent patient-level deviations, so estimates borrow strength across subjects (partial pooling). An L2 penalty
+λ(ω⊤ω + δ⊤δ) decreases large weights and biases, mitigating over-fitting.
+The algorithm flow used is summarzied as below:
+Algorithm 1 Stochastic training of GNMM on the Parkinson data (adapted from [23])
+Require: scaled features X′, scaled targets Y ′, subject indices; epochs E, batch size B, learning rate η
+1: Initialise parameters ϑ (Xavier), bi ←0, σ2 ←1, σ2
+b ←1
+2: for e = 1, . . . , E do
+3:
+Shuffle the training set
+4:
+for each mini-batch B of size B do
+5:
+Compute µ b
+ij for (i, j) ∈B via (10)
+6:
+Evaluate mini-batch loss LB from ((15)
+7:
+Back-propagate ∇ϑLB and ∇bLB
+8:
+Update ϑ ←ϑ −η ∇ϑLB
+9:
+Update each bi that appears in B
+10:
+end for
+11:
+σ2 ←mean squared residual over the full training set
+12:
+σ2
+b ←sample variance of {bi}
+13: end for
+Implementation and Results
+We implemented the GNMM in R using the gnmm.sgd and gnmm.predict routines provided in the Supplementary
+Material of [23] and tailored for our own dataset. Following the evaluation strategy defined for the LMM and GAMM,
+the final visit for each of the 42 subjects was held out as the test set.
+We compare the following models:
+• 1-layer GNMM: one hidden layer with three ReLU nodes, ridge penalty λ = 0.001, learning rate 0.005, random
+intercept included.
+12
+
+• 2-layer GNMM: two hidden layers (three and two nodes), λ = 0.002, learning rate 0.005, random intercept
+included.
+• ANN baseline: one hidden layer with three nodes, λ = 0.001, learning rate 0.001, no random effect.
+Evaluation Strategy and Limitations.
+Predictive accuracy was measured on the held-out visits using mean squared
+error (MSE) and mean absolute error (MAE). To account for initialization variability in high-capacity models, each
+model was trained five times with independent random seeds; Table 4 reports the average performance.
+Following the strategy of [23], the final visit for every subject was held out for testing. It is important to clarify that this
+split evaluates the model’s ability to forecast disease trajectory for patients already under monitoring (interpolation),
+rather than generalizing to entirely new subjects (extrapolation). We also acknowledge that the data magnitude presents
+a specific challenge for stability. While the total number of observations is substantial (Nobs = 5, 875), the effective
+sample size for estimating subject-specific random effects is constrained to the number of patients (N = 42). This
+creates a high parameter-to-sample ratio for the neural mixed-effects models, particularly the NME which optimizes
+non-linear parameters across a multi-layer architecture. To rigorously assess robustness in this small-N regime, we
+report results averaged over the five independent training runs to mitigate initialization bias.
+Table 4: Average test-set error over five independent runs
+Model
+MSE
+MAE
+1-layer GNMM
+96.82
+6.96
+2-layer GNMM
+106.09
+7.56
+ANN (no random effect)
+114.20
+8.47
+The single-layer GNMM attains the lowest prediction error, reducing test-set MSE by 15% relative to the two-layer
+variant and by 15.3% relative to the feed-forward network without random effects.
+3.5
+Neural Mixed-Effects (NME) Model for Longitudinal UPDRS Prediction
+Another recently introduced neural network model that can be applied to our case is the Neural Mixed-Effects (NME)
+model.
+Classical mixed-effects models (LMM, GLMM) effectively handle subject heterogeneity in longitudinal data but are
+typically restricted to linear fixed effects. Conversely, standard neural networks can learn rich nonlinear relationships
+but often ignore the within-subject correlation inherent in repeated measures. The Neural Mixed Effects (NME)
+framework, as proposed by Wörtwein et al. [42], elegantly combines these strengths. This framework permits the
+inclusion of nonlinear subject-specific parameters at any layer of the network and utilizes stochastic gradient descent
+for optimization, which ensures scalability with both the number of patients (m) and the total number of visits (i.e.,
+Pm
+i=1 ni).
+Applying the NME approach to our Parkinson’s tele-monitoring study offers several advantages. First of all, it allows
+for the learning of complex relationships between voice features and disease severity without the need for pre-specifying
+interaction terms.
+Additionally, the NME model employs partial pooling for its parameter estimates. This approach allows the model
+to share information across different patients, leading to more robust and reliable individual-specific parameters,
+particularly for patients with fewer observations, by balancing individual data with overall population trends.
+NME Parameterization.
+Let i = 1, . . . , m index the m = 42 participants in the Parkinson’s tele-monitoring study, and j = 1, . . . , ni index their
+repeated visits. At each visit j for participant i, we observe the response Yij, representing the UPDRS score, and a
+p-dimensional predictor vector Xij ∈R17 which is consisted of test time (time of assessment) and 16 scaled voice
+features. Following Wörtwein et al. [42], the NME model decomposes the network parameters into two components:
+1. A person-generic component ¯θ, which is shared across all participants and captures common trends.
+2. A person-specific component ηi, unique to participant i, capturing individual deviations from the generic
+trend.
+13
+
+The effective parameters for participant i are thus θi = ¯θ + ηi. The person-specific components ηi are typically
+regularized by assuming they follow a multivariate normal distribution, ηi ∼N(0, Σ), where Σ is a covariance matrix
+(often diagonal, e.g., Σ = τ 2I).
+Network Architecture for UPDRS Prediction.
+To capture the complex mapping between voice features and disease severity, we employ a multilayer perceptron (MLP)
+architecture. Unlike standard MLPs, our implementation integrates the mixed-effects structure directly into the network
+weights. This allows the model to learn a global population trend (via person-generic parameters) while simultaneously
+adjusting weights and biases for each individual (via person-specific deviations), thereby personalizing the prediction
+for each patient.
+Specifically, we implement a two-hidden-layer MLP with k1 = 32 units in the first hidden layer and k2 = 16 units in
+the second hidden layer. The parameters of this network are decomposed into person-generic components (elements
+of ¯θ) and person-specific deviations (elements of ηi) as defined in Equation (??). For predicting total_UPDRS, we
+implement a two-hidden-layer multilayer perceptron (MLP) with k1 = 32 units in the first hidden layer and k2 = 16
+units in the second hidden layer. The parameters of this network are decomposed into person-generic components
+(elements of ¯θ) and person-specific deviations (elements of ηi) as defined in Equation (??). Specifically, the network
+operations involving these decomposed parameters are defined as:
+α(1)
+ij = g1a
+
+( ¯Ω(1) + ηΩ(1),i)Xij + (¯δ(1) + ηδ(1),i)
+
+(16)
+α(2)
+ij = g1b
+
+( ¯Ω(2) + ηΩ(2),i)α(1)
+ij + (¯δ(2) + ηδ(2),i)
+
+(17)
+ˆYij ≡µNME
+ij
+= g0
+
+(¯ω(0) + ηω(0),i)α(2)
+ij + (¯δ(0) + ηδ(0),i)
+
+(18)
+In these equations, Xij represents the input features for subject i at visit j. The term α(1)
+ij denotes the activations
+of the first hidden layer. These are computed using the input-to-first-hidden-layer person-generic weights ¯Ω(1) (a
+component of ¯θ) and person-specific weight deviations ηΩ(1),i (a component of ηi), as well as the corresponding biases
+¯δ(1) and ηδ(1),i, followed by the activation function g1a(·). Similarly, α(2)
+ij represents the activations of the second
+hidden layer, taking α(1)
+ij as input. This layer uses person-generic weights ¯Ω(2) and biases ¯δ(2), with their respective
+person-specific deviations ηΩ(2),i and ηδ(2),i, followed by its activation function g1b(·). For both hidden layers, the
+activation function used is the Rectified Linear Unit (ReLU). The final prediction, ˆYij (or µNME
+ij
+), is obtained from
+the output layer. This layer takes α(2)
+ij as input and applies the second-hidden-to-output-layer person-generic weights
+¯ω(0) and output biases ¯δ(0), along with their person-specific deviations ηω(0),i and ηδ(0),i. The output layer activation
+function g0(·) is the identity function (g0(x) = x), as total_UPDRS is a continuous response. Collectively, the person-
+generic parameters are ¯θ = ( ¯Ω(1), ¯δ(1), ¯Ω(2), ¯δ(2), ¯ω(0), ¯δ(0)), and the person-specific deviations for subject i are
+ηi = (ηΩ(1),i, ηδ(1),i, ηΩ(2),i, ηδ(2),i, ηω(0),i, ηδ(0),i). All these parameters are estimated during training. If a specific
+parameter (or an entire layer’s parameters) is not intended to have a patient-specific component, its corresponding
+entries in ηi are fixed at zero.
+Loss Function and Optimization.
+The NME objective function is optimized per epoch. For our regression task with squared error loss, l(Yij, ˆYij) =
+1
+2(Yij −ˆYij)2, and assuming a diagonal person-specific parameter covariance Σ = τ 2I (implying Σ−1 = (1/τ 2)I),
+the objective function, adapted from Equation (1) of Wörtwein et al. [42], is:
+L(¯θ, {ηi}) =
+m
+X
+i=1
+ni
+X
+j=1
+1
+σ2
+1
+2
+Yij −µNME
+ij
+2 +
+m
+X
+i=1
+η⊤
+i Σ−1ηi
+(19)
+where σ2 is the observational (residual) variance, typically estimated as the mean squared error on the training data
+after each epoch. The first term encourages fidelity to the data, while the second term penalizes large deviations of
+person-specific parameters ηi from zero, effectively shrinking them towards the person-generic parameters ¯θ.
+For stochastic gradient descent using mini-batches, the loss for a mini-batch B of size Bbatch (containing observations
+from a set of unique subjects Bsubjects) is formulated. The data fidelity part is the average loss over the batch. The
+14
+
+regularization penalty is applied per subject within the batch, scaled by the proportion of that subject’s total observations
+present in the current batch, as described by Wörtwein et al. [42]. Thus, the mini-batch loss is:
+˜LB =
+1
+Bbatch
+X
+(i,j)∈B
+ 1
+σ2
+1
+2
+Yij −µNME
+ij
+2
++
+X
+k∈Bsubjects
+Nk,B
+mk
+η⊤
+k Σ−1ηk
+
+(20)
+where Nk,B is the number of observations for subject k in the current mini-batch B, and mk is the total number of
+training observations for subject k. This scaling ensures that the regularization for each subject is weighted according
+to its representation in the batch relative to its total contribution.
+Gradient Updates.
+The parameters (¯θ, {ηi}m
+i=1) are updated using gradients derived from the loss function L (Equation (19)). For any
+parameter ϕ (which could be a component of ¯θ or a component of some ηk), the update uses its partial derivative.
+Let Eij = Yij −µNME
+ij
+be the prediction error for subject i at visit j. The derivative of the data fidelity part of
+the loss with respect to the model output µNME
+ij
+(assuming squared error loss l(Y, ˆY ) = 1
+2(Y −ˆY )2) is
+∂l
+∂µNME
+ij
+=
+−(Yij −µNME
+ij
+) = −Eij. Thus, the common error signal propagated back from the loss, scaled by the residual variance,
+is:
+δout
+ij = −Eij
+σ2
+For our defined two-hidden-layer network, where µNME
+ij
+is defined by equations (16), (17), and (18), we have g′
+0(x) = 1
+(identity output activation), and g′
+1a(·) and g′
+1b(·) are the derivatives of the ReLU activation functions for the first and
+second hidden layers, respectively. Let s(1)
+ij and s(2)
+ij be the pre-activations for the first and second hidden layers.
+The gradients for the weight parameters are derived as follows. These equations illustrate how the error signal is
+backpropagated and combined with local inputs/activations to update each parameter.
+Output Layer Parameters:
+The output layer directly computes the prediction µNME
+ij
+. For an element p of the generic output weights ¯ω(0) (connecting
+p-th unit of the second hidden layer to the output):
+∂L
+∂¯ω(0)
+p
+=
+m
+X
+i=1
+ni
+X
+j=1
+δout
+ij · α(2)
+ij,p
+This gradient term aggregates the product of the output error signal and the corresponding activation from the second
+hidden layer across all observations. For the p-th element of a person-specific deviation of an output weight ηω(0),k for
+subject k:
+∂L
+∂ηω(0)
+p
+,k
+=
+nk
+X
+j=1
+δout
+kj · α(2)
+kj,p + 2[Σ−1ηk]ω(0)
+p
+where the second term serve as a regularization term that penalizes large deviations.
+Second Hidden Layer Parameters:
+Gradients for the second hidden layer involve backpropagating the error signal through the output layer weights. For an
+element ¯Ω(2)
+pc of the generic weights of the second hidden layer (connecting c-th unit of the first hidden layer to p-th
+unit of the second hidden layer):
+∂L
+∂¯Ω(2)
+pc
+=
+m
+X
+i=1
+ni
+X
+j=1
+δout
+ij · (¯ω(0)
+p
++ ηω(0)
+p
+,i) · g′
+1b(s(2)
+ij,p) · α(1)
+ij,c
+Here, the error signal is weighted by the effective output weight and the derivative of the second hidden layer’s activation,
+then multiplied by the activation from the first hidden layer. For an element ηΩ(2)
+pc ,k of a person-specific deviation of a
+15
+
+second hidden layer weight for subject k:
+∂L
+∂ηΩ(2)
+pc ,k
+=
+nk
+X
+j=1
+δout
+kj · (¯ω(0)
+p
++ ηω(0)
+p
+,k) · g′
+1b(s(2)
+kj,p) · α(1)
+kj,c + 2[Σ−1ηk]Ω(2)
+pc
+First Hidden Layer Parameters:
+Gradients for the first hidden layer involve further backpropagation through the second hidden layer weights. For an
+element ¯Ω(1)
+cl of the generic weights of the first hidden layer (connecting l-th input feature to c-th unit of the first hidden
+layer):
+∂L
+∂¯Ω(1)
+cl
+=
+m
+X
+i=1
+ni
+X
+j=1
+ k2
+X
+p=1
+δout
+ij · (¯ω(0)
+p
++ ηω(0)
+p
+,i) · g′
+1b(s(2)
+ij,p) · (¯Ω(2)
+pc + ηΩ(2)
+pc ,i)
+!
+g′
+1a(s(1)
+ij,c) · Xij,l
+where k2 is the number of units in the second hidden layer.
+For an element ηΩ(1)
+cl ,k of a person-specific deviation of a first hidden layer weight for subject k:
+∂L
+∂ηΩ(1)
+cl ,k
+=
+nk
+X
+j=1
+ k2
+X
+p=1
+δout
+kj · (¯ω(0)
+p
++ ηω(0)
+p
+,k) · g′
+1b(s(2)
+kj,p) · (¯Ω(2)
+pc + ηΩ(2)
+pc ,k)
+!
+g′
+1a(s(1)
+kj,c) · Xkj,l
++ 2[Σ−1ηk]Ω(1)
+cl
+The pre-activations are s(1)
+ij,c for the c-th unit of the first hidden layer, and s(2)
+ij,p for the p-th unit of the second hidden
+layer for observation (i, j).
+Gradients for all bias terms (¯δ(1), ηδ(1),i, ¯δ(2), ηδ(2),i, ¯δ(0), ηδ(0),i) follow analogously by applying the chain rule, where
+the input to the bias is 1. During mini-batch optimization, these sums are taken over the observations (i, j) in the
+current mini-batch B, and the regularization term’s gradient is applied only for subjects k whose parameters ηk are
+being updated.
+Summary of the Algorithm
+The Neural Mixed Effects (NME) model is trained using an iterative, optimization-based procedure, which involves
+employing stochastic gradient descent (e.g., Adam optimizer) within each epoch to update the person-generic parameters
+¯θ and the person-specific deviations {ηi}m
+i=1. The variance components, namely the observational (residual) variance
+σ2 and the covariance matrix of the person-specific parameters Σ, are generally updated between epochs. For instance,
+σ2 can be estimated based on the mean squared error from the training data using the current parameter estimates. The
+covariance matrix Σ is often assumed to be diagonal (e.g., Σ = τ 2I) for scalability and is updated based on the sample
+covariance of the current person-specific deviations.
+This iterative training procedure allows the NME model to learn both the overall population trend (via ¯θ) and subject-
+specific nonlinear deviations (via ηi) simultaneously. The person-specific deviations are regularized by their prior
+distribution, typically governed by the estimated covariance structure Σ, which helps prevent overfitting and allows for
+robust estimation even for subjects with limited data.
+The overall iterative process is outlined below:
+16
+
+Algorithm 2 General Training Procedure for the Neural Mixed Effects (NME) Model
+Require: Scaled training features X′ = {X′
+ij}, Scaled training targets Y ′ = {Y ′
+ij}, Subject indices for observations.
+Require: Architectural choices (e.g., number of layers, units), Number of epochs E, Learning rate η, Batch size B.
+1: Initialize person-generic parameters ¯θ (e.g., Xavier initialization).
+2: Initialize person-specific deviations {ηi}m
+i=1 (e.g., to zeros or small random values).
+3: Initialize covariance matrix Σ (e.g., as a scaled identity matrix).
+4: Initialize residual variance σ2 (e.g., to 1 or based on an initial pass over the data).
+5: Initialize optimizer (e.g., Adam with learning rate η).
+6: for epoch = 1 to E do
+7:
+Shuffle training data (X′, Y ′).
+8:
+for each batch b of size B do
+9:
+For each observation (k, j) in batch b (subject k, observation j):
+10:
+Compute prediction ˆY ′
+kj = f(X′
+kj; ¯θ + ηk).
+11:
+Compute mini-batch loss ˜Lb (e.g., based on Eq. (20)), using current σ2, Σ.
+12:
+Compute gradients w.r.t. ¯θ and relevant {ηk} for subjects in the batch: ∇¯θ ˜Lb, ∇ηk ˜Lb.
+13:
+Update ¯θ and relevant {ηk} using the optimizer step.
+14:
+end for
+15:
+Update σ2 based on the average squared residuals over the full training set using current ¯θ, {ηi}.
+16:
+Update Σ based on the sample covariance of the current person-specific deviations {ηi}m
+i=1.
+17:
+Adjust learning rate or check for early stopping criteria if applicable.
+18: end for
+19: return Learned parameters ˆ¯θ, {ˆηi}, ˆΣ, ˆσ2.
+Implementation and Results
+Our application of the Neural Mixed Effects (NME) model to predict Total UPDRS scores was based on the publicly
+available PyTorch implementation provided by Wörtwein et al. [42] and tailored for our case.
+Input voice features and test_time were standardized. We configured the NME model with a two-hidden-layer MLP
+(32 units in the first layer, 16 in the second, both using ReLU activations) as the base network, applying person-specific
+random effects (ηi) to the output layer’s bias. The model was trained for 4000 epochs using the Adam optimizer and a
+batch size of 512. During training, the observational variance σ2 and a diagonal person-specific parameter covariance
+Σ = τ 2I were updated iteratively, consistent with the NME framework.
+Predictive accuracy was measured using mean squared error (MSE) and mean absolute error (MAE). Table 5 summarizes
+the key performance metrics.
+Table 5: Performance of the NME Model on the Test Set for Total UPDRS Prediction.
+Model
+MSE
+MAE
+NME-MLP
+103.4075
+8.1786
+4
+Analysis of the Results
+To ensure a rigorous comparison, all predictive metrics reported in Table 4 were calculated on the original total_UPDRS
+scale. Predictions from models trained on transformed targets (log-transformed LMM/GAMM and standardized Neural
+Networks) were inverse-transformed to the clinical domain before error computation.
+Table 4 reveals a stark contrast in performance. The traditional statistical models (LMM and GAMM) achieved low
+error rates (MSE 6.56 - 7.70), corresponding to a Root Mean Squared Error (RMSE) of approximately 2.5 points. This
+indicates these models successfully utilized the subject-specific random effects to interpolate the patient’s individual
+trajectory.
+In contrast, the neural architectures (GNMM, NME, ANN) yielded MSE values in the range of 96 - 114. These values
+are approximately equal to the global variance of the dataset, implying that the deep learning models failed to effectively
+learn the subject-specific deviations (bi) from the limited sample of N = 42 subjects. Instead of personalizing the
+predictions, the neural networks essentially reverted to predicting the population mean, resulting in errors roughly
+17
+
+4× higher than the mixed-effects models. This validates our hypothesis that while neural models offer theoretical
+flexibility, they require significantly larger cluster counts to outperform efficient semi-parametric methods in longitudinal
+telemonitoring.
+Table 6: Predictive performance (MSE and MAE) of six models on the original UPDRS scale. Test set consists of each
+subject’s last test time point (42 total).
+Model
+MSE
+MAE
+LMM
+7.70
+2.25
+GAMM
+6.56
+2.00
+1-layer GNMM
+96.82
+6.96
+2-layer GNMM
+106.09
+7.56
+NME-MLP
+103.41
+8.18
+ANN (no random effect)
+114.20
+8.47
+Figure 4: Predictive performance comparison. The bar chart illustrates the magnitude of error (MSE and MAE) for
+each model, highlighting the superior performance of statistical methods (LMM, GAMM) over neural networks in this
+small-sample regime.
+In this study, we developed and compared a suite of modeling approaches for predicting Parkinson’s disease progression,
+using a rich longitudinal voice dataset and the total UPDRS score as the clinical outcome. We evaluated both traditional
+statistical models, Linear Mixed Effects Models (LMM) and Generalized Additive Mixed Models (GAMM), as well as
+machine learning-based extensions, Generalized Neural Network Mixed Models (GNMM) and Neural Mixed Effect
+Models (NME-MLP).
+To assess predictive performance, we constructed a test set composed of each subject’s last available time point (42 in
+total), while the remaining data were used for model training. This setup reflects a realistic clinical use case: forecasting
+future UPDRS values for already-observed patients, rather than for entirely new individuals.
+Table 4 reports the mean squared error (MSE) and mean absolute error (MAE) of each model. Among all methods,
+GAMM achieved the best performance with the lowest MSE (6.56) and MAE (2.00), indicating that the spline-based
+temporal effect captured meaningful nonlinear disease progression patterns. The LMM, although simpler, performed
+nearly as well (MSE = 7.70), confirming the value of mixed-effects modeling with carefully selected covariates and
+interactions.
+18
+
+In contrast, the deep learning models, 1-layer and 2-layer GNMMs, ANN without random effects, and NME-
+MLP—performed substantially worse, with MSEs exceeding 96 and MAEs exceeding 6, which is counter-intuitive. This
+finding is consistent with our recent evidence that larger, more complex biomedical deep models do not automatically
+improve clinical prediction over simpler baselines when the dataset and signal structure do not support the added
+capacity [36]. As we normally assume that newer and complicated models outperforms the order and simpler ones. But
+that is not always the case, for any datasets which have many observations but only a modest number of predictors
+(n ≫p) a simple linear or spline-based model can already approximate the input–output mapping well, so the added
+capacity of deep networks does not translate into lower error unless it is strongly regularized. While these architectures
+are expressive, their complexity and lack of explicit structure for within-subject correlation hinder their predictive
+accuracy in settings like ours.
+As shown in Table 4, the GAMM significantly outperforms the neural baselines. To visualize this performance gap,
+we refer back to the trajectory complexity in Figure 1(c). The GAMM’s spline components effectively capture these
+smooth, non-linear subject trends without the parameter bloat of the NME or GNMM. The neural models, by trying to
+learn these non-linearities from scratch with limited subjects, failed to converge to a generalizable solution, resulting in
+high variance across the five training runs.
+This phenomenon underscores the critical role of sample size efficiency in clinical modeling. The LMM and GAMM
+impose structural assumptions (linearity and smoothness) that act as effective regularizers in small-cohort regimes
+(N = 42). Conversely, the NME architecture is designed to optimize non-linear random effects, a task that requires a
+denser sampling of subject-specific trajectories to converge effectively. Therefore, the observed performance gap is not
+a failure of the neural architecture per se, but rather a demonstration that semi-parametric statistical methods provide a
+more robust and data-efficient baseline for current telemonitoring cohort sizes. While this study provides a rigorous
+benchmark on the Oxford dataset, the primary limitation is the cohort size (N = 42). The poor performance of the
+NME model is directly attributable to the lack of sufficient subject-level clusters to map the manifold of random effects.
+Future work must focus on external validation using larger, multi-center datasets such as the Parkinson’s Progression
+Markers Initiative (PPMI). Only with datasets exceeding hundreds of subjects can the theoretical flexibility of the NME
+framework be properly calibrated against the risk of overfitting.
+The Role of Genetics, Lifestyle, and Medication
+While our study focused on acoustic biomarkers due to the constraints of the telemonitoring dataset, we acknowledge
+that PD progression is multifactorial. Recent literature highlights the significant impact of lifestyle factors and genetics
+on disease trajectories. For instance, Paul et al. [27] demonstrated that lifestyle factors, including physical activity and
+diet, substantially modulate PD risk and progression.
+Genetic heterogeneity also plays a critical role in progression rates, which our current models absorb into the subject-
+specific random effects (bi) rather than modeling explicitly. Studies have shown that patients with GBA mutations
+often exhibit a "malignant" phenotype characterized by more rapid motor and cognitive decline compared to idiopathic
+PD [25, 33]. In contrast, LRRK2 carriers, particularly those with the G2019S mutation, often display a milder motor
+phenotype and slower progression of UPDRS scores [31]. The omission of these genetic covariates likely inflates the
+unexplained variance (σ2) in our mixed models, suggesting that future NME architectures should include static genetic
+embeddings to refine individual trajectory predictions.
+Furthermore, the current dataset does not detail the “On/Off” medication status or specific levodopa equivalent daily
+doses (LEDD) for every recording. This is a critical limitation because therapeutic response introduces non-linear
+fluctuations in voice features that pure acoustic models may struggle to distinguish from disease progression. Systematic
+reviews indicate that while Levodopa significantly improves limb rigidity and bradykinesia, its effect on axial symptoms
+like speech is inconsistent; it may modify fundamental frequency (F0) and jitter but often fails to improve vocal intensity
+or articulation [28]. This discrepancy means that a patient might show improvement in motor-UPDRS (limb scores)
+due to medication, while their voice biomarkers remain unchanged or degrade, confusing the model’s mapping function.
+Finally, distinct clinical subtypes—such as the "diffuse malignant" versus "mild motor-predominant" phenotypes
+identified by Fereshtehnejad et al. [13]—suggest that progression is not just rate-variable but structurally different
+across subgroups. Future telemonitoring frameworks should aim to integrate these multimodal data streams—combining
+voice, genetics, lifestyle factors, and pharmacodynamics—into the mixed-effects architecture.
+5
+Summary and Future Work
+In summary, this study presented the first benchmarking of the Neural Mixed Effects (NME) framework against
+traditional statistical baselines for Parkinson’s telemonitoring. Our results demonstrate that while neural architectures
+19
+
+offer theoretical flexibility, classical semi-parametric models—specifically the GAMM—outperformed deep learning
+approaches (MSE 6.56 vs. 103.41) in the small-sample regime typical of clinical trials (N = 42). Our findings indicate
+that incorporating smooth effects and subject-level random structures remains the most robust and interpretable strategy
+for the near-term forecasting of disease severity when high-volume data is unavailable.
+However, our analysis of residuals and literature review (Section 4.1) identified critical sources of unmodeled variance
+that define the roadmap for future research. First, the impact of genetic heterogeneity (e.g., the rapid progression of
+GBA carriers versus the slower trajectory of LRRK2 mutations) suggests that future NME architectures must move
+beyond pure time-series inputs. A promising direction is the development of static-dynamic hybrid networks, where
+static genetic embeddings and demographic factors are fused with dynamic voice vectors in the lower layers of the
+NME to inform the subject-specific parameter deviations (ηi). Similarly, the confounding effect of Levodopa cycles
+requires the integration of pharmacokinetic pharmacodynamic (PK/PD) layers that can explicitly model the non-linear
+"On/Off" oscillations in voice features, distinct from the long-term neurodegenerative trend.
+To further delineate the scalability of these architectures, future work will also focus on external validation using
+larger, multi-center datasets such as the Parkinson’s Progression Markers Initiative (PPMI). While our current study
+establishes GAMM as the optimal choice for pilot cohorts, assessing NME on datasets exceeding hundreds of subjects
+will allow us to empirically map the sample size threshold where the theoretical flexibility of neural networks begins to
+overtake the data efficiency of statistical baselines.
+Another key technical limitation of the current neural approaches is their lack of an explicit variable-selection
+mechanism. Neither the GNMM nor the NME-MLP currently implements automated feature pruning, forcing reliance
+on trial-and-error which is inefficient for high-dimensional acoustic sets. Future work should focus on integrating
+sparsity-inducing penalties, such as the ℓ1 Group LASSO or Bayesian spike-and-slab priors, directly into the NME loss
+function. This would allow the model to automatically discard uninformative biomarkers, enhancing both generalization
+and clinical interpretability. While post-hoc explainability methods like SHAP or LRP have been applied to PD models
+[1, 29], developing mixed-effects models with intrinsic sparsity would provide more reliable trust mechanisms for
+clinicians. Building on the benchmark guidelines summarised by Tong et al. [34], we plan to construct a transparent
+test bed that rigorously compares these sparse neural extensions against classical methods.
+Finally, the ultimate goal is to embed these models into a seamless telemedicine workflow [19]. However, clinical
+translation faces significant hurdles regarding standardization and privacy, particularly concerning device heterogeneity.
+In a real-world Bring-Your-Own-Device (BYOD) scenario, variations in smartphone microphones and background
+noise processing can introduce non-biological variance in Jitter and Shimmer features. To address this, future models
+must incorporate domain adaptation techniques or be trained on data augmented with simulated channel noise to ensure
+robustness across different recording environments.
+In parallel with standardization efforts, privacy concerns dictate the need for secure deployment strategies. To comply
+with strict data privacy regulations such as HIPAA and GDPR, transmitting raw voice data to the cloud presents a
+substantial risk. A deployable system should therefore utilize edge computing, where feature extraction and the forward
+pass of the light-weight GAMM occur locally on the patient’s device. In this architecture, only the computed risk
+scores—rather than the raw voice recordings—would be transmitted to the clinician’s dashboard. Achieving this
+vision requires robust calibration procedures and clear data-governance protocols, and pilot studies integrating these
+components will be essential to demonstrate clinical utility before large-scale deployment.
+SUPPORTING INFORMATION
+Web Appendices referenced in Sections 3 and 4 are provided in the Supporting Information. Python and R code, along
+with a simulated example, are available at https://github.com/RanTongUTD/Parkinson-Prediction/.
+References
+[1] Alshammari, H., et al. (2025). Parkinson’s disease progression prediction using transformer-based time-series
+models and explainable AI. IEEE Access, 13, 147819–147830.
+[2] Ananthanarayanan, A., Senivarapu, S., & Murari, A. (2025). Towards causal interpretability in deep learning for
+parkinson’s detection from voice data. medRxiv. 2025.04.25.25326311.
+[3] Arora, S., Vetek, E. V., Hargrave, Z. B., et al. (2015). Detecting and monitoring the symptoms of parkinson’s
+disease using smartphones: a pilot study. Parkinsonism & Related Disorders, 21(6), 650–653.
+[4] Bloem, B. R., Post, M. R., & Dorsey, R. (2021). The expanding burden of parkinson’s disease. Journal of Parkinson’s
+Disease, 11(2), 403–413.
+20
+
+[5] Breslow, N. E., & Clayton, D. G. (1993). Approximate inference in generalized linear mixed models. Journal of the
+American Statistical Association, 88(421), 9–25.
+[6] Del Din, S., Godfrey, A., & Rochester, L. (2016). Free-living gait characteristics in ageing and parkinson’s disease:
+impact of environment and ambulatory bout length. Journal of NeuroEngineering and Rehabilitation, 13, 46.
+[7] Dempster, A. P., Laird, N. M., & Rubin, D. B. (1977). Maximum likelihood from incomplete data via the EM
+algorithm. Journal of the Royal Statistical Society: Series B (Methodological), 39(1), 1–22.
+[8] Dorsey, R., Bloem, B. R., et al. (2018). Global, regional, and national burden of parkinson’s disease, 1990–2016.
+The Lancet Neurology, 17(11), 939–953.
+[9] Drotar, P., Mekyska, M., & Ruzicka, I. (2016). Evaluation of handwriting kinematics and pressure for differential
+diagnosis of parkinson’s disease. Artificial Intelligence in Medicine, 67, 39–46.
+[10] Elkholy, G. R., et al. (2025). Enhanced LSTM with attention mechanism for early detection of parkinson’s disease
+through voice signals. arXiv preprint arXiv:2502.08672.
+[11] Eskidere, Ö., Erta¸s, F., & Hanilçi, C. (2012). A comparison of regression methods for remote tracking of
+parkinson’s disease progression. Expert Systems with Applications, 39(5), 5523–5528.
+[12] Fahn, S., Elton, R. L., & Members of the UPDRS Development Committee. (1987). Unified parkinson’s disease
+rating scale. In S. Fahn, C. D. Marsden, D. B. Calne, & M. Goldstein (Eds.), Recent Developments in Parkinson’s
+Disease (Vol. 2, pp. 153–163). Macmillan Healthcare Information.
+[13] Fereshtehnejad, S.-M., et al. (2017). Clinical criteria for subtyping parkinson’s disease: biomarkers and longitudi-
+nal progression. Brain, 140(7), 1959–1976.
+[14] Filali, Y., et al. (2023). Parkinson’s disease diagnosis using Laplacian score, Gaussian process regression and
+self-organizing maps. Diagnostics, 13(8), 1369.
+[15] Gilmour, A. R., Thompson, R., & Cullis, B. R. (1995). Average information REML: An efficient algorithm for
+variance parameter estimation in linear mixed models. Biometrics, 51(4), 1440–1450.
+[16] Goetz, C. G., Nguyen, S. T., et al. (2008). Movement disorder society-sponsored revision of the unified parkinson’s
+disease rating scale (MDS-UPDRS). Movement Disorders, 23(15), 2129–2170.
+[17] Hassan, T., et al. (2024). Comparing machine learning and deep learning models to predict cognition progression
+in parkinson’s disease. NPJ Digital Medicine, 7(1), 1–12.
+[18] Laird, N. M., & Ware, J. H. (1982). Random-effects models for longitudinal data. Biometrics, 38(4), 963–974.
+[19] Li, Y., Liu, S., Tong, R., Zhang, P., Bian, J., Wang, T., & Gu, P. (2025). Revolutionizing healthcare: The role of
+artificial intelligence in drug discovery and delivery. Journal of Angiotherapy, 9(1), 1–8.
+[20] Lin, X., & Zhang, D. (1999). Inference in generalized additive mixed models by using smoothing splines. Journal
+of the Royal Statistical Society: Series B, 61(2), 381–400.
+[21] Lindstrom, M. J., & Bates, D. M. (1990). Nonlinear mixed effects models for repeated measures data. Biometrics,
+46, 673–687.
+[22] Maity, T. K., & Pal, A. K. (2013). Subject-specific treatment to neural networks for repeated measures analysis. In
+Proceedings of the International MultiConference of Engineers and Computer Scientists (Vol. 1, pp. 60–65).
+[23] Mandel, F., Ghosh, R. P., & Barnett, I. (2023). Neural networks for clustered and longitudinal data using mixed
+effects models. Biometrics, 79(2), 711–721.
+[24] Nilashi, M., Ibrahim, O., & Ahani, A. (2016). Accuracy improvement for predicting parkinson’s disease progres-
+sion. Scientific Reports, 6.
+[25] Ortega, R. A., et al. (2021). Association of dual LRRK2 G2019S and GBA variations with parkinson disease
+progression. JAMA Network Open, 4(4), e215845.
+[26] Patterson, H. D., & Thompson, R. (1971). Recovery of inter-block information when block sizes are unequal.
+Biometrika, 58(3), 545–554.
+[27] Paul, K. C., Chuang, Y. H., Bronstein, J. M., & Ritz, B. (2021). Lifestyle factors and parkinson’s disease risk.
+Pharmacological Research, 173, 105911.
+[28] Pinho, P., et al. (2018). Impact of levodopa treatment in the voice pattern of parkinson’s disease patients: a
+systematic review and meta-analysis. CoDAS, 30(5), e20170200.
+[29] Rezaei, M., et al. (2024). LRP-enhanced LSTM model for interpretable prediction of parkinson’s disease progres-
+sion. Journal of Clinical Research and Data, 5(2), 29–46.
+21
+
+[30] Ruppert, D., Wand, M. P., & Carroll, R. J. (2003). Semiparametric Regression. Cambridge University Press.
+[31] Saunders-Pullman, R., et al. (2018). Progression in the LRRK2-associated parkinson disease population. JAMA
+Neurology, 75(3), 312–319.
+[32] Senturk, Z. K. (2024). Enhancing parkinson’s disease prognosis with LSTM-based deep learning for precision
+diagnosis and symptom trajectory analysis. International Journal of Engineering Trends and Technology, 72(1),
+53–66.
+[33] Simuni, T., et al. (2020). Clinical and dopamine transporter imaging characteristics of leucine rich repeat kinase
+2 (LRRK2) and glucosylceramidase beta (GBA) parkinson’s disease participants in the parkinson’s progression
+markers initiative: A cross-sectional study. Movement Disorders, 35(5), 833–844.
+[34] Tong, R., Xu, T., Ju, X., & Wang, L. (2025a). Progress in medical AI: Reviewing large language models and
+multimodal systems for diagnosis. AI Med, 1(1), 5.
+[35] Tong, R., Liu, J., Liu, S., Hu, X., & Wang, L. (2025b). Renaissance of RNNs in streaming clinical time series:
+Compact recurrence remains competitive with transformers. arXiv preprint arXiv:2510.16677.
+[36] Tong, R., Liu, J., Liu, S., Xu, J., Wang, L., & Wang, T. (2025c). Does bigger mean better? Comparative analysis
+of CNNs and biomedical vision language models in medical diagnosis. arXiv preprint arXiv:2510.00411.
+[37] Tsanas, A., Little, M. A., McSharry, P. E., & Ramig, L. O. (2012). Accurate telemonitoring of parkinson’s disease
+progression by non-invasive speech tests. Journal of the Royal Society Interface, 9(75), 1905–1912.
+[38] UCI Machine Learning Repository. (2012). Parkinson’s disease telemonitoring data set [Data set].
+https://archive.ics.uci.edu/ml/machine-learning-databases/parkinsons/telemonitoring/
+parkinsons_updrs.data
+[39] Wang, J., et al. (2024). Personalized prediction of parkinson’s disease progression based on deep Gaussian
+processes. Studies in Health Technology and Informatics, 310, 765–769.
+[40] Wood, S. N. (2011). Fast stable restricted maximum likelihood and marginal likelihood estimation of semipara-
+metric generalized linear models. Journal of the Royal Statistical Society: Series B, 73(1), 3–36.
+[41] Wood, S. N. (2017). Generalized Additive Models: An Introduction with R (2nd ed.). Chapman & Hall/CRC.
+[42] Wörtwein, T., Allen, N. B., Sheeber, L. B., Auerbach, R. P., Cohn, J. F., & Morency, L.-P. (2023). Neural mixed
+effects for nonlinear personalized predictions. In Proceedings of the 2023 International Conference on Multimodal
+Interaction (ICMI ’23) (pp. 445–454). ACM.
+[43] Xiong, Y., Kim, H. J., & Singh, V. (2019). Mixed effects neural networks (MENets) with applications to gaze
+estimation. In Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (pp. 7743–7752).
+22

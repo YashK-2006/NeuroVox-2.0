@@ -1,0 +1,1121 @@
+
+--- PAGE 1 ---
+LARYNGOLOGY
+European Archives of Oto-Rhino-Laryngology (2026) 283:3173–3182
+https://doi.org/10.1007/s00405-026-10063-9
+Introduction
+Parkinson’s disease (PD) is a progressive neurodegenera­
+tive disorder primarily characterized by tremor, bradykine­
+sia, rigidity and postural instability. Levodopa remains the 
+cornerstone pharmacological treatment for motor symptoms; 
+however, long-term use may lead to reduced responsiveness 
+and motor fluctuations. As a result, deep brain stimulation 
+(DBS) has gained prominence as a surgical alternative or 
+adjunct in advanced PD management, with numerous studies 
+demonstrating its efficacy in improving motor performance 
+and reducing dopaminergic medication requirements [1, 2].
+Among DBS targets, the subthalamic nucleus (STN) is 
+the most widely preferred. Although STN-DBS yields nota­
+ble motor benefits, its effects on speech and voice remain 
+	
+ Ozan Tuysuz
+ozantuysuz@hotmail.com
+1	
+Department of Otorhinolaryngology, University of Health 
+Sciences Basaksehir Cam and Sakura City Hospital, Istanbul, 
+Turkey
+2	
+Department of neurosurgery, University of Health Sciences 
+Basaksehir Cam and Sakura City Hospital, Istanbul, Turkey
+3	
+Department of Language and Speech Terapy, University of 
+Health Sciences Basaksehir Cam and Sakura City Hospital, 
+Istanbul, Turkey
+4	
+Department of Neurology, University of Health Sciences 
+Basaksehir Cam and Sakura City Hospital, Istanbul, Turkey
+Abstract
+Purpose  Subthalamic nucleus deep brain stimulation (STN-DBS) effectively alleviates motor symptoms in Parkinson’s 
+disease (PD), yet its impact on speech and voice remains inconsistent. This study examined acoustic parameters, perceptual 
+features, and speech intelligibility using a large, methodologically standardized cohort.
+Methods  A total of 105 PD patients (55 females, 50 males; mean age ≈ 57 years) undergoing STN-DBS were evaluated. 
+All received posterolateral electrode placement, bilateral stimulation, and a postoperative 30–35% reduction in levodopa. 
+Acoustic measures fundamental frequency (F0), jitter, shimmer, harmonic-to-noise ratio (HNR), and maximum phonation 
+time (MPT) were obtained one day preoperatively and at three months postoperatively. Perceptual ratings (GRBAS), Voice 
+Handicap Index-10 (VHI-10), and speech intelligibility (percentage of correctly produced words) were assessed concurrently.
+Results  Motor symptoms improved in the medication-on state (19.4 → 13.6). Acoustic analysis showed no significant post­
+operative change in F0, shimmer, HNR, or MPT; however, jitter improved significantly in both sexes. On the GRBAS scale, 
+all parameters improved in females, whereas grade, roughness, and asthenia improved in males. VHI-10 scores improved 
+overall (22.7 → 21.8; p = 0.031), driven primarily by females (27.5 → 25.9; p = 0.004). Speech intelligibility increased in 
+the full cohort (70.1% → 71.7%; p = 0.01) and reached significance in females but not males. Higher age and greater motor 
+severity correlated with reduced intelligibility, while sex, PD subtype, and stimulation parameters showed no associations.
+Conclusion  STN-DBS yields short-term motor improvement and produces parameter-specific speech effects. Utilizing a 
+highly standardized “pure” cohort enhances interpretability and suggests that, under controlled conditions, STN-DBS can 
+exert a beneficial influence on speech performance despite its multifactorial impact.
+Keywords  Acoustic analysis · Deep brain stimulation · Speech · Parkinson’s disease · Voice handicap index
+Received: 23 November 2025 / Accepted: 22 January 2026 / Published online: 15 March 2026
+© The Author(s) 2026
+Impact of subthalamic nucleus deep brain stimulation on voice 
+and speech in Parkinson’s disease
+Ozan Tuysuz1
+ · Ozan Hasimoglu2
+ · Rıdvan Basaran3
+ · Ayca Altinkaya Uslu4
+ · Selin Ustun Bezgin1
+ · 
+Sahin Ogreden1 · Ozgur Yigit1
+1 3
+
+--- PAGE 2 ---
+European Archives of Oto-Rhino-Laryngology (2026) 283:3173–3182
+controversial. Approximately 92.5% of patients with PD 
+experience speech and communication difficulties, most com­
+monly hypophonia and hypokinetic dysarthria, characterized 
+by low vocal intensity, monotonous pitch, articulatory impre­
+cision and impaired fluency [3, 4]. These deficits may arise 
+not only from motor dysfunction but also from emotional and 
+psychosocial factors associated with disease burden [5, 6].
+Previous studies have reported that DBS may worsen 
+vocal quality and speech intelligibility [7–10], while oth­
+ers have demonstrated improvements in selected parameters 
+following stimulation [11, 12]. Thus, the vocal outcomes 
+of STN-DBS remain a topic of debate, likely influenced by 
+variability in patient selection, methodological design and 
+acoustic measurement approaches across studies. While 
+some evidence suggests enhanced phonatory control and 
+articulatory function with DBS, other findings highlight 
+DBS-induced dysarthria as a frequent adverse effect [13–18].
+Given these inconsistencies, further research with robust 
+methodology and sufficient sample size is warranted. The 
+present study aims to evaluate the impact of STN-DBS on 
+voice, acoustic parameters and speech features in a large PD 
+cohort, thereby contributing objective evidence to the exist­
+ing literature.
+Materials and methods
+Study design and participants
+This study was conducted between August 2023 and Sep­
+tember 2025 between the Departments of Otorhinolaryn­
+gology, Neurosurgery, and Neurology at Basaksehir Cam 
+and Sakura City Hospital, University of Health Science. It 
+was designed as an analytical, observational cohort study 
+and approved by the Basaksehir Cam and Sakura City 
+Hospital Institutional Ethics Committee (Approval No: 
+2024-KAEK-11).
+Patients indicated for STN-DBS due to motor symptom 
+progression underwent preoperative evaluation one day 
+prior to surgery, including videolaryngostroboscopy. Voice 
+recordings were collected only from individuals with normal 
+laryngeal, oral cavity, and vocal fold examination findings. 
+Postoperatively, following DBS activation and stabilization 
+of voltage parameters, voice recordings were repeated at the 
+third month and compared with baseline measurements.
+Exclusion criteria included irregular follow-up, active 
+upper respiratory tract infection, comorbid conditions affect­
+ing speech or respiration (e.g., vocal fold lesions, obstruc­
+tive/restrictive lung disease), velopharyngeal insufficiency, 
+and prior oropharyngeal surgery.
+During both pre- and postoperative assessments, the 
+following variables were recorded: age, sex, PD subtype 
+(Tremor-Dominant [TD] or Akinetic-Rigid [AR]), UPDRS-
+III motor scores (medication-on state), and stimulation 
+parameters including right/left STN voltage (mA), pulse 
+width (µs), and frequency (Hz). All patients underwent 
+UPDRS-III scoring and comprehensive voice-speech evalu­
+ation prior to surgery [19].
+Postoperatively, patients were followed by a movement-
+disorders neurologist. Levodopa doses were reduced by 
+approximately 30–35% during the first three months to min­
+imize medication-related confounding on speech outcomes. 
+The third postoperative month was selected as the evalua­
+tion time point to ensure stabilization of stimulation effects 
+while limiting disease-related progression.
+Surgical procedure
+All patients underwent standard stereotactic DBS surgery. 
+One day prior to the operation, magnetic resonance imag­
+ing (MRI) was performed to directly target the subthalamic 
+nucleus (STN). On the morning of surgery, an Integra® 
+CRW® stereotactic frame was applied, followed by a 
+1-mm slice-thickness computed tomography (CT) scan. CT 
+images were fused with the MRI scans for surgical plan­
+ning, and all image processing was performed using Brain­
+Lab Elements®.
+The procedure was carried out in two stages. In the first 
+stage, leads were placed bilaterally on the STN under local 
+anesthesia using Boston Scientific’s Vercise Cartesia™ 
+Directional Lead.Before final lead placement, microelec­
+trode recording (MER) and intraoperative test stimulation 
+were performed to verify the optimal target site. In the sec­
+ond stage, performed under general anesthesia on the same 
+day, the pulse generator (Boston Scientific Vercise Genus™ 
+P-R16) was implanted in the left subclavian region. A post­
+operative CT scan with 1-mm slice thickness, oriented 
+perpendicular to the lead axis, was obtained at the sixth 
+postoperative hour to radiologically confirm the accuracy of 
+the target localization.
+Acoustic analysis
+Acoustic parameters of voice were analyzed using Dr. 
+Speech software (Tiger Rehabilitation Medical Technol­
+ogy Co., Ltd., Shanghai, China), which provides numeri­
+cal data for fundamental frequency, intensity, and related 
+parameters. Recordings were obtained at a sampling rate of 
+44,100 Hz using a Fenix USB-280 USB Condenser Micro­
+phone Setpositioned approximately 5 cm from the mouth. 
+Participants were instructed to phonate the vowel /a/ at their 
+habitual speaking pitch and loudness for 5 s.
+The following parameters were measured: fundamen­
+tal frequency (F0), standard deviation of F0 (SD F0), 
+1 3
+3174
+
+--- PAGE 3 ---
+European Archives of Oto-Rhino-Laryngology (2026) 283:3173–3182
+maximum and minimum F0 values (max. F0, min. F0), jitter 
+(Jitt, %), shimmer (Shim, %), and harmonic-to-noise ratio 
+(HNR). Subsequently, the maximum phonation time (MPT) 
+was determined using the longest sustained /a/ phonation 
+achievable after a single deep inhalation. The MPT mea­
+surement was repeated three times, and the longest duration 
+was recorded for analysis. Thus, sustained vowel phonation 
+was used exclusively for instrumental acoustic analysis, 
+whereas connected speech tasks were employed for intel­
+ligibility and discourse-level evaluation (see Sect.  2.4.3).
+Auditory–perceptual evaluation of voice
+GRBAS scale
+The perceptual evaluation of the recorded voice samples 
+was conducted using the GRBAS scale [20] by three inde­
+pendent speech and language pathologists. The GRBAS 
+scale assesses five perceptual dimensions of voice—Grade 
+(overall severity of dysphonia), Roughness, Breathiness, 
+Asthenia (weakness), and Strain—each rated subjectively 
+on a four-point scale ranging from 0 to 3, where 0 = normal, 
+1 = slight abnormality, 2 = moderate abnormality, and 3 = 
+severe abnormality. The degree of voice disorder was deter­
+mined separately for each parameter by assigning a score 
+between 0 and 3. For each participant, the scores of all five 
+parameters were recorded separately for male and female 
+groups. To minimize inter-rater variability and enhance 
+objectivity, all recordings were re-evaluated one week later 
+in a randomized order, and new scores were assigned. The 
+mean of the three raters’ scores for each parameter was cal­
+culated, and preoperative and postoperative results were 
+compared accordingly.
+Voice handicap index-10 (VHI-10)
+As one of the perceptual evaluation tools, the Turkish ver­
+sion of the Voice Handicap Index-10 (VHI-10) whose valid­
+ity and reliability have been previously established—was 
+utilized in this study [21]. The VHI-10 is a self-adminis­
+tered questionnaire consisting of 10 items, each rated on a 
+five-point Likert scale from 0 to 4. Higher total scores indi­
+cate a greater perceived severity of voice-related difficul­
+ties. The index has been adapted into multiple languages 
+beyond English, with validation and reliability studies con­
+ducted for each version [21, 22]. Rather than differentiating 
+between specific pathologies, the primary purpose of the 
+VHI-10 is to capture the individual’s subjective perception 
+of their own voice problems. In this study, patients’ preop­
+erative and postoperative VHI-10 scores were recorded, and 
+mean values were calculated and compared separately for 
+male and female participants.
+Evaluation of accuracy and intelligibility in verbal 
+production
+To capture functional, connected speech rather than iso­
+lated phonation, speech intelligibility was assessed using 
+recorded speech samples obtained during standardized text 
+reading and narrative/discourse tasks. Participants in the 
+study group were instructed to read the standardized Turk­
+ish passage “Atlıkarınca” the Turkish equivalent of the 
+Rainbow Passage which contains all Turkish phonemes in 
+various phonetic positions. In addition, narrative samples 
+were recorded as patients described picture sequences taken 
+from the story description section of the Turkish Aphasia 
+Test [23]. Spontaneous speech samples were also collected 
+to reflect natural speech patterns.
+From each patient’s recordings, segments of at least 200 
+words were selected, and the number of correctly produced 
+words was determined to calculate the percentage of correct 
+words. To minimize inter-rater variability and ensure objec­
+tive evaluation, all recordings were re-listened one week 
+later in randomized order and rescored. The evaluations 
+were conducted independently by three blinded certified 
+speech and language pathologists, and the final intelligibil­
+ity score for each participant was obtained by averaging the 
+percentages of correctly produced words calculated by the 
+three raters.
+Statistical analysis
+Sample size estimation was performed using GPower soft­
+ware, version 3.1.9.6 [24]. The minimum required sample 
+size was calculated based on an alpha error of 5%, a statis­
+tical power of 90%, and an effect size of 0.4. Data analy­
+sis was conducted using the Jamovi software (The Jamovi 
+Project, 2024, v2.6) and the R statistical programming 
+language (R Core Team, 2024, v4.4) [25, 26]. Descriptive 
+statistics for continuous variables were presented as mean, 
+standard deviation, minimum, and maximum values, while 
+categorical variables were summarized as frequency (n) and 
+percentage (%). The Kolmogorov–Smirnov test was used 
+to assess the normality of data distribution. For dependent 
+variables not conforming to normal distribution, nonpara­
+metric Wilcoxon signed-rank tests were applied. Statistical 
+significance was set at p < 0.05.
+Results
+Participant characteristics
+A total of 111 patients who were evaluated and indicated 
+for STN-DBS by a multidisciplinary movement disorders 
+1 3
+3175
+
+--- PAGE 4 ---
+European Archives of Oto-Rhino-Laryngology (2026) 283:3173–3182
+shown in Table 1, the mean voltage values of the right elec­
+trode (lead) were higher compared to the left side. For the 
+left STN, the mean stimulation parameters were 0.49 mA 
+(range: 0.3–2.9  mA), 59.5 µs (range: 30–70 µs), and 
+142.5 Hz (range: 120–179 Hz). For the right STN, the cor­
+responding values were 0.79 mA (range: 0.3–2.9 mA), 60 
+µs (range: 30–70 µs), and 143.1 Hz (range: 130–179 Hz).
+Objective evaluation methods
+Acoustic analysis results
+The findings of the acoustic analysis are summarized in 
+Table 2. When comparing the pre- and postoperative results, 
+no statistically significant differences were observed in fun­
+damental frequency, shimmer, harmonic-to-noise ratio, or 
+maximum phonation time for either female or male patients. 
+(p > 0.05) The numerical values before and after the proce­
+dure exhibited similar characteristics overall. However, an 
+improvement in jitter values was observed in both groups, 
+and this change was found to be statistically significant. 
+(p < 0.05)
+Auditory–perceptual evaluation results
+GRBAS
+The GRBAS perceptual evaluation results are presented in 
+Table 3. In the female PD group, all five GRBAS param­
+eters showed statistically significant postoperative improve­
+ment (p < 0.05). In male patients, Grade, Roughness and 
+Asthenia improved significantly (p < 0.05), while Breathi­
+ness and Strain demonstrated a non-significant tendency 
+toward improvement (p > 0.05). Overall, perceptual analysis 
+suggested a favorable postoperative shift across parameters. 
+Pre–post fitted-curve plots illustrated a consistent downward 
+displacement in severity across all GRBAS dimensions, 
+indicating reduced perceptual burden and improved vocal 
+quality. Postoperative z-score dispersion also decreased, 
+reflecting greater vocal homogeneity, whereas preopera­
+tive distributions showed wider variability and clustering at 
+higher severity levels. These patterns suggest improvements 
+were group-wide rather than limited to isolated patients 
+(Figs. 1, 2 and 3). Although all dimensions improved, the 
+magnitude differed by parameter: Grade and Roughness 
+exhibited the most pronounced divergence, while Asthe­
+nia showed the largest mean change and strongest effect 
+size. Breathiness and Strain improved more modestly but 
+still showed smoother postoperative trajectories with fewer 
+high-severity cases, highlighting the multidimensional 
+and parameter-specific nature of recovery. Sex-stratified 
+analyses confirmed broadly similar improvement patterns, 
+surgery council—comprising neurologists, neurosurgeons, 
+psychiatrists, otorhinolaryngologists, speech and language 
+pathologists, and psychologists—were enrolled in the study. 
+Four patients who did not attend follow-up visits (and thus 
+did not complete the second phase of the study) and two 
+patients who spoke a foreign language and could not be 
+adequately assessed were excluded. Consequently, statisti­
+cal analyses were conducted on data from 105 patients. Of 
+these, 55 were female (52.4%) and 50 were male (47.6%). 
+The mean age was 57.3 years (range: 35–71) for females 
+and 57.7 years (range: 23–74) for males.
+Regarding subtype distribution, 73 patients (69.5%) 
+were classified as having the akinetic-rigid (AR) phenotype, 
+while 32 patients (30.5%) exhibited the tremor-dominant 
+(TD) phenotype. Preoperatively, the mean UPDRS-III 
+motor score in the medication-on state was 19.4, whereas 
+at postoperative follow-up visits, the mean score decreased 
+to 13.6 (Table  1). In the postoperative period, improve­
+ment in UPDRS-III scores was observed in 77 patients 
+(73.3%), while 28 patients (26.7%) demonstrated worsen­
+ing (Table 1).
+The mean duration of disease among patients was 11.5 
+years. Demographic characteristics and related findings 
+of the participants are presented in Table 1 (p < 0.05). As 
+Table 1  Demographic and clinical characteristics of the participant
+Total 
+(n = 105)
+Female 
+(n = 55)
+Male (n = 
+50)
+Mean Age
+57.5 ± 9.03
+57.3 ± 8.57
+57.7 ± 9.59
+Disease Duration
+11.5 ± 6.08
+11.5 ± 5.1
+11.6 ± 7.06
+UPDRS3
+Preoperative
+19.4 ± 9.16
+19.3 ± 8.53
+19.5 ± 9.9
+Postop­
+erative 3. 
+month
+13.6 ± 11.7
+14.4 ± 11.6
+12.6 ± 11.8
+Electrode targetting
+STN
+STN
+STN
+Laterality
+Bilateral
+Bilateral
+Bilateral
+Lead placement 
+confirmation
+Postopera­
+tive 6.hour 
+CT
+Postopera­
+tive 6.hour 
+CT
+Postopera­
+tive
+6.hour CT
+Voltage 
+(mA)
+Right
+0.79 ± 0.30
+0.80 ± 0.28
+0.79 ± 0.31
+Left
+0.49 ± 0.22
+0.49 ± 0.23
+0.48 ± 0.21
+Pulse 
+Width (µs)
+Right
+(30–70)
+60.3
+60.5
+60
+Left
+(30–70)
+60.3
+60.5
+60
+Frequency 
+(Hz)
+Right
+(130–179)
+141 ± 20.3
+140 ± 19.6
+142 ± 21.1
+Left
+(120–179)
+141 ± 20.3
+140 ± 19.6
+142 ± 21.1
+Type of 
+Parkinson’s 
+Disease
+Akinetic-
+Rigid (AR)
+73 (%69.5)
+40 (%38.1)
+33 
+(%31.4)
+Tremor-
+Dominant 
+(TD)
+32 (%30.5)
+15 (%14.3)
+17 
+(%16.2)
+STN: Subthalamic nucleus, CT: Computer tomography
+1 3
+3176
+
+--- PAGE 5 ---
+European Archives of Oto-Rhino-Laryngology (2026) 283:3173–3182
+Table 2  Acoustic analysis results of the participants
+Total (n = 105)
+Female (n = 55)
+Male (n = 50)
+Preoperative
+Postop­
+erative 3rd 
+month
+p value
+Preoperative
+Postop­
+erative 3rd 
+month
+p value
+Preoperative
+Postop­
+erative 3rd 
+month
+p 
+value
+F0 (Hz)
+173 ± 45.6
+177 ± 51.6
+0.210
+201 ± 40
+204 ± 51.9
+0.716
+141 ± 27.3
+146 ± 30.5
+0.267
+SD F0 (Hz)
+4.37 ± 4.7
+3.55 ± 2.79
+0.107
+4.85 ± 5.56
+3.82 ± 1.79
+0.183
+3.83 ± 3.52
+3.26 ± 3.59
+0.371
+F0 min. (Hz)
+161 ± 45
+165 ± 45
+0.128
+188 ± 40.6
+190 ± 41.4
+0.492
+131 ± 27.4
+137 ± 29.8
+0.143
+F0 max. (Hz)
+188 ± 50.3
+190 ± 57
+0.699
+219 ± 46
+216 ± 53.4
+0.649
+155 ± 29.4
+160 ± 45.7
+0.317
+Jitter (%)
+0.39 ± 0.33
+0.28 ± 0.25
+0.008*
+0.34 ± 0.32
+0.24 ± 0.23
+0.007*
+0.43 ± 0.35
+0.33 ± 0.36
+0.005*
+Shimmer (%)
+2.8 ± 1.73
+2.55 ± 1.88
+0.140
+2.55 ± 1.65
+2.18 ± 1.66
+0.055
+3.07 ± 1.70
+2.96 ± 1.22
+0.318
+HNR (dB)
+22.9 ± 4.73
+23.5 ± 5.72
+0.230
+23.7 ± 4.32
+23.8 ± 5.0
+0.818
+22 ± 4.21
+23.2 ± 4.41
+0.122
+MPT (sn)
+10.9 ± 5.49
+11.1 ± 5.94
+0.804
+10 ± 4.9
+10.4 ± 3.2
+0.569
+11.9 ± 5.0
+11.8 ± 5.6
+0.877
+F0 Fundamental Frequency, HNR Harmonics-to-noise ratio, MPT Maximum phonation time
+Table 3  Auditory-perceptual evaluation (GRBAS Scale) results of the participants
+Total (n = 105)
+Female (n = 55)
+Male (n = 50)
+Preoperative
+Postop­
+erative 3rd 
+month
+p value
+Preoperative
+Postop­
+erative 3rd 
+month
+p value
+Preoperative
+Postop­
+erative 3rd 
+month
+p value
+Grade
+1.3 ± 0.7
+1.09 ± 0.74
+< 0.001*
+1.16 ± 0.66
+0.90 ± 0.64
+0.003*
+1.44 ± 0.73
+1.28 ± 0.80
+0.050*
+Roughness
+0.98 ± 0.8
+0.66 ± 0.79
+< 0.001*
+0.87 ± 0.74
+0.54 ± 0.68
+< 0.001*
+1.10 ± 0.86
+0.80 ± 0.88
+< 0.001*
+Breathiness
+0.93 ± 0.69
+0.75 ± 0.7
+0.006*
+0.92 ± 0.63
+0.61 ± 0.68
+< 0.001*
+0.94 ± 0.76
+0.90 ± 0.7
+0.694
+Asthenia
+1.45 ± 0.74
+1.02 ± 0.85
+< 0.001*
+1.44 ± 0.71
+0.94 ± 0.87
+< 0.001*
+1.46 ± 0.78
+1.10 ± 0.83
+< 0.001*
+Strain
+0.81 ± 0.7
+0.60 ± 0.67
+< 0.001*
+0.76 ± 0.66
+0.45 ± 0.6
+< 0.001*
+0.86 ± 0.75
+0.76 ± 0.71
+0.261
+Statistical significance was set at p < 0.05.
+Fig. 2  Pre- and post-treatment fitted-curve comparison of GRBAS 
+parameters in female participants. Sorted z-score distributions are 
+shown for pre-treatment (dashed line) and post-treatment (solid line) 
+scores among females. Post-treatment curves exhibit a consistent 
+downward displacement relative to pre-treatment curves, reflecting 
+perceptual improvement across all GRBAS domains. Adjusted R² 
+values indicate adequate fit of the polynomial trend lines within this 
+subgroup
+ 
+Fig. 1  Overall Pre- and Post-treatment fitted-curve analysis showing 
+changes in GRBAS z-score distributions. Each panel displays the 
+sorted z-score distributions for pre-treatment (dashed fitted line) and 
+post-treatment (solid fitted line) GRBAS scores. Z-scores were cal­
+culated using pooled pre- and post-treatment values to enable direct 
+visual comparison. Adjusted R² values represent the model fit for the 
+respective polynomial trend lines
+ 
+1 3
+3177
+
+--- PAGE 6 ---
+European Archives of Oto-Rhino-Laryngology (2026) 283:3173–3182
+independently by three speech and language therapists. 
+When all patients were evaluated together, an increase was 
+observed in 69 patients (65.7%), while a decrease was noted 
+in 36 patients (34.3%). The mean percentage of correctly 
+produced words increased from 70.1% before the procedure 
+to 71.7% after the procedure, and this change was statisti­
+cally significant (p = 0.01).
+In the female patient group, the mean percentage of cor­
+rectly produced words increased from 62.8% preoperatively 
+to 65.1% postoperatively, with this difference being statisti­
+cally significant (p = 0.02). Improvement in intelligibility was 
+observed in 38 female patients (69.1%), whereas deteriora­
+tion was observed in 17 patients (30.9%). In the male patient 
+group, the mean percentage of correctly produced words 
+was 78.1% before and 78.9% after the procedure; how­
+ever, this change was not statistically significant (p = 0.33). 
+Improvement was observed in 31 male patients (62%), while 
+deterioration was noted in 19 patients (38%). Group level 
+intelligibility outcomes showed a significant improvement 
+in the overall cohort (p = 0.01), with 69.1% of females and 
+62% of males demonstrating postoperative gains, while the 
+remaining participants exhibited varying degrees of decline.
+When compared with clinical and demographic findings, 
+word accuracy and intelligibility were found to decline 
+particularly in older patients and in those with higher 
+UPDRS-III scores. In contrast, no relationship was identi­
+fied between intelligibility measures and variables such as 
+sex, Parkinson’s disease subtype, stimulation parameters, or 
+speech and acoustic characteristics.
+with males displaying slightly greater baseline variability 
+in Grade and Roughness; however, postoperative change 
+direction was consistent across sexes (Figs. 2 and 3).
+Voice handicap index
+The results of the Voice Handicap Index (VHI) are sum­
+marized in Table 4. When evaluated regardless of gender, 
+improvement was observed in 86 patients (81.9%), while 
+deterioration was noted in 19 patients (18.1%). For the 
+entire patient cohort, the mean preoperative VHI score was 
+22.7, whereas the postoperative mean score was 21.8, and 
+this difference was statistically significant. (p = 0.031)
+In the female patient group, improvement was detected in 
+47 patients (85.5%), while 8 patients (14.5%) showed dete­
+rioration. The mean preoperative score was 27.5, and the 
+postoperative score was 25.9; this change was statistically 
+significant. (p = 0.004)
+In the male patient group, improvement was observed in 
+39 patients (78%), and deterioration in 11 patients (22%). 
+The mean preoperative score was 17.5, and the postopera­
+tive score was 17.3; this difference was not statistically sig­
+nificant. (p = 0.763)
+Accuracy and intelligibility evaluation
+The intelligibility evaluation results are summarized 
+in Table  4. Assessments were conducted based on the 
+mean percentage of correctly produced words, calculated 
+Table 4  Auditory-Perceptual evaluation results (VHI and PCW Scales) of the participants
+Total (n = 105)
+Female (n = 55)
+Male (n = 50)
+Preoperative
+Postop­
+erative 3rd 
+month
+p value
+Preoperative
+Postop­
+erative 3rd 
+month
+p value
+Preoperative
+Postop­
+erative 3rd 
+month
+p 
+value
+VHI-10
+22.7 ± 7.92
+21.8 ± 7.64
+0.031*
+27.5 ± 6.8
+25.9 ± 5.9
+0.004*
+17.5 ± 7.1
+17.3 ± 6.5
+0.763
+PCW
+70.1 ± 13.8
+71.7 ± 14.7
+0.014*
+62.8 ± 12.1
+65.1 ± 11.2
+0.020*
+78.1 ± 13.1
+78.9 ± 12.2
+0.332
+PCW Percentage of correct words, VHI Voice handicap index, Statistical significance was set at p < 0.05
+Fig. 3  Pre- and post-treatment fitted-curve comparison of GRBAS 
+parameters in in male participants. Each panel presents sorted z-score 
+distributions for pre-treatment (dashed line) and post-treatment (solid 
+line) GRBAS ratings among male participants. Similar to females, 
+males demonstrate a downward shift in fitted curves following treat­
+ment, indicating overall improvement. Adjusted R² values denote the 
+fit strength of each polynomial model
+ 
+1 3
+3178
+
+--- PAGE 7 ---
+European Archives of Oto-Rhino-Laryngology (2026) 283:3173–3182
+the MCID for VHI is typically considered to be a change of 
+at least 5 points. Therefore, rather than a robust functional 
+improvement, these results are better interpreted as a dem­
+onstration of functional stability in voice and speech follow­
+ing STN-DBS. Given the progressive nature of Parkinson’s 
+disease, maintaining speech functions and preventing the 
+expected decline is a clinically valuable outcome. Further­
+more, as suggested by the concurrent improvement in per­
+ceptual GRBAS ratings and intelligibility in some subjects, 
+the combined effect of these modest gains might lead to a 
+more detectable auditory benefit for some listeners than any 
+single metric would suggest.
+Recent studies have suggested that the characteristics of 
+STN-DBS and the stimulation parameters used (voltage, 
+pulse width, and frequency) may influence voice quality 
+[14, 18]. In a recent study by Bobin et al., it was reported 
+that stimulation of specific subregions of the subthalamic 
+area at particular voltage intensities is the main determinant 
+of speech-related changes. Traditionally, speech alterations 
+have often been overlooked, with the improvement of motor 
+function being considered the primary objective of DBS. 
+However, the authors emphasized that carefully adjusted 
+stimulation regimens, taking into account central stimula­
+tion characteristics, could achieve improvements in both 
+motor and speech outcomes [12].
+In our study, electrode placement was performed in 
+the posterolateral STN region, which has been associated 
+with more favorable speech outcomes in recent literature 
+[12, 35]. This standardization likely minimized implanta­
+tion-site variability. Additionally, previous research sug­
+gests that right-sided stimulation may exert more positive 
+speech effects compared with left-sided stimulation [28, 
+36], a finding that aligns with our perceptual data. As 
+reflected in Table 1, higher voltage values were applied to 
+the right STN, which may have contributed to improved 
+speech parameters.
+Although some studies have indicated that bilateral 
+stimulation yields superior outcomes [37, 38], we were 
+unable to isolate laterality-specific effects because all 
+patients received bilateral DBS. Aldridge et al. reported 
+that stimulation amplitudes ≥ 3.5 V may negatively affect 
+acoustic features and speech performance [39]; however, 
+our stimulation range did not exceed this threshold, and 
+our short-term design prevents conclusions about potential 
+high-voltage effects.
+A recent meta-analysis highlighted that variability in 
+speech response to DBS arises from complex interac­
+tions among neural circuitry, individual anatomy, stimula­
+tion spread, cognitive features, and personal factors [36]. 
+Understanding how these elements shape speech outcomes 
+may allow for optimization of lateralization, contact selec­
+tion, and stimulation parameters to preserve or improve 
+Discussion
+This study represents one of the most comprehensive inves­
+tigations to examine the effects of subthalamic deep brain 
+stimulation (STN-DBS) on acoustic parameters and speech 
+features. We prospectively evaluated acoustic outcomes, 
+perceptual voice measures, and speech intelligibility in 
+patients undergoing STN-DBS. Importantly, the speech pro­
+tocol incorporated sustained vowel phonation for acoustic 
+analysis and connected-speech tasks (standardized passage 
+reading, picture-based narrative, and spontaneous speech) 
+for intelligibility assessment, ensuring evaluation beyond 
+isolated phonatory performance.
+The literature generally supports the motor benefits 
+of STN-DBS, yet its impact on speech remains inconsis­
+tent. Reports of postoperative speech deterioration range 
+between 9 and 69% [27–29], whereas other studies have 
+demonstrated improvements in selected parameters [12, 30, 
+31]. Acoustic analysis serves as an objective tool for evalu­
+ating voice characteristics such as fundamental frequency, 
+perturbation metrics, and vocal stability. While some studies 
+reported postoperative improvements in acoustic measures 
+[13–15], others documented deterioration [18, 32, 33]. In 
+our cohort, acoustic parameters did not differ significantly 
+pre- vs. post-operatively in either sex, except for a signifi­
+cant reduction in jitter among female patients, suggesting 
+that STN-DBS did not produce robust negative or positive 
+acoustic effects.
+Roman et al. similarly reported no significant change 
+in fundamental frequency or perturbation indices follow­
+ing DBS [17], whereas Saraç et al. observed a trend toward 
+deterioration, particularly in female patients, without cor­
+responding GRBAS worsening [34]. Our findings instead 
+revealed perceptual improvements: all GRBAS dimensions 
+improved significantly in females, and Grade, Roughness, 
+and Asthenia improved significantly in males, with Breathi­
+ness and Strain showing non-significant positive trends. 
+These results indicate that despite limited acoustic change, 
+perceptual voice quality may improve after STN-DBS. Pre­
+vious work by Tripoliti et al. noted a 50% improvement in 
+motor function accompanied by a 50% reduction in intel­
+ligibility [28]. In contrast, our study showed improved intel­
+ligibility in 69.1% of females and 62% of males.
+In our study, speech intelligibility was derived from 
+blinded transcription accuracy of connected speech sam­
+ples, which is a robust method for observing real-world 
+changes. In our cohort, VHI-10 scores showed a statistically 
+significant decrease (22.7 to 21.8), and speech intelligibility 
+showed a modest increase (70.1% to 71.7%). While these 
+changes reached statistical significance, we must acknowl­
+edge that they fall below the established thresholds for Min­
+imal Clinically Important Difference (MCID); for instance, 
+1 3
+3179
+
+--- PAGE 8 ---
+European Archives of Oto-Rhino-Laryngology (2026) 283:3173–3182
+associated with higher stimulation parameters. Multi-center 
+studies with larger cohorts, longitudinal monitoring, and 
+variable stimulation protocols are warranted to verify sub­
+group trends and refine speech outcome prediction.
+Conclusion
+This study, characterized by a large patient population and 
+methodological standardization including posterolateral 
+electrode placement, uniform reduction of dopaminergic 
+medication doses, and the use of bilateral stimulation dem­
+onstrates that STN-DBS provides significant improvement 
+in motor symptoms while exerting complex and multifac­
+torial effects on speech and acoustic parameters. Although 
+no significant changes were observed in acoustic analyses, 
+improvements were detected in GRBAS scores and intel­
+ligibility parameters, particularly among female patients. 
+Our findings stand out by contrasting with previous reports 
+describing adverse speech outcomes and highlight the 
+multifactorial nature of DBS effects on speech. Therefore, 
+future multicenter studies with long-term follow-up are 
+warranted to clarify the uncertainties surrounding speech 
+functions and to provide more reliable contributions to the 
+existing literature.
+Author contributions  Conceptualization: [Ozan Tuysuz]; Methodol­
+ogy: [Ozan Tuysuz, Ozan Hasimoglu]; Formal analysis and investi­
+gation: [Ozan Tuysuz, Ozan Hasimoglu, Ridvan Basaran]; Writing 
+- original draft preparation: [Ozan Tuysuz, Ayca Altinkaya Uslu]; 
+Writing - review and editing: [Ozan Tuysuz, Selin Ustun Bezgin]; 
+Funding acquisition: [Ozan Tuysuz]; Resources: [Ozan Tuysuz, Rid­
+van Basaran]; Supervision: [Sahin Ogreden, Ozgur Yigit].
+Funding  Open access funding provided by the Scientific and Techno­
+logical Research Council of Türkiye (TÜBİTAK).
+Data availability  Data supporting of the this study results are available 
+from Ozan Tuysuz upon reasonable request.
+Declarations
+Competing interests  The authors have no funding, financial relation­
+ships, or conflicts of interest to disclose.
+Open Access  This article is licensed under a Creative Commons 
+Attribution 4.0 International License, which permits use, sharing, adap­
+tation, distribution and reproduction in any medium or format, as long 
+as you give appropriate credit to the original author(s) and the source, 
+provide a link to the Creative Commons licence, and indicate if changes 
+were made. The images or other third party material in this article are 
+included in the article’s Creative Commons licence, unless indicated 
+otherwise in a credit line to the material. If material is not included in 
+the article’s Creative Commons licence and your intended use is not 
+permitted by statutory regulation or exceeds the permitted use, you will 
+need to obtain permission directly from the copyright holder. To view a 
+copy of this licence, visit ​h​t​t​p​:​/​/​c​r​e​a​t​i​v​e​c​o​m​m​o​n​s​.​o​r​g​/​l​i​c​e​n​s​e​s​/​b​y​/​4​.​0​/.
+communication. In the context of this evidence, our find­
+ings further support the multifactorial nature of DBS 
+effects on speech.
+From an otolaryngology and phoniatrics perspective, 
+these findings hold clinical significance. Although DBS is 
+neurosurgical in origin, its outcomes directly affect laryn­
+geal physiology, voice quality, respiratory-phonatory coor­
+dination, and communicative intelligibility core domains of 
+ENT and speech science practice. Structured pre- and post­
+operative voice assessment should therefore be considered 
+within DBS management.
+ENT and speech specialists play a critical role in iden­
+tifying DBS-related dysphonia, monitoring laryngeal bio­
+mechanics, initiating voice therapy when needed, and 
+collaborating with neurology to modify stimulation param­
+eters when speech decline occurs. Our observations regard­
+ing stimulation laterality and perceptual-acoustic patterns 
+underscore the importance of interdisciplinary care in pre­
+serving communication outcomes. Integrating routine voice 
+assessment, acoustic monitoring, and intelligibility testing 
+into DBS follow-up protocols may enable early detection of 
+adverse vocal effects and facilitate individualized program­
+ming strategies.
+In our study, to minimize potential confounding factors, 
+all patients underwent posterolateral electrode placement, 
+dopaminergic medication doses were uniformly reduced 
+by approximately 30–35%, and bilateral stimulation was 
+applied. We believe that this methodological standardiza­
+tion enhanced the reliability of our results. To the best of our 
+knowledge, our research represents one of the few studies 
+in the literature that evaluates acoustic analysis and speech 
+parameters in such detail and within a large patient popula­
+tion. With the reliable data obtained, this study provides a 
+significant contribution to the scientific literature.
+This study has limitations. First, the design focused on 
+short-term outcomes. Although this limitation was an inten­
+tional design choice, longer follow-up is necessary to capture 
+delayed neuromodulatory changes and distinguish treatment-
+related effects from natural disease progression. Second, 
+the absence of a medical-management-only control group 
+prevents definitive attribution of speech changes solely to 
+DBS. Without a pharmacological-only comparator, improve­
+ments or deterioration may reflect medication adjustments, 
+progression, or individual variability. Future trials incorpo­
+rating a medical-only control cohort will clarify treatment-
+specific effects. Although the total sample size satisfied the 
+a priori power calculation for primary analysis (α = 0.05, 
+power = 90%, effect size = 0.4), subgroup analyses (sex, age, 
+stimulation side) remain underpowered and should be inter­
+preted cautiously. Additionally, the relatively low stimula­
+tion voltage levels used in this study may have restricted 
+the observation of potential speech and voice related effects 
+1 3
+3180
+
+--- PAGE 9 ---
+European Archives of Oto-Rhino-Laryngology (2026) 283:3173–3182
+18.	 Valálik I, Smehák G, Bognár L et al (2011) Voice acoustic 
+changes during bilateral subthalamic stimulation in patients with 
+parkinson’s disease. Clin Neurol Neurosurg 113(3):188–195
+19.	 Movement Disorder Society Task Force on Rating Scales for 
+Parkinson’s Disease (2003) The unified parkinson’s disease rat­
+ing scale (UPDRS): status and recommendations. Mov Disord 
+18(7):738–750. ​h​t​t​p​s​:​/​/​d​o​i​.​o​r​g​/​1​0​.​1​0​0​2​/​m​d​s​.​1​0​4​7​3
+20.	 Movement Disorder Society Task Force on Rating Scales for Par­
+kinson’s Disease, De Bodt MS, Wuyts FL, Van de Heyning PH 
+et al (1997) Test-retest study of the GRBAS scale: influence of 
+experience and professional background on perceptual rating of 
+voice quality. J Voice 11(1):74–80. ​h​t​t​p​s​:​/​/​d​o​i​.​o​r​g​/​1​0​.​1​0​1​6​/​s​0​8​9​
+2​-​1​9​9​7​-​9​7​-​8​0​0​2​6​-​4
+21.	 Kiliç MA, Okur E, Yildirim I et al (2008) Ses handikap Endeksi 
+Türkçe Versiyonunun güvenilirliği ve geçerliliği [Reliability and 
+validity of the Turkish version of the voice handicap Index]. 
+Kulak Burun Bogaz Ihtis Derg 18(3):139–147. Turkish.
+22.	 Rosen CA, Lee AS, Osborne J, Zullo T et al (2004) Development 
+and validation of the voice handicap index-10. Laryngoscope 
+114(9):1549–1556. ​h​t​t​p​s​:​/​/​d​o​i​.​o​r​g​/​1​0​.​1​0​9​7​/​0​0​0​0​5​5​3​7​-​2​0​0​4​0​9​0​0​
+0​-​0​0​0​0​9
+23.	 Togram B, İlknur M (2012) Validity, reliability and standardiza­
+tion study of the Language assessment test for aphasia. Turkish J 
+Neurol 18(3):096–103. ​h​t​t​p​s​:​/​/​d​o​i​.​o​r​g​/​1​0​.​4​2​7​4​/​T​n​d​.​1​6​7​7​9
+24.	 Faul F, Erdfelder E, Buchner A et al (2009) Statistical power 
+analyses using G*Power 3.1: tests for correlation and regression 
+analyses. Behav Res Methods 41:1149–1160
+25.	 The jamovi project (2024) jamovi. (Version 2.6) [Computer Soft­
+ware]. Retrieved from https://www.jamovi.org
+26.	 R Core Team (2024) R: a Language and environment for statis­
+tical computing. (Version 4.4) [Computer software]. Retrieved 
+from https://cran.r-project.org. (R packages retrieved from 
+CRAN snapshot 2024-08-07)
+27.	 R Core Team, Kleiner-Fisman G, Herzog J, Fisman DN et al 
+(2006) Subthalamic nucleus deep brain stimulation: summary and 
+meta-analysis of outcomes. Mov Disord 21(Suppl 14):S290–304. ​
+h​t​t​p​s​:​/​/​d​o​i​.​o​r​g​/​1​0​.​1​0​0​2​/​m​d​s​.​2​0​9​6​2
+28.	 Tripoliti E, Zrinzo L, Martinez-Torres I et al (2011) Effects of 
+subthalamic stimulation on speech of consecutive patients with 
+Parkinson disease. Neurology 76(1):80–86. ​h​t​t​p​s​:​/​/​d​o​i​.​o​r​g​/​1​0​.​1​2​
+1​2​/​W​N​L​.​0​b​0​1​3​e​3​1​8​2​0​3​e​7​d​0 
+29.	 Piboolnurak P, Lang AE, Lozano AM et al (2007) Levodopa 
+response in long-term bilateral subthalamic stimulation for par­
+kinson’s disease. Mov Disord 22(7):990–997. ​h​t​t​p​s​:​/​/​d​o​i​.​o​r​g​/​1​0​.​1​
+0​0​2​/​m​d​s​.​2​1​4​8​2
+30.	 Xie Y, Zhang Y, Zheng Z et al (2011) Changes in speech char­
+acters of patients with parkinson’s disease after bilateral subtha­
+lamic nucleus stimulation. J Voice 25(6):751–758
+31.	 Yasar OC, Ozturk S, Kemal O et al (2022) Effects of subthalamic 
+nucleus deep brain stimulation surgery on voice and formant fre­
+quencies of vowels in Turkish. Turk Neurosurg 32(5):764–772. ​h​
+t​t​p​s​:​/​/​d​o​i​.​o​r​g​/​1​0​.​5​1​3​7​/​1​0​1​9​-​5​1​4​9​.​J​T​N​.​3​6​1​3​4​-​2​1​.​2
+32.	 Dejonckere PH, Bradley P, Clemente P et al (2001) A basic pro­
+tocol for functional assessment of voice pathology, especially for 
+investigating the efficacy of (phonosurgical) treatments and eval­
+uating new assessment techniques. Guideline elaborated by the 
+committee on phoniatrics of the European laryngological society 
+(ELS). Eur Arch Otorhinolaryngol 258(2):77–82. ​h​t​t​p​s​:​/​/​d​o​i​.​o​r​g​/​
+1​0​.​1​0​0​7​/​s​0​0​4​0​5​0​0​0​0​2​9​9
+33.	 Behroozmand R, Johari K, Kelley RM et al (2019) Effect of deep 
+brain stimulation on vocal motor control mechanisms in parkin­
+son’s disease. Parkinsonism Relat Disord 63:46–53
+34.	 Sarac ET, Yilmaz A, Aydinli FE et al (2020) Investigating the 
+effects of subthalamic nucleus-deep brain stimulation on the 
+voice quality. Somatosens Mot Res 37(3):157–164
+References
+1.	
+Theyer C, Beliveau V, Krismer F et al (2024) Long-Term medi­
+cation profiles in parkinson’s disease under subthalamic deep 
+brain stimulation: a controlled study. Mov Disord Clin Pract 
+11(7):855–860. ​h​t​t​p​s​:​/​/​d​o​i​.​o​r​g​/​1​0​.​1​0​0​2​/​m​d​c​3​.​1​4​0​6​5 Epub 2024 
+May 7
+2.	
+Starr PA, Shivacharan RS, Goldberg E et al (2025) Five-year out­
+comes from deep brain stimulation of the subthalamic nucleus for 
+Parkinson disease. JAMA Neurol e253373. ​h​t​t​p​s​:​/​/​d​o​i​.​o​r​g​/​1​0​.​1​0​0​
+1​/​j​a​m​a​n​e​u​r​o​l​.​2​0​2​5​.​3​3​7​3 
+3.	
+Skodda S, Rinsche H, Schlegel U (2009) Progression of dyspros­
+ody in parkinson’s disease over time–a longitudinal study. Mov 
+Disord 24(5):716–722. ​h​t​t​p​s​:​/​/​d​o​i​.​o​r​g​/​1​0​.​1​0​0​2​/​m​d​s​.​2​2​4​3​0
+4.	
+Schalling E, Johansson K, Hartelius L (2017) Speech and com­
+munication changes reported by people with parkinson’s disease. 
+Folia Phoniatr Logop 69(3):131–141
+5.	
+Yorkston KM, Spencer KA, Duffy JR (2003) Behavioral man­
+agement of respiratory/phonatory dysfunction from dysarthria: a 
+systematic review of the evidence. J Med Speech Lang Pathol 
+11(2):13–38
+6.	
+Ho AK, Iansek R, Marigliani C et al (1999) Speech impairment in 
+a large sample of patients with parkinson’s disease. Behav Neurol 
+11(3):131–137
+7.	
+Lundgren S, Saeys T, Karlsson F et al (2011) Deep brain stimula­
+tion of caudal Zona incerta and subthalamic nucleus in patients 
+with parkinson’s disease: effects on voice intensity. Parkinsons 
+Dis 2011:658956
+8.	
+Tanaka Y, Tsuboi T, Watanabe H et al (2015) Voice features of 
+parkinson’s disease patients with subthalamic nucleus deep brain 
+stimulation. J Neurol 262(05):1173–1181
+9.	
+Tsuboi T, Watanabe H, Tanaka Y et al (2015) Distinct phenotypes 
+of speech and voice disorders in parkinson’s disease after subtha­
+lamic nucleus deep brain stimulation. J Neurol Neurosurg Psy­
+chiatry 86(08):856–864
+10.	 Wertheimer J, Gottuso AY, Nuno M et al (2014) The impact of 
+STN deep brain stimulation on speech in individuals with par­
+kinson’s disease: the patient’s perspective. Parkinsonism Relat 
+Disord 20(10):1065–1070
+11.	 Mate MA, Cobeta I, Jiménez-Jiménez FJ et al (2012) Digital voice 
+analysis in patients with advanced parkinson’s disease undergo­
+ing deep brain stimulation therapy. J Voice 26(04):496–501
+12.	 Bobin M, Sulzer N, Bründler G et al (2024) Direct subthalamic 
+nucleus stimulation influences speech and voice quality in parkin­
+son’s disease patients. Brain Stimul 17:112–124
+13.	 D’Alatri L, Paludetti G, Contarino MF et al (2008) Effects of 
+bilateral subthalamic nucleus stimulation and medication on par­
+kinsonian speech impairment. J Voice 22(3):365–372. ​h​t​t​p​s​:​/​/​d​o​i​.​
+o​r​g​/​1​0​.​1​0​1​6​/​j​.​j​v​o​i​c​e​.​2​0​0​6​.​1​0​.​0​1​0
+14.	 Van D, Rogers T, Godier V et al (2010) Voice and fluency changes 
+as a function of speech task and deep brain stimulation. J Speech 
+Lang Hear Res 53(5):1167–1177. ​h​t​t​p​s​:​/​/​d​o​i​.​o​r​g​/​1​0​.​1​0​4​4​/​1​0​9​2​-​4​
+3​8​8​.​2​0​1​0​/​0​9​-​0​1​5​4 
+15.	 Mate MA, Cobeta I, Jiménez-Jiménez FJ et al (2012) Digital voice 
+analysis in patients with advanced parkinson’s disease undergo­
+ing deep brain stimulation therapy. J Voice 26(4):496–501
+16.	 Tsuboi T, Watanabe H, Tanaka Y et al (2015) Distinct phenotypes 
+of speech and voice disorders in parkinson’s disease after subtha­
+lamic nucleus deep brain stimulation. J Neurol Neurosurg Psychi­
+atry 86(8):856–864. ​h​t​t​p​s​:​/​/​d​o​i​.​o​r​g​/​1​0​.​1​1​3​6​/​j​n​n​p​-​2​0​1​4​-​3​0​8​0​4​3 
+17.	 Romann AJ, Beber BC, Cielo CA et al (2019) Acoustic voice 
+modifications in individuals with Parkinson disease submitted 
+to deep brain stimulation. Int Arch Otorhinolaryngol 23(2):203–
+208. ​h​t​t​p​s​:​/​/​d​o​i​.​o​r​g​/​1​0​.​1​0​5​5​/​s​-​0​0​3​8​-​1​6​7​5​3​9​2 
+1 3
+3181
+
+--- PAGE 10 ---
+European Archives of Oto-Rhino-Laryngology (2026) 283:3173–3182
+38.	 Hoeppner J, Prudente-Morrissey L, Herpertz SC et al (2009) Sub­
+stantia Nigra hyperechogenicity in depressive subjects relates to 
+motor asymmetry and impaired word fluency. Eur Arch Psychia­
+try Clin Neurosci 259(2):92–97. ​h​t​t​p​s​:​/​/​d​o​i​.​o​r​g​/​1​0​.​1​0​0​7​/​s​0​0​4​0​6​
+-​0​0​8​-​0​8​4​0​-​9 
+39.	 Aldridge D, Theodoros D, Angwin A et al (2016) Speech out­
+comes in parkinson’s disease after subthalamic nucleus deep 
+brain stimulation: a systematic review. Parkinsonism Relat Dis­
+ord 33:3–11
+Publisher’s Note  Springer Nature remains neutral with regard to juris­
+dictional claims in published maps and institutional affiliations.
+35.	 Hasimoglu O, Altinkaya A, Tuysuz O et al (2024) The effect of 
+subthalamic nucleus deep brain stimulation on speech perfor­
+mance: a prospective clinical and tractography study. Acta Neu­
+rochir (Wien) 166(1):369. ​h​t​t​p​s​:​/​/​d​o​i​.​o​r​g​/​1​0​.​1​0​0​7​/​s​0​0​7​0​1​-​0​2​4​-​0​6​
+2​5​7​-​x
+36.	 Tabari F, Berger JI, Flouty O et al (2024) Speech, voice, and lan­
+guage outcomes following deep brain stimulation: a systematic 
+review. PLoS ONE 19(5):e0302739. ​h​t​t​p​s​:​/​/​d​o​i​.​o​r​g​/​1​0​.​1​3​7​1​/​j​o​u​r​
+n​a​l​.​p​o​n​e​.​0​3​0​2​7​3​9
+37.	 Santyr B, Boutet A, Abbass M et al (2025) Functional network 
+differences between unilateral and bilateral deep brain stimula­
+tion of the subthalamic nucleus. NPJ Parkinsons Dis 11(1):215. ​h​
+t​t​p​s​:​/​/​d​o​i​.​o​r​g​/​1​0​.​1​0​3​8​/​s​4​1​5​3​1​-​0​2​5​-​0​1​0​6​4​-​2
+1 3
+3182

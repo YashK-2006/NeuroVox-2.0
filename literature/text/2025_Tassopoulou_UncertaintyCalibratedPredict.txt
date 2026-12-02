@@ -1,0 +1,1516 @@
+
+--- PAGE 1 ---
+Uncertainty-Calibrated Prediction of
+Randomly-Timed Biomarker Trajectories with
+Conformal Bands
+Vasiliki Tassopoulou1,∗
+Charis Stamouli2,∗
+Haochang Shou3
+George J. Pappas2
+Christos Davatzikos1
+1 Center for AI and Data Science for Integrated Diagnostics (AI2D), Perelman School of Medicine,
+University of Pennsylvania, Philadelphia, PA, USA
+2Department of Electrical and Systems Engineering, University of Pennsylvania, PA, USA
+3Department of Biostatistics and Epidemiology, University of Pennsylvania, PA, USA
+E-mail: vtass@seas.upenn.edu, stamouli@seas.upenn.edu, hshou@pennmedicine.upenn.edu,
+pappasg@seas.upenn.edu, christos.davatzikos@pennmedicine.upenn.edu
+Abstract
+Despite recent progress in predicting biomarker trajectories from real clinical data,
+uncertainty in the predictions poses high-stakes risks (e.g., misdiagnosis) that limit
+their clinical deployment. To enable safe and reliable use of such predictions in
+healthcare, we introduce a conformal method for uncertainty-calibrated prediction
+of biomarker trajectories resulting from randomly-timed clinical visits of patients.
+Our approach extends conformal prediction to the setting of randomly-timed trajec-
+tories via a novel nonconformity score that produces prediction bands guaranteed
+to cover the unknown biomarker trajectories with a user-prescribed probability.
+We apply our method across a wide range of standard and state-of-the-art pre-
+dictors for two well-established brain biomarkers of Alzheimer’s disease, using
+neuroimaging data from real clinical studies. We observe that our conformal pre-
+diction bands consistently achieve the desired coverage, while also being tighter
+than baseline prediction bands. To further account for population heterogeneity,
+we develop group-conditional conformal bands and test their coverage guarantees
+across various demographic and clinically relevant subpopulations. Moreover, we
+demonstrate the clinical utility of our conformal bands in identifying subjects at
+high risk of progression to Alzheimer’s disease. Specifically, we introduce an
+uncertainty-calibrated risk score that enables the identification of 17.5% more
+high-risk subjects compared to standard risk scores, highlighting the value of un-
+certainty calibration in real-world clinical decision making. Our code is available
+at github.com/vatass/ConformalBiomarkerTrajectories.
+1
+Introduction
+Predicting biomarker trajectories is crucial for monitoring disease progression and improving patient
+outcomes through early intervention. For example, in neurodegenerative diseases such as Alzheimer’s,
+volumetric biomarkers—most notably hippocampal atrophy—are closely associated with clinical
+decline and are widely used to track disease progression [1–3]. Given the clinical importance of
+biomarker trajectories, recent advances in machine learning have led to a growing number of models
+designed to predict biomarker evolution from longitudinal data [4–8]. However, inter-individual
+variability in disease progression and measurement noise inherent in imaging data make predictions
+*Equal contribution
+39th Conference on Neural Information Processing Systems (NeurIPS 2025).
+arXiv:2511.13911v1  [stat.ML]  17 Nov 2025
+
+--- PAGE 2 ---
+Figure 1: Illustration of randomly-timed biomarker trajectories from five subjects. Time is measured
+with respect to the first biomarker observation of each subject. Note the varying trajectory length and
+the different time points of observations across subjects.
+inherently uncertain, with predictors not being able to determine exact future values with complete
+confidence. If uncertainty is not properly accounted for, predictions can cause high-risk subjects
+to be misclassified as stable. Such potential misclassifications hinder the deployment of biomarker
+predictors in clinical workflows, where failure to identify high-risk individuals can delay urgently
+needed intervention or exclude such individuals from clinical trials. To enable safe and reliable
+decision making in healthcare, uncertainty calibration of the learned predictors is important.
+A popular approach for equipping predictors with reliable uncertainty estimates is given by conformal
+prediction [9–11]. Conformal prediction is highly versatile, accommodating any black-box predictive
+model (e.g., neural networks) and any data distribution (e.g., non-Gaussian). The first step in
+the approach is to evaluate the learned model’s prediction error, as characterized by a so-called
+nonconformity score, on a held-out calibration dataset. Assuming that the calibration and test data are
+sampled independently from the same probability distribution*, the prediction error on the calibration
+data can be used to estimate the prediction error on the test data. Thus, model predictions can be
+turned into regions that are guaranteed to cover the true observations with arbitrarily high probability.
+In the context of trajectory prediction, existing conformal methods focus on fixed-time trajectories
+[12–16]. However, biomarker datasets typically contain randomly-timed biomarker trajectories due
+to missed visits and variable scheduling in clinical studies (see Figure 1). Such trajectories create a
+more complex setting for designing conformal prediction bands with guaranteed coverage properties,
+which are critical for safely delivering early diagnoses and effectively guiding clinical interventions.
+In this paper, we propose a novel conformal method for uncertainty-calibrated prediction of randomly-
+timed biomarker trajectories. Our approach derives prediction bands that are guaranteed to cover the
+unknown biomarker trajectories with a user-prescribed probability based on a new nonconformity
+score. We test our method on a wide range of standard and state-of-the-art predictors for trajectories
+of hippocampal and ventricular volume—two well-established brain biomarkers used to monitor
+the onset and progression of Alzheimer’s disease. To further capture variability across clinically
+meaningful subpopulations, we design group-conditional conformal bands that ensure the desired
+coverage within each subpopulation of interest. In our case study, we derive group-specific prediction
+bands for five distinct population stratifications based on sex, race, diagnosis, education level, and
+APOE4 allele status—a genetic risk factor related to Alzheimer’s disease. These five covariates are
+selected to ensure equitable guarantees for subpopulations that are underrepresented in clinical studies
+or have significant risk of progressing to Alzheimer’s disease. Next, we leverage our conformal
+prediction bands in a downstream clinical decision task, where the goal is to identify Mildly Cogni-
+tively Impaired (MCI) patients at high risk of progression to Alzheimer’s disease. In particular, we
+introduce an uncertainty-calibrated version of a standard risk score employed for this purpose, which
+is empirically observed to enable more inclusive and safety-aware subject selection in scenarios such
+as clinical trial enrichment or early clinical intervention planning.
+Our contributions can be summarized as follows:
+• We introduce a new conformal prediction framework tailored to randomly-timed trajectories.
+Our approach leverages a nonconformity score defined over multiple time points, similar to
+Yu et al. [17], Cleaveland et al. [18], with the important distinction that the time points in
+our setting are not fixed but random, reflecting real-world clinical visits of subjects.
+*Conformal methods typically require that the calibration and test data are exchangeable—a milder condition
+than that of independent and identically distributed data (see Appendix A).
+2
+
+--- PAGE 3 ---
+High-risk  patients
+Low-risk  patients
+Conformal prediction of  randomly-timed 
+biomarker trajectories
+Identification of high-risk Alzheimer's 
+progressors
+True trajectory Y
+Prediction band C(X)
+P(Y∈C(X))≥1-α
+Figure 2: We predict randomly-timed biomarker trajectories using arbitrary predictors (e.g., neural
+networks) and bound the prediction uncertainty within high-confidence prediction bands (orange
+band). Using these bands, we develop an uncertainty-calibrated method of identifying high-risk
+patients.
+• We test our approach on two well-established neurodegenerative biomarkers—hippocampal
+volume and ventricular volume—using neuroimaging data from real clinical studies. By
+conformalizing a wide range of standard and state-of-the-art predictors, we demonstrate that
+our method achieves nominal coverage while maintaining tight prediction bands, outper-
+forming baseline uncertainty-calibration methods that rely on simplifying assumptions for
+the predictor and the data distribution.
+• To address population heterogeneity, we stratify our calibration data into groups and design
+group-conditional conformal prediction bands with coverage guarantees within each group.
+We test these guarantees across five demographic and clinically relevant population stratifi-
+cations based on sex, race, diagnosis, education level, and a genetic risk factor related to
+Alzheimer’s disease.
+• We demonstrate the clinical utility of our uncertainty-calibrated conformal prediction bands
+in a downstream clinical task, where the goal is to identify MCI subjects at high risk of
+progression to Alzheimer’s disease. To this end, we introduce a novel uncertainty-calibrated
+risk score which leverages our conformal bands to provide a high-confidence worst-case
+bound for the biomarker’s rate of change over time. This score enables the identification of
+17.5% more high-risk MCI subjects who progress to Alzheimer’s disease compared to
+standard scores.
+2
+Related Work
+Uncertainty-Calibrated Prediction of Biomarker Trajectories. Uncertainty-calibrated predictors
+for biomarker trajectories integrate uncertainty quantification into their architecture. Bayesian
+methods achieve this by employing probabilistic frameworks to model uncertainty. For instance,
+Gaussian Processes (GPs) [19] utilize kernel-defined priors over functions to encode structural
+assumptions, such as smoothness. Their posterior distributions quantify prediction uncertainty
+through covariance-based inference under Gaussian likelihoods. Several studies [8, 20–24] involve
+predictors with inherent uncertainty measures based on Gaussian distribution assumptions. In contrast,
+Lin et al. [25] introduce a conformal variant for fixed-time biomarker trajectories, ensuring asymptotic
+longitudinal coverage without any distributional assumptions.
+Conformal Prediction for Fixed-Time Trajectories. Conformal methods for predicting fixed-time
+trajectories have been developed for settings with single time series data [26–28] and multiple time
+series data [13, 17, 18, 25, 29, 30]. Our setting differs from the above, involving data with generally
+non-temporal inputs (e.g., sex) and randomly-timed trajectory outputs (e.g., hippocampal-volume
+measurements taken at random time points for each subject). We focus on the latter line of works,
+whose setting is a special case of ours.
+Lin et al. [25] present a conformal prediction method with asymptotic longitudinal coverage guar-
+antees. Stankeviciute et al. [13] and Lindemann et al. [30] design conformal prediction bands with
+finite-sample coverage guarantees, by leveraging a union bound argument. Sun and Yu [29] propose
+using copulas to model the uncertainty of predictions at multiple time points. Their approach ensures
+coverage with narrower prediction bands, but is limited to situations with ample calibration data, as
+noted by the authors. Yu et al. [17] and Cleaveland et al. [18] overcome this limitation by defining a
+normalized nonconformity score jointly over multiple time points. Their framework provides narrow
+3
+
+--- PAGE 4 ---
+prediction bands with simultaneous coverage guarantees over the entire trajectory length. In the next
+section, we extend their approach to our setting of randomly-timed trajectories, where observations
+are collected at varying time points.
+3
+Conformal Prediction for Randomly-Timed Trajectories
+In this section, we introduce a novel conformal prediction method tailored to settings with randomly-
+timed trajectories. In Subsection 3.1, we present the problem of conformal prediction for data with
+vector-valued inputs and randomly-timed trajectory outputs. In Subsection 3.2, we derive conformal
+prediction bands with coverage guarantees for our setting, inspired by the approach of Yu et al. [17]
+and Cleaveland et al. [18] for fixed-time trajectories.
+3.1
+Problem Formulation
+Our setting of randomly-timed trajectories is characterized by a triplet of random variables (X, T , Y ),
+where X ∈Rd denotes the input, T ⊆N+ the set of time points at which observations Yt ∈R are
+collected, and Y := {Yt : t ∈T } the corresponding trajectory output. In the context of biomarkers,
+the triplet (X, T , Y ) can be interpreted, for instance, in the following way: i) the input X may involve
+demographic covariates (e.g., sex, race) as well as the biomarker observation on the patient’s first
+clinical visit, ii) the set T may include the times of the patient’s subsequent visits, and iii) the output
+Y the corresponding biomarker observations at these times. We note the implicit dependence of the
+trajectory output Y on the set of time points T .
+Suppose we have a dataset D := {(X(i), T (i), Y (i))}N
+i=1 such that for each test example (X, T , Y ),
+the random variables (X(1), T (1), Y (1)), . . . , (X(N), T (N), Y (N)), and (X, T , Y ) are exchange-
+able†. We note that exchangeability is weaker than the standard assumption of independent and
+identically distributed data, imposing a reasonable condition for biomarker datasets, where each
+triplet (X(i), T (i), Y (i)) corresponds to a different subject. Our goal is to leverage the dataset D and
+the input X to design a high-confidence prediction band for the unknown trajectory Y (see Figure 4).
+Our problem is formalized in the following statement.
+Problem
+3.1.
+Consider
+a
+given
+dataset
+D,
+consisting
+of
+N
+data
+(X(1), T (1), Y (1)), . . . , (X(N), T (N), Y (N)),
+and a test example (X, T , Y ),
+such that all
+(X(i), T (i), Y (i)) and (X, T , Y ) are exchangeable. Given a failure probability α ∈(0, 1), design
+conformal intervals Ct(X) ⊆R for the unknown observations Yt, such that:
+P (∀t ∈T : Yt ∈Ct(X)) ≥1 −α.
+(1)
+The intervals Ct(X) may also depend on the dataset D as well as the parameters N and α.
+3.2
+Conformal Prediction Bands for Randomly-Timed Trajectories
+In this subsection, we introduce conformal prediction for randomly-timed trajectories, under the
+setting of Subsection 3.1. Inspired by the conformal methods in [17, 18] for fixed-time trajectories, we
+design a prediction band that guarantees covering the unknown trajectory Y with arbitrary confidence
+(see (1)).
+We focus on the standard tractable variant of conformal prediction, referred to as split conformal pre-
+diction [11]. Specifically, we start by splitting the dataset D into a training set Dtrain and a calibration
+set Dcal. Let Itrain := {i : (X(i), T (i), Y (i)) ∈Dtrain} and Ical := {i : (X(i), T (i), Y (i)) ∈Dcal}
+denote the corresponding sets of indices. Employing the dataset Dtrain, we train an arbitrary model
+that maps the input X to predictions bYt of the future observations Yt (see Appendix E for examples of
+predictive models). Moreover, let bY (i)
+t
+denote the estimate of Y (i)
+t
+returned by the learned predictor.
+The idea is to leverage the data in Dcal and the corresponding predictions bY (i)
+t
+to transform the
+estimates bYt into intervals that ensure the guarantee (1). To this end, we define the normalized
+nonconformity scores:
+R(i) = max
+t∈T (i)
+(
+|Y (i)
+t
+−bY (i)
+t
+|
+σ(bY (i)
+t
+)
+)
+,
+(2)
+where σ(·) : R →R+ is an arbitrary normalizing function, for all i ∈Ical. A natural way of defining
+the function σ(·) is by leveraging some notion of predictive standard deviation (std). In cases of
+†Exchangeability implies that the joint probability distribution of a sequence of random variables remains
+unchanged under any permutation of the variables (see definition in Appendix A).
+4
+
+--- PAGE 5 ---
+predictors with inherent predictive stds, the function σ(·) can be defined accordingly (see Appendix E
+for examples). Otherwise, the factors σ(bY (i)
+t
+) can be computed from the given data, employing
+ideas from [17, 18]. In the following theorem, we use the scores in (2) to design a prediction band
+composed of intervals Ct(X) ⊆R that ensure the guarantee (1). The proof of the theorem is given in
+Appendix B.
+Theorem 3.2 (Conformal Prediction Bands for Randomly-Timed Trajectories). Fix a failure prob-
+ability α ∈(0, 1). Let bYt be the prediction of the future observation Yt at time point t. Consider
+the nonconformity scores R(i) defined as in (2), for any normalizing function σ(·). Then, if R is the
+⌈(|Dcal| + 1)(1 −α)⌉‡-th smallest value of the set {R(i) : i ∈Ical} ∪{∞}, the guarantee (1) holds
+with intervals Ct(X) := [−Rσ(bYt) + bYt, bYt + Rσ(bYt)], ∀t.
+Notice in Theorem 3.2 that the normalizing factors σ(bYt) are leveraged to scale the score R into
+Rσ(bYt) across different time points t. For the intervals Ct(X) to be bounded, we need to have
+⌈(|Dcal| + 1)(1 −α)⌉≤|Dcal|. We note that, while the set of time points T is a priori unknown, we
+can design a prediction band for Y by deriving the intervals Ct(X) for all time points t ∈{1, . . . , T},
+for a user-defined maximum time T ∈N+, and interpret the intervals at time points outside T as
+interpolations among the true time points (i.e., those contained in T ). For example, in Figure 4,
+the conformal prediction band is guaranteed to cover the true observations (black bullets) at the
+corresponding (a priori unknown) time points.
+Remark 3.3. The nonconformity scores in (2) are inspired by the conformal methods in [17, 18],
+which guarantee coverage for fixed-time trajectories, where the sets of time points T and T (i),
+i = 1, . . . , N, are identical and known a priori. However, in the context of biomarker trajectory
+prediction, observations are collected at random time points for each subject, as depicted in Figure 1.
+Therefore, the application of the approach from [17, 18] is hindered by the lack of prior knowledge
+of the time points at which observations are collected for the test subject. More details on why
+these previous approaches cannot be used in our setting are given in F. Our method removes this
+assumption and guarantees coverage of randomly-timed trajectories (see Theorem 3.2).
+Beyond the coverage guarantee (1), our conformal prediction method provides us with a distribution-
+agnostic framework for obtaining uncertainty-calibrated variants of arbitrary trajectory predictors.
+In the following section, we demonstrate the applicability of our approach to several standard and
+state-of-the-art predictive models.
+4
+Prediction of Brain Biomarker Trajectories
+In this section, we apply our conformal prediction method in a case study involving two well-
+established brain biomarkers. Particularly, we focus on predicting hippocampal- and ventricular-
+volume trajectories, both of which are critical for diagnosing and monitoring the progression of
+neurodegenerative diseases, such as Alzheimer’s disease (AD) [31]. For each biomarker, we use a
+dataset of 2, 200 samples with (X(i), T (i), Y (i)) from subject i: i) X(i) are input features consisting
+of demographic and clinical covariates, such as sex, race, and clinical diagnosis, as well as volume
+measures from 145 brain regions, collected on the subject’s first visit; ii) T (i) includes the set of time
+points of the subject’s subsequent visits, relative to their first visit; iii) Y (i) is the output trajectory
+involving the corresponding biomarker values at the observed time points. For our experiment, we
+combine the preprocessed and harmonized neuroimaging measures from two well-known longitudinal
+studies— Alzheimer’s Disease Neuroimaging Initiative (ADNI) ADNI [32] and Baltimore Longitudi-
+nal Study of Aging (BLSA) [33]—which focus on AD and Brain Aging, respectively. Details on the
+studies and our preprocessing pipelines can be found in Appendix D.
+To demonstrate the model-agnostic nature of our framework, we apply it to various standard and
+state-of-the-art predictors: i) Deep Kernel Gaussian Process (DKGP) model [24], ii) Deep Mixed
+Effects (DME) model [20], iii) Deep Quantile Regression (DQR) model [34], iv) Deep Regression
+with Monte Carlo (DRMC) dropout model [35], and v) Bootstrap Deep Regression model [36].
+Details on the architecture and training of each model can be referred to Appendix E.1. We note that
+existing conformal prediction methods are designed for fixed-time settings and cannot be applied to
+randomly-timed trajectories, which precludes direct comparisons. We elaborate further in Appendix F.
+‡The notation ⌈·⌉represents the ceiling function.
+5
+
+--- PAGE 6 ---
+a)
+b)
+Figure 3: a) We compare the mean coverage and mean interval width of our baseline and conformal
+prediction bands for hippocampal- and ventricular-volume trajectories. Error bars denote the 95th
+percentile of the metrics across 10 data splits. The baseline predictors (solid bars) either exceed the
+desired coverage by a noticeable margin (DKPG, DME) or fall short of it (DQR, DRMC, Bootstrap).
+In contrast, all conformalized predictors (striped bars) achieve the nominal coverage while also
+maintaining relatively tight intervals. b) We show the temporal evolution of the mean interval
+width of the prediction bands resulting from the conformalized DKGP predictor with α = 0.1 for
+hippocampal- and ventricular-volume trajectories. Notice that the bands become wider on average
+over time, reflecting the expected growth in uncertainty as the prediction horizon extends. Reported
+interval widths are on the standardized scale.
+Figure 4: We compare baseline and conformal prediction bands obtained from the DKGP and DRMC
+predictors for a test subject’s hippocampal-volume trajectories. Our conformalized DKGP predictor
+produces tighter bands than its baseline counterpart. Our conformalized DRMC predictor adjusts the
+respective baseline prediction band in order to achieve covering the true biomarker values at all time
+points.
+For each predictor, we present a comparative case study between its baseline variant, which is
+trained on the entire given dataset, and its conformalized variant, which is trained on a subset of the
+given dataset, as described in Subsection 3.2. To design prediction bands for the baseline variants,
+we employ the inherent uncertainty measure provided by their predictive standard deviation (see
+Appendix E.2 for details). By leveraging the same uncertainty measure, we define the normalizing
+function σ(·) employed in the design of our conformal prediction bands (see Theorem 3.2). We note
+that while baseline bands provide a notion of uncertainty-calibrated prediction, the desired coverage
+might not be achieved when model assumptions are violated.
+In all experiments, we evaluate the performance of the baseline and conformal prediction bands
+in terms of mean coverage (i.e., the proportion of test trajectories entirely contained within the
+prediction bands) and mean interval width (across all test trajectories and corresponding time points).
+6
+
+--- PAGE 7 ---
+Specifically, we compute these metrics by averaging over 10 random splits of the dataset into given
+data and test data, with the test set comprising 10% of the total dataset. For the design of our
+conformal prediction bands, we perform an additional splitting of the given data into training and
+calibration sets. In all cases, the calibration set size is selected as 20% of the given dataset (see
+Appendix G.1 for details about this choice). Moreover, in this section, we consider a confidence level
+of 0.9 (i.e., α = 0.1), while additional confidence levels are explored in Appendix G.2.
+In Figure 3a, we illustrate the mean coverage and mean interval width attained by all the baseline
+and conformalized predictors for the two biomarkers of interest. We observe that in the case of
+the DKGP and DME predictors, both the baseline and conformalized variants achieve the desired
+coverage. However, the mean coverage of the conformalized predictors is closer to 0.9, and the
+corresponding prediction bands are tighter, as indicated by their reduced mean interval width com-
+pared to the baselines. We also see that unlike the corresponding baseline variants, the conformalized
+DQR, DRMC, and Bootstrap predictors are able to achieve the desired coverage, confirming our
+coverage guarantee in (1). Figure 3b shows the temporal evolution of the mean interval width for
+the conformalized DKGP predictor. We observe the intervals become gradually wider over time,
+which is expected since uncertainty typically increases as the prediction horizon increases. Similar
+behavior is observed for the remaining predictors in Appendix G.3. In Figure 4, we present baseline
+and conformal prediction bands obtained from the DKGP and DRMC predictors for a test subject’s
+hippocampal-volume trajectories.
+5
+Group-Conditional Application across Covariate Subpopulations
+So far, we have developed and tested conformalized predictors of biomarker trajectories that guar-
+antee coverage across the overall patient population. However, these guarantees may not hold
+uniformly when applied to subpopulations defined by demographic or clinical covariates. In par-
+ticular, high-risk groups (e.g., individuals with MCI or genetic risk factors) and underrepresented
+demographic subgroups may be inadequately captured by population-based conformal bands, leading
+to miscalibrated uncertainty estimates. To address this, we employ a group-conditional variant of
+our approach, directly derived from the conformal framework in [9, 37]. We describe this method in
+Subsection 5.1 and evaluate it in our case study on hippocampal- and ventricular-volume trajectories
+in Subsection 5.2.
+5.1
+Group-Conditional Conformal Prediction for Randomly-Timed Trajectories
+In this subsection, we present a group-conditional variant of the conformal prediction method
+described in Subsection 3.2. Specifically, we provide group-conditional conformal prediction bands
+for randomly-timed trajectories, following the Mondrian conformal prediction framework from
+[9, 37].
+Mondrian conformal prediction is a general approach for deriving group-conditional variants of
+conformalized predictors. To apply it to our setting of randomly-timed trajectories for distinct
+covariate subpopulations, consider a grouping function G : Rd →G, where G is a predefined set
+of covariate groups. The idea is to stratify the calibration data by group, and apply the conformal
+method from Subsection 3.2 to each of the groups. In this way, we can derive group-conditional
+conformal bands that guarantee coverage within each covariate subpopulation. We formalize our
+result in the following corollary, adopting the notation from Section 3. The proof is omitted, as it
+directly follows from the application of Theorem 3.2 across all subpopulations, similar to the proof
+of [37, Proposition 3].
+Corollary 5.1 (Group-Conditional Conformal Prediction Bands for Randomly-Timed Trajectories).
+Fix a failure probability α ∈(0, 1). Let bYt be the prediction of the future observation Yt at time point t.
+Consider the nonconformity scores R(i) defined as in (2), for any normalizing function σ(·). For each
+g ∈G, let Dcal,g := {(X(i), T (i), Y (i)) ∈Dcal : G(X(i)) = g} be the corresponding subset of Dcal
+and Ical,g := {i ∈Ical : G(X(i)) = g} the corresponding set of indices. Moreover, for each g ∈G,
+let Rg denote the ⌈(|Dcal,g| + 1)(1 −α)⌉‡-th smallest value of the set {R(i) : i ∈Ical,g} ∪{∞}.
+Then, for every g ∈G, we have:
+P (∀t ∈T : Yt ∈Ct(X) | G(X) = g) ≥1 −α,
+with Ct(X) = [−RG(X)σ(bYt) + bYt, bYt + RG(X)σ(bYt)], ∀t.
+7
+
+--- PAGE 8 ---
+>
+>
+>
+>
+Figure 5: We compare the mean coverage of population and group-conditional conformal prediction
+bands for hippocampal- and ventricular-volume trajectories. Error bars denote the 95th percentile of
+the metrics across 10 data splits. Results are presented across five population stratifications based
+on individual covariates. For most covariate groups, the population conformalized predictors fail
+to achieve the desired coverage, while the group-conditional conformalized predictors consistently
+attain the desired confidence level.
+Simply put, the above corollary guarantees that, given a test example from a known covariate group
+g, we can derive conformal prediction intervals with guaranteed coverage of 1 −α for the unknown
+trajectory Y , for any α ∈(0, 1).
+5.2
+Application across Heterogeneous Demographic and Clinical Covariate Groups
+In this subsection, we test our group-conditional conformal prediction method in the case study of
+hippocampal- and ventricular-volume trajectories, described in Section 4. Specifically, we design
+group-conditional conformal prediction bands for a total of five population stratifications, each based
+on a distinct demographic or clinical covariate. Among demographic factors, we consider sex, race,
+and education level, with the following respective subpopulations: i) females and males, ii) Asians,
+Blacks, and Whites, and iii) subjects with less than 16 years of education (Edu < 16) and more than
+16 years of education (Edu > 16). As for clinical covariates, we consider diagnosis and APOE4
+allele status, a genetic risk factor associated with Alzheimer’s disease. As noted in Section 4, our
+diagnostic composition divides subjects into: Cognitively Normal (CN), Mildly Cognitively Impaired
+(MCI), and subjects diagnosed with Alzheimer’s disease (AD). Moreover, subjects are classified
+based on their APOE4 status as non-carriers, heterozygotes and homozygotes depending on whether
+they have zero, one, or two copies of the APOE4 allele, respectively.
+To demonstrate the impact of our group-conditional conformal method, we compare it with the
+approach from Subsection 3.2 for the five population stratifications. Herein, we refer to the latter
+method as population conformal prediction, owing to its coverage guarantees across the overall
+population. Our experiments focus on the setup of Section 4, employing the state-of-the-art Deep
+Kernel Gaussian Process model from [24], as well as the combined cohort of the ADNI and BLSA
+studies. For the composition of the dataset across all five population strata, we refer the readers
+to Table 3 in Appendix D. We conduct experiments for 10 distinct splits of the data into training,
+calibration, and test sets, as detailed in Section 4. For each of the splits, we first learn a model from
+the corresponding training data, and then design: i) a single population conformalized predictor, and
+ii) five group-conditional conformalized predictors for the respective population stratifications. For
+the group-conditional conformal prediction bands, the test data are stratified by group. The mean
+coverage and mean interval width are computed by averaging over all 10 data splits. Results are
+presented for a confidence level of 0.9, while additional values are in Appendix H.
+Figure 5 shows the mean coverage achieved by population- and group-conditional conformal pre-
+dictors across five covariate stratifications for hippocampal-volume trajectories. We observe that
+the population conformalized predictors (in blue) fail to achieve the nominal coverage across most
+covariate groups in several cases—including clinically high-risk or underrepresented groups such
+as individuals diagnosed with Mild Cognitive Impairment (MCI), APOE4 homozygotes, and Asian
+8
+
+--- PAGE 9 ---
+Table 1: Youden-optimal discrimination of MCI-stable subjects and MCI progressors to AD using
+the z-standardized predicted rate of change ([
+RoC) and the rate-of-change bound (RoCB) with 95%
+bootstrap confidence intervals. Since hippocampal volume is a decreasing biomarker, RoCB here
+corresponds to the lower rate-of-change bound.
+Method
+Metric
+τ ⋆
+Precision
+Recall
+F1
+DRMC
+[
+RoC
+−0.006
+0.436 ± 0.022
+0.671 ± 0.058
+0.528 ± 0.023
+RoCB
+−0.012
+0.403 ± 0.022
+0.884 ± 0.058
+0.553 ± 0.023
+CP–DRMC
+[
+RoC
+−0.006
+0.432 ± 0.022
+0.740 ± 0.095
+0.546 ± 0.024
+RoCB
+−0.020
+0.395 ± 0.022
+0.915 ± 0.095
+0.552 ± 0.024
+subjects. On the other hand, while group-conditional predictors (red) consistently attain the nominal
+90% coverage across all subpopulations.
+Our empirical results confirm that our group-conditional conformal prediction bands guarantee
+reliable coverage of biomarker trajectories within diverse covariate subpopulations. This underscores
+the potential of our approach for clinical deployment, especially in guiding early intervention for
+high-risk groups, such as MCI or APOE4 homozygotes. In the next section, we illustrate how our
+conformal bands can be directly leveraged in a downstream clinical task focused on identifying
+subjects at high risk of progression to AD.
+6
+Clinical Application: Identification of High-Risk Alzheimer’s Progressors
+In this section, we demonstrate the clinical utility of the proposed uncertainty-calibrated prediction
+method for identifying individuals at high risk of progression to Alzheimer’s disease. Specifically,
+we employ our conformal bands to stratify MCI subjects into MCI-stable (who will not progress to
+AD) and MCI-progressors (who will progress to AD). In clinical practice, the rate of change (RoC)
+of certain biomarkers between the subject’s first clinical visit and a subsequent clinical visit has
+been proven significant for early detection of AD and cohort enrichment in relevant clinical trials
+[2, 38–40]. In our setting of biomarker trajectory prediction, we define the predicted rate of change
+([
+RoC) of subject i between an initial time point t0 and a future time point tN as:
+[
+RoC
+(i) =
+bY (i)
+tN −Y (i)
+t0
+tN −t0
+.
+(3)
+While the predicted rate of change is widely used as a progression marker, relying on trajectory
+predictions alone can underestimate risk in uncertain cases. We therefore introduce an uncertainty-
+calibrated risk score that quantifies the worst-case rate of change with high probability, which we call
+rate-of-change bound (RoCB). Let L(i)
+t
+and U (i)
+t
+denote the lower and upper bound, respectively, of
+a prediction interval obtained for subject i at time point t with a given method (e.g., a baseline method
+or our conformal prediction method). To account for the different behaviors of distinct biomarkers,
+the RoCB of subject i between time points t0 and tN is defined as:
+RoCB(i) =
+
+
+
+
+
+
+
+
+
+
+
+L(i)
+tN −Y (i)
+t0
+tN −t0
+,
+if biomarker decreases with progression,
+U (i)
+tN −Y (i)
+t0
+tN −t0
+,
+if biomarker increases with progression.
+(4)
+Note that the RoCB provides a notion of an uncertainty-calibrated risk score. In particular, for
+decreasing biomarkers, such as hippocampal volume, the worst-case decline is captured via the
+lower bound of the prediction interval at time point tN, whereas for increasing biomarkers, such as
+ventricular volume, the upper bound of the interval is used.
+In the following experiments, we focus on hippocampal volume which is a key neurodegenerative
+biomarker related to Alzheimer’s disease progression. We evaluate each subject’s predicted rate of
+change as a baseline risk score and compare it with the proposed rate-of-change bound. Using each
+of these risk scores, we estimate a threshold τ ⋆that maximizes discrimination between MCI-stable
+9
+
+--- PAGE 10 ---
+*
+*
+Figure 6: Hippocampal-volume trajectories (black) and prediction bands for two MCI participants.
+Left: Progressor from MCI to AD. The DRMC band (green) fails to cover the true trajectory and
+yields a rate-of-change bound of −0.011 (SD/month)—above the Youden-optimal threshold—leading
+to the subject being misclassified as MCI-stable. Conformal calibration (CP-DRMC, lilac) widens
+the prediction band and produces RoCB = −0.020 (SD/ month)—above the Youden-optimal
+threshold—classifying the subject correctly as an MCI-progressor. Right: MCI-stable subject.
+DRMC erroneously predicts progression to AD, whereas the wider CP-DRMC band raises the RoCB
+above the respective threshold, preventing a false detection. Together these examples suggest that
+conformalization can rescue under-scored progressors while also reducing false positives among
+stable cases. SD stands for standard deviation.
+subjects and MCI-progressors using Youden’s index [41]. Subjects with values below or equal to this
+threshold are classified as high-risk, whereas those that exceed it are classified as stable. We note that
+the cohort includes 462 MCI-stable participants (mean follow-up 22.5 months; range 0–153 months)
+and 258 MCI-progressors (mean 23.5 months; range 0–142 months).
+To evaluate the clinical value of our conformal bands, we compare the discriminative performance of
+DRMC (with its baseline uncertainty measures—see Section 4) and its conformalized counterpart
+(CP–DRMC) using the Youden-optimal threshold computed with both the predicted rate of change
+and the rate-of-change bound. As shown in Table 1, our uncertainty-calibrated risk score substantially
+improves recall for both predictors. In particular, we observe an increase in recall from 67.1%
+([
+RoC) to 88.4% (RoCB) for the DRMC predictor, and from 74.0% to 91.5% for its conformalized
+version. These increases demonstrate the benefit of incorporating predictive uncertainty into the
+standard risk score. Notice also that the recall of the conformalized predictors’ rate-of-change bound
+is higher than that of the baseline predictors. This observation suggests that conformal calibration
+not only produces well-calibrated prediction bands but also improves risk evaluation. Although
+precision decreases when using RoCB instead of RoC, the F1 score remains similar, implying that
+the increased sensitivity does not come at the cost of overall discrimination. Table 4 in Appendix I
+presents similar results for the remaining predictors of Section 4.
+To further illustrate how conformal prediction improves clinical decision making, Figure 6 presents
+two representative hippocampal-volume trajectories comparing the DRMC predictor and its confor-
+malized counterpart. On the left, an MCI-progressor is misclassified by DRMC; particularly, the
+model’s overconfident prediction band fails to cover the true biomarker trajectory, and the resulting
+RoCB lies above the Youden-optimal threshold, leading to a missed detection. In contrast, our
+conformalized DRMC predictor produces a wider prediction band that lowers the RoCB sufficiently
+for the subject to be correctly classified as an MCI-progressor. On the right, we show a stable MCI
+subject incorrectly identified as high-risk by DRMC due to an overly steep [
+RoC. The conformalized
+predictor raises RoCB to a larger value and avoids false identification.
+7
+Discussion on Clinical Impact
+Our framework brings distribution-free, uncertainty-calibrated predicting to biomarker trajectories
+observed at randomly-timed visits—a pervasive reality in longitudinal clinical studies. By confor-
+malizing trajectory predictions, we equip downstream decisions (e.g., early intervention, enrichment
+for MCI or APOE4 subgroups) with formal coverage guarantees at subject-specific time points. Im-
+10
+
+--- PAGE 11 ---
+portantly, our approach is model-agnostic and can conformalize any biomarker predictor to enhance
+reliability in precision trial design [42], where slope-based metrics guide inclusion to the clinical trial
+[2]. Our rate-of-change bound (RoCB) uses the conformal band to favor conservative, safety-oriented
+screening without parametric uncertainty assumptions. Both population- and group-conditional
+calibration improve trustworthiness in high-risk or underrepresented subgroups.
+8
+Limitations and Future Work
+Our paper points to several future research directions. First, we could consider deriving prediction
+bands for trajectories of multiple biomarkers simultaneously as an extension of our conformal method
+to multivariate predictors. It would also be interesting to explore adaptive variants of our framework
+for predictors that provide updated subject-specific biomarker estimates over time. Additionally,
+our current coverage guarantees apply when the test and calibration data are drawn from the same
+underlying distribution (i.e., they are exchangeable). When this assumption is violated—such as
+when applying the method to new cohorts from different sites, imaging protocols, or demographic
+compositions—the coverage guarantees may no longer hold. Addressing such distribution shifts
+remains an open problem. Furthermore, it would be interesting to expand our group-conditional
+conformalized predictors to account for groups defined by combinations of multiple covariates
+(e.g., Black females aged 55-65), which could have a substantial impact on real-world healthcare
+applications.
+Acknowledgement
+Vasiliki Tassopoulou acknowledges support from the NIH U24NS130411 RF1AG054409 grant, the
+NIA contract ZIA-AG000191. Charis Stamouli and George J. Pappas acknowledge support from
+ASSET (AI-Enabled Systems: Safe, Explainable and Trustworthy) Center.
+References
+[1] Nick Jones. Biomarkers predict conversion from mci to ad. Nature Reviews Neurology,
+6(12):646–646, 2010. ISSN 1759-4766. doi: 10.1038/nrneurol.2010.170. URL https:
+//doi.org/10.1038/nrneurol.2010.170. 1
+[2] Etienne Maheux, Igor Koval, Juliette Ortholand, Colin Birkenbihl, Damiano Archetti, Vin-
+cent Bouteloup, St´ephane Epelbaum, Carole Dufouil, Martin Hofmann-Apitius, and Stanley
+Durrleman. Forecasting individual progression trajectories in Alzheimer’s disease. Nature
+Communications, 14(1):1–15, 2023. doi: 10.1038/s41467-022-35712-5. 9, 11, 16
+[3] Daniela Vecchio, Federica Piras, Federica Natalizi, Nerisa Banaj, Clelia Pellicano, and Fabrizio
+Piras. Evaluating conversion from mild cognitive impairment to alzheimer’s disease with struc-
+tural mri: a machine learning study. Brain Communications, 7(1):fcaf027, 2025. doi: 10.1093/
+braincomms/fcaf027. URL https://doi.org/10.1093/braincomms/fcaf027. 1
+[4] Jean-Baptiste Schiratti, St’ephanie Allassonniere, Olivier Colliot, and Stanley Durrleman.
+A Bayesian Mixed-Effects model to learn trajectories of changes from repeated manifold-
+valued observations. Journal of Machine Learning Research, 18:1–33, December 2017. URL
+https://hal.science/hal-01540367. 1
+[5] Minh Nguyen, Tong He, Lijun An, Daniel C. Alexander, Jiashi Feng, and B.T. Thomas Yeo.
+Predicting alzheimer’s disease progression using deep recurrent neural networks. NeuroIm-
+age, 222:117203, 2020. ISSN 1053-8119. doi: https://doi.org/10.1016/j.neuroimage.2020.
+117203.
+URL https://www.sciencedirect.com/science/article/pii/
+S1053811920306893.
+[6] Samuel Gruffaz, Pierre-Emmanuel Poulet, Etienne Maheux, Bruno Jedynak, and Stanley
+DURRLEMAN. Learning Riemannian metric for disease progression modeling. In M. Ranzato,
+A. Beygelzimer, Y. Dauphin, P.S. Liang, and J. Wortman Vaughan, editors, Advances in Neural
+Information Processing Systems, volume 34, pages 23780–23792. Curran Associates, Inc., 2021.
+URL https://proceedings.neurips.cc/paper_files/paper/2021/file/
+c7b90b0fc23725f299b47c5224e6ec0d-Paper.pdf.
+11
+
+--- PAGE 12 ---
+[7] Razvan V. Marinescu, Neil P. Oxtoby, Alexandra L. Young, Esther E. Bron, Arthur W. Toga,
+Michael W. Weiner, Frederik Barkhof, Nick C. Fox, Arman Eshaghi, Tina Toni, Marcin
+Salaterski, Veronika Lunina, Manon Ansart, Stanley Durrleman, Pascal Lu, Samuel Iddi, Dan
+Li, Wesley K. Thompson, Michael C. Donohue, Aviv Nahon, Yarden Levy, Dan Halbersberg,
+Mariya Cohen, Huiling Liao, Tengfei Li, Kaixian Yu, Hongtu Zhu, Jose G. Tamez-Pena,
+Aya Ismail, Timothy Wood, Hector Corrada Bravo, Minh Nguyen, Nanbo Sun, Jiashi Feng,
+B. T. Thomas Yeo, Gang Chen, Ke Qi, Shiyang Chen, Deqiang Qiu, Ionut Buciuman, Alex
+Kelner, Raluca Pop, Denisa Rimocea, Mostafa M. Ghazi, Mads Nielsen, Sebastien Ourselin,
+Lauge Sorensen, Vikram Venkatraghavan, Keli Liu, Christina Rabe, Paul Manser, Steven M.
+Hill, James Howlett, Zhiyue Huang, Steven Kiddle, Sach Mukherjee, Anais Rouanet, Bernd
+Taschler, Brian D. M. Tom, Simon R. White, Noel Faux, Suman Sedai, Javier de Velasco Oriol,
+Edgar E. V. Clemente, Karol Estrada, Leon Aksman, Andre Altmann, Cynthia M. Stonnington,
+Yalin Wang, Jianfeng Wu, Vivek Devadas, Clementine Fourrier, Lars Lau Raket, Aristeidis
+Sotiras, Guray Erus, Jimit Doshi, Christos Davatzikos, Jacob Vogel, Andrew Doyle, Angela
+Tam, Alex Diaz-Papkovich, Emmanuel Jammeh, Igor Koval, Paul Moore, Terry J. Lyons, John
+Gallacher, Jussi Tohka, Robert Ciszek, Bruno Jedynak, Kruti Pandya, Murat Bilgel, William
+Engels, Joseph Cole, Polina Golland, Stefan Klein, and Daniel C. Alexander. The alzheimer’s
+disease prediction of longitudinal evolution (tadpole) challenge: Results after 1 year follow-up,
+2021. URL https://arxiv.org/abs/2002.03419.
+[8] Vasiliki Tassopoulou, Haochang Shou, and Christos Davatzikos. Adaptive shrinkage estimation
+for personalized deep kernel regression in modeling brain trajectories. In The Thirteenth
+International Conference on Learning Representations, 2025. 1, 3
+[9] Vladimir Vovk, Alexander Gammerman, and Glenn Shafer. Algorithmic learning in a random
+world, volume 29. Springer, 2005. 2, 7
+[10] Glenn Shafer and Vladimir Vovk. A tutorial on conformal prediction. Journal of Machine
+Learning Research, 9(3), 2008. 16
+[11] Harris Papadopoulos. Inductive conformal prediction: Theory and application to neural net-
+works. In Tools in artificial intelligence. Citeseer, 2008. 2, 4
+[12] Isaac Gibbs and Emmanuel Candes. Adaptive conformal inference under distribution shift.
+Advances in Neural Information Processing Systems, 34:1660–1672, 2021. 2
+[13] Kamile Stankeviciute, Ahmed M Alaa, and Mihaela van der Schaar. Conformal time-series
+forecasting. Advances in neural information processing systems, 34:6216–6228, 2021. 3, 19
+[14] Chen Xu and Yao Xie. Conformal prediction interval for dynamic time-series. In International
+Conference on Machine Learning, pages 11559–11569. PMLR, 2021.
+[15] Jordan Lekeufack, Anastasios N Angelopoulos, Andrea Bajcsy, Michael I Jordan, and Jitendra
+Malik. Conformal decision theory: Safe autonomous decisions from imperfect predictions. In
+2024 IEEE International Conference on Robotics and Automation (ICRA), pages 11668–11675.
+IEEE, 2024.
+[16] Charis Stamouli, Lars Lindemann, and George Pappas. Recursively feasible shrinking-horizon
+mpc in dynamic environments with conformal prediction guarantees. In 6th Annual Learning
+for Dynamics & Control Conference, pages 1330–1342. PMLR, 2024. 2
+[17] Xinyi Yu, Yiqi Zhao, Xiang Yin, and Lars Lindemann. Signal temporal logic control syn-
+thesis among uncontrollable dynamic agents with conformal prediction.
+arXiv preprint
+arXiv:2312.04242, 2023. 2, 3, 4, 5, 19
+[18] Matthew Cleaveland, Insup Lee, George J. Pappas, and Lars Lindemann. Conformal prediction
+regions for time series using linear complementarity programming. Proceedings of the AAAI
+Conference on Artificial Intelligence, 2024. 2, 3, 4, 5, 19
+[19] Carl Edward Rasmussen. Gaussian Processes in Machine Learning, pages 63–71. Springer
+Berlin Heidelberg, Berlin, Heidelberg, 2004.
+ISBN 978-3-540-28650-9.
+doi: 10.1007/
+978-3-540-28650-9 4. URL https://doi.org/10.1007/978-3-540-28650-9_4.
+3, 18, 19
+12
+
+--- PAGE 13 ---
+[20] Ingyo Chung, Saehoon Kim, Juho Lee, Kwang Joon Kim, Sung Ju Hwang, and Eunho Yang.
+Deep mixed effect model using gaussian processes: A personalized and reliable prediction for
+healthcare, 2019. URL https://arxiv.org/abs/1806.01551. 3, 5, 18
+[21] Marco Lorenzi, Maurizio Filippone, Giovanni B. Frisoni, Daniel C. Alexander, and Sebastien
+Ourselin. Probabilistic disease progression modeling to characterize diagnostic uncertainty:
+Application to staging and prediction in Alzheimer’s disease. NeuroImage, 190:56–68, April
+2019. ISSN 1053-8119. doi: 10.1016/j.neuroimage.2017.08.059. URL http://dx.doi.
+org/10.1016/j.neuroimage.2017.08.059.
+[22] Ognjen (Oggi) Rudovic, Yuria Utsumi, Ricardo Guerrero, Kelly Peterson, Daniel Rueckert,
+and Rosalind W. Picard. Meta-weighted gaussian process experts for personalized forecasting
+of ad cognitive changes. In Finale Doshi-Velez, Jim Fackler, Ken Jung, David Kale, Rajesh
+Ranganath, Byron Wallace, and Jenna Wiens, editors, Proceedings of the 4th Machine Learning
+for Healthcare Conference, volume 106 of Proceedings of Machine Learning Research, pages
+181–196. PMLR, 09–10 Aug 2019. URL https://proceedings.mlr.press/v106/
+rudovic19a.html.
+[23] Cl´ement Abi Nader, Nicholas Ayache, Philippe Robert, and Marco Lorenzi.
+Mono-
+tonic Gaussian Process for spatio-temporal disease progression modeling in brain imaging
+data.
+NeuroImage, 205:116266, 2020.
+ISSN 1053-8119.
+doi: https://doi.org/10.1016/
+j.neuroimage.2019.116266.
+URL https://www.sciencedirect.com/science/
+article/pii/S1053811919308572.
+[24] Vasiliki Tassopoulou, Fanyang Yu, and Christos Davatzikos. Deep Kernel Learning with
+Temporal Gaussian Processes for Clinical Variable Prediction in Alzheimer’s Disease. In
+Antonio Parziale, Monica Agrawal, Shalmali Joshi, Irene Y. Chen, Shengpu Tang, Luis Oala, and
+Adarsh Subbaswamy, editors, Proceedings of the 2nd Machine Learning for Health symposium,
+volume 193 of Proceedings of Machine Learning Research, pages 539–551. PMLR, 28 Nov
+2022. URL https://proceedings.mlr.press/v193/tassopoulou22a.html.
+3, 5, 8, 18
+[25] Zhen Lin, Shubhendu Trivedi, and Jimeng Sun. Conformal prediction with temporal quantile
+adjustments. Advances in Neural Information Processing Systems, 35:31017–31030, 2022. 3,
+19
+[26] Chen Xu and Yao Xie. Sequential predictive conformal inference for time series. In International
+Conference on Machine Learning, pages 38707–38727. PMLR, 2023. 3
+[27] Anastasios Angelopoulos, Emmanuel Candes, and Ryan J Tibshirani. Conformal pid control
+for time series prediction. Advances in neural information processing systems, 36, 2024.
+[28] Isaac Gibbs and Emmanuel J Cand`es. Conformal inference for online prediction with arbitrary
+distribution shifts. Journal of Machine Learning Research, 25(162):1–36, 2024. 3
+[29] Sophia Sun and Rose Yu. Copula conformal prediction for multi-step time series forecasting.
+arXiv preprint arXiv:2212.03281, 2022. 3
+[30] Lars Lindemann, Matthew Cleaveland, Gihyun Shim, and George J Pappas. Safe planning in
+dynamic environments using conformal prediction. IEEE Robotics and Automation Letters,
+2023. 3, 19
+[31] Liana G Apostolova, Amity E Green, Sona Babakchanian, Kristy S Hwang, Yi-Yu Chou,
+Arthur W Toga, and Paul M Thompson. Hippocampal atrophy and ventricular enlargement in
+normal aging, mild cognitive impairment (MCI), and Alzheimer Disease. Alzheimer Disease &
+Associated Disorders, 26(1):17–27, 2012. 5
+[32] ADNI. Adni. http://www.adni-info.org/, 2007. 5, 17
+[33] Luigi Ferrucci. The baltimore longitudinal study of aging (blsa): A 50-year-long journey and
+plans for the future. The Journals of Gerontology: Series A: Biological Sciences and Medical
+Sciences, 63(12):1416–1419, 2008. doi: 10.1093/gerona/63.12.1416. 5, 17
+13
+
+--- PAGE 14 ---
+[34] Roger Koenker and Kevin F. Hallock. Quantile regression. Journal of Economic Perspectives,
+15(4):143–156, December 2001. doi: 10.1257/jep.15.4.143. URL https://www.aeaweb.
+org/articles?id=10.1257/jep.15.4.143. 5
+[35] Yarin Gal and Zoubin Ghahramani. Dropout as a Bayesian approximation: Representing model
+uncertainty in deep learning, 2016. URL https://arxiv.org/abs/1506.02142. 5
+[36] Leo Breiman. Bagging predictors. Machine learning, 24:123–140, 1996. 5
+[37] Vladimir Vovk. Conditional validity of inductive conformal predictors. In Asian conference on
+machine learning, pages 475–490. PMLR, 2012. 7
+[38] Hui-Fu Wang, Xiao-Ning Shen, Jing-Qi Li, John Suckling, Lan Tan, Yan-Jiang Wang, Lei
+Feng, Chun Zhang, Qi Dong, Jacques Touchon, Serge Gauthier, Jin-Tai Yu, and Alzheimer’s
+Disease Neuroimaging Initiative. Clinical and biomarker trajectories in sporadic alzheimer’s
+disease: A longitudinal study. Alzheimer’s & Dementia: Diagnosis, Assessment & Disease
+Monitoring, 12(1):e12095, August 2020. doi: 10.1002/dad2.12095. Epub 2020 Aug 12. 9
+[39] Kumar B. Rajan, Emily A. McAninch, Neelum T. Aggarwal, Lisa L. Barnes, Robert S. Wilson,
+Jennifer Weuve, Charles S. DeCarli, and Denis A. Evans. Longitudinal changes in blood
+biomarkers of clinical alzheimer disease in a biracial population sample. Neurology, 100(8):
+e874–e883, February 2023. doi: 10.1212/WNL.0000000000201289. Epub 2022 Nov 29.
+[40] T. Schaap, P. Thropp, D. Tosun, and Alzheimer’s Disease Neuroimaging Initiative. Timing
+of alzheimer’s disease biomarker progressions: A two-decade observational study from the
+alzheimer’s disease neuroimaging initiative (adni). Alzheimer’s & Dementia, 20(12):9060–9067,
+December 2024. doi: 10.1002/alz.14306. Epub 2024 Oct 21. 9
+[41] Michael D. Ruopp, Neil J. Perkins, Brian W. Whitcomb, and Enrique F. Schisterman. Youden
+index and optimal cut-point estimated from observations affected by a lower limit of detection.
+Biometrical Journal, 50(3):419–430, June 2008. doi: 10.1002/bimj.200710415. 10
+[42] Jeffrey Cummings, Howard H. Feldman, and Philip Scheltens. The “rights” of precision drug
+development for alzheimer’s disease. Alzheimer’s Research & Therapy, 11:76, 2019. doi:
+10.1186/s13195-019-0529-5. 11, 16
+[43] Ryan J Tibshirani, Rina Foygel Barber, Emmanuel Candes, and Aaditya Ramdas. Conformal
+prediction under covariate shift. Advances in neural information processing systems, 32, 2019.
+16
+[44] Mohamad Habes, Raymond Pomponio, Haochang Shou, Jimit Doshi, Elizabeth Mamourian,
+Guray Erus, Ilya Nasrallah, Lenore J Launer, Tanweer Rashid, Murat Bilgel, et al. The Brain
+Chart of Aging: machine-learning analytics reveals links between brain aging, white matter
+disease, amyloid burden, and cognition in the iSTAGING consortium of 10,216 harmonized mr
+scans. Alzheimer’s & Dementia, 17(1):89–102, 2021. 17
+[45] Jimit Doshi, Guray Erus, Yangming Ou, Susan M. Resnick, Ruben C. Gur, Raquel E. Gur,
+Theodore D. Satterthwaite, Susan Furth, and Christos Davatzikos. MUSE: MUlti-atlas region
+Segmentation utilizing Ensembles of registration algorithms and parameters, and locally optimal
+atlas selection. NeuroImage, 127:186–195, 2 2016. ISSN 10959572. doi: 10.1016/j.neuroimage.
+2015.11.073. URL https://doi.org/10.1016/j.acra.2013.09.010. 17
+[46] Raymond Pomponio, Guray Erus, Mohamad Habes, Jimit Doshi, Dhivya Srinivasan, Elizabeth
+Mamourian, Vishnu Bashyam, Ilya M Nasrallah, Theodore D Satterthwaite, Yong Fan, et al.
+Harmonization of large MRI datasets for the analysis of brain imaging patterns throughout the
+lifespan. NeuroImage, 208:116450, 2020. 17
+[47] Michael W. Weiner, Dallas P. Veitch, Paul S. Aisen, Laurel A. Beckett, Nigel J. Cairns, Robert C.
+Green, Danielle Harvey, Clifford R. Jack, William Jagust, John C. Morris, Ronald C. Petersen,
+Andrew J. Saykin, Leslie M. Shaw, Arthur W. Toga, and John Q. Trojanowski. Recent pub-
+lications from the alzheimer’s disease neuroimaging initiative: Reviewing progress toward
+improved ad clinical trials. Alzheimer’s and Dementia, 13:e1–e85, 4 2017. ISSN 15525279.
+doi: 10.1016/j.jalz.2016.11.007. URL https://doi.org/10.1016/j.jalz.2016.
+11.007. 17
+14
+
+--- PAGE 15 ---
+[48] Daniel S. Marcus, Anthony F. Fotenos, John G. Csernansky, John C. Morris, and Randy L.
+Buckner. Open access series of imaging studies: Longitudinal mri data in nondemented and
+demented older adults. Journal of Cognitive Neuroscience, 22(12):2677–2684, 12 2010. ISSN
+0898-929X. doi: 10.1162/jocn.2009.21407. URL https://doi.org/10.1162/jocn.
+2009.21407. 17
+[49] Sterling C Johnson, Rebecca L Koscik, Erin M Jonaitis, Lindsay R Clark, Kimberly D Mueller,
+Sara E Berman, Barbara B Bendlin, Corinne D Engelman, Ozioma C Okonkwo, Kirk J Hogan,
+et al. The Wisconsin Registry for Alzheimer’s Prevention: a review of findings and current
+directions. Alzheimer’s & Dementia: Diagnosis, Assessment & Disease Monitoring, 10:130–
+142, 2018. 17
+[50] Pamela J LaMontagne, Tammie LS Benzinger, John C Morris, Sarah Keefe, Russ Hornbeck,
+Chengjie Xiong, Elizabeth Grant, Jason Hassenstab, Krista Moulder, Andrei G Vlassenko,
+et al. Oasis-3: longitudinal neuroimaging, clinical, and cognitive dataset for normal aging and
+alzheimer disease. medrxiv, pages 2019–12, 2019. 17
+[51] Gary D. Friedman, Gary R. Cutter, Richard P. Donahue, Glenn H. Hughes, Stephen B. Hulley,
+David R. Jacobs, Kiang Liu, and Peter J. Savage. Cardia: study design, recruitment, and some
+characteristics of the examined subjects. Journal of Clinical Epidemiology, 41(11):1105–1116,
+1988. ISSN 0895-4356. doi: https://doi.org/10.1016/0895-4356(88)90080-7. URL https:
+//www.sciencedirect.com/science/article/pii/0895435688900807. 17
+[52] J. Tremblay-Mercier, C. Madjar, S. Das, et al. Open science datasets from prevent-ad, a
+longitudinal cohort of pre-symptomatic alzheimer’s disease. NeuroImage: Clinical, 31:102733,
+2021. doi: 10.1016/j.nicl.2021.102733. 17
+[53] Andrew G Wilson, Zhiting Hu, Ruslan Salakhutdinov, and Eric P Xing. Deep kernel learning.
+In Artificial Intelligence and Statistics, pages 370–378, 2016. URL https://arxiv.org/
+abs/1511.02222. 18
+[54] Diederik P. Kingma and Jimmy Ba. Adam: A Method for Stochastic optimization, 2017. URL
+https://arxiv.org/abs/1412.6980. 18
+[55] Roger Koenker and Gilbert Bassett. Regression quantiles. Econometrica, 46(1):33–50, 1978.
+18
+15
+
+--- PAGE 16 ---
+Technical Appendices
+A
+Exchangeability
+Exchangeability of a sequence of random variables implies that their joint probability distribution
+remains unchanged under any permutation of the variables. This condition is milder than the standard
+one of independent and identically distributed random variables. Below we provide the formal
+definition of exchangeability from [10].
+Definition A.1. The variables Z(1), . . . , Z(N+1) are exchangeable if for every permutation π(·) of
+the integers 1, . . . , N + 1, the variables W (1), . . . , W (N+1), where W (i) = Z(π(i)), have the same
+joint probability distribution as Z(1), . . . , Z(N+1).
+B
+Proof of Theorem 3.2
+For simplicity of presentation, we introduce the notation (X(N+1), T (N+1), Y (N+1)) to represent
+the test sample (X, T , Y ) and the notation R(N+1) to represent the random variable R defined in
+the theorem statement. Since the random variables (X(i), T (i), Y (i)), i ∈{1, . . . , N + 1}, are
+exchangeable by assumption, the random variables (X(i), T (i), Y (i)), i ∈Ical ∪{N + 1}, are also
+exchangeable. Somewhat abusing notation, we define the nonconformity score function:
+R(X, T , Y ) = max
+t∈T
+(
+|Yt −bYt|
+σ(bYt)
+)
+,
+that applied to each datapoint (X(i), T (i), Y (i)), i ∈Ical ∪{N + 1}, yields the corresponding score
+R(i). Conditioned on the dataset Dtrain, the function R(·) is deterministic. Therefore, we conclude
+that conditioned on Dtrain, the random variables R(i), i ∈Ical ∪{N + 1}, are exchangeable. Hence,
+from [43, Lemma 1] we obtain the conditional property:
+P
+ 
+max
+t∈T
+(
+|Yt −bYt|
+σ(bYt)
+)
+≤R
+ Dtrain
+!
+≥1 −α,
+(5)
+where R is defined as in the theorem statement. By marginalizing over Dtrain, (5) yields the
+unconditional property:
+P
+ 
+max
+t∈T
+(
+|Yt −bYt|
+σ(bYt)
+)
+≤R
+!
+≥1 −α.
+(6)
+The guarantee (1) directly follows from rewriting (6) as:
+P
+
+∀t ∈T : |Yt −bYt| ≤Rσ(bYt)
+
+≥1 −α
+and setting Ct(X) = [−Rσ(bYt) + bYt, bYt + Rσ(bYt)], for all t.
+■
+C
+Discussion on Clinical Impact
+Our conformal prediction framework provides prediction bands that enable clinicians to perform
+informed prognosis and decision-making with greater reliability. This is important as predictive
+models are increasingly applied in healthcare for both patient management and drug development. In
+the latter case, Cummings et al. [42] highlighted the need for AI-informed clinical trials, referred
+to as precision trial design. Along these lines, Maheux et al. [2] evaluates a predictive model for
+biomarker trajectories, in the context of AD, where derived measures—such as biomarker rate of
+change—serve as quantitative indicators of whether a subject is likely to progress to the disease
+during the clinical trial. This assessment ultimately informs decisions on subject inclusion in the
+drug administration process. By conformalizing such predictors, either population level or calibrated
+in covariate groups, such as MCI subjects, we provide confidence bands alongside predictions, thus
+increasing the reliability of these critical clinical decisions.
+16
+
+--- PAGE 17 ---
+Table 2: Demographic and clinical characteristics of the clinical studies. The joint cohort of ADNI and
+BLSA comprises our base population, whereas the remaining cohorts represent external populations.
+For the total time of observation and the age, we report the mean and standard deviation over all
+subjects contained in each study. CN: Cognitively Normal, MCI: Mild Cognitive Impairment, AD:
+Alzheimer’s Disease.
+Study
+Subjects
+Obs. Time (mo)
+Males (%)
+Age
+Diagnosis (%)
+CN
+MCI
+AD
+ADNI+BLSA
+2200
+65 ± 39
+53.2
+75.4 ± 8.6
+49.3
+34.8
+15.9
+Table 3: Composition of the joint cohort of the ADNI and BLSA studies across five demographic and
+clinical covariates.
+Covariate
+Groups
+Percentage of Subjects
+Number of Subjects
+Sex
+Male
+52.89
+1164
+Race
+White
+87.46
+1924
+Black
+8.60
+189
+Asian
+3.94
+87
+Education Years
+Less than 16
+54.56
+1200
+More than 16
+45.44
+1000
+Diagnosis
+Cognitively Normal
+49.12
+1081
+Mild Cognitive Impairment
+34.76
+765
+Alzheimer’s Disease
+16.01
+352
+APOE4 Status
+Heterozygous
+32.16
+707
+Homozygous
+7.31
+161
+None
+60.54
+1332
+D
+Clinical Datasets and Preprocessing
+Our data consists of neuroimaging and demographic measures taken from subjects in the iSTAGING
+consortium [44]. Specifically, the neuroimaging measures are the 145 anatomical brain Regions of
+Interest (ROI) volumes (119 ROIs in gray matter, 20 ROIs in white matter and 6 ROIs in ventricles)
+extracted using a multi-atlas label fusion method [45]. Phase-level harmonization is applied on these
+145 ROI volumes to remove site effects [46]. To train, calibrate and test the conformalized predictors
+we use data from two cohorts: the Alzheimer´s Disease Neuroimaging Initiative [32], which is a
+public-private collaborative longitudinal cohort study and has recruited participants categorized as
+Cognitively Normal (CN), Mildly Cognitively Impaired (MCI) and diagnosed with Alzheimer’s
+Disease (AD) through 4 phases (ADNI1, ADNIGO and ADNI2) [47]. We also use Baltimore
+Longitudinal Study of Aging (BLSA) follows participants who are cognitively normal at enrollment
+with imaging and cognitive exams since 1993 [33].
+We also extract from iSTAGING cohort: the OASIS [48], The Wisconsin Registry for Alzheimer’s
+Prevention (WRAP) study [49], the Australian Imaging, Biomarker, and Lifestyle (AIBL) study [50],
+the Coronary Artery Risk Development in Young Adults (CARDIA) [51], the PreventAD [52] and
+PENN.
+For the clinical variables, we utilize Age at Baseline, Sex, Years of Education, and APOE4 Allele
+status, the latter being a known risk factor for Alzheimer’s Disease. Diagnostic categories were
+designated as Cognitively Normal (CN), Mild Cognitive Impairment (MCI), and Alzheimer’s Disease
+(AD). Subjects diagnosed with alternative forms of dementia, such as Lewy Body Dementia and
+Frontotemporal Dementia, were excluded from the study. These exclusions are minimal (less than
+10 subjects) and did not impact the overall sample size. After filtering, our dataset consists of 2200
+subjects. Furthermore, Years of Education was dichotomized: subjects with more than 16 years of
+education were coded as ’1’, while those with 16 years or fewer were coded as ’0’. Also, duplicate
+acquisitions within the same month are discarded.
+17
+
+--- PAGE 18 ---
+E
+Predictors
+E.1
+Architectural Design and Training
+Our input data consists of multivariate features, including volumetric imaging features, demographic
+information, and clinical variables. All our predictors generate biomarker trajectories by using
+a learned model with an additional time input variable t ∈N+, that outputs an estimate of the
+corresponding future biomarker value bYt. Below we present five examples of such models, along
+with corresponding learning algorithms.
+Deep Kernel Regression. A fully connected feedforward neural network is used to linearly transform
+input data into a low-dimensional latent space. The transformed input is then passed to a Gaussian
+Process with a zero mean function and an radial basis function (RBF) kernel. The GP component is
+trained using exact inference by minimizing the negative marginal log-likelihood. For details on exact
+GP inference, refer to [19]. DKGP approach builds upon the deep kernel learning paradigm presented
+in [53] and applied for trajectory prediction in [24]. The DKGP is trained for 100 epochs, using
+the Adam optimizer [54] with weight decay 0.02 and a learning rate of 0.01 for the deep network
+parameters and 0.2 for the hyperparameters of the Gaussian Process.
+Deep Mixed Effects. The DME model leverages an embedding network and a deep mean function
+to capture both global trends and local variations in structured regression tasks. The embedding
+network projects inputs into a 64-dimensional latent space, while the mean function, implemented as
+an MLP, maps the latent features to a scalar regression output. The Gaussian Process (GP) with an
+RBF kernel operates on the latent space to model residuals, with warping applied when an embedding
+function is used. The model is trained end-to-end using variational inference, minimizing the negative
+Evidence Lower Bound (ELBO). Separate Adam optimizers are employed for the mean function
+and GP kernel parameters, each using a learning rate of 10−3 and an L2-penalty of 10−3. For each
+training iteration, the GP parameters are adapted over nadapt = 10 steps with an inner learning rate of
+10−2. The training process spans 50 epochs, alternating between optimizing the mean function and
+GP parameters. Details on the DME model can be found in [20].
+Deep Quantile Regression. The model is a fully connected feedforward neural network designed for
+quantile regression, predicting multiple quantiles simultaneously (e.g., 0.1, 0.5, 0.9). It includes a
+128-unit hidden layer and a 64-unit hidden layer, both followed by ReLU activations and dropout
+with a 0.2 rate for regularization. The output layer has one unit per quantile to estimate. The model is
+trained using a quantile loss function [55]. DQR is using Adam for the optimization, with a learning
+rate of 0.01 for 200 epochs.
+Deep Regression with Monte Carlo Dropout. The model is a fully connected feedforward neural
+network with Monte Carlo Dropout for uncertainty estimation in regression tasks. It consists of a
+128-unit hidden layer, a 64-unit hidden layer, and a single-unit output layer for continuous scalar
+prediction. ReLU activations are applied to the hidden layers, and a dropout layer with a fixed rate
+0.2 is applied during both training and inference to approximate Bayesian uncertainty. DRMC is
+using Adam for the optimization with learning rate of 0.01 for 200 epochs.
+Bootstrap. The model is a fully connected feedforward neural network for regression tasks, compris-
+ing a 128-unit hidden layer, a 64-unit hidden layer, and a single-unit output layer. ReLU activations are
+applied to hidden layers, and the output layer produces a raw scalar value for regression. The model
+is deployed as part of a bootstrap ensemble, where 10 instances are trained on different bootstrap-
+resampled subsets of the train data. Each instance is trained with consistent hyperparameters (epochs
+and learning rate) to enhance robustness and reduce variance by aggregating predictions.
+E.2
+Predictive Standard Deviation
+We outline the models and their uncertainty quantification mechanisms. Predictions are denoted as bYt
+with standard deviation σ(bYt).
+Deep Kernel Regression (DKGP) and Deep Mixed Effects (DME). Both models estimate the
+posterior predictive distribution using exact inference. The posterior predictive distribution is a
+gaussian distribution, and from that we extract the predictive mean that corresponds to the point
+estimates bYt and the predictive variance that corresponds to a requested confidence level, i.e 0.90.
+18
+
+--- PAGE 19 ---
+From that we calculate the standard deviation σ(bYt). Details on the mathematical formula of the
+predictive mean and predictive variance can be found in [19]
+Deep Quantile Regression (DQR). Deep Quantile Regression predicts the desired quantiles—lower,
+mean, and upper—for a specific confidence level. From these predictions, we calculate the quan-
+tiles corresponding to different percentiles, such as the 10th, 50th, and 90th percentiles, enabling
+uncertainty quantification. The confidence level represents the range between the lower and upper
+percentiles. The predicted variance is estimated using the spread between the upper and lower
+quantiles, adjusted by a z-score corresponding to the desired confidence level (e.g., 1.645 for a
+90% confidence interval). This calculation assumes that the predictive distribution is approximately
+Gaussian, allowing the z-score to be used as a scaling factor for the quantile spread.
+Deep Regression with Monte Carlo (DRMC) dropout. Monte Carlo dropout approximates
+Bayesian inference via multiple stochastic forward passes with dropout. The model generates
+multiple predictions, and from these we extract the standard deviation of the sample. We run
+inference 100 times.
+Bootstrap Deep Regression (Bootstrap). Bootstrap Deep Regression leverages an ensemble of 20
+deep regression models, each trained on a different bootstrap sample, to estimate uncertainty. During
+inference, the ensemble produces multiple predictions for the same input, and the sample standard
+deviation of these predictions quantifies predictive uncertainty.
+F
+Relation to the Broad Conformal Prediction Literature
+Our conformal prediction method provides an extension to the setting of randomly timed trajectories,
+which is necessary for applying conformal prediction using real-world biomarker data. None of
+the previous methods, including [25] can handle randomly-timed trajectories. Below, we elaborate
+on why prior CP methods for fixed-time trajectories cannot be applied in our setting of randomly
+timed biomarker trajectories. Our simple yet effective normalization function is able to accommodate
+conformal inference on randomly-timed trajectories. The normalizing function enables us to compute
+a normalized prediction error across all time steps, ensuring that no component within the maximum
+dominates the others in terms of scale. This function leverages the model’s predictive standard
+deviation to measure prediction uncertainty, effectively normalizing errors in a standard way. Our
+conformal prediction intervals at each time point in a test trajectory are not influenced by the
+trajectory’s length. The bound for the prediction error |bYt −Yt| at each time t is derived by scaling
+the score R by the time-specific uncertainty estimate σ(bYt), yielding the value R · σ(bYt). This
+time-varying scaling ensures that the conformal bands adapt to the uncertainty at each time point.
+Additionally, a true “worst-case” scenario would arise only if σ(bYt) = 1 at all time points, which
+does not hold here.
+Our extension of conformal prediction to randomly timed trajectories is necessary for real-world
+biomarker data. None of the previous methods [13, 18, 25, 30]can handle randomly-timed trajectories.
+Closest to our work are the approaches by [18] and [17], which are designed under the assumption
+of fixed-time trajectories—i.e., observations are made at the same pre-defined time points across
+the entire population. In contrast, our setting involves trajectories with observations collected at
+random times due to missed visits and variable scheduling typical in clinical studies. To adapt the
+method from [17, 18] to our setting, one could select a subset of the data corresponding to a fixed set
+of time points (e.g., 3, 7, 9, and 12 months) and extract only the corresponding observations from
+each subject. However, this leads to substantial dataset reduction. In a simple experiment following
+this approach, we found that only 37 trajectories with observations at all four selected time points
+remained out of the total dataset of 2200 trajectories. Beyond dataset reduction, this method limits
+the applicability of the conformal prediction bands. More specifically, since [18] and [17] define
+normalization factors σt only at the pre-specified time points t (e.g., 3, 7, 9, 12 months), their method
+can produce prediction intervals only at those times during inference. Thus, if a test subject visits
+the clinic at months 4, 5, and 14, the available intervals at months 3, 7, 9, and 12, provided by [18]
+and [17], do not allow valid conformal inference at months 4, 5, and 14. In contrast, we introduce a
+normalizing function σ(·) that produces predictive uncertainty estimates σ(bYt) for any time point
+t, even if no observations at that time are available in the calibration data. This allows our method
+to produce valid conformal intervals at arbitrary test-time points, in contrast to existing conformal
+prediction methods designed for fixed-time trajectories.
+19
+
+--- PAGE 20 ---
+G
+Case Study: Details and Extended Results
+G.1
+Calibration Set Size Selection
+In this section, we outline the procedure for determining the suitable calibration set size for conformal
+prediction. Specifically, we vary the fraction of the training set used for calibration from 0.01 to
+0.30, while the remaining portion is reserved for predictor training. We then evaluate the resulting
+conformal intervals on a held-out validation set in terms of two key metrics: (i) mean coverage and
+(ii) mean interval width.
+This procedure is repeated for both hippocampus and ventricular volume biomarkers, at confidence
+levels of 0.90, 0.95, and 0.99, and for all five conformal predictors. Our goal is to pick the size that
+achieves the desired coverage with the smallest possible interval width.
+Our findings, visualized in figure 7 indicate that as the calibration set fraction increases, the empirical
+coverage exceeds the nominal coverage level. We identify a calibration set fraction of 0.20 as a
+practical choice that achieves coverage while avoiding wide prediction intervals. This calibration set
+fraction corresponds to a calibration set with 414 subjects.
+Hippocampal Volume
+Ventricular Volume
+Figure 7: Mean coverage and mean interval width for hippocampal- and ventricular-volume trajec-
+tories at nominal coverage levels of 0.90, 0.95, and 0.99. Error bars denote the 95th percentile of
+the metrics across 10 data splits. Each column corresponds to a different nominal coverage level,
+and each curve represents one of five conformalized predictors (CP-DKGP, CP-DME, CP-DQR,
+CP-DRMC, CP-Bootstrap). Dashed red lines indicate the nominal coverage. The horizontal axis
+shows the fraction of the training set used for calibration, ranging from 0.01 to 0.30
+20
+
+--- PAGE 21 ---
+G.2
+Comparison between Baseline and Conformalized Predictors for Other Confidence
+Levels
+In this section, we provide additional results comparing the conformalized predictors with their
+baseline counterparts at confidence levels of 0.95 and 0.99. For both hippocampal- and ventricular-
+volume trajectories, we observe trends similar to those reported at the 0.90 confidence level in
+Section 4 of the main paper. Specifically, conformal adjustments effectively boost empirical coverage
+to the desired nominal level. Gaussian Process based methods, such as the DKGP and DME already
+achieve the nominal coverage. Conformalized-DGKP and conformalized-DME attain nominal
+coverage with tighter bounds, which corresponds to less conservative uncertainty quantification.
+On the contrary, for the methods of DQR, DRMC and Boostrap, that provide undercoverage, their
+conformalized versions achive nominal coverage by widening the intervals.
+These findings confirm the effectiveness of our conformal prediction across varying confidence levels.
+Hippocampus Volume
+Ventricular Volume
+Figure 8: Mean coverage and mean interval width of baseline and conformalized predictors for
+hippocampal- and ventricular-volume trajectories at nominal confidence levels of 0.95 (top) and 0.99
+(bottom). The dashed red line indicates the nominal coverage. Error bars denote the 95th percentile
+of the metrics across 10 data splits. Overall, the conformalized methods exhibit coverage closer to
+the nominal level, by adjusting accordingly the interval width.
+Next, we demonstrate how uncertainty changes over time starting from the initial acquisition, which,
+in our study, corresponds to the test subject’s first hospital visit.
+G.3
+Mean Interval Width of the Conformalized Predictors over Time
+Having established in the previous section that each conformalized baseline achieves desired coverage
+levels across different calibration set sizes and confidence levels, we now focus to the evolution of
+the conformal prediction intervals over time. In practical scenarios, the uncertainty in predicting
+future measurements naturally increases as we move further away from a known data acquisition,
+and understanding this growth in interval width is crucial for longitudinal analyses.
+21
+
+--- PAGE 22 ---
+Figure 9 shows how the conformal prediction intervals of our selected methods vary with the time
+elapsed from the most recent (known) acquisition. Each row corresponds to a different conformalized
+predictor, while the horizontal axis indicates increasing time from the known data point, and the
+vertical axis shows the corresponding mean interval width. As expected, most methods exhibit
+relatively tight intervals when predicting only a short time ahead, but the intervals expand as the
+temporal distance grows. This behavior reflects the increasing uncertainty associated with predicting
+further into the future.
+Figure 9: Temporal evolution of the mean interval width (averaged per year) for the five conformalized
+predictors. We observe that as time increases, the average conformal predictive intervals increase.
+22
+
+--- PAGE 23 ---
+H
+Group-Conditional Application across Covariate Subpopulations:
+Extended Results
+Figure 11 depicts the mean interval widths for hippocampal- and ventricular-volume trajectories
+across subgroups defined by demographic (Sex, Race, Education) and clinical (Diagnosis, APOE4
+alleles) covariates. The population conformal prediction generates narrower intervals for all the
+subgroups, leading to undercoverage, particularly for high-risk or underrepresented groups such as
+Black and Asian participants, MCI patients, and APOE4 homozygotes. In contrast, group-conditional
+conformalized predictors (in red) produces wider intervals in order to ensure that empirical coverage
+aligns with nominal levels within the specific subpopulations. While for the hippoampal volume all
+the subpopulations were not covered, for the ventricular volume several subpopulations were already
+reaching the nominal coverage of 0.9, specifically for females, Asian, Black, subjects with less than
+16 years of education as well as the Non-carriers. From the Figure 11 we observe that these are the
+ones that already reach the nominal level of coverage exhibit the lower increase in the interval width
+withing the subpopulation. For example, females have lower mean interval width than males.
+>
+>
+>
+>
+>
+>
+>
+>
+Figure 10: We compare the mean coverage of population and group-conditional conformal prediction
+bands for ventricular-volume trajectories. Error bars denote the 95th percentile of the metrics
+across 10 data splits. Results are presented across five population stratifications based on individual
+covariates (sex, race, education level, cognitive diagnosis, and APOE4 alleles status). We observe that
+group-conditional intervals are adjusted per covariate group in order to reach the nominal coverage.
+On the contrary, the population conformal prediction provides consistent intervals across all groups,
+that cause the coverage disparities.
+23
+
+--- PAGE 24 ---
+>
+>
+>
+>
+Figure 11: We compare the mean interval width of population and group-conditional conformal
+prediction bands for hippocampal- and ventricular-volume trajectories.Error bars denote the 95th per-
+centile of the metrics across 10 data splits. Results are presented across five population stratifications
+based on individual covariates (sex, race, education level, cognitive diagnosis, and APOE4 alleles
+status). We observe that group-conditional intervals are adjusted per covariate group in order to reach
+the nominal coverage. On the contrary, the population conformal prediction provides consistent
+intervals across all groups, that cause the coverage disparities.
+Figure 10 presents the empirical coverage and mean interval widths for hippocampal-volume trajecto-
+ries across subgroups at varying confidence levels 0.95 and 0.99. Again, we observe the same trend
+as in the Figure 5, where population conformal prediction bands show noticeable undercoverage for
+underrepresented subgroups, such as Black and Asian participants, APOE4 homozygotes, and MCI
+patients. For the nominal level of 0.95 only the Homozygotes appear to be covered by the population
+conformal predictor. Again, the group-conditional conformal prediction adapts the intervals of each
+subpopulation in order to achieve the nominal coverage withing subpopulation. For the nominal level
+of 0.99 we observe that less subpopulations are miscovered and the majority of them align closely to
+the nominal level. This is expected as the confidence bands are wide enough in order to capture any
+subpopulation variability.
+Figure 13 presents the empirical coverage and mean interval widths for ventricular-volume trajectories
+across subgroups at varying confidence levels 0.95 and 0.99. For ventricular volume conformal
+prediction bands, a similar pattern is observed. Population conformal prediction underperform for the
+subgroups defined by Diagnosis and APOE4 status. Specifically, at the nominal level of 0.95, MCI
+and AD subjects as well as the heterozygotes and homozygotes are not covered by the population
+conformal prediction. However, the group-conditional conformal prediction tackles this by widening
+the intervals across those subgroups and thus achieving nominal coverage.
+24
+
+--- PAGE 25 ---
+<
+<
+<
+<
+<
+<
+<
+<
+Figure 13: We compare the mean coverage and mean interval width of population and group-
+conditional conformal prediction bands for ventricular-volume trajectories for the nominal coverage
+of 0.95 and 0.99. Error bars denote the 95th percentile of the metrics across 10 data splits. Results
+are presented across five population stratifications based on individual covariates (sex, race, education
+level, cognitive diagnosis, and APOE4 alleles status).
+I
+Clinical Application: Identification of High-Risk Alzheimer’s Progressors
+To complement the clinical analysis in Section 6, we further investigate the behavior of predictors that
+produce overconservative uncertainty estimates. Such models generate wide prediction intervals that
+capture most future outcomes, resulting in high recall but limited precision. While this behavior may
+be considered safe in clinical contexts, it can lead to over-inclusion of low-risk subjects and reduced
+specificity. Here, we examine whether conformalization can help refine these models by tightening
+the prediction bounds, thereby improving the balance between sensitivity and precision. We focus on
+two representative predictors: DME and DKGP. The total quantitative results are presented in Table
+4.
+The DME model exhibits strongly conservative behavior. Using [
+RoC, it identifies 81.4% of MCI
+converters, and recall increases to 98.4% under RoCB, indicating near-complete inclusion of pro-
+gressors. However, this recall comes at the cost of low precision—37.8% for [
+RoC and 36.7%
+for RoCB—resulting in many false positives. Conformalization (CP–DME) slightly tightens the
+intervals, leading to a modest drop in RoCB recall to 94.2%, while improving precision to 36.9%.
+The DKGP model also demonstrates overconservative behavior, producing wide prediction intervals
+that result in strong recall but imprecise discrimination. Under the [
+RoC metric, DKGP identifies
+80.2% of MCI converters, and RoCB pushes recall even higher to 92.2%. However, this gain
+comes with reduced precision—falling from 50.6% to 37.4%. After conformalization, CP–DKGP
+produces slightly narrower intervals. While this modestly lowers recall under [
+RoC (to 72.1%), the
+RoCB-based recall remains high at 90.3%, and precision increases slightly (to 37.6%). These results
+highlight the role of conformalization in refining overly broad uncertainty estimates: by reducing
+25
+
+--- PAGE 26 ---
+excess conservativeness, CP–DKGP achieves a more balanced trade-off between identifying true
+progressors and limiting false positives, while still preserving the safety benefits of RoCB-based risk
+stratification.
+Table 4: Youden-optimised discrimination on z-standardized rate of change (RoC) and lower rate-of-
+change bound (RoCB) for MCI converters, with 95% bootstrap confidence intervals (CIs).
+Method
+Metric
+τ ⋆
+Precision (95% CI)
+Recall (95% CI)
+F1 (95% CI)
+DRMC
+[
+RoC
+−0.006
+0.436 [0.367, 0.455]
+0.671 [0.693, 0.919]
+0.528 [0.504, 0.593]
+RoCB
+−0.012
+0.403 [0.367, 0.455]
+0.884 [0.693, 0.919]
+0.553 [0.504, 0.593]
+CP–DRMC
+[
+RoC
+−0.006
+0.432 [0.360, 0.446]
+0.740 [0.667, 0.956]
+0.546 [0.498, 0.590]
+RoCB
+−0.020
+0.395 [0.360, 0.446]
+0.915 [0.667, 0.956]
+0.552 [0.498, 0.590]
+DKGP
+[
+RoC
+−0.007
+0.506 [0.340, 0.414]
+0.802 [0.807, 0.993]
+0.621 [0.494, 0.573]
+RoCB
+−0.019
+0.374 [0.340, 0.414]
+0.922 [0.807, 0.993]
+0.532 [0.494, 0.573]
+CP–DKGP
+[
+RoC
+−0.007
+0.507 [0.338, 0.414]
+0.721 [0.809, 0.996]
+0.595 [0.491, 0.573]
+RoCB
+−0.015
+0.376 [0.338, 0.414]
+0.903 [0.809, 0.996]
+0.531 [0.491, 0.573]
+DME
+[
+RoC
+−0.000
+0.378 [0.333, 0.406]
+0.814 [0.813, 1.000]
+0.516 [0.489, 0.571]
+RoCB
+−0.011
+0.367 [0.333, 0.406]
+0.984 [0.813, 1.000]
+0.535 [0.489, 0.571]
+CP–DME
+[
+RoC
+−0.000
+0.378 [0.335, 0.408]
+0.814 [0.836, 1.000]
+0.516 [0.492, 0.569]
+RoCB
+−0.012
+0.370 [0.335, 0.408]
+0.942 [0.836, 1.000]
+0.531 [0.492, 0.569]
+Bootstrap
+[
+RoC
+−0.008
+0.501 [0.363, 0.450]
+0.698 [0.754, 0.930]
+0.583 [0.503, 0.588]
+RoCB
+−0.012
+0.407 [0.363, 0.450]
+0.837 [0.754, 0.930]
+0.548 [0.503, 0.588]
+CP–Bootstrap
+[
+RoC
+−0.007
+0.454 [0.352, 0.432]
+0.733 [0.804, 0.956]
+0.561 [0.504, 0.581]
+RoCB
+−0.024
+0.387 [0.352, 0.432]
+0.888 [0.804, 0.956]
+0.539 [0.504, 0.581]
+26
+
+--- PAGE 27 ---
+I.1
+Threshold-Free Evaluation of RoCB vs [
+RoC Metrics
+To address concerns regarding the reliance on threshold-specific performance (e.g., Youden’s J), we
+conducted a comprehensive threshold-free evaluation of our uncertainty-calibrated biomarker, RoCB,
+compared against the predicted rate of change ([
+RoC). This analysis spans ten trajectory prediction
+methods, including DKGP, CP-DRMC, Bootstrap, and others.
+For each method, we computed ROC-AUC, PR-AUC, F1 score, precision, recall, and balanced
+accuracy across 720 test subjects. These metrics were chosen to reflect not only the discriminative
+ability (AUCs) but also the clinical decision trade-offs in high-risk detection (recall vs. precision).
+RoCB consistently improves recall across all models, often by large margins (e.g., +62% in CP-
+DQR). This demonstrates its strength in identifying high-risk individuals under worst-case prediction
+scenarios. However, this gain often comes at the cost of reduced precision and AUC metrics, reflecting
+a conservative, sensitivity-focused behavior. Despite this trade-off, F1-score improves in 6 out of 10
+models, with the largest increase seen in CP-DQR (+9.8%), indicating that in certain settings RoCB
+enhances both sensitivity and overall prediction balance.
+These results confirm that RoCB is not a replacement for [
+RoC, but a complementary metric that
+prioritizes reliable early detection. This behavior is particularly beneficial in clinical contexts such as
+trial enrichment or preclinical screening, where high recall is often more critical than specificity.
+Table 5: Threshold-free evaluation of [
+RoC vs. RoCB using ROC-AUC, PR-AUC, Recall, and
+F1-score. Values shown as ([
+RoC / RoCB). LRoC improves recall consistently and maintains or
+improves F1 in 6 of 10 models.
+Model
+AUC
+PR
+Rec
+F1
+DRMC
+0.597 / 0.541
+0.421 / 0.354
+0.671 / 0.884
+0.528 / 0.553
+CP-DRMC
+0.608 / 0.526
+0.421 / 0.346
+0.740 / 0.915
+0.546 / 0.552
+DKGP
+0.716 / 0.435
+0.523 / 0.302
+0.802 / 0.922
+0.621 / 0.532
+CP-DKGP
+0.697 / 0.438
+0.502 / 0.303
+0.721 / 0.903
+0.595 / 0.531
+DQR
+0.637 / 0.508
+0.441 / 0.334
+0.791 / 0.841
+0.583 / 0.539
+CP-DQR
+0.594 / 0.483
+0.431 / 0.325
+0.519 / 0.841
+0.482 / 0.529
+DME
+0.495 / 0.412
+0.370 / 0.293
+0.814 / 0.984
+0.516 / 0.535
+CP-DME
+0.495 / 0.411
+0.370 / 0.293
+0.814 / 0.942
+0.516 / 0.531
+Bootstrap
+0.686 / 0.520
+0.495 / 0.343
+0.698 / 0.837
+0.583 / 0.548
+CP-Bootstrap
+0.624 / 0.464
+0.432 / 0.314
+0.733 / 0.888
+0.561 / 0.539
+27

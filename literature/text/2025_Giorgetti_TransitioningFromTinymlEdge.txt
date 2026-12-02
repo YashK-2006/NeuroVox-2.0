@@ -1,0 +1,2046 @@
+
+--- PAGE 1 ---
+Academic Editor: Domenico Ursino
+Received: 29 January 2025
+Revised: 28 February 2025
+Accepted: 3 March 2025
+Published: 6 March 2025
+Citation: Giorgetti, G.; Pau, D.P.
+Transitioning from TinyML to Edge
+GenAI: A Review. Big Data Cogn.
+Comput. 2025, 9, 61. https://doi.org/
+10.3390/bdcc9030061
+Copyright: © 2025 by the authors.
+Licensee MDPI, Basel, Switzerland.
+This article is an open access article
+distributed under the terms and
+conditions of the Creative Commons
+Attribution (CC BY) license
+(https://creativecommons.org/
+licenses/by/4.0/).
+Article
+Transitioning from TinyML to Edge GenAI: A Review
+Gloria Giorgetti and Danilo Pietro Pau *
+STMicroelectronics, Business Center Colleoni, Via Paracelso, 20, Building Andromeda 3, 7th Floor,
+20864 Agrate Brianza, Italy; gloria.giorgetti@st.com
+* Correspondence: danilo.pau@st.com
+Abstract: Generative AI (GenAI) models are designed to produce realistic and natural
+data, such as images, audio, or written text. Due to their high computational and memory
+demands, these models traditionally run on powerful remote compute servers. However,
+there is growing interest in deploying GenAI models at the edge, on resource-constrained
+embedded devices. Since 2018, the TinyML community has proved that running fixed
+topology AI models on edge devices offers several benefits, including independence from
+internet connectivity, low-latency processing, and enhanced privacy. Nevertheless, de-
+ploying resource-consuming GenAI models on embedded devices is challenging since the
+latter have limited computational, memory, and energy resources. This review paper aims
+to evaluate the progresses made to date in the field of Edge GenAI, an emerging area of
+research within the broader domain of EdgeAI which focuses on bringing GenAI on edge
+devices. Papers released between 2022 and 2024 that address the design and deployment
+of GenAI models on embedded devices are identified and described. Additionally, their
+approaches and results are compared. This manuscript contributes to understand the
+ongoing transition from TinyML to Edge GenAI and provides valuable insights to the AI
+research community on this emerging, impactful, and quite under-explored field.
+Keywords: edge devices; generative AI; pruning; compression; quantization; knowledge
+distillation; use cases
+1. Introduction
+With the machine learning (ML) technology advancements over the past few years, the
+field of Artificial Intelligence (AI) has witnessed increasing efforts in designing lightweight
+AI models that can be deployed on edge devices. For a long time, the majority of these
+models have operated primarily on powerful compute servers, benefiting from virtually
+unlimited resources that hide constraints on computational power, memory, and energy
+consumption. However, not all AI-based applications can rely on these assets, particularly
+when real-time data analysis and scalability at the edge are required. For instance, AI-driven
+solutions for monitoring personal health conditions or detecting faults in manufacturing
+processes demand rapid responses to act promptly and mitigate any potential undesirable
+consequences. In such scenarios, the latency introduced by transmitting data to a remote
+compute server could lead to harmful delays, undermining the effectiveness of these
+solutions. The need for AI solutions that do not rely on these servers has led to the
+emergence of the EdgeAI community. This community focuses on the deployment of
+AI models on embedded resource-constrained devices, where data are generated and
+processed by AI workloads. Similarly, TinyML has also gained importance as a field
+dedicated to the deployment of ML algorithms for low cost and resource and power
+constraints, such as tiny microcontrollers (MCUs). Since the potential of EdgeAI was
+Big Data Cogn. Comput. 2025, 9, 61
+https://doi.org/10.3390/bdcc9030061
+
+--- PAGE 2 ---
+Big Data Cogn. Comput. 2025, 9, 61
+2 of 28
+largely understood and developed in the last seven years by the community, the next step
+forward was to explore the deployment of Generative AI (GenAI) models on edge devices.
+Edge GenAI is rapidly emerging as a key area of interest for EdgeAI researchers, as it
+unlocks new research opportunities and innovative use cases.
+GenAI models are those models designed to produce realistic data, such as written
+text, images, or speech. A more precise definition, and the one adopted for this article, is
+the following:
+“Generative Artificial Intelligence is a family of machine learning algorithms that convert
+a representation of observable data into a target, being capable of creating all possible
+observable-target pairs of said representations. For both, the conversion involves the
+syntax and semantics of the observable and target information, even if not presented
+explicitly in the learning phase. Learning occurs through the available distribution of
+information. The information is traced back to the distribution of the learned information
+and generates the target information”.
+This definition follows the one proposed in [1] and is included in this manuscript to
+ensure that this review is comprehensive and self-contained.
+Compared to traditional AI (e.g., classifiers, detectors, and fixed function ML work-
+loads), GenAI requires a higher computational and memory footprint. This makes its
+deployment on edge devices very challenging due to their limited computational, memory,
+and energy resources. The biggest challenge of Edge GenAI is therefore ensuring that mod-
+els deliver optimal performance while requiring minimized resources. This is not an issue
+when running GenAI models on remote servers, in which the computational resources that
+the model can use are virtually unlimited. On the other hand, the benefits of running GenAI
+models on embedded devices are numerous, as already proven by EdgeAI and TinyML.
+These benefits include independence from internet connectivity, enabling the use of these
+models in remote areas where compromised or no infrastructure exists, and the possibility
+of keeping data stored and processed on the device, thereby enhancing privacy and data
+security. Additional advantages include low latency and reduced costs, as no billion-dollar
+compute server is required, as well as improved scalability of the enabled services.
+Several enterprises at worldwide level are starting to invest in the potential of running
+GenAI models on edge devices, with the EDGE AI FOUNDATION leading the way [2].
+The foundation was established in 2018 under the name TinyML Foundation. In November
+2024, as its field of interest expanded beyond tiny devices, it was renamed to reflect its
+broader interest in edge AI technologies as a whole. This community strongly believes that
+running GenAI models on edge devices has the future potential to revolutionize the entire
+industry, enabling devices to act as problem solvers rather than merely performing data
+processing. Furthermore, it could enable devices to interact with end users in a natural
+manner, for example, through natural interaction and language. The goal of the foundation
+is to play a central role in shaping the future of AI on the edge, acting as a bridge between
+the minds that are working on EdgeAI and the companies that would benefit from it.
+1.1. Contributions
+This paper aims to review and evaluate the progress achieved to date in the field of
+Edge GenAI. It focuses on identifying and analyzing GenAI models designed for deploy-
+ment on edge devices, highlighting their use cases and performance. Additionally, this
+review aims to provide valuable insights to the AI research community on this emerging
+and largely under-explored field, as it provides a quick overview of the efforts already
+made, what else needs to be done, which approaches are more promising, and what requires
+further improvements. Several papers published between 2022 and 2024 are described
+and analyzed, specifically, papers that address the deployment of the developed GenAI
+
+--- PAGE 3 ---
+Big Data Cogn. Comput. 2025, 9, 61
+3 of 28
+models on physical devices and that also describe in detail the models’ performance on the
+chosen devices, as well as the overall effectiveness of the models. The papers collected are
+categorized according to the tasks they address, in order to facilitate the comparison of the
+different approaches adopted for similar tasks and the results achieved.
+1.2. Organization
+The paper is organized as follows. Section 2 briefly describes the methodology used
+to select and collect the papers reviewed in this work. Section 3 showcases different use
+cases, where running GenAI models on edge devices aims to offer significant benefits over
+a cloud server approach. In Section 4, the collected papers are divided into categories, and
+the proposed models are described, along with their performance. Section 5 gathers and
+describes the most frequently adopted optimization techniques used in the collected papers
+to reduce the resource usage of models before deployment. Section 6 provides a high-level
+discussion of the publications collected and reviewed, along with potential future research
+directions. Section 7 summarizes the review and concludes the paper.
+2. Methodology
+For the purpose of this review, several papers released between the years 2022 and
+2024 that address the design of GenAI models and their deployment on embedded devices
+are considered. Commonly referred edge devices include smartphones, Raspberry Pi
+(Raspberry Pi Foundation, Cambridge, UK), STM32 MCUs (STMicroelectronics, Geneva,
+Switzerland), and NVIDIA Jetson boards (NVIDIA Corporation, Santa Clara, CA, USA), all
+characterized by different degrees of limited resources in terms of memory, computational
+power, and power consumption. Additionally, only papers that also provide an analysis of
+the model’s performance on the selected device are considered, reporting information such
+as latency, number of parameters, model size, or energy consumption.
+Various data sources are considered, such as IEEE, Springer, and arXiv. Publications are
+gathered using the Google search engine with the keyword querying method. Publications
+of interest for the review are collected, while irrelevant ones are excluded. Examples of
+excluded publications include those that claimed the developed model could be deployed
+on an edge or tiny device and, unfortunately, did not actually perform such deployment,
+those that provided insufficient details about the device used for deployment, and those in
+which the model’s performance on the selected device was not reported. The total number
+of revised papers, including the excluded ones, is 135, while the short list of considered
+papers is 66. Figure 1 shows the statistics of the 66 collected papers, including their sources
+(e.g., IEEE, Springer, ArXiv, and ACM) and the type of publication (preprint, journal article,
+and conference paper).
+Figure 1. Statistics of the 66 collected papers. (Left) Percentage of papers by type of publication.
+(Right) Percentage of papers coming from each source.
+
+--- PAGE 4 ---
+Big Data Cogn. Comput. 2025, 9, 61
+4 of 28
+3. Use Cases for Edge GenAI
+Perhaps one of the greatest challenges in deploying GenAI models on edge devices
+is achieving optimal performance while minimizing deployment costs. This raises the
+following question: why focus on lightening these models for resource-constrained devices
+when they could be deployed on powerful remote servers, rich in compute assets, where
+resource availability is virtually unlimited? Actually, there are multiple use cases where
+deploying a model on a device is required, as not all AI-based solutions can rely on
+these servers. For instance, relying on cloud servers is not adequate when real-time
+low-latency responses are required to close a processing loop, when the application shall
+continue to operate even without internet connectivity, when massive edge scalability (e.g.,
+operating trillions of sensors) is required or when ensuring user privacy is crucial. For such
+applications, deploying GenAI models at the edge is considered essential. Below, more
+concrete examples of use cases for Edge GenAI are presented.
+3.1. Assisting People with Disabilities
+Models for image and video captioning and visual questioning and answering can
+be extremely helpful in assisting blind or visually impaired individuals in understanding
+their surroundings and engaging independently with visual information. Ensuring that
+these models safeguard user privacy and function without requiring an internet connection
+is of paramount importance. This can be achieved by deploying these models directly on
+edge devices.
+3.2. Personal Digital Assistants
+In the years to come, greater efforts will be dedicated to the development of intelligent
+personal digital assistants for edge devices. These types of assistants will be required not
+just to interact with users in an intelligent way but also with the other devices themselves.
+Deploying these assistants directly on edge devices will ensure better situational awareness,
+faster response times, and independence from an internet connection. Integrating a text-
+to-speech (TTS) (and vice versa speech-to-text, STT) models could further enable natural
+interaction with them, making engaging interactions likely to happen between humans
+rather than between machines. Other types of assistants or applications could also facilitate
+real-time translation, all while keeping data localized on the device and ensuring scalability
+as well as independence from an internet connection.
+3.3. Real-Time Image Enhancement and Super-Resolution
+A recent trend in edge design is the development of smartphones equipped with under-
+display cameras. The raw photos captured by these cameras often lack quality; therefore,
+image enhancement methods are required to improve them. The image enhancement can
+be carried out by GenAI models, which have proven to be capable of producing impressive
+results. Deploying these models directly on the device is crucial to perform real-time image
+enhancement without relying on an internet connection and keeping user data localized on
+the device itself. Indeed, as the imaging technology is evolving, image sensors are tightly
+coupled with AI processing, through back-to-back hosting embedded RAM and powerful
+neural processing units (NPUs) devised to accelerate AI workloads.
+3.4. Video Surveillance and Health Monitoring
+Edge GenAI models can be utilized for video surveillance in private homes, businesses,
+or public places to intelligently monitor activities, alert users when a suspicious activity is
+detected, provide explanations of observed events, and suggest the best course of action.
+
+--- PAGE 5 ---
+Big Data Cogn. Comput. 2025, 9, 61
+5 of 28
+Additionally, edge GenAI models could also be applied to health monitoring, enabling
+interaction with users and supporting medical staff during diagnosis.
+3.5. Anonymization
+Adopting anonymization techniques directly on devices can further enhance people
+privacy, and GenAI models can be employed to achieve that. For example, by changing the
+style of an image or the video according to the style of another given image, neural style
+transfer models can be used to modify faces and bodies while preserving information about
+actions or activities [3]. This ensures that individuals cannot be identified, should they wish
+to do so, but the context and actions in the image or video remain clearly understandable.
+Anonymized images, videos, or audio can then be used for further processing while
+safeguarding people’s identities.
+3.6. Autonomicity
+Autonomicity is used to presume a local “intelligence” of some degree that can be
+studied from a very low components level, up to the highest system level. For example, an
+audio and video home intrusion monitoring system could be prompted in such a way: “Let
+me know as soon as it happens if there is an intruder in my house and call immediately 911
+service for an prompt intervention, at any time in a day, discussing the best way to deal
+with that event”. Therefore, an Edge GenAI agent might first leverage usage of natural
+interaction with the home’ distributed sensors such as the image camera and microphones,
+aggregate the results of such interactions, reason upon them to generate an executive
+summary, classify the severity of the event, and then decide to call a 911 notify function
+that connects to the application programming interface (API) of the police platform. The
+agent would talk naturally with the 911 agent by entering useful details, upon request,
+based on the executive summary and reasoning and support 911 during the execution of
+the intervention. AI agents are defined as advanced artificial intelligence systems that are
+able to complete a task or make a decision. Humans set the needs, and agents address
+these on their own, autonomously, and the best course of action. Therefore, the agents can
+interface with external systems to take action in the world. This new field is also known as
+Agentic AI.
+4. Edge Generative AI Approaches
+In this section, Edge Generative AI models from the selected papers published between
+2022 and 2024 are described and analyzed, and their performance is mentioned. Moreover,
+the papers are categorized according to the tasks they address to facilitate the comparison
+among the tasks themselves and their respective models.
+4.1. Visual Question Answering
+Visual question answering (VQA) is the task which provides answers to natural
+language questions by processing a given image. While VQA has been applied to various
+use cases, the resource-intensive nature of these models presents challenges for deployment
+on edge devices.
+One of the earliest attempts to bring VQA to edge devices was made with MobiVQA [4].
+The goal of the authors was to deploy VQA models on mobile devices to allow users, par-
+ticularly those with visual impairments, to use them privately and without incurring cloud
+costs. MobiVQA introduced a set of optimizations focused on early exit and selective
+processing, which can be applied to several existing VQA models, making them suitable
+for edge devices. The optimizations consist of the following:
+
+--- PAGE 6 ---
+Big Data Cogn. Comput. 2025, 9, 61
+6 of 28
+1.
+Attention-based two-stage early exit: The processing is exited for questions that
+cannot be answered and if further processing will not improve the accuracy.
+2.
+Question-aware pruning: Only the most salient part of the image to answer a given
+question is processed, while the remaining part of the image is pruned.
+3.
+Adapting to grid-based models: Region-based models, more accurate but com-
+putationally expensive, are converted to grid-based models, less accurate but
+more efficient.
+These optimizations are applied to LXMERT [5], X-LXMERT [6], and ViLT [7], and the
+optimized models are then compared with the original versions in terms of accuracy, latency,
+and energy consumption. The models are deployed on two platforms: a Nvidia Jetson TX2
+board (NVIDIA Corporation, Santa Clara, CA, USA) and a Pixel 3XL Android smartphone
+(Google, Mountain View, CA, USA) with a Snapdragon 845 chipset (Qualcomm, San Diego,
+CA, USA), with the exception of ViLT and its optimized counterpart on the latter device
+due to unsupported model operations. With only a 1% decrease in accuracy, all optimized
+models demonstrate lower energy consumption and latency compared to their original
+counterparts; specifically, latency is decreased from several seconds to just a few hundred
+milliseconds. Additionally, the optimized models on mobile devices also exhibit lower
+latency compared to their cloud-deployed versions.
+A subsequent attempt to make VQA models suitable for different resource-limited
+devices was made by Yu et al. [8]. The authors observed that Transformer-based VQA
+models need compression according to the specific efficiency requirements of the device
+they are intended for. To meet the needs of different platforms, the compressed model
+architecture had to be redesigned and the model retrained. To this end, this work proposed
+a general framework called the Bilaterally Slimmable Transformer (BST), which supports
+training a single Transformer-based VQA model and subsequently pruning it to obtain
+multiple efficient sub-models of different widths and depths. These sub-models can fit
+different platforms with varying requirements depending on the chosen width and depth,
+and without requiring further fine-tuning. The BST framework can be applied to any VQA
+model of Transformer-based architecture. Accordingly, the authors tested its performance
+on three different models: MCAN [9], UNITER [10], and CLIP-ViL [11]. The resulting
+slimmed sub-models achieved performance comparable to the original models, with a
+substantial reduction in the number of parameters and overall model size. Naturally,
+greater reductions in model size led to more significant performance degradation. Three of
+the sub-models derived from slimmable MCAN were then deployed on various hardware
+platforms, including three smartphones equipped with Qualcomm Snapdragon 888 (Qual-
+comm, San Diego, CA, USA), MediaTek Dimensity 1100 (MediaTek, Hsinchu, Taiwan), and
+Qualcomm Snapdragon 660 chipsets (Qualcomm, San Diego, CA, USA). The tiniest model,
+with fewer than 10 million parameters, achieved latencies of a few tens of milliseconds on
+these edge devices.
+On the other hand, Rashid et al. [12] explored deploying VQA models on TinyML
+hardware. They proposed TinyVQA, a multimodal deep neural network specifically
+designed to perform VQA tasks on extremely resource-limited hardware. Beyond assisting
+visually impaired individuals, on-device VQA can be useful for assessing post-disaster
+conditions in areas where the infrastructure may be compromised and cloud services
+unreachable. TinyVQA was specifically trained and evaluated for this purpose using the
+FloodNet dataset [13]. A baseline VQA model was developed based on the prior work of
+Sakara et al. [14], then knowledge distillation (KD) was applied to train tinyVQA. To further
+compress the model, post-training quantization (PTQ) was employed, quantizing both
+the weights and activations to 8-bit integers. The baseline model achieved 81% accuracy
+with a footprint of 479 MB, while TinyVQA achieved 79.5% accuracy with a footprint
+
+--- PAGE 7 ---
+Big Data Cogn. Comput. 2025, 9, 61
+7 of 28
+of just 339 KiB, demonstrating a substantial reduction in model size with only a slight
+drop in accuracy. The TinyVQA model was ultimately deployed on the GAP8 processor
+(GreenWaves Technologies, Grenoble, France) equipped on a Crazylie 2.0 drone, achieving
+a low latency of 56 ms and minimal power consumption, demonstrating its suitability for
+resource-constrained embedded systems.
+Finally, another effort to bring VQA to mobile devices was made by Mishra et al. [15]
+from the Samsung Bangalore Research Institute. The authors proposed a novel Transformer-
+style architecture for VQA, along with a new post-training quantization scheme. The
+baseline model achieved an accuracy of 66.7% on the VQA-2.0 dataset [16] with a model
+footprint of 214 MB. The proposed algorithm for PTQ was then employed to quantize
+the floating point 32-bits (fp32) model into integer 8-bits (int8) precision. The quantized
+model achieved 65.4% accuracy and reduced the model footprint to 58 MB, approximately
+a quarter of the baseline model size. The quantized model was deployed on a Samsung
+Galaxy S23 smartphone (Samsung, Suwon, Republic of Korea) equipped with a Snapdragon
+sm8550 chipset (Qualcomm, San Diego, CA, USA), achieving a latency of 2.8 ms.
+Table 1 offers a comparison of the VQA models described earlier. Three out of four
+models are deployed on a smartphone. The model achieving the lowest latency on a smart-
+phone is the one proposed by Mishra et al., although its accuracy is lower than MobiVQA
+on the same dataset. On the other hand, Rashid et al. achieved comparably low latency by
+deploying TinyVQA on a device with even more constrained computational capabilities.
+Table 1. Papers proposing a VQA model for edge devices, adopted approach, number of parameters,
+model footprint, deployment devices, and achieved latency. MCAN-BTS (D,L) is the sub-model of
+width D and depth L derived from slimmable MCAN.
+Paper
+Year
+Approach
+Params
+Footprint
+Device
+Latency
+(ms)
+Cao et al. [4]—
+MobiVQA
+2022
+Set of optimization applied to
+LXMERT
+-
+-
+NVIDIA Jetson TX2 (NVIDIA
+Corporation, Santa Clara,
+CA, USA)
+361
+Pixel 3XL (Google, Mountain
+View, CA, USA)
+165
+Set of optimization applied to ViLT
+-
+-
+NVIDIA Jetson TX2 (NVIDIA
+Corporation, Santa Clara,
+CA, USA)
+213
+Yu et al. [8]
+2023
+Slimmable framework applied to
+MCAN: MCAN-BTS (D = 512, L = 6)
+59 M
+-
+Snapdragon 888 (Qualcomm,
+San Diego, CA, USA)
+167
+Dimensity 1100 (MediaTek,
+Hsinchu, Taiwan)
+361
+Snapdragon 660 (Qualcomm,
+San Diego, CA, USA)
+439
+MCAN-BTS (1/4 D, L)
+-
+-
+Snapdragon 888 (Qualcomm,
+San Diego, CA, USA)
+87
+Dimensity 1100 (MediaTek,
+Hsinchu, Taiwan)
+127
+Snapdragon 660 (Qualcomm,
+San Diego, CA, USA)
+197
+MCAN-BTS (1/4 D, 1/6 L)
+9 M
+-
+Snapdragon 888 (Qualcomm,
+San Diego, CA, USA)
+58
+Dimensity 1100 (MediaTek,
+Hsinchu, Taiwan)
+93
+Snapdragon 660 (Qualcomm,
+San Diego, CA, USA)
+160
+Rashid et al.
+[12]—TinyVQA
+2024
+Compact Multimodal DNN
+developed through KD and int8
+quantization
+-
+339 KiB
+GAP8 processor (GreenWaves
+Technologies, Grenoble,
+France)
+56
+Mishra et al. [15]
+2024
+Transformer-based architecture with
+int8 quantization
+-
+58 MB
+Samsung Galaxy S23
+(Samsung, Suwon, Republic of
+Korea)
+2.8
+
+--- PAGE 8 ---
+Big Data Cogn. Comput. 2025, 9, 61
+8 of 28
+4.2. Image and Video Captioning
+Image and video captioning involves generating textual descriptions for images or
+video without human intervention. One of the most important uses is assisting visually
+impaired and blind people with engaging independently with visual information, but they
+can also be used to support applications in image and video retrieval or video surveillance.
+While powerful image and video captioning models are primarily accessible through
+cloud services, implementing these models on edge devices can provide faster, offline, and
+privacy-preserving alternatives to users.
+Although several efforts have aimed to bring image captioning [17–23] or video
+captioning [24–29] models to physical devices, they often omit critical details about the
+model’s performance on the target device, such as latency. One of the first studies to
+thoroughly examine the deployment of an image captioning model on an edge device
+is that of Wang et al. [30], which introduced LightCap, a lightweight image captioner
+for mobile devices. LightCap consists of an image encoder, a concept extractor, and a
+cross-modal modulator. It also employs a lightweight TinyBERT model to fuse multimodal
+representations and an ensemble head module to generate image captions. With merely
+40M parameters, 9.8 GFLOPs, and a storage memory of 112.5 MB, LightCap achieved
+a latency of 188 ms per image when deployed on a Huawei P40 smartphone (Huawei,
+Shenzhen, China) powered by a Kirin 990 chipset. Additionally, it delivered state-of-the-art
+performance, comparable to that of heavyweight image captioners.
+Another study related to image and video captioning is the one conducted by Fiorenza
+et al. [1], whose goal was to generate descriptions of future actions of mice based on a few
+video frames of their current and short-term past behavior. They proposed two models that
+employed the Video MAE Transformer as an encoder and the Open Pre-Trained Transformer
+(OPT) as a decoder for generating textual description. Additionally, they utilized KD and
+Parameter-Efficient Fine-Tuning (PEFT), and assessed performance degradation following
+int8 quantization. The two models achieved comparable task-related performance, with the
+smallest version, TinyV2A, achieving lower latency. TinyV2A featured 169M parameters
+and a 1.3 GB memory need, achieving execution times of 811 ms and 271 ms on a Raspberry
+Pi 4 and 5, respectively.
+A model that is also worth mentioning is VILA [31], a visual language model (VLM)
+that can be deployed on the NVIDIA Jetson Orin. VLMs are large language models (LLMs)
+augmented with visual inputs, allowing them to be used for several visual language tasks,
+such as image and video captioning and VQA. VILA outperformed state-of-the-art models,
+while the use of the 4-bit Activation-aware Weight Quantization (AWQ) [32] enabled its
+cheap deployment on the edge.
+4.3. Text-to-Speech
+Text-to-speech (TTS), also known as speech synthesis, aims to generate natural-
+sounding voices from a given text. As discussed in Section 3, TTS can significantly enhance
+interaction between humans and technology, particularly when combined with speech-
+to-text. For this reason, the deployment of TTS models on edge devices is essential for
+Edge GenAI, as it complements the text-generation models already deployed on these
+devices. TTS models can either be end-to-end systems, which generate waveforms directly
+from text, or two-stage systems composed of an acoustic model and a vocoder, where the
+acoustic model generates mel spectrograms and the vocoder converts these spectrograms
+into corresponding waveforms. Two-stage TTS models generally offer greater training
+stability and produce higher-quality synthetic voices compared to end-to-end models, but
+they often result in bigger model footprint [33].
+
+--- PAGE 9 ---
+Big Data Cogn. Comput. 2025, 9, 61
+9 of 28
+With regard to end-to-end TTS models deployed on edge devices, Chevi et al. [34]
+introduced Nix-TTS, a non-autoregressive, end-to-end TTS model developed through
+knowledge distillation from VITS [35]. The resulting model required only 5.23M parameters
+and had a footprint of 21.2 MB while exhibiting slightly lower performance than VITS in
+terms of naturalness and intelligibility. Specifically, it achieved a CMOS of −0.27 when
+evaluated against VITS and a phoneme error rate (PER) of 2.07%, while VITS achieved a PER
+of 1.51%. Furthermore, the authors evaluated the deployment of Nix-TTS on a Raspberry Pi
+3B. The model achieved a real-time factor (RTF) of 1.97, significantly outperforming VITS,
+which achieved an RTF of 16.50.
+Another noteworthy project that adopted an end-to-end approach is Piper [36] from
+Michael Hansen. Piper is a neural system optimized for the Raspberry Pi 4 and based on
+VITS, a Conditional Variational Autoencoder for end-to-end TTS. With a model of 15.7M
+parameters, Piper enables fast and local TTS synthesis.
+On the other hand, Atienza [33] explored the deployment on a Raspberry Pi 4B of a
+non-autoregressive, two-stage TTS model. The author proposed EfficientSpeech, which
+utilizes an encoder–decoder architecture to generate mel spectrograms from phonemes,
+paired with the compact version of HiFi-GAN [37] as the vocoder. The resulting model
+contained 1.2M parameters, including 266k for the acoustic model, and achieved an RTF of
+1.7 on a Raspberry Pi 4B. Moreover, the model achieved a CMOS of -0.14 when evaluated
+against FastSpeech2 [38], indicating that their performance was comparable.
+Similarly, a two-step approach was also adopted in FastStreamSpeech [39]. It is a non-
+autoregressive TTS model that used Fastspeech2 [38] as the acoustic model and Multi-band
+MelGAN [40] as the vocoder. Additionally, a streaming mechanism was incorporated to
+significantly enhance its speed, particularly on resource-limited devices. FastStreamSpeech
+delivered performance comparable to the baseline model consisting of Fastspeech2 and
+Multi-band MelGAN without the streaming mechanism, as it achieved a Mean Opinion
+Score (MOS) of 4.5. The authors also evaluated its deployment on a device equipped
+with a MediaTek Helio G35 processor, where it achieved an RTF ranging from 0.01 to 0.1,
+depending on the length of the generated audio.
+Table 2 offers a comparison of the TTS models previously described that perform
+speech synthesis on physical devices. Nix-TTS and EfficientSpeech achieved similar RTF
+on two different Raspberry Pi devices, although they used different approaches. On the
+other hand, FastStreamSpeech demonstrated very fast inference on a smartphone processor,
+while adopting a two-step approach.
+Vocoders are versatile components that can be paired with different models generating
+mel spectrograms. Designing vocoders optimized for edge devices plays a crucial role in
+facilitating the deployment of TTS models on such platforms. In this regard, TinyVocos [41]
+and Bunched LPCNet [42] are two vocoders designed to be suitable for edge deployment.
+Specifically, the performance of TinyVocos has been evaluated on various MCUs, while
+Bunched LPCNet has been tested on a Raspberry Pi 3B. Despite their reduced model
+footprint and fast inference times, both of them demonstrate competitive performance.
+Table 2. Papers proposing a TTS model for edge devices, adopted approach, number of parameters,
+model footprint, deployment devices, and achieved RTF.
+Paper
+Year
+Approach
+Params
+Footprint
+Device
+RTF
+Chevi et al. [34]—Nix-TTS
+2022
+Non-autoregressive, end-to-end model
+developed through KD
+5. 23 M
+21.2 MB
+Raspberry Pi 3B (Raspberry Pi
+Foundation, Cambridge, UK)
+1.97
+Atienza
+[33]—EfficientSpeech
+2023
+non-autoregressive, two-stage model
+1.2 M
+-
+Raspberry Pi 4B (Raspberry Pi
+Foundation, Cambridge, UK)
+1.7
+Nguyen et al. [39]
+—FastStreamSpeech
+2023
+non-autoregressive, two-stage model
+-
+-
+MediaTek Helio G35 processor
+(MediaTek, Hsinchu, Taiwan)
+0.01–0.1
+
+--- PAGE 10 ---
+Big Data Cogn. Comput. 2025, 9, 61
+10 of 28
+4.4. Speech Enhancement
+Within the domain of speech enhancement, Chen et al. [43] designed TransFiLm,
+an audio super-resolution network specifically tailored for deployment on mobile de-
+vices. This network incorporated Transformer blocks and Feature-Wise Linear Modulation
+(FiLM), operating as a one-dimensional U-Net that converted the low-resolution speech
+signals to full-resolution high-quality signals. The model required only 1M parameters
+and demonstrated notable performance in terms of the log-spectral distance (LSD) metric.
+Furthermore, Chen et al. deployed TransFiLM on a Meizu 16S smartphone and achieved
+an inference time of 181 ms with an input of 8192 samples.
+On the other hand, Šljubura et al. [44] proposed a speech enhancement system
+suitable for MCUs that could be used in industrial safety helmets to enhance speech and
+emergency sounds while filtering out noise. Specifically, they adapted the Smart Speech
+Enhancement (SSE) architecture [45] for resource-constrained devices. SSE consists of
+a classifier that detects emergency signals and a Deep Convolution Recurrent Network
+(DCRN) that operates in audio enhancement mode when emergency signal are detected
+or in speech enhancement mode otherwise. To adapt the SSE architecture for MCUs, the
+authors removed or modified several layers, reduced filter and kernel sizes, and modified
+activation functions in both the classifier and the DCRN. Furthermore, int8 quantization
+was applied to the classifier. The proposed system was deployed on an STM32H735 MCU
+(STMicroelectronics, Geneva, Switzerland) and achieved an inference time of 150 ms and an
+energy consumption of 48.07 mJ per inference. Additionally, it achieved results comparable
+to the reference model SSE and state-of-the art models, while using 634 KiB of Flash memory
+and 224 KiB of RAM.
+4.5. Neural Machine Translation
+Neural machine translation (NMT) allows the automatic translation of text from one
+language to another. Transformer-based models are among the most common and effective
+models for NMT. Nevertheless, Transformers [46] tend to be memory- and time consuming
+on edge devices, so compression techniques are required.
+To improve the efficiency of Transformers, the hidden size of the network can be
+scaled down; however, this often results in poorer performance. To address this issue and
+enhance performance without sacrificing efficiency, Tan et al. [47] introduced dynamic
+multi-branch (DMB) layers and extended the Transformer architecture with these layers,
+creating the Transformer–DMB architecture. The proposed models based on Transformer–
+DMB were deployed on a Raspberry Pi 4B but did not achieve an optimal trade-off between
+latency and performance. While their performance slightly exceeded that of scaled-down
+Transformers, they exhibited higher latencies. Ref. [47] also demonstrated that a better
+balance between model size and performance could be achieved by combining knowledge
+distillation with 8-bit quantization. This approach resulted in a model with a BLEU score
+of 25.3 and a footprint of 26.9 MB.
+Li et al. [48] made another attempt to bring NMT models to edge devices by proposing
+a Hybrid Tensor–Train (HTT) decomposition for compressing and accelerating Transform-
+ers. The resulting model, named Hypoformer, applies the HTT decomposition to achieve
+these goals. They trained Hypoformer-based models using sequence-level knowledge dis-
+tillation [49] and evaluated their deployment on a Raspberry Pi 4B. These models achieved
+BLEU scores comparable to those of standard Transformers while significantly reducing
+the number of parameters and improving inference speed.
+
+--- PAGE 11 ---
+Big Data Cogn. Comput. 2025, 9, 61
+11 of 28
+4.6. Neural Style Transfer
+Neural style transfer (NST) aims to apply a different style to an image using a style
+described in a text prompt or derived from another image. This technique can be useful
+for rendering images or performing anonymization tasks, as it enables the modification
+of sensitive data and personal information within an image. As discussed in Section 3,
+performing this task on the device allows for the immediate removal of sensitive data at
+the exact moment the images are captured.
+With the goal of anonymizing images by transferring the style of another image,
+Ancilotto et al. [3] proposed a lightweight NST architecture based on XiNet [50], a neural
+network designed for tiny devices, like MCUs. Their approach achieved performance
+comparable to that of other methods while using a tinier architecture, requiring only 0.60M
+parameters and 0.45G MAC operations. The 8-bit quantized model was deployed on a
+Raspberry Pi 4B (Raspberry Pi Foundation, Cambridge, UK) and a STM32H743 MCU
+(STMicroelectronics, Geneva, Switzerland), achieving minimal energy consumption on
+both devices and latency of 165 ms and 998 ms, respectively. On STM32N6, one variant of
+it, it achieved 10 fps, taking advantage of its super integrated NPU.
+Similarly, Huo et al. [51] proposed a lightweight NST approach that transferred the
+style of an image to another. To achieve this, the authors distilled knowledge from the VGG-
+19 based backbone and designed an efficient feature transformation module (FTM), which
+also enabled video style transfer. Their proposed video NST model achieved competitive
+results and has a size of 2.67 MB, making it suitable for deployment on edge devices. They
+evaluated the deployment of this model on an NVIDIA Jetson Nano and an NVIDIA Jetson
+TX2, where it performed video style transfer at almost 41 FPS.
+On the other hand, the work of Suresh et al. [52] focused on transferring style to an
+image starting from a text prompt. They introduced FastCLIPstyler and EdgeCLIPstyler.
+FastCLIPstyler built on CLIPstyler [53], one of the first models to perform style transfer
+given a text prompt, while also incorporating a pre-trained vision-based style transfer
+network into its framework. EdgeCLIPstyler, in turn, was based on FastCLIPstyler but used
+a more resource-efficient text-embedded model [54], making it suitable for deployment on
+edge devices. Both FastCLIPstyler and EdgeCLIPstyler achieved performance comparable
+to CLIPstyler in terms of quantitative metrics and human evaluation. Additionally, they
+evaluated the deployment of EdgeCLIPstyler on a Raspberry Pi 3B+, achieving an inference
+time of 15 s. While this demonstrated the model’s suitability for edge deployment, further
+optimization was required to reduce inference time.
+Ganugula et al. [55] also focused on transferring style based on a text prompt, but their
+approach enabled assigning different styles to individual objects within an image. They
+proposed an efficient pipeline that incorporated a segmentation module and evaluated its
+deployment on a Snapdragon 8 Gen 1 processor, achieving a latency of 236 ms.
+4.7. Face Swapping
+Alongside NST, face swapping is another technique that enables the anonymization of
+images or videos, especially when performed directly on edge devices at the moment of
+the image capture. This process involves replacing the face in a target image with another
+face, preserving the individual’s facial expression and pose while protecting their identity.
+While face swapping plays a fundamental role in preventing the storage or transmission of
+sensitive information when executed at the moment of capture, it also raises concerns about
+potential misuse, which requires careful consideration in studies addressing this topic.
+An early study on face swapping that explored the deployment on edge devices
+was conducted by Xu et al. [56]. Their framework for video face swapping achieved a
+frame rate of 26 fps on a mobile phone equipped with a MediaTek Dimensity 1100 chipset,
+
+--- PAGE 12 ---
+Big Data Cogn. Comput. 2025, 9, 61
+12 of 28
+without leveraging optimizations such as quantization or pruning. Two subsequent models,
+PhiNet-GAN [57] and XimSwap [58], were developed with the aim of anonymizing data
+at the source. Both models employed an encoder–decoder architecture, and quantization
+techniques were explored. While PhiNet-GAN achieved a frame rate of 16.4 fps on a
+Kendryte K210 MCU (Canaan, Beijing, China), the smallest version of XimSwap was
+deployed on a Raspberry Pi 4 and an STM32H743 microcontroller, demonstrating latencies
+of 52 ms and 818 ms, respectively.
+4.8. Visual Processing Tasks
+GenAI models can be used to process, restore, and enhance images and videos. Deploy-
+ing these models on edge devices, such as smartphones, addresses all the main concerns
+associated with the cloud deployment. In this context, 31 different papers that addressed
+the design and deployment of these kinds of models on edges devices have been collected.
+All of them are listed in Table 3, which also indicates the task addressed in each paper, the
+devices used for deployment, and the contributions brought by the papers, consisting of a
+brief description of the approach adopted and the results achieved. A significant portion of
+the papers in the table proposed multiple models with varying sizes and evaluated them
+on images of different resolutions. In each paper, the performance and latency achieved
+by each model depend on its size and the resolution of the images considered, with larger
+models achieving the best performance while incurring higher latencies.
+As shown in the last column of the table, most of the collected papers evaluated the
+deployment of the devised models on smartphones, achieving inference times ranging from
+a few milliseconds to a couple of seconds. For example, Berger et al. reported latencies
+of less than 10 ms on a Snapdragon 8 Gen 1 chipset [59], while Conde et al. achieved a
+runtime of 1.5 s on the GPU of the OnePlus Nord 2 5G smartphone [60]. Notably, Li et al.
+tested the deployment of their proposed model, TinyLUT, on both a Xiaomi 11 smartphone
+and a Raspberry Pi 4B [61]. The compact version of TinyLUT trained for single-image
+super-resolution (SISR) was characterized by a model footprint of only 37 KiB and achieved
+a runtime of 88 ms on the Raspberry Pi and 29 ms on the smartphone.
+Nearly half of the papers listed in Table 3 address the task of super-resolution (SR). Two
+competitions organized as part of the Mobile AI & AIM 2022 Workshops and Challenges
+have contributed to this area: Quantized Image Super-Resolution on Mobile NPUs [62]
+and Power Efficient Video Super-Resolution on Mobile NPUs [63]. The goals of these
+competitions were to design deep learning-based solutions for image super-resolution and
+video super-resolution, respectively, that could run efficiently on mobile devices. In the
+first competition, the efficiency of the proposed solutions was evaluated on the Synaptics
+Dolphin platform, while the second competition used the MediaTek Dimensity 9000 mobile
+SoC. Winners were determined based on a score that accounted for both the performance
+and runtime on the target device. The following competitions were also part of the Mobile
+AI & AIM 2022 Workshops and Challenges:
+•
+Learned Smartphone ISP on Mobile GPUs [64].
+•
+Realistic Bokeh Effect Rendering on Mobile GPUs [65].
+•
+Efficient Single-Image Depth Estimation on Mobile Devices [66].
+•
+Super-Resolution of Compressed Image and Video [67].
+•
+Reversed Image Signal Processing and RAW Reconstruction [68].
+•
+Instagram Filter Removal [69].
+
+--- PAGE 13 ---
+Big Data Cogn. Comput. 2025, 9, 61
+13 of 28
+Table 3. Papers proposing a visual processing model for edge devices, task addressed, contribution
+of the paper, and deployment devices.
+Paper
+Year
+Task
+Contribution
+Devices
+Sargsyan et al.
+[70]—Mi-GAN
+2023
+Image Inpainting
+Combination of adversarial training,
+model reparametrization, and
+knowledge distillation for high-quality
+and efficient inpainting.
+iPhone7 (Apple Inc., Cupertino,
+CA, USA),
+iPhoneX (Apple Inc., Cupertino,
+CA, USA),
+iPad mini (5th gen) (Apple Inc.,
+Cupertino, CA, USA),
+iPhone 14-pro-max (Apple Inc.,
+Cupertino, CA, USA),
+Galaxy Tab S7+ (Samsung, Suwon,
+Republic of Korea),
+Samsung Galaxy S8 (Samsung, Suwon,
+Republic of Korea),
+vivo Y12 (Vivo, Dongguan, China)
+Verma et al. [71]—
+GraphFill
+2024
+Image Inpainter ing
+Coarser-to-finer method that employs
+a Graph Neural Network (GNN) and a
+GAN-based Refine Network,
+demonstrating the effectiveness of
+GNNs for image inpainting.
+Samsung Galaxy S23 (Samsung,
+Suwon, Republic of Korea)
+Ayazoglu et al.
+[72]—XCAT
+2022
+Single-Image Super-Resolution
+Mobile device-friendly quantized
+network incorporating the proposed
+HXBlock.
+Mali-G71 MP2 GPU (Arm Holdings,
+Cambridge, UK),
+Synaptics Dolphin NPU (Synaptics
+Inc., San Jose, CA, USA)
+Gendy et al. [73]—
+CDFM-Mobile
+2022
+Single-Image Super-Resolution
+SISR model incorporating the
+developed CDFM block for optimized
+performance and speed.
+Snapdragon 970 (Qualcomm, San
+Diego, CA, USA),
+Synaptics VS680 board (Synaptics Inc.,
+San Jose, CA, USA)
+Luo et al. [74]—
+NCNet
+2022
+Single-Image Super-Resolution
+Mobile-friendly fast nearest
+convolution plain network (NCNet)
+that achieves the same performance as
+nearest interpolation residual learning
+while being faster.
+Google Pixel 4 (Google, Mountain
+View, CA, USA)
+Angarano et al.
+[75]
+2023
+Single-Image Super-Resolution
+They proposed EdgeSRGAN, a
+GAN-based solution for SISR, along
+with EdgeSRGAN-tiny, obtained
+through KD from EdgeSRGAN.
+Google Coral Edge TPU USB
+Accelerator (Google, Mountain View,
+CA, USA)
+Berger et al. [59]—
+QuickSRNet
+2023
+Single-Image Super-Resolution
+VGG-like architecture for SISR that
+demonstrates the effectiveness of
+simpler designs in achieving high
+levels of accuracy and on-device
+performance.
+Snapdragon 8 Gen 1 (Qualcomm, San
+Diego, CA, USA)
+Chao et al. [76]—
+ETDS
+2023
+Single-Image Super-Resolution
+Lightweight network named ETDS for
+real-time SR on mobile devices based
+on Equivalent Transformation and
+dual-stream networks, achieving
+superior speed and quality compared
+to previous lightweight SR methods.
+Dimensity 8100 (MediaTek, Hsinchu,
+Taiwan),
+Snapdragon 888 (Qualcomm, San
+Diego, CA, USA),
+Snapdragon 8 Gen 1 (Qualcomm, San
+Diego, CA, USA)
+Deng et al. [77]—
+RepRFN
+2023
+Single-Image Super-Resolution
+They proposed a lightweight network
+structure based on reparameterization,
+named RepRFN, and designed a
+multi-scale feature fusion structure.
+RepRFN achieves a balance between
+performance and efficiency.
+Snapdragon 865 (Qualcomm, San
+Diego, CA, USA),
+Snapdragon 820 (Qualcomm, San
+Diego, CA, USA),
+Rockchips RK3588 (Rockchip, Fuzhou,
+China)
+Gankhuyag et al.
+[78]—SCSRN
+2023
+Single-Image Super-Resolution
+Highly efficient SR network that can
+deliver high accuracy and fast speed,
+where element-wise addition operation
+is excluded, and a lighter
+skip-concatenated layer is introduced.
+Galaxy Note20 (Samsung, Suwon,
+Republic of Korea),
+Galaxy Z Fold4 (Samsung, Suwon,
+Republic of Korea),
+Synaptics Dolphin smart TV platform
+(Synaptics Inc., San Jose, CA, USA)
+Liu et al. [79]—
+TELNet
+2023
+Single-Image Super-Resolution
+They designed an SR network named
+TELNet based on the proposed
+RepDFSR framework to perform SR
+tasks on mobile devices.
+Huawei Mate 40 Pro (Huawei,
+Shenzhen, China),
+Synaptics VS680 board (Synaptics Inc.,
+San Jose, CA, USA)
+
+--- PAGE 14 ---
+Big Data Cogn. Comput. 2025, 9, 61
+14 of 28
+Table 3. Cont.
+Paper
+Year
+Task
+Contribution
+Devices
+Sun et al. [80]—
+SSDSR
+2023
+Single-Image Super-Resolution
+Two-stage semantic and spatial deep
+SR model suitable for the IoT
+environment and capable of handling a
+variety of blur kernels.
+NVIDIA Jetson Nano (NVIDIA
+Corporation, Santa Clara, CA, USA)
+Gao et al. [81]—
+RCBSR
+2022
+Video Super-Resolution
+Optimized ECBSR from three aspects:
+architecture, NAS, and training
+strategy.
+Dimensity 9000 (MediaTek, Hsinchu,
+Taiwan)
+Lian et al. [82]—
+SWRN
+2022
+Video Super-Resolution
+They proposed a lightweight VSR
+network named SWRN that utilizes the
+proposed sliding-window strategy and
+can be easily deployed on mobile
+devices for real-time SR.
+Huawei Mate 10 Pro (Huawei,
+Shenzhen, China)
+Xu et al. [83]—
+ELSR
+2022
+Video Super-Resolution
+Network with 3×3 convolution,
+PReLU activation and pixel shuffle
+operation, which can run in real-time
+on mobile devices with very low
+power consumption.
+Dimensity 9000 (MediaTek, Hsinchu,
+Taiwan)
+Yue et al.
+[84]—SEESRNet
+2022
+Video Super-Resolution
+They designed SEESRNet based on the
+proposed EESRNet, which can reduce
+power consumption while maintaining
+reasonably high performance.
+Dimensity 9000 (MediaTek, Hsinchu,
+Taiwan)
+Gou et al.
+[85]—SYENet
+2023
+Multiple low-level vision tasks
+To handle multiple low-level vision
+tasks on mobile devices in real-time,
+they proposed SYENet, which consists
+of two asymmetrical branches fused
+with a Quadratic Connections Unit.
+Snapdragon 8 Gen 1 (Qualcomm, San
+Diego, CA, USA)
+Li et al. [61]—
+TinyLUT
+2024
+Image Restoration
+They proposed TinyLUT, which
+utilizes the proposed separable
+mapping strategy and dynamic
+discretization mechanism. TinyLUT
+achieved significant restoration
+accuracy with minimal storage
+consumption.
+Xiaomi 11 (Xiaomi Corporation,
+Beijing, China),
+Raspberry Pi 4B (Raspberry Pi
+Foundation, Cambridge, UK)
+Liao et al. [86]—
+MWformer
+2024
+Image Restoration
+Algorithm named MWformer that
+combines wavelet transform and
+Transformer to reduce computational
+overhead, achieving high performance
+in numerous image restoration tasks.
+NVIDIA Jetson Xavier NX (NVIDIA
+Corporation, Santa Clara, CA, USA)
+Conde et al.
+[60]—LPIENet
+2023
+Image Enhancement
+Lightweight UNet-based architecture
+characterized by the inverted residual
+attention (IRA) block, achieving
+real-time performance on smartphones.
+Samsung A50 (Samsung, Suwon,
+Republic of Korea),
+OnePlus Nord 2 5G (OnePlus
+Technology, Shenzhen, China),
+OnePlus 8 Pro (OnePlus Technology,
+Shenzhen, China),
+Realme 8 Pro (Realme, Shenzhen,
+China)
+Li et al. [87]
+2024
+Under-Display Camera (UDC)
+Image Enhancement
+They proposed a network that can
+restore UDC images in a blind manner
+and a lightweight variant, where the
+architectural redundancy in learning
+multi-scale features is reduced.
+Razer-Phone2 (Razer Inc., Singapore)
+Fu et al. [88]—
+LLNet
+2022
+Low-Light Image
+Enhancement (LLIE)
+Efficient hybrid model combining a lite
+CNN and a non-trainable linear
+transformation estimation model for
+image enhancement on mobile devices.
+SM8450 + Adreno660 (Qualcomm, San
+Diego, CA, USA),
+SM8250 + Adreno650 (Qualcomm, San
+Diego, CA, USA),
+SM7325 + Adreno642 (Qualcomm, San
+Diego, CA, USA),
+SM7250 + Adreno620 (Qualcomm, San
+Diego, CA, USA),
+SM6375 + Adreno619 (Qualcomm, San
+Diego, CA, USA),
+SM6115 + Adreno610 (Qualcomm, San
+Diego, CA, USA)
+
+--- PAGE 15 ---
+Big Data Cogn. Comput. 2025, 9, 61
+15 of 28
+Table 3. Cont.
+Paper
+Year
+Task
+Contribution
+Devices
+Sharif et al. [89]
+2024
+Low-Light Image
+Enhancement (LLIE)
+LLIE learning framework for edge
+devices that incorporates a lightweight
+deep model (fully convolutional
+encoder–decoder architecture) and a
+deployment strategy.
+NVIDIA Jetson Orin (NVIDIA
+Corporation, Santa Clara, CA, USA)
+Liu et al. [90]—
+MFDNet
+2023
+Image Denoising
+They identified the network
+architectures and operations that can
+run on NPUs with low latency and
+built a mobile-friendly denoising
+network based on these findings.
+iPhone 11 (Apple Inc., Cupertino, CA,
+USA),
+iPhone 14 Pro (Apple Inc., Cupertino,
+CA, USA)
+Flepp et al. [91]—
+SplitterNet
+2024
+Image Denoising
+They introduced MIDD, a large mobile
+image denoising dataset, and
+SplitterNet, an efficient baseline model
+that is optimized both in terms of
+denoising and inference performance.
+Snapdragon 8 Gen 1, 2 and 3
+(Qualcomm, San Diego, CA, USA),
+Snapdragon 888 (Qualcomm, San
+Diego, CA, USA),
+Dimensity 9000, 9200 and 9300
+(MediaTek, Hsinchu, Taiwan),
+Samsung Exynos 2100 and 2200
+(Samsung, Suwon, Republic of Korea),
+Google Tensor G1 and G2 (Google,
+Mountain View, CA, USA)
+Xiang et al. [92]—
+ReMoNet
+2022
+Video Denoising
+Recurrent Multi-output Network
+(ReMoNet) composed of the Recurrent
+Temporal Fusion (RTF) block and the
+Multi-output Aggregation (MOA)
+block, and that achieves superior
+performance with significantly less
+computational cost.
+Snapdragon 888 (Qualcomm, San
+Diego, CA, USA)
+Ignatov et al.
+[93]—PyNET-V2
+2022
+Image Signal Processing
+Based on PyNET, they proposed
+PyNET-V2 Mobile CNN architecture
+which yields both good visual
+reconstruction results and low latency
+on mobile devices.
+Dimensity Next, 9000, 1000+ and 820
+(MediaTek, Hsinchu, Taiwan),
+Exynos 990 and 2100 (Samsung,
+Suwon, Republic of Korea),
+Kirin 9000 (HiSilicon, Shenzhen,
+China),
+Snapdragon 888 (Qualcomm, San
+Diego, CA, USA)
+Google Tensor (Google, Mountain
+View, CA, USA)
+Ignatov et al.
+[94]—MicroISP
+2022
+Image Signal Processing
+DL-based image signal processing (ISP)
+architecture for mobile devices named
+MicroISP that provides comparable or
+better visual results than traditional
+mobile ISP systems, while
+outperforming previous DL-based
+solutions.
+Dimensity 9000, 1000+ and 820
+(MediaTek, Hsinchu, Taiwan),
+Exynos 990 and 2100 (Samsung,
+Suwon, Republic of Korea),
+Kirin 9000 (HiSilicon, Shenzhen,
+China),
+Snapdragon 888 (Qualcomm, San
+Diego, CA, USA)
+Google Tensor (Google, Mountain
+View, CA, USA)
+Raimundo et al.
+[95]—LAN
+2022
+Image Signal Processing
+Lightweight attention-based network
+(LAN) that improves performance
+without hindering inference time on
+smartphone devices.
+Dimensity 1000+ (MediaTek, Hsinchu,
+Taiwan)
+Zheng et al. [96]—
+RFDCSANet
+2022
+Image Signal Processing
+Lightweight network named Residual
+Feature Distillation Channel Spatial
+Attention Network (RFDCSANet) for
+real-time smartphone ISP.
+Snapdragon 870 (Qualcomm, San
+Diego, CA, USA),
+Snapdragon 8 Gen 1 (Qualcomm, San
+Diego, CA, USA)
+Chen et al. [97]
+2023
+Single Image Bokeh Rendering
+Depth-guided deep filtering network
+(DDFN) for efficient bokeh effect
+synthesis on mobile devices.
+Snapdragon 865 (Qualcomm, San
+Diego, CA, USA)
+4.9. Image Generation
+Image generation refers to the process of creating visual content, such as pictures,
+illustrations, or graphics, using computer algorithms and software. This can be achieved
+through various methods, including the following:
+
+--- PAGE 16 ---
+Big Data Cogn. Comput. 2025, 9, 61
+16 of 28
+•
+AI and ML: Techniques like Generative Adversarial Networks (GANs) can create
+realistic images by learning from a large dataset of existing images.
+•
+Procedural Generation: Creating images algorithmically based on a set of rules or
+parameters, often used in video games and simulations.
+AI and ML models for image generation can be either unconditioned or conditioned,
+such as generating images based on a text prompt or another image. Various networks
+and approaches exist, with the most common being GANs, VAEs, and Diffusion Models.
+A Diffusion Model is a type of probabilistic model used in ML and statistics to describe
+how data points spread out over time. In the context of ML, Diffusion Models have gained
+attention for their ability to generate high-quality synthetic data. They work by modeling
+the process of gradually adding noise to data and then learning to reverse this process to
+recover the original data. This approach can be used for tasks like image generation, where
+the model learns to generate realistic images by reversing the diffusion process. Seven
+papers focusing on the deployment of image generation models on edge devices have been
+identified and are listed and compared in Table 4. All these studies proposed text-to-image
+Diffusion Models, enabling the generation of images based on a text prompt. Moreover,
+all of them tested the deployment of the proposed models on smartphones. Unlike for the
+visual processing tasks described in Section 4.8 where some papers proposed GAN-based
+models, no studies were found that explored the use of GANs or other types of networks
+for image generation on edge devices.
+Table 4. Papers that focused on deploying a text-to-image model on an edge device, adopted
+approach, number of parameters, model size, deployment devices, and achieved latency.
+Paper
+Year
+Approach
+Params
+Footprint
+Device
+Latency
+(s)
+Chen et al. [98]
+2023
+Series of implementation optimizations
+applied to SD v1.4.
+-
+2093 MB
+Samsung Galaxy S23 Ultra
+(Samsung, Suwon, Republic of
+Korea)
+11.5
+Choi et al.
+[99]— Mobile Stable
+Diffusion
+2023
+Series of optimization techniques applied
+to SD v2.1, including pruning,
+mixed-precision quantization, and KD to
+reduce the number of denoising steps.
+-
+-
+Samsung Galaxy S23 (Samsung,
+Suwon, Republic of Korea)
+7
+Castells et al.
+[100]— EdgeFusion
+2024
+Employment of BK-SDM, a refined step
+distillation process for few-step inference,
+and optimization techniques, including
+mixed-precision post-training
+quantization.
+0.5 B
+-
+Samsung Exynos NPU (Samsung,
+Suwon, Republic of Korea)
+0.7
+Hu et al.
+[101]— SnapGen
+2024
+Efficient network architecture and
+improved training method consisting of
+multi-stage pre-training followed by KD
+and adversarial step distillation.
+0.4 B
+-
+iPhone 16 Pro Max (Apple Inc.,
+Cupertino, CA, USA)
+1.2–2.3
+Li et al. [102]—
+SnapFusion
+2024
+Efficient network architecture, particularly
+through improvements to the UNet, and im-
+proved step distillation to reduce the number of
+denoising steps.
+1 B
+-
+iPhone 14 Pro (Apple Inc.,
+Cupertino, CA, USA)
+2
+iPhone 13 Pro Max (Apple Inc.,
+Cupertino, CA, USA)
+2.7
+iPhone 12 Pro Max (Apple Inc.,
+Cupertino, CA, USA)
+4.4
+Kim et al.
+[103]— BK-SDM
+2024
+Compression of the SD UNet by removing ar-
+chitectural blocks (block pruning) and feature-
+level KD retraining.
+0.5 B
+-
+NVIDIA Jetson AGX Orin (NVIDIA
+Corporation, Santa Clara, CA, USA)
+2.8
+iPhone 14 (Apple Inc., Cupertino,
+CA, USA)
+3.9
+Zhao et al. [104]—
+MobileDiffusion
+2024
+Efficient and lightweight Diffusion Model
+architecture and a novel approach for
+developing highly efficient one-step
+Diffusion-GAN models.
+0.4 B
+-
+iPhone 15 Pro (Apple Inc.,
+Cupertino, CA, USA)
+0.2
+Diffusion Models have recently demonstrated impressive generative capabilities,
+surpassing GANs in both the quality and heterogeneity of generated images. Due to their
+excellent performance, they are ideal candidates for image generation on edge devices.
+However, two main factors hinder their deployment on such devices: the complexity of
+their network architecture, which involves a substantial number of parameters, and the
+
+--- PAGE 17 ---
+Big Data Cogn. Comput. 2025, 9, 61
+17 of 28
+high latencies caused by the iterative denoising process. Larger and more complex models
+containing billions of parameters achieve superior performance but are either impractical or
+inefficient for edge devices. As illustrated in Figure 2, cloud-based text-to-image Diffusion
+Models outperform smaller models with fewer parameters. However, their significantly
+higher parameter count makes them unsuitable for deployment on edge devices. Therefore,
+striking the right balance between performance and efficiency is crucial when designing
+models for edge deployment.
+Figure 2. Comparison of the Fréchet Inception Distance (FID) score and the parameter count between
+cloud-based text-to-image models and the models proposed in the collected papers. FID scores
+are computed on the MS-COCO validation set and evaluate the visual fidelity of generated images
+against real ones. A lower FID score indicates better performance.
+Stable Diffusion (SD) [105] is one of the most well-known open-source Diffusion
+Models for text-to-image generation. Specifically, it is a Latent Diffusion Model with
+over one billion parameters, consisting of a text encoder, an image decoder, and a UNet
+responsible for progressive denoising. Early efforts to deploy Stable Diffusion on mobile
+devices are documented in the blog articles “Stable Diffusion with Core ML on Apple
+Silicon” [106] and “World’s First On-Device Demonstration of Stable Diffusion on an
+Android Phone” [107]. These articles describe the optimizations implemented to run
+Stable Diffusion on an Apple Neural Engine and a Snapdragon 8 Gen 2 Mobile Platform,
+respectively. Specifically, the optimizations adopted by Hou and Asghar to run Stable
+Diffusion on an Android phone concern int8 post-training quantization, compilation, and
+hardware acceleration, enabling the generation of 512 × 512 images in under 15 s [107].
+Chen et al. [98] and Choi et al. [99] also proposed a series of optimizations for deploying
+Stable Diffusion on mobile devices. The different approaches are compared in the paper by
+Choi et al. The other approaches adopted in the collected papers are mainly focused on
+designing efficient network architectures or applying techniques to reduce the number of
+steps in the denoising process. All models in the collected papers were trained to generate
+512 × 512 images, with the exception of SnapGen [101], which was trained to generate
+1024 × 1024 images.
+4.10. Small Language Models
+In recent years, there has been a growing interest in running Language Models (LMs)
+on edge devices, driven by the numerous advantages this offers. An increasing number of
+studies have been released that organize various strategies and approaches to enable LMs
+on edge devices [108,109] or compare the performance of existing models on different de-
+vices [110,111]. This trend is further highlighted since the major smartphone manufacturers
+are actively developing LMs for deployment on their devices, such as Google’s integration
+of Gemini Nano into Pixel phones.
+
+--- PAGE 18 ---
+Big Data Cogn. Comput. 2025, 9, 61
+18 of 28
+LMs can be broadly categorized into Large Language Models (LLMs) and Small
+Language Models (SLMs). While there is not a consensus definition for SLMs, they can be
+described as models whose size ranges from the minimum necessary to effectively perform
+a given task to the maximum feasible within limited resource constraints as proposed by
+Wang et al. [112]. SLMs typically have fewer parameters than LLMs, are more efficient, and
+have reduced memory and energy consumption. These attributes render them particularly
+well suited for deployment on edge devices, unlike LLMs, whose high computational and
+memory requirements make such deployment challenging. Additionally, their smaller
+size reduces the computational cost of fine-tuning, a common practice to enhance the
+performance of LMs in specialized domains or for specific tasks.
+Despite the existence of numerous SLMs designed for resource-constrained devices,
+only five papers were identified that both proposed models and also deployed them on
+edge devices, therefore reporting their performance. These papers are listed and compared
+in Table 5, along with the models they proposed and their on-device performance. Notably,
+all these papers provide publicly available code or models. All the models listed in Table 5
+utilize a Transformer architecture, which is commonly employed for SLMs. Furthermore,
+all models have been deployed on smartphones and, with the exception of those pro-
+posed by Liu et al. [113], incorporate quantization prior to deployment to further reduce
+storage consumption.
+Table 5. Papers addressing the deployment of the proposed SLMs on edge devices, adopted approach,
+number of parameters, model footprint, deployment devices, and throughput (token/second).
+Paper
+Year
+Approach
+Params
+Footprint
+Device
+Throughput
+(token/s)
+Abdin et al. [114]—Phi-
+3-mini
+2024
+Transformer decoder architecture trained on a
+larger and more advanced dataset, 4-bit quanti-
+zation applied before deployment.
+3.8 B
+1.8 GB
+iPhone 14 (Apple Inc., Cupertino,
+CA, USA)
+12
+Hu et al. [115]—
+MiniCPM **
+2024
+Deep and thin network, embedding sharing,
+and scalable training strategies, int4 quantiza-
+tion applied before deployment.
+2.4 B
+2 GB
+iPhone 15 Pro (Apple Inc., Cuper-
+tino, CA, USA)
+18
+iPhone 15 (Apple Inc., Cupertino,
+CA, USA)
+15
+OPPO Find N3 (Oppo, Dong-
+guan, China)
+6.5
+Samsung S23 Ultra (Samsung, Su-
+won, Republic of Korea)
+6.4
+iPhone 12 (Apple Inc., Cupertino,
+CA, USA)
+5.8
+Liu et al. [113]
+2024
+MobileLLM : Deep and thin Transformer archi-
+tecture, embedding sharing and grouped-query
+attention mechanisms.
+125 M
+-
+iPhone 13 (Apple Inc., Cupertino,
+CA, USA)
+64.1 *
+MobileLLM-LS : MobileLLM with layer shar-
+ing.
+125 M
+-
+iPhone 13 (Apple Inc., Cupertino,
+CA, USA)
+62.5 *
+Thawakar et al. [116]—
+MobiLlama
+2024
+Baseline architecture adapted from TinyLlama
+and Llama-2, parameter sharing scheme then
+employed, 4-bits quantization applied before
+deployment.
+0.5 B
+770 MB
+Snapdragon-685 (Samsung, Su-
+won, Republic of Korea)
+7
+Yi et al. [117]—
+PhoneLM
+2024
+Resource-efficient Transformer decoder ar-
+chitecture for smartphone hardware, mixed-
+precision quantization applied before deploy-
+ment.
+1.5 B
+-
+Xiaomi 14 (Xiaomi Corporation,
+Beijing, China)
+58
+* This value has been derived from the information provided in the text. ** MiniCPM was deployed on 18 different
+smartphones, only the 5 that achieved the highest throughput for the model are reported in this table.
+While SLMS are generally more suitable for edge devices due to their efficiency and
+lower parameter count, they still underperform compared to LLMs as illustrated in Figure 3.
+This further highlights the necessity of slightly sacrificing performance in favor of efficiency
+and lower resource consumption when designing models for edge deployment.
+
+--- PAGE 19 ---
+Big Data Cogn. Comput. 2025, 9, 61
+19 of 28
+Figure 3. Comparison of zero-shot performance on the HellaSwag commonsense reasoning task and
+the parameter count between LLMs and the SLMs proposed in the collected papers. Models with
+higher parameter counts achieve better performance.
+5. Common Optimizations
+The previous section models the subject of various optimization techniques adopted
+during the development of GenAI models for edge deployment, specifically aimed at
+reducing implementation costs. This section identifies and provides a concise overview of
+the main optimization techniques utilized in the approaches discussed in Section 4.
+The most common approach to developing a GenAI model for specific tasks on edge
+devices involves identifying an efficient and lightweight network architecture to reduce
+resource usage and inference time. At the same time, the network architecture must
+achieve good performance, ensuring an optimal balance between efficiency, resource usage,
+and task execution. Additionally, the operations supported by the target device must be
+considered during the network design.
+Nearly half the papers presented in Section 4 explored the use of quantization, an
+optimization technique often employed to reduce the memory footprint of the models. This
+well-known technique involves lowering the precision of weights, biases, and activations in
+a model, such as converting 32-bit floating values into 8-bit integers. Various kinds of quan-
+tizations exist, but their application can often lead to performance degradation; therefore, a
+thorough analysis of how quantization impacts performance is often required. Another
+technique frequently adopted in the papers discussed in Section 4 is knowledge distillation
+(KD). This technique, explored in nearly 20 papers, involves transferring knowledge from a
+large and resource-intensive model, known as the teacher model, to a smaller and more
+efficient model, referred to as the student model. Through this process, the performance of
+tinier models, suitable for edge deployment, can be improved by leveraging the optimal
+performance of larger models. The distillation of knowledge from the teacher model to the
+student model can be carried out in different ways. Notably, some papers performing image
+generation described in Section 4.9 applied a form of distillation to reduce the number of
+denoising steps, therefore decreasing the inference time of the proposed Diffusion Models.
+A less frequently adopted optimization technique among the papers presented in
+Section 4 is pruning, which was explored in nearly five papers. This technique involves
+selectively removing unimportant connections or neurons within a network, thereby result-
+ing in a smaller and faster model. Alongside the optimization techniques mentioned above,
+pruning can also be explored to facilitate the deployment of GenAI models on edge devices.
+6. Discussion and Future Directions
+This review paper seeks to evaluate the progress made to date in the field of Edge
+GenAI, an emerging area of research in the domain of EdgeAI. To capture the latest
+
+--- PAGE 20 ---
+Big Data Cogn. Comput. 2025, 9, 61
+20 of 28
+innovations in the field, only papers released between 2022 and 2024 are considered. The
+graph in Figure 4 shows the number of revised and collected paper per year. Although
+only the last three years are included, a growing trend in the number of papers per year
+can be observed.
+Figure 4. Number of revised and collected papers per year.
+During the considered timeframe, several reviews in the domain of EdgeAI and
+TinyML have emerged. However, this review uniquely focuses on GenAI models, identi-
+fying and comparing studies that address their design and deployment on edge devices.
+While reviews on LMs on embedded devices are relatively common, comprehensive re-
+views on Edge GenAI as a whole remain scarce. This review is among the first to sys-
+tematically collect GenAI models deployed on edge devices, describing their approach
+and performance.
+The paper begins by introducing the context and defining the key concepts. The chal-
+lenges and several benefits of deploying GenAI models on edge devices are also highlighted
+in this introductory part. Specifically, notable benefits include independence from an in-
+ternet connection, enhanced privacy, low latency, reduced costs, and improved scalability.
+Subsequently, concrete use cases and applications of Edge GenAI are presented. These
+examples underscore the necessity of deploying GenAI models on edge devices, enabling
+applications that would otherwise be infeasible with models running on cloud servers.
+Edge GenAI will also pave the way for new and previously unimagined applications and
+use cases. In Section 4, the papers collected for the review are described and categorized
+according to the task they address. This section constitutes the core of this review, gathering
+and comparing various approaches and results related to the design of GenAI models and
+their deployment on edge devices. The subsequent section highlights the optimization
+techniques explored in the papers described in Section 4. These techniques are crucial in
+EdgeAI, as they aim to reduce the resource usage of models, thereby facilitating deployment
+on edge devices.
+A total of 66 manuscripts are collected for this review paper, each focusing on the
+design of GenAI models and their deployment on edge devices. As illustrated in Figure 5,
+a significant portion of these papers investigate the deployment of the proposed models
+on smartphones or their application processors. In contrast, devices such as Raspberry Pi
+and NVIDIA Jetson boards are utilized less frequently, and only a small fraction of papers
+explore deployment on MCUs. A comprehensive analysis reveals that over 50 different
+smartphone processors, spanning six distinct manufacturers, are employed in these studies.
+Figure 6 depicts, for each manufacturer, the percentage of collected papers that deploy
+the proposed model on a processor from that manufacturer. The manufacturers and their
+respective processors used in the studies are as follows:
+
+--- PAGE 21 ---
+Big Data Cogn. Comput. 2025, 9, 61
+21 of 28
+•
+Qualcomm: Snapdragon 600, 700, 800 series and Snapdragon 8/8+ Gen 1, 2, 3.
+•
+MediaTek: Helio, Dimensity 800, 1000, 8000, and 9000 series.
+•
+Apple: A-series.
+•
+Samsung: Exynos series.
+•
+HiSilicon: Kirin series.
+•
+Google: Tensor G1 and G2.
+Figure 5. Percentage of collected papers that investigate the deployment of the proposed models
+on each device type: smartphones and their application processors, Raspberry Pi, NVIDIA Jetson,
+microcontrollers, and others. Some papers explore deployment on multiple device types; therefore,
+the sum of the percentages exceeds 100%.
+Figure 6. Percentage of collected papers that deploy the proposed model on smartphone processors
+from each manufacturer.
+These findings underscore the growing interest in deploying Edge GenAI models
+specifically on smartphones. Leading mobile processor manufacturers are increasingly
+investing in more powerful hardware capable of handling GenAI workloads. Notable
+examples include Qualcomm’s Snapdragon 8 Elite, MediaTek’s Dimensity 7400 and 7400X,
+and Google’s Tensor G4. The advancement of Edge GenAI will require a coordinated effort
+in both model optimization and hardware development.
+Nearly half of the collected papers are focused on visual processing tasks, whereas
+each of the other tasks is addressed by a handful of papers. The graph in Figure 7 illustrates
+
+--- PAGE 22 ---
+Big Data Cogn. Comput. 2025, 9, 61
+22 of 28
+the percentage of collected papers focusing on each task. While the addressed task is always
+indicated in the papers, the use case or application domain are rarely mentioned. Although
+studies on the design and edge deployment of GenAI models are still limited, there is
+a growing interest and effort in the field. With the application of appropriate methods
+and optimization techniques, as well as advancement in hardware, these deployments can
+become increasingly feasible. The field of Edge GenAI is in its initial stages since being
+initiated on March 2024 by the EdgeAI Foundation. Further research and techniques are
+required to develop models with enhanced efficiency and performance on increasingly
+resource-constrained devices. Additionally, it is important for future studies to provide a
+detailed analysis of the models’ performance on deployment devices, including information
+on latency, model size, storage usage, and energy consumption. Given the need for Edge
+GenAI models to be energy efficient, particularly when operating on battery-powered
+devices, an important research direction also involves studying the energy consumption
+of these models in comparison to those running on cloud servers, both for training and
+inference workloads. Exploring whether EdgeAI can contribute to reducing the carbon
+footprint in the AI field can be a valuable area of investigation.
+Figure 7. Distribution of collected papers by the tasks addressed.
+This paper underscores the growing interest in deploying GenAI models on embedded
+devices, alongside cloud servers where scaling laws can be leveraged to achieve superior
+performance. Since larger networks and datasets cannot be exploited, optimal performance
+must be attained through careful and tailored approaches. Despite the challenges posed
+by limited resources, there are numerous use cases, benefits, and advances that would
+otherwise be infeasible. Edge GenAI has the potential to advance Agentic AI, a burgeoning
+area of interest within the AI field. Agentic AI refers to systems capable of continuous
+learning, real-time adaptability to their environment, and autonomous decision-making
+and action, marking the transition from static to dynamic AI. Edge GenAI represents
+a significant step forward in developing these systems and enabling their operation on
+embedded devices, thereby making autonomous and dynamic AI feasible without relying
+on the vast resources of the cloud.
+7. Conclusions
+Edge GenAI is an emerging field within EdgeAI that focuses on bringing GenAI on
+edge devices. By analyzing papers released between 2022 and 2024, this review paper
+identified and compared research studies focused on the design and deployment of GenAI
+models on edge devices. Although Edge GenAI is still in its early stages, this analysis
+
+--- PAGE 23 ---
+Big Data Cogn. Comput. 2025, 9, 61
+23 of 28
+demonstrates that it is a promising area of research with the potential to offer numerous
+advantages. Several researchers and organizations are increasingly interested in and
+committed to advancing its progress. As optimization techniques and edge hardware
+continue to advance, the field is poised for further innovation, unlocking new applications
+and possibilities.
+8. Patents
+There are no patents either filed or pending resulting from the work reported in
+this manuscript.
+Author Contributions: Conceptualization, G.G. and D.P.P.; methodology, G.G. and D.P.P.; software,
+G.G. and D.P.P.; validation, G.G. and D.P.P.; formal analysis, G.G. and D.P.P.; investigation, G.G.
+and D.P.P.; resources, D.P.P.; data curation, G.G.; writing—original draft preparation, G.G. and
+D.P.P.; writing—review and editing, G.G. and D.P.P.; supervision, D.P.P.; project administration,
+D.P.P.; funding acquisition, D.P.P. All authors have read and agreed to the published version of
+the manuscript.
+Funding: This research received no external funding.
+Institutional Review Board Statement: Not applicable: this study did not require any ethical
+approval since it did not involve humans or animals.
+Informed Consent Statement: This work did not involve humans, vegetables, or animals to support
+the studies reported by this paper.
+Data Availability Statement: The authors of this article declare that no new datasets were generated
+to support the findings reported by this paper.
+Acknowledgments: The authors would like to express their gratitude to MDPI who have fully
+waived the publication costs associated with this paper.
+Conflicts of Interest: The authors declare, under their responsibility, no conflicts of interests, personal
+circumstances, or interests that may be perceived as inappropriately influencing the representation or
+interpretation of the reported research results.
+References
+1.
+Fiorenza, G.; Pau, D.P.; Schettini, R. Action Prediction with Edge Generative AI for Mice Pre-clinical Studies. In Proceedings of
+the 2024 International Conference on Computational Science and Computational Intelligence (CSCI), Las Vegas, NV, USA, 11–13
+December 2024; IEEE: Piscataway, NJ, USA, 2024.
+2.
+About the EDGE AI FOUNDATION. 2024. Available online: https://www.edgeaifoundation.org/about (accessed on 4 December
+2024).
+3.
+Ancilotto, A.; Farella, E. Painting the Starry Night using XiNets. In Proceedings of the 2024 IEEE International Conference on
+Pervasive Computing and Communications Workshops and other Affiliated Events (PerCom Workshops), Biarritz, France, 11–15
+March 2024; IEEE: Piscataway, NJ, USA, 2024; pp. 684–689.
+4.
+Cao, Q.; Khanna, P.; Lane, N.D.; Balasubramanian, A. Mobivqa: Efficient on-device visual question answering. Proc. Acm Interact.
+Mob. Wearable Ubiquitous Technol. 2022, 6, 1–23. [CrossRef]
+5.
+Tan, H.; Bansal, M. Lxmert: Learning cross-modality encoder representations from transformers. arXiv 2019, arXiv:1908.07490.
+6.
+Cho, J.; Lu, J.; Schwenk, D.; Hajishirzi, H.; Kembhavi, A. X-lxmert: Paint, caption and answer questions with multi-modal
+transformers. arXiv 2020, arXiv:2009.11278.
+7.
+Kim, W.; Son, B.; Kim, I. Vilt: Vision-and-language transformer without convolution or region supervision. In Proceedings of the
+International Conference on Machine Learning, PMLR, Virtual, 18–24 July 2021; pp. 5583–5594.
+8.
+Yu, Z.; Jin, Z.; Yu, J.; Xu, M.; Wang, H.; Fan, J. Bilaterally Slimmable Transformer for Elastic and Efficient Visual Question
+Answering. IEEE Trans. Multimed. 2023, 25, 9543–9556. [CrossRef]
+9.
+Yu, Z.; Yu, J.; Cui, Y.; Tao, D.; Tian, Q. Deep modular co-attention networks for visual question answering. In Proceedings of the
+IEEE/CVF Conference on Computer Vision and Pattern Recognition, Long Beach, CA, USA, 15–20 June 2019; pp. 6281–6290.
+
+--- PAGE 24 ---
+Big Data Cogn. Comput. 2025, 9, 61
+24 of 28
+10.
+Chen, Y.C.; Li, L.; Yu, L.; El Kholy, A.; Ahmed, F.; Gan, Z.; Cheng, Y.; Liu, J. Uniter: Universal image-text representation learning.
+In Proceedings of the European Conference on Computer Vision, Glasgow, UK, 23–28 August 2020; Springer: Berlin, Germany,
+2020; pp. 104–120.
+11.
+Shen, S.; Li, L.H.; Tan, H.; Bansal, M.; Rohrbach, A.; Chang, K.W.; Yao, Z.; Keutzer, K. How much can clip benefit vision-and-
+language tasks? arXiv 2021, arXiv:2107.06383.
+12.
+Rashid, H.A.; Sarkar, A.; Gangopadhyay, A.; Rahnemoonfar, M.; Mohsenin, T. TinyVQA: Compact Multimodal Deep Neural
+Network for Visual Question Answering on Resource-Constrained Devices. arXiv 2024, arXiv:2404.03574.
+13.
+Rahnemoonfar, M.; Chowdhury, T.; Sarkar, A.; Varshney, D.; Yari, M.; Murphy, R.R. Floodnet: A high resolution aerial imagery
+dataset for post flood scene understanding. IEEE Access 2021, 9, 89644–89654. [CrossRef]
+14.
+Sarkar, A.; Chowdhury, T.; Murphy, R.R.; Gangopadhyay, A.; Rahnemoonfar, M. Sam-vqa: Supervised attention-based visual
+question answering model for post-disaster damage assessment on remote sensing imagery. IEEE Trans. Geosci. Remote. Sens.
+2023, 61, 4702716. [CrossRef]
+15.
+Mishra, A.; Agarwala, A.; Tiwari, U.; Rajendiran, V.N.; Miriyala, S.S. Efficient Visual Question Answering on Embedded Devices:
+Cross-Modality Attention With Evolutionary Quantization. In Proceedings of the 2024 IEEE International Conference on Image
+Processing (ICIP), Abu Dhabi, United Arab Emirates, 27–30 October 2024; IEEE: Piscataway, NJ, USA, 2024; pp. 2142–2148.
+16.
+Goyal, Y.; Khot, T.; Summers-Stay, D.; Batra, D.; Parikh, D. Making the v in vqa matter: Elevating the role of image understanding
+in visual question answering. In Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition, Honolulu, HI,
+USA, 21–26 July 2017; pp. 6904–6913.
+17.
+Safiya, K.; Pandian, R. Computer Vision and Voice Assisted Image Captioning Framework for Visually Impaired Individuals
+using Deep Learning Approach. In Proceedings of the 2023 4th IEEE Global Conference for Advancement in Technology (GCAT),
+Bengalore, India, 6–8 October 2023; IEEE: Piscataway, NJ, USA, 2023; pp. 1–7.
+18.
+Wang, Y.; Lou, S.; Wang, K.; Wang, Y.; Yuan, X.; Liu, H. Automatic Captioning based on Visible and Infrared Images.
+In
+Proceedings of the 2024 IEEE International Conference on Robotics and Automation (ICRA), Yokohama, Japan, 13–17 May 2024;
+IEEE: Piscataway, NJ, USA, 2024; pp. 11312–11318.
+19.
+Gao, C.; Dong, Y.; Yuan, X.; Han, Y.; Liu, H. Infrared Image Captioning with Wearable Device. In Proceedings of the 2023 IEEE
+International Conference on Robotics and Automation (ICRA), London, UK, 29 May–2 June 2023; IEEE: Piscataway, NJ, USA,
+2023; pp. 8187–8193.
+20.
+Arystanbekov, B.; Kuzdeuov, A.; Nurgaliyev, S.; Varol, H.A. Image Captioning for the Visually Impaired and Blind: A Recipe for
+Low-Resource Languages. In Proceedings of the 2023 45th Annual International Conference of the IEEE Engineering in Medicine
+& Biology Society (EMBC), Sydney, Australia, 24–27 July 2023; IEEE: Piscataway, NJ, USA, 2023; pp. 1–4.
+21.
+Uslu, B.; Çaylı, Ö.; Kılıç, V.; Onan, A. Resnet based deep gated recurrent unit for image captioning on smartphone. Avrupa Bilim
+Teknol. Derg. 2022, 35 , 610–615. [CrossRef]
+22.
+Kılcı, M.; Çaylı, Ö.; Kılıç, V. Fusion of High-Level Visual Attributes for Image Captioning. Avrupa Bilim Teknol. Derg. 2023, 52,
+161–168.
+23.
+Nguyen, H.; Huynh, T.; Tran, N.; Nguyen, T. MyUEVision: An application generating image caption for assisting visually
+impaired people. J. Enabling Technol. 2024, 18, 248–264. [CrossRef]
+24.
+Aydın, S.; Çaylı, Ö.; Kılıç, V.; Onan, A. Sequence-to-sequence video captioning with residual connected gated recurrent units.
+Avrupa Bilim Teknol. Derg. 2022, 35, 380–386. [CrossRef]
+25.
+Pezzuto Damaceno, R.J.; Cesar, R.M., Jr. An End-to-End Deep Learning Approach for Video Captioning Through Mobile Devices.
+In Proceedings of the Iberoamerican Congress on Pattern Recognition, Coimbra, Portugal, 27–30 November 2023; Springer: Berlin,
+Germany, 2023; pp. 715–729.
+26.
+Huang, L.H.; Lu, C.H. Average Sparse Attention for Dense Video Captioning From Multiperspective Edge-Computing Cameras.
+IEEE Syst. J. 2024, 18, 1939–1950. [CrossRef]
+27.
+Huang, S.H.; Lu, C.H. Sequence-Aware Learnable Sparse Mask for Frame-Selectable End-to-End Dense Video Captioning for IoT
+Smart Cameras. IEEE Internet Things J. 2023, 11, 13039–13050. [CrossRef]
+28.
+Lu, C.H.; Fan, G.Y. Environment-aware dense video captioning for IoT-enabled edge cameras. IEEE Internet Things J. 2022,
+9, 4554–4564. [CrossRef]
+29.
+Yousif, A.J.; Al-Jammas, M.H. A Lightweight Visual Understanding System for Enhanced Assistance to the Visually Impaired
+Using an Embedded Platform. Diyala J. Eng. Sci. 2024, 17, 146–162. [CrossRef]
+30.
+Wang, N.; Xie, J.; Luo, H.; Cheng, Q.; Wu, J.; Jia, M.; Li, L. Efficient image captioning for edge devices. In Proceedings of the
+AAAI Conference on Artificial Intelligence, Washington, DC, USA, 7–14 February 2023; Volume 37, pp. 2608–2616.
+31.
+Lin, J.; Yin, H.; Ping, W.; Molchanov, P.; Shoeybi, M.; Han, S. Vila: On pre-training for visual language models. In Proceedings of
+the IEEE/CVF Conference on Computer Vision and Pattern Recognition, Seattle, WA, USA, 16–22 June 2024; pp. 26689–26699.
+32.
+Lin, J.; Tang, J.; Tang, H.; Yang, S.; Chen, W.M.; Wang, W.C.; Xiao, G.; Dang, X.; Gan, C.; Han, S. AWQ: Activation-aware Weight
+Quantization for On-Device LLM Compression and Acceleration. Proc. Mach. Learn. Syst. 2024, 6, 87–100. [CrossRef]
+
+--- PAGE 25 ---
+Big Data Cogn. Comput. 2025, 9, 61
+25 of 28
+33.
+Atienza, R. Efficientspeech: An on-device text to speech model. In Proceedings of the ICASSP 2023-2023 IEEE International
+Conference on Acoustics, Speech and Signal Processing (ICASSP), Rhodes Island, Greece, 4–10 June 2023; IEEE: Piscataway, NJ,
+USA, 2023; pp. 1–5.
+34.
+Chevi, R.; Prasojo, R.E.; Aji, A.F.; Tjandra, A.; Sakti, S. Nix-TTS: Lightweight and end-to-end text-to-speech via module-wise
+distillation. In Proceedings of the 2022 IEEE Spoken Language Technology Workshop (SLT), Doha, Qatar, 9–12 January 2023;
+IEEE: Piscataway, NJ, USA, 2023; pp. 970–976.
+35.
+Kim, J.; Kong, J.; Son, J. Conditional variational autoencoder with adversarial learning for end-to-end text-to-speech.
+In
+Proceedings of the International Conference on Machine Learning, PMLR, Virtual, 18–24 July 2021; pp. 5530–5540.
+36.
+Piper. 2022. Available online: https://github.com/rhasspy/piper (accessed on 9 January 2025).
+37.
+Kong, J.; Kim, J.; Bae, J. Hifi-gan: Generative adversarial networks for efficient and high fidelity speech synthesis. Adv. Neural Inf.
+Process. Syst. 2020, 33, 17022–17033.
+38.
+Ren, Y.; Hu, C.; Tan, X.; Qin, T.; Zhao, S.; Zhao, Z.; Liu, T.Y. Fastspeech 2: Fast and high-quality end-to-end text to speech. arXiv
+2020, arXiv:2006.04558.
+39.
+Nguyen, V.T.; Pham, H.C.; Mac, D.K. How to Push the Fastest Model 50x Faster: Streaming Non-Autoregressive Speech Synthesis
+on Resouce-Limited Devices. In Proceedings of the ICASSP 2023-2023 IEEE International Conference on Acoustics, Speech and
+Signal Processing (ICASSP), Rhodes Island, Greece, 4–10 June 2023; IEEE: Piscataway, NJ, USA, 2023; pp. 1–5.
+40.
+Yang, G.; Yang, S.; Liu, K.; Fang, P.; Chen, W.; Xie, L. Multi-band melgan: Faster waveform generation for high-quality text-to-
+speech. In Proceedings of the 2021 IEEE Spoken Language Technology Workshop (SLT), Shenzhen, China, 12–22 January 2021;
+IEEE: Piscataway, NJ, USA, 2021; pp. 492–498.
+41.
+Ciapponi, S.; Paissan, F.; Ancilotto, A.; Farella, E. TinyVocos: Neural Vocoders on MCUs. In Proceedings of the 2024 IEEE 5th
+International Symposium on the Internet of Sounds (IS2), Erlangen, Germany, 30 September–2 October 2024; IEEE: Piscataway,
+NJ, USA, 2024; pp. 1–10.
+42.
+Park, S.; Choo, K.; Lee, J.; Porov, A.V.; Osipov, K.; Sung, J.S. Bunched LPCNet2: Efficient neural vocoders covering devices from
+cloud to edge. arXiv 2022, arXiv:2203.14416.
+43.
+Chen, S.; Weng, J.; Hong, S.; He, Y.; Zou, Y.; Wu, K. TransFiLM: An Efficient and Lightweight Audio Enhancement Network
+for Low-Cost Wearable Sensors. In Proceedings of the 2024 IEEE 21st International Conference on Mobile Ad-Hoc and Smart
+Systems (MASS), Seoul, Republic of Korea, 23–25 September 2024; IEEE: Piscataway, NJ, USA, 2024; pp. 150–158.
+44.
+Šljubura, N.; Šimi´c, M.; Bilas, V. Deep Learning Based Speech Enhancement on Edge Devices Applied to Assistive Work
+Equipment. In Proceedings of the 2024 IEEE Sensors Applications Symposium (SAS), Naples, Italy, 23–25 July 2024; IEEE:
+Piscataway, NJ, USA, 2024; pp. 1–6.
+45.
+Nossier, S.A.; Wall, J.A.; Moniri, M.; Glackin, C.; Cannings, N. Convolutional Recurrent Smart Speech Enhancement Architecture
+for Hearing Aids. In Proceedings of the INTERSPEECH 2022, Incheon, Republic of Korea, 18–22 September 2022; pp. 5428–5432.
+46.
+Vaswani, A. Attention Is All You Need. Advances in Neural Information Processing Systems. 2017. Available online: https:
+//papers.nips.cc/paper_files/paper/2017/hash/3f5ee243547dee91fbd053c1c4a845aa-Abstract.html (accessed on 2 March 2025).
+47.
+Tan, Z.; Yang, Z.; Zhang, M.; Liu, Q.; Sun, M.; Liu, Y. Dynamic multi-branch layers for on-device neural machine translation.
+IEEE/ACM Trans. Audio Speech Lang. Process. 2022, 30, 958–967. [CrossRef]
+48.
+Li, S.; Zhang, P.; Gan, G.; Lv, X.; Wang, B.; Wei, J.; Jiang, X. Hypoformer: Hybrid decomposition transformer for edge-friendly
+neural machine translation. In Proceedings of the 2022 Conference on Empirical Methods in Natural Language Processing, Abu
+Dhabi, United Arab Emirates, 7–11 December 2022; pp. 7056–7068.
+49.
+Kim, Y.; Rush, A.M. Sequence-level knowledge distillation. arXiv 2016, arXiv:1606.07947.
+50.
+Ancilotto, A.; Paissan, F.; Farella, E. Xinet: Efficient neural networks for tinyml. In Proceedings of the IEEE/CVF International
+Conference on Computer Vision, Paris, France, 2–3 October 2023; pp. 16968–16977.
+51.
+Huo, J.; Kong, M.; Li, W.; Wu, J.; Lai, Y.K.; Gao, Y. Towards efficient image and video style transfer via distillation and learnable
+feature transformation. Comput. Vis. Image Underst. 2024, 241, 103947. [CrossRef]
+52.
+Suresh, A.P.; Jain, S.; Noinongyao, P.; Ganguly, A.; Watchareeruetai, U.; Samacoits, A. Fastclipstyler: Optimisation-free text-based
+image style transfer using style representations. In Proceedings of the IEEE/CVF Winter Conference on Applications of Computer
+Vision, Waikoloa, HI, USA, 4–8 January 2024; pp. 7316–7325.
+53.
+Kwon, G.; Ye, J.C. Clipstyler: Image style transfer with a single text condition. In Proceedings of the IEEE/CVF Conference on
+Computer Vision and Pattern Recognition, New Orleans, LA, USA, 18–24 June 2022; pp. 18062–18071.
+54.
+Reimers, N. Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks. arXiv 2019, arXiv:1908.10084.
+55.
+Ganugula, P.; Kumar, Y.; Reddy, N.; Chellingi, P.; Thakur, A.; Kasera, N.; Anand, C.S. MOSAIC: Multi-object segmented arbitrary
+stylization using CLIP. In Proceedings of the IEEE/CVF International Conference on Computer Vision, Paris, France, 1–6 October
+2023; pp. 892–903.
+
+--- PAGE 26 ---
+Big Data Cogn. Comput. 2025, 9, 61
+26 of 28
+56.
+Xu, Z.; Hong, Z.; Ding, C.; Zhu, Z.; Han, J.; Liu, J.; Ding, E. Mobilefaceswap: A lightweight framework for video face swapping.
+In Proceedings of the AAAI Conference on Artificial Intelligence, Vancouver, BC, Canada, 28 February–1 March 2022; Volume 36,
+pp. 2973–2981.
+57.
+Ancilotto, A.; Paissan, F.; Farella, E. PhiNet-GAN: Bringing real-time face swapping to embedded devices. In Proceedings of
+the 2023 IEEE International Conference on Pervasive Computing and Communications Workshops and other Affiliated Events
+(PerCom Workshops), Atlanta, GA, USA, 13–17 March 2023; IEEE: Piscataway, NJ, USA, 2023; pp. 677–682.
+58.
+Ancilotto, A.; Paissan, F.; Farella, E. Ximswap: Many-to-many face swapping for tinyml. ACM Trans. Embed. Comput. Syst. 2024,
+23, 1–16. [CrossRef]
+59.
+Berger, G.; Dhingra, M.; Mercier, A.; Savani, Y.; Panchal, S.; Porikli, F. QuickSRNet: Plain Single-Image Super-Resolution
+Architecture for Faster Inference on Mobile Platforms. In Proceedings of the IEEE/CVF Conference on Computer Vision and
+Pattern Recognition, Vancouver, BC, Canada, 17–24 June 2023; pp. 2187–2196.
+60.
+Conde, M.V.; Vasluianu, F.; Vazquez-Corral, J.; Timofte, R. Perceptual image enhancement for smartphone real-time applications.
+In Proceedings of the IEEE/CVF Winter Conference on Applications of Computer Vision, Waikoloa, HI, USA, 2–7 January 2023;
+pp. 1848–1858.
+61.
+LI, H.; Guan, J.; Rui, L.; Ma, S.; Gu, L.; Zhu, Z. TinyLUT: Tiny Look-Up Table for Efficient Image Restoration at the Edge. In
+Proceedings of the Thirty-Eighth Annual Conference on Neural Information Processing Systems, Vancouver, BC, Canada, 10–15
+December 2024.
+62.
+Ignatov, A.; Timofte, R.; Denna, M.; Younes, A.; Gankhuyag, G.; Huh, J.; Kim, M.K.; Yoon, K.; Moon, H.C.; Lee, S.; et al. Efficient
+and accurate quantized image super-resolution on mobile NPUs, mobile AI & AIM 2022 challenge: Report. In Proceedings of the
+European Conference on Computer Vision, Tel Aviv, Israel, 23–27 October 2022; Springer: Berlin, Germany, 2022; pp. 92–129.
+63.
+Ignatov, A.; Timofte, R.; Chiang, C.M.; Kuo, H.K.; Xu, Y.S.; Lee, M.Y.; Lu, A.; Cheng, C.M.; Chen, C.C.; Yong, J.Y.; et al. Power
+efficient video super-resolution on mobile npus with deep learning, mobile ai & aim 2022 challenge: Report. In Proceedings of
+the European Conference on Computer Vision, Tel Aviv, Israel, 23–27 October 2022; Springer: Berlin, Germany, 2022; pp. 130–152.
+64.
+Ignatov, A.; Timofte, R.; Liu, S.; Feng, C.; Bai, F.; Wang, X.; Lei, L.; Yi, Z.; Xiang, Y.; Liu, Z.; et al. Learned smartphone ISP on
+mobile GPUs with deep learning, mobile AI & AIM 2022 challenge: Report. In Proceedings of the European Conference on
+Computer Vision, Tel Aviv, Israel, 23–27 October 2022; Springer: Berlin, Germany, 2022; pp. 44–70.
+65.
+Ignatov, A.; Timofte, R.; Zhang, J.; Zhang, F.; Yu, G.; Ma, Z.; Wang, H.; Kwon, M.; Qian, H.; Tong, W.; et al. Realistic bokeh effect
+rendering on mobile gpus, mobile ai & aim 2022 challenge: Report. In Proceedings of the European Conference on Computer
+Vision, Tel Aviv, Israel, 23–27 October 2022; Springer: Berlin, Germany, 2022; pp. 153–173.
+66.
+Ignatov, A.; Malivenko, G.; Timofte, R.; Treszczotko, L.; Chang, X.; Ksiazek, P.; Lopuszynski, M.; Pioro, M.; Rudnicki, R.; Smyl, M.;
+et al. Efficient single-image depth estimation on mobile devices, mobile AI & AIM 2022 challenge: Report. In Proceedings of the
+European Conference on Computer Vision, Tel Aviv, Israel, 23–27 October 2022; Springer: Berlin, Germany, 2022; pp. 71–91.
+67.
+Yang, R.; Timofte, R.; Li, X.; Zhang, Q.; Zhang, L.; Liu, F.; He, D.; Li, F.; Zheng, H.; Yuan, W.; et al. Aim 2022 challenge on
+super-resolution of compressed image and video: Dataset, methods and results. In Proceedings of the European Conference on
+Computer Vision, Tel Aviv, Israel, 23–27 October 2022; Springer: Berlin, Germany, 2022; pp. 174–202.
+68.
+Conde, M.V.; Timofte, R.; Huang, Y.; Peng, J.; Chen, C.; Li, C.; Pérez-Pellitero, E.; Song, F.; Bai, F.; Liu, S.; et al. Reversed image
+signal processing and RAW reconstruction. AIM 2022 challenge report. In Proceedings of the European Conference on Computer
+Vision, Tel Aviv, Israel, 23–27 October 2022; Springer: Berlin, Germany, 2022; pp. 3–26.
+69.
+Kınlı, F.; Mente¸s, S.; Özcan, B.; Kıraç, F.; Timofte, R.; Zuo, Y.; Wang, Z.; Zhang, X.; Zhu, Y.; Li, C.; et al. AIM 2022 challenge on
+Instagram filter removal: Methods and results. In Proceedings of the European Conference on Computer Vision, Tel Aviv, Israel,
+23–27 October 2022; Springer: Berlin, Germany, 2022; pp. 27–43.
+70.
+Sargsyan, A.; Navasardyan, S.; Xu, X.; Shi, H. Mi-gan: A simple baseline for image inpainting on mobile devices. In Proceedings
+of the IEEE/CVF International Conference on Computer Vision, Paris, France, 1–6 October 2023; pp. 7335–7345.
+71.
+Verma, S.; Sharma, A.; Sheshadri, R.; Raman, S. GraphFill: Deep Image Inpainting using Graphs. In Proceedings of the IEEE/CVF
+Winter Conference on Applications of Computer Vision, Waikoloa, HI, USA, 4–8 January 2024; pp. 4996–5006.
+72.
+Ayazoglu, M.; Bilecen, B.B. Xcat-lightweight quantized single image super-resolution using heterogeneous group convolutions
+and cross concatenation. In Proceedings of the European Conference on Computer Vision, Tel Aviv, Israel, 23–27 October 2022;
+Springer: Berlin, Germany, 2022; pp. 475–488.
+73.
+Gendy, G.; Sabor, N.; Hou, J.; He, G. Real-time channel mixing net for mobile image super-resolution. In Proceedings of the
+European Conference on Computer Vision, Tel Aviv, Israel, 23–27 October 2022; Springer: Berlin, Germany, 2022; pp. 573–590.
+74.
+Luo, Z.; Li, Y.; Yu, L.; Wu, Q.; Wen, Z.; Fan, H.; Liu, S. Fast nearest convolution for real-time efficient image super-resolution. In
+Proceedings of the European Conference on Computer Vision, Tel Aviv, Israel, 23–27 October 2022; Springer: Berlin, Germany,
+2022; pp. 561–572.
+75.
+Angarano, S.; Salvetti, F.; Martini, M.; Chiaberge, M. Generative adversarial super-resolution at the edge with knowledge
+distillation. Eng. Appl. Artif. Intell. 2023, 123, 106407. [CrossRef]
+
+--- PAGE 27 ---
+Big Data Cogn. Comput. 2025, 9, 61
+27 of 28
+76.
+Chao, J.; Zhou, Z.; Gao, H.; Gong, J.; Yang, Z.; Zeng, Z.; Dehbi, L. Equivalent transformation and dual stream network construction
+for mobile image super-resolution. In Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition,
+Vancouver, BC, Canada, 17–24 June 2023; pp. 14102–14111.
+77.
+Deng, W.; Yuan, H.; Deng, L.; Lu, Z. Reparameterized residual feature network for lightweight image super-resolution. In
+Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition, Vancouver, BC, Canada, 17–24 June 2023;
+pp. 1712–1721.
+78.
+Gankhuyag, G.; Huh, J.; Kim, M.; Yoon, K.; Moon, H.; Lee, S.; Jeong, J.; Kim, S.; Choe, Y. Skip-concatenated image super-resolution
+network for mobile devices. IEEE Access 2022, 11, 4972–4982. [CrossRef]
+79.
+Liu, Y.; Fu, X.; Zhou, L.; Li, C. Texture-Enhanced Framework by Differential Filter-Based Re-parameterization for Super-Resolution
+on PC/Mobile. Neural Process. Lett. 2023, 55, 12183–12203. [CrossRef]
+80.
+Sun, X.; Wang, S.; Yang, J.; Wei, F.; Wang, Y. Two-stage deep single-image super-resolution with multiple blur kernels for Internet
+of Things. IEEE Internet Things J. 2023, 10, 16440–16449. [CrossRef]
+81.
+Gao, S.; Zheng, C.; Zhang, X.; Liu, S.; Wu, B.; Lu, K.; Zhang, D.; Wang, N. RCBSR: Re-parameterization convolution block for
+super-resolution. In Proceedings of the European Conference on Computer Vision, Tel Aviv, Israel, 23–27 October 2022; Springer:
+Berlin, Germany, 2022; pp. 540–548.
+82.
+Lian, W.; Lian, W. Sliding window recurrent network for efficient video super-resolution. In Proceedings of the European
+Conference on Computer Vision, Tel Aviv, Israel, 23–27 October 2022; Springer: Berlin, Germany, 2022; pp. 591–601.
+83.
+Xu, T.; Jia, Z.; Zhang, Y.; Bao, L.; Sun, H. Elsr: Extreme low-power super resolution network for mobile devices. arXiv 2022,
+arXiv:2208.14600.
+84.
+Yue, S.; Li, C.; Zhuge, Z.; Song, R. Eesrnet: A network for energy efficient super-resolution. In Proceedings of the European
+Conference on Computer Vision, Tel Aviv, Israel, 23–27 October 2022; Springer: Berlin, Germany, 2022; pp. 602–618.
+85.
+Gou, W.; Yi, Z.; Xiang, Y.; Li, S.; Liu, Z.; Kong, D.; Xu, K. SYENet: A simple yet effective network for multiple low-level vision
+tasks with real-time performance on mobile device. In Proceedings of the IEEE/CVF International Conference on Computer
+Vision, Vancouver, BC, Canada, 17–24 June 2023; pp. 12182–12195.
+86.
+Liao, J.; Peng, C.; Jiang, L.; Ma, Y.; Liang, W.; Li, K.C.; Poniszewska-Maranda, A. MWformer: A novel low computational cost
+image restoration algorithm. J. Supercomput. 2024, 80, 21508–21532. [CrossRef]
+87.
+Li, Y.; Wu, J.; Shi, Z. Lightweight neural network for enhancing imaging performance of under-display camera. IEEE Trans.
+Circuits Syst. Video Technol. 2023, 34, 71–84. [CrossRef]
+88.
+Fu, Z.; Song, M.; Ma, C.; Nasti, J.; Tyagi, V.; Lloyd, G.; Tang, W. An efficient hybrid model for low-light image enhancement in
+mobile devices. In Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition, New Orleans, LA,
+USA, 18–24 June 2022; pp. 3057–3066.
+89.
+A Sharif, S.; Myrzabekov, A.; Khudjaev, N.; Tsoy, R.; Kim, S.; Lee, J. Learning optimized low-light image enhancement for edge
+vision tasks. In Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition, Seattle, WA, USA, 16–22
+June 2024; pp. 6373–6383.
+90.
+Liu, Z.; Jin, M.; Chen, Y.; Liu, H.; Yang, C.; Xiong, H. Lightweight network towards real-time image denoising on mobile devices.
+In Proceedings of the 2023 IEEE International Conference on Image Processing (ICIP), Kuala Lumpur, Malaysia, 8–11 October
+2023; IEEE: Piscataway, NJ, USA, 2023; pp. 2270–2274.
+91.
+Flepp, R.; Ignatov, A.; Timofte, R.; Van Gool, L. Real-World Mobile Image Denoising Dataset with Efficient Baselines.
+In
+Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition, Seattle, WA, USA, 16–22 June 2024;
+pp. 22368–22377.
+92.
+Xiang, L.; Zhou, J.; Liu, J.; Wang, Z.; Huang, H.; Hu, J.; Han, J.; Guo, Y.; Ding, G. ReMoNet: Recurrent multi-output network
+for efficient video denoising. In Proceedings of the AAAI Conference on Artificial Intelligence, Vancouver, BC, Canada, 28
+February–1 March 2022; Volume 36, pp. 2786–2794.
+93.
+Ignatov, A.; Malivenko, G.; Timofte, R.; Tseng, Y.; Xu, Y.S.; Yu, P.H.; Chiang, C.M.; Kuo, H.K.; Chen, M.H.; Cheng, C.M.; et al. Pynet-
+v2 mobile: Efficient on-device photo processing with neural networks. In Proceedings of the 2022 26th International Conference
+on Pattern Recognition (ICPR), Montreal, QC, Canada, 21–25 August 2022; IEEE: Piscataway, NJ, USA, 2022; pp. 677–684.
+94.
+Ignatov, A.; Sycheva, A.; Timofte, R.; Tseng, Y.; Xu, Y.S.; Yu, P.H.; Chiang, C.M.; Kuo, H.K.; Chen, M.H.; Cheng, C.M.; et al.
+MicroISP: Processing 32mp photos on mobile devices with deep learning.
+In Proceedings of the European Conference on
+Computer Vision, Tel Aviv, Israel, 23–27 October 2022; Springer: Berlin, Germany, 2022; pp. 729–746.
+95.
+Raimundo, D.W.; Ignatov, A.; Timofte, R. LAN: Lightweight attention-based network for RAW-to-RGB smartphone image
+processing. In Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition, New Orleans, LA, USA,
+18–24 June 2022; pp. 808–816.
+96.
+Zheng, J.; Fan, Z.; Wu, X.; Wu, Y.; Zhang, F. Residual Feature Distillation Channel Spatial Attention Network for ISP on
+Smartphone. In Proceedings of the European Conference on Computer Vision, Tel Aviv, Israel, 23–27 October 2022; Springer:
+Berlin, Germany, 2022; pp. 635–650.
+
+--- PAGE 28 ---
+Big Data Cogn. Comput. 2025, 9, 61
+28 of 28
+97.
+Chen, Q.; Zheng, B.; Zhou, X.; Huang, A.; Sun, Y.; Chen, C.; Yan, C.; Yuan, S. Depth-guided deep filtering network for efficient
+single image bokeh rendering. Neural Comput. Appl. 2023, 35, 20869–20887. [CrossRef]
+98.
+Chen, Y.H.; Sarokin, R.; Lee, J.; Tang, J.; Chang, C.L.; Kulik, A.; Grundmann, M. Speed is all you need: On-device acceleration
+of large diffusion models via gpu-aware optimizations. In Proceedings of the IEEE/CVF Conference on Computer Vision and
+Pattern Recognition, Vancouver, BC, Canada, 17–24 June 2023; pp. 4651–4655.
+99.
+Choi, J.; Kim, M.; Ahn, D.; Kim, T.; Kim, Y.; Jo, D.; Jeon, H.; Kim, J.J.; Kim, H. Squeezing large-scale diffusion models for mobile.
+arXiv 2023, arXiv:2307.01193.
+100. Castells, T.; Song, H.K.; Piao, T.; Choi, S.; Kim, B.K.; Yim, H.; Lee, C.; Kim, J.G.; Kim, T.H. EdgeFusion: On-Device Text-to-Image
+Generation. arXiv 2024, arXiv:2404.11925.
+101. Hu, D.; Chen, J.; Huang, X.; Coskun, H.; Sahni, A.; Gupta, A.; Goyal, A.; Lahiri, D.; Singh, R.; Idelbayev, Y.; et al. SnapGen: Taming
+High-Resolution Text-to-Image Models for Mobile Devices with Efficient Architectures and Training. arXiv 2024, arXiv:2412.09619.
+102. Li, Y.; Wang, H.; Jin, Q.; Hu, J.; Chemerys, P.; Fu, Y.; Wang, Y.; Tulyakov, S.; Ren, J. Snapfusion: Text-to-image diffusion model on
+mobile devices within two seconds. Adv. Neural Inf. Process. Syst. 2024, 36, 20662–20678.
+103. Kim, B.K.; Song, H.K.; Castells, T.; Choi, S. Bk-sdm: A lightweight, fast, and cheap version of stable diffusion. In Proceedings
+of the European Conference on Computer Vision, Milan, Italy, 29 September–4 October 2024; Springer: Berlin, Germany, 2024;
+pp. 381–399.
+104. Zhao, Y.; Xu, Y.; Xiao, Z.; Jia, H.; Hou, T. Mobilediffusion: Instant text-to-image generation on mobile devices. In Proceedings
+of the European Conference on Computer Vision, Milan, Italy, 29 September–4 October 2024; Springer: Berlin, Germany, 2024;
+pp. 225–242.
+105. Rombach, R.; Blattmann, A.; Lorenz, D.; Esser, P.; Ommer, B. High-resolution image synthesis with latent diffusion models. In
+Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition, New Orleans, LA, USA, 18–24 June 2022;
+pp. 10684–10695.
+106. Orhon, A.; Siracusa, M.; Wadhwa, A.
+Stable Diffusion with Core ML on Apple Silicon. 2022.
+Available online: https:
+//machinelearning.apple.com/research/stable-diffusion-coreml-apple-silicon (accessed on 2 January 2025).
+107. Asghar, Z.; Hou, J. World’s First On-Device Demonstration of Stable Diffusion on an Android Phone. 2023. Available online: https:
+//www.qualcomm.com/news/onq/2023/02/worlds-first-on-device-demonstration-of-stable-diffusion-on-android (accessed
+on 2 January 2025).
+108. Xu, J.; Li, Z.; Chen, W.; Wang, Q.; Gao, X.; Cai, Q.; Ling, Z. On-device language models: A comprehensive review. arXiv 2024,
+arXiv:2409.00088.
+109. Zheng, Y.; Chen, Y.; Qian, B.; Shi, X.; Shu, Y.; Chen, J. A Review on Edge Large Language Models: Design, Execution, and
+Applications. arXiv 2024, arXiv:2410.11845. [CrossRef]
+110. Laskaridis, S.; Katevas, K.; Minto, L.; Haddadi, H. Melting point: Mobile evaluation of language transformers. In Proceedings of
+the 30th Annual International Conference on Mobile Computing and Networking, Washington, DC, USA, 18–22 November 2024;
+pp. 890–907.
+111. Xiao, J.; Huang, Q.; Chen, X.; Tian, C. Large language model performance benchmarking on mobile platforms: A thorough
+evaluation. arXiv 2024, arXiv:2410.03613.
+112. Wang, F.; Zhang, Z.; Zhang, X.; Wu, Z.; Mo, T.; Lu, Q.; Wang, W.; Li, R.; Xu, J.; Tang, X.; et al. A comprehensive survey of small
+language models in the era of large language models: Techniques, enhancements, applications, collaboration with llms, and
+trustworthiness. arXiv 2024, arXiv:2411.03350.
+113. Liu, Z.; Zhao, C.; Iandola, F.; Lai, C.; Tian, Y.; Fedorov, I.; Xiong, Y.; Chang, E.; Shi, Y.; Krishnamoorthi, R.; et al. Mobilellm:
+Optimizing sub-billion parameter language models for on-device use cases. arXiv 2024, arXiv:2402.14905.
+114. Abdin, M.; Aneja, J.; Awadalla, H.; Awadallah, A.; Awan, A.A.; Bach, N.; Bahree, A.; Bakhtiari, A.; Bao, J.; Behl, H.; et al. Phi-3
+technical report: A highly capable language model locally on your phone. arXiv 2024, arXiv:2404.14219.
+115. Hu, S.; Tu, Y.; Han, X.; He, C.; Cui, G.; Long, X.; Zheng, Z.; Fang, Y.; Huang, Y.; Zhao, W.; et al. Minicpm: Unveiling the potential
+of small language models with scalable training strategies. arXiv 2024, arXiv:2404.06395.
+116. Thawakar, O.; Vayani, A.; Khan, S.; Cholakal, H.; Anwer, R.M.; Felsberg, M.; Baldwin, T.; Xing, E.P.; Khan, F.S. Mobillama:
+Towards accurate and lightweight fully transparent gpt. arXiv 2024, arXiv:2402.16840.
+117. Yi, R.; Li, X.; Xie, W.; Lu, Z.; Wang, C.; Zhou, A.; Wang, S.; Zhang, X.; Xu, M. Phonelm: An efficient and capable small language
+model family through principled pre-training. arXiv 2024, arXiv:2411.05046.
+Disclaimer/Publisher’s Note: The statements, opinions and data contained in all publications are solely those of the individual
+author(s) and contributor(s) and not of MDPI and/or the editor(s). MDPI and/or the editor(s) disclaim responsibility for any injury to
+people or property resulting from any ideas, methods, instructions or products referred to in the content.
