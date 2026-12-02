@@ -1,0 +1,6 @@
+Metric,Legacy,Legacy_CI_Low,Legacy_CI_High,v2,v2_CI_Low,v2_CI_High
+FRR_Valid_Overall,0.5782,0.4867,0.6729,0.0204,0.0,0.0461
+FRR_Valid_HC,0.6145,0.4675,0.7531,0.0241,0.0,0.0595
+FRR_Valid_PD,0.5313,0.3548,0.6668,0.0156,0.0,0.0508
+FAR_Gross_Invalid,0.0,0.0,0.0,0.0833,0.0185,0.207
+FAR_Other_Vowels,0.0,0.0,0.0,0.9804,0.9302,1.0

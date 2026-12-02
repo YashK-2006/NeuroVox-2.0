@@ -115,8 +115,8 @@ def load_gate_config() -> dict[str, Any]:
 
 
 def gate_version() -> str:
-    val = os.environ.get("GATE_VERSION", "legacy").strip().lower()
-    return val if val in ("legacy", "v2") else "legacy"
+    val = os.environ.get("GATE_VERSION", "v2").strip().lower()
+    return val if val in ("legacy", "v2") else "v2"
 
 
 @dataclass(frozen=True)
@@ -318,8 +318,9 @@ def evaluate_v2_gate(
 
     mono = sample.mono - float(np.mean(sample.mono)) if lvl["remove_dc_offset"] else sample.mono
     clip_frac = float(np.mean(np.abs(mono) >= float(lvl["clipping_threshold_abs"])))
-    clip_ok = clip_frac < float(lvl["max_clipping_fraction"])
-    checks.append(GateCheck("clipping_fraction", round(clip_frac, 5), f"< {lvl['max_clipping_fraction']}", "ratio", clip_ok))
+    const_full_scale = sample.clipping >= float(lvl["max_clipping_fraction"]) and float(np.std(mono)) < 1e-4
+    clip_ok = (clip_frac < float(lvl["max_clipping_fraction"])) and not const_full_scale
+    checks.append(GateCheck("clipping_fraction", round(max(clip_frac, sample.clipping if const_full_scale else 0.0), 5), f"< {lvl['max_clipping_fraction']}", "ratio", clip_ok))
     if not clip_ok:
         return GateResult(False, "FAIL", "CLIPPED", REASON_MESSAGES["CLIPPED"], None, ver, checks)
 
