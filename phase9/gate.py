@@ -5,6 +5,8 @@ from __future__ import annotations
 import logging
 import os
 from dataclasses import asdict, dataclass
+from functools import lru_cache
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -19,10 +21,97 @@ from phase9.vowel import (
 )
 
 LOGGER = logging.getLogger("neurovoz.gate")
+CONFIG_PATH = Path(__file__).resolve().parent.parent / "gate_config.yaml"
 
 STEP = 0.01
 FLOOR, CEILING = 60.0, 600.0
 MIN_VOICED = 0.7
+
+REASON_MESSAGES: dict[str, str] = {
+    "OK": "",
+    "ATYPICAL_VOWEL_QUALITY": (
+        "Steady voice accepted, though vowel resonance differed from a typical “ah” (/a/). "
+        "UPDRS and acoustic estimates are shown with lower confidence."
+    ),
+    "SHORT_HOLD_WARNING": (
+        "Accepted a brief voiced hold (<1.2 s). Holding “ah” for 2–4 seconds gives steadier measurements."
+    ),
+    "CLIPPED": (
+        "Recording is clipped (too loud). Move farther from the microphone or lower input gain, then try again."
+    ),
+    "NO_SOUND": (
+        "No sound detected. Check that your microphone is unmuted and hold a comfortable “ah” for 2–4 seconds."
+    ),
+    "TOO_QUIET": (
+        "Recording is too quiet. Move closer to the microphone and sustain a comfortable “ah” for 2–4 seconds."
+    ),
+    "TOO_SHORT": (
+        "Recording is too short for a stable voice measurement. Hold one steady “ah” for 2–4 seconds."
+    ),
+    "NO_CONTINUOUS_VOICED": (
+        "Not enough steady voiced sound detected. Hold one continuous “ah” without whispering or pausing."
+    ),
+    "MULTIPLE_PHONATIONS": (
+        "Detected pauses or more than one sound. Please hold a single uninterrupted “ah” for 2–4 seconds."
+    ),
+    "NON_VOICE_TONE": (
+        "Sound lacks natural vocal harmonics. Record a natural human “ah” into the microphone."
+    ),
+    "UNSTEADY_OR_SPEECH": (
+        "Detected speech-like changes or unsteady modulation. Hold one steady, unchanging “ah” for 2–4 seconds."
+    ),
+    "LOW_HNR": (
+        "Too much background noise relative to voice. Move to a quieter room and hold a steady “ah”."
+    ),
+}
+
+
+@lru_cache(maxsize=1)
+def load_gate_config() -> dict[str, Any]:
+    defaults: dict[str, Any] = {
+        "signal_level": {
+            "remove_dc_offset": True,
+            "clipping_threshold_abs": 0.99,
+            "max_clipping_fraction": 0.005,
+            "min_rms_dbfs": -50.0,
+            "no_sound_rms_dbfs": -75.0,
+        },
+        "duration_and_voicing": {
+            "pitch_step_s": 0.01,
+            "pitch_floor_hz": 60.0,
+            "pitch_ceiling_hz": 600.0,
+            "min_clip_duration_s": 0.70,
+            "min_voiced_run_s": 0.70,
+            "max_analysis_window_s": 3.0,
+            "bridge_micro_break_frames": 8,
+            "min_dominance_if_under_2s": 0.70,
+        },
+        "steadiness_and_noise": {
+            "min_harmonic_fraction": 0.03,
+            "flux_win_s": 0.025,
+            "flux_hop_s": 0.010,
+            "max_spectral_flux": 0.45,
+            "min_hnr_db": 3.0,
+        },
+        "soft_warnings": {
+            "enable_vowel_warning": True,
+            "enable_short_hold_warning": True,
+            "short_hold_threshold_s": 1.20,
+        },
+    }
+    if not CONFIG_PATH.exists():
+        return defaults
+    try:
+        import yaml
+
+        loaded = yaml.safe_load(CONFIG_PATH.read_text(encoding="utf-8"))
+        if isinstance(loaded, dict):
+            for k, v in loaded.items():
+                if isinstance(v, dict) and k in defaults:
+                    defaults[k].update(v)
+    except (ImportError, OSError, ValueError) as exc:
+        LOGGER.warning("Failed to load %s, using defaults: %s", CONFIG_PATH, exc)
+    return defaults
 
 
 def gate_version() -> str:
@@ -51,6 +140,7 @@ class GateResult:
     bounds: tuple[int, int] | None
     gate_version: str
     checks: list[GateCheck]
+    warning: str = ""
 
     def to_details(self) -> list[dict[str, Any]]:
         return [c.to_dict() for c in self.checks]
@@ -212,3 +302,144 @@ def evaluate_legacy_gate(
     res = GateResult(True, "PASS", "OK", "", (i, j), ver, checks)
     LOGGER.info("gate=%s outcome=%s reason=%s", ver, res.outcome, res.reason_code)
     return res
+
+
+def evaluate_v2_gate(
+    sample: Any, *, check_hnr: bool = False, bounds: tuple[int, int] | None = None
+) -> GateResult:
+    """Run Option B v2 gate: single steady voiced phonation + soft vowel-quality warning."""
+    cfg = load_gate_config()
+    lvl = cfg["signal_level"]
+    dv = cfg["duration_and_voicing"]
+    sn = cfg["steadiness_and_noise"]
+    sw = cfg["soft_warnings"]
+    checks: list[GateCheck] = []
+    ver = "v2"
+
+    mono = sample.mono - float(np.mean(sample.mono)) if lvl["remove_dc_offset"] else sample.mono
+    clip_frac = float(np.mean(np.abs(mono) >= float(lvl["clipping_threshold_abs"])))
+    clip_ok = clip_frac < float(lvl["max_clipping_fraction"])
+    checks.append(GateCheck("clipping_fraction", round(clip_frac, 5), f"< {lvl['max_clipping_fraction']}", "ratio", clip_ok))
+    if not clip_ok:
+        return GateResult(False, "FAIL", "CLIPPED", REASON_MESSAGES["CLIPPED"], None, ver, checks)
+
+    rms = float(np.sqrt(np.mean(mono**2)))
+    rms_db = float(20.0 * np.log10(max(rms, 1e-12)))
+    no_sound_db = float(lvl["no_sound_rms_dbfs"])
+    min_rms_db = float(lvl["min_rms_dbfs"])
+    checks.append(GateCheck("rms_dbfs", round(rms_db, 2), f">= {min_rms_db}", "dBFS", rms_db >= min_rms_db))
+    if rms_db < no_sound_db:
+        return GateResult(False, "FAIL", "NO_SOUND", REASON_MESSAGES["NO_SOUND"], None, ver, checks)
+    if rms_db < min_rms_db:
+        return GateResult(False, "FAIL", "TOO_QUIET", REASON_MESSAGES["TOO_QUIET"], None, ver, checks)
+
+    min_dur = float(dv["min_clip_duration_s"])
+    dur_ok = sample.duration >= min_dur
+    checks.append(GateCheck("duration_s", round(float(sample.duration), 3), f">= {min_dur}", "s", dur_ok))
+    if not dur_ok:
+        return GateResult(False, "FAIL", "TOO_SHORT", REASON_MESSAGES["TOO_SHORT"], None, ver, checks)
+
+    step = float(dv["pitch_step_s"])
+    floor = float(dv["pitch_floor_hz"])
+    ceiling = float(dv["pitch_ceiling_hz"])
+    sound = pm.Sound(mono, sampling_frequency=sample.rate)
+    pitch = sound.to_pitch_ac(time_step=step, pitch_floor=floor, pitch_ceiling=ceiling)
+    f0 = pitch.selected_array["frequency"]
+    voiced = f0 > 0
+
+    vb = voiced.copy()
+    bridge = int(dv["bridge_micro_break_frames"])
+    e0 = np.diff(np.r_[True, voiced, True].astype(int))
+    for s, e in zip(np.where(e0 == -1)[0], np.where(e0 == 1)[0]):
+        if e - s <= bridge:
+            vb[s:e] = True
+
+    edges = np.diff(np.r_[False, vb, False].astype(int))
+    starts, ends = np.where(edges == 1)[0], np.where(edges == -1)[0]
+    if not len(starts):
+        checks.append(GateCheck("longest_voiced_run_s", 0.0, f">= {dv['min_voiced_run_s']}", "s", False))
+        return GateResult(False, "FAIL", "NO_CONTINUOUS_VOICED", REASON_MESSAGES["NO_CONTINUOUS_VOICED"], None, ver, checks)
+
+    runs = (ends - starts) * step
+    best = int(np.argmax(runs))
+    longest_s = float(runs[best])
+    min_voiced = float(dv["min_voiced_run_s"])
+    voiced_ok = longest_s >= min_voiced - 1e-9
+    checks.append(GateCheck("longest_voiced_run_s", round(longest_s, 3), f">= {min_voiced}", "s", voiced_ok))
+    if not voiced_ok:
+        return GateResult(False, "FAIL", "NO_CONTINUOUS_VOICED", REASON_MESSAGES["NO_CONTINUOUS_VOICED"], None, ver, checks)
+
+    dominance = longest_s / max(float(runs.sum()), 1e-9)
+    min_dom = float(dv["min_dominance_if_under_2s"])
+    dom_ok = not (longest_s < 2.0 and dominance < min_dom)
+    checks.append(GateCheck("voiced_dominance", round(dominance, 3), f">= {min_dom} if <2s", "ratio", dom_ok))
+    if not dom_ok:
+        return GateResult(False, "FAIL", "MULTIPLE_PHONATIONS", REASON_MESSAGES["MULTIPLE_PHONATIONS"], None, ver, checks)
+
+    if bounds is None:
+        seg_s = max(0.0, pitch.xs()[starts[best]] - step / 2)
+        seg_e = min(sample.duration, pitch.xs()[ends[best] - 1] + step / 2)
+        center, half = (seg_s + seg_e) / 2, min(float(dv["max_analysis_window_s"]), seg_e - seg_s) / 2
+        i, j = round((center - half) * sample.rate), round((center + half) * sample.rate)
+    else:
+        i, j = bounds
+
+    seg = mono[i:j]
+    spec = np.abs(np.fft.rfft(seg * np.hanning(len(seg)))) ** 2
+    freqs = np.fft.rfftfreq(len(seg), 1.0 / sample.rate)
+    seg_f0 = f0[starts[best]:ends[best]]
+    med_f0 = float(np.median(seg_f0[seg_f0 > 0]))
+    harm_frac = float(spec[np.abs(freqs - med_f0) > 25.0].sum() / max(spec.sum(), 1e-30))
+    harm_ok = harm_frac >= float(sn["min_harmonic_fraction"])
+    checks.append(GateCheck("harmonic_fraction", round(harm_frac, 4), f">= {sn['min_harmonic_fraction']}", "ratio", harm_ok))
+    if not harm_ok:
+        return GateResult(False, "FAIL", "NON_VOICE_TONE", REASON_MESSAGES["NON_VOICE_TONE"], (i, j), ver, checks)
+
+    n_win = max(64, int(float(sn["flux_win_s"]) * sample.rate))
+    hop = max(32, int(float(sn["flux_hop_s"]) * sample.rate))
+    if len(seg) >= n_win + hop:
+        idx = np.arange(0, len(seg) - n_win, hop)[:, None] + np.arange(n_win)
+        mag = np.abs(np.fft.rfft(seg[idx] * np.hanning(n_win), axis=1))
+        mag /= np.maximum(np.linalg.norm(mag, axis=1, keepdims=True), 1e-12)
+        flux = float(np.mean(np.linalg.norm(np.diff(mag, axis=0), axis=1)))
+        flux_ok = flux <= float(sn["max_spectral_flux"])
+        checks.append(GateCheck("spectral_flux", round(flux, 4), f"<= {sn['max_spectral_flux']}", "norm", flux_ok))
+        if not flux_ok:
+            return GateResult(False, "FAIL", "UNSTEADY_OR_SPEECH", REASON_MESSAGES["UNSTEADY_OR_SPEECH"], (i, j), ver, checks)
+
+    if check_hnr:
+        hnr_vals = pm.Sound(seg, sampling_frequency=sample.rate).to_harmonicity_cc(minimum_pitch=floor).values.ravel()
+        valid_hnr = hnr_vals[np.isfinite(hnr_vals) & (hnr_vals > -200)]
+        hnr_mean = float(valid_hnr.mean()) if valid_hnr.size else -200.0
+        hnr_ok = bool(valid_hnr.size and hnr_mean >= float(sn["min_hnr_db"]))
+        checks.append(GateCheck("hnr_cc_mean_db", round(hnr_mean, 2), f">= {sn['min_hnr_db']}", "dB", hnr_ok))
+        if not hnr_ok:
+            return GateResult(False, "FAIL", "LOW_HNR", REASON_MESSAGES["LOW_HNR"], (i, j), ver, checks)
+
+    # Soft warnings (never hard-block)
+    warnings: list[str] = []
+    reason_code = "OK"
+    if sw["enable_vowel_warning"]:
+        vowel_ok, vowel_checks = _inspect_vowel_checks(sound, pitch, i / sample.rate, j / sample.rate)
+        checks.extend(vowel_checks)
+        if not vowel_ok:
+            reason_code = "ATYPICAL_VOWEL_QUALITY"
+            warnings.append(REASON_MESSAGES["ATYPICAL_VOWEL_QUALITY"])
+    if sw["enable_short_hold_warning"] and longest_s < float(sw["short_hold_threshold_s"]):
+        if reason_code == "OK":
+            reason_code = "SHORT_HOLD_WARNING"
+        warnings.append(REASON_MESSAGES["SHORT_HOLD_WARNING"])
+
+    outcome = "PASS_WITH_WARNING" if warnings else "PASS"
+    res = GateResult(True, outcome, reason_code, "", (i, j), ver, checks, warning=" ".join(warnings))
+    LOGGER.info("gate=%s outcome=%s reason=%s", ver, res.outcome, res.reason_code)
+    return res
+
+
+def evaluate_gate(
+    sample: Any, *, check_hnr: bool = False, bounds: tuple[int, int] | None = None
+) -> GateResult:
+    """Dispatch to legacy or v2 gate according to GATE_VERSION."""
+    if gate_version() == "v2":
+        return evaluate_v2_gate(sample, check_hnr=check_hnr, bounds=bounds)
+    return evaluate_legacy_gate(sample, check_hnr=check_hnr, bounds=bounds)

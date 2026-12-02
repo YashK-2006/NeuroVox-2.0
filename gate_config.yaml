@@ -1,0 +1,32 @@
+# Versioned Quality Gate Configuration (v2)
+# Units and rationale documented for every threshold; no magic numbers in code.
+version: "v2.0"
+
+signal_level:
+  remove_dc_offset: true          # Remove microphone DC bias before clipping/RMS checks
+  clipping_threshold_abs: 0.99    # Normalized full-scale amplitude threshold
+  max_clipping_fraction: 0.005    # Ratio of frames >= 0.99 allowed (0.5%)
+  min_rms_dbfs: -50.0             # Minimum RMS level in dBFS (above near-silence)
+  no_sound_rms_dbfs: -75.0        # Below this is classified as NO_SOUND (silence)
+
+duration_and_voicing:
+  pitch_step_s: 0.01              # Praat AC pitch step (10 ms)
+  pitch_floor_hz: 60.0            # Wide floor covering low-pitched male/PD voices
+  pitch_ceiling_hz: 600.0         # Wide ceiling covering female/high voices
+  min_clip_duration_s: 0.70       # Minimum total recording duration (s)
+  min_voiced_run_s: 0.70          # Minimum longest continuous voiced run (s)
+  max_analysis_window_s: 3.0      # Adaptive middle window up to 3.0 s (matches measure())
+  bridge_micro_break_frames: 8    # Bridge <= 80 ms glottal/tremulous micro-breaks (frames)
+  min_dominance_if_under_2s: 0.70 # Longest run must be >= 70% of voiced time if < 2.0 s
+
+steadiness_and_noise:
+  min_harmonic_fraction: 0.03     # Rejects pure electronic sine tones lacking harmonics
+  flux_win_s: 0.025               # Spectral flux frame window (25 ms)
+  flux_hop_s: 0.010               # Spectral flux frame hop (10 ms)
+  max_spectral_flux: 0.45         # Rejects rapid speech-like spectral transitions
+  min_hnr_db: 3.0                 # Minimum Praat cross-correlation HNR (dB)
+
+soft_warnings:
+  enable_vowel_warning: true      # Soft PASS_WITH_WARNING if atypical vowel; never hard-blocks
+  enable_short_hold_warning: true # Soft warning if longest voiced run < 1.2 s
+  short_hold_threshold_s: 1.20

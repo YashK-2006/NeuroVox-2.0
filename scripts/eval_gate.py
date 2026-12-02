@@ -3,9 +3,7 @@
 from __future__ import annotations
 
 import argparse
-import csv
 import glob
-import io
 import json
 import re
 import time
@@ -18,8 +16,7 @@ import numpy as np
 import parselmouth as pm
 import soundfile as sf
 
-from neurovoz.motor_updrs import predict_updrs_and_symptoms
-from phase9.acoustics import FLOOR, Retake, Sample, decode
+from phase9.acoustics import Retake, Sample, decode
 from phase9.gate import evaluate_legacy_gate
 from phase9.test_acoustics import synthetic_vowel, wav
 
@@ -38,7 +35,7 @@ def _speaker_id(path: Path, dataset: str) -> str:
 def _resample(y: np.ndarray, sr_in: int, sr_out: int) -> np.ndarray:
     if sr_in == sr_out:
         return y
-    n_out = int(round(len(y) * sr_out / sr_in))
+    n_out = round(len(y) * sr_out / sr_in)
     return np.interp(
         np.linspace(0, 1, n_out, endpoint=False),
         np.linspace(0, 1, len(y), endpoint=False),
@@ -66,7 +63,7 @@ def build_manifest(seed: int = 42) -> list[dict[str, Any]]:
             info = sf.info(str(p))
             if info.frames > info.samplerate * 30:
                 continue
-        except Exception:
+        except (sf.LibsndfileError, OSError):
             continue
         label = "PD" if "People with Parkinson" in fp else "HC"
         items.append({
@@ -115,7 +112,7 @@ def build_manifest(seed: int = 42) -> list[dict[str, Any]]:
     # Speaker-level deterministic 60/40 split into dev / locked_eval
     speakers = sorted({it["speaker"] for it in items})
     perm = rng.permutation(len(speakers))
-    n_dev = int(round(0.60 * len(speakers)))
+    n_dev = round(0.60 * len(speakers))
     dev_spks = {speakers[i] for i in perm[:n_dev]}
     for it in items:
         it["split"] = "dev" if it["speaker"] in dev_spks else "locked_eval"

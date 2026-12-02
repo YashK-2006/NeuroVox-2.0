@@ -453,7 +453,11 @@ function makeWorkspace(root, emit, options) {
       motor.show(v.motor_result);
       if (motorMode() && view === "voice") location.hash = "results";
     }
-    status(v.status === "retake" && !v.playback ? "error" : v.status, v.error || "");
+    const warn = v.result?.motor_updrs_report?.quality?.warning;
+    status(
+      v.status === "retake" && !v.playback ? "error" : v.status,
+      v.error || (warn ? "Lower-confidence note: " + warn : ""),
+    );
     if ($("gateDebugPanel")) {
       const devGate = new URLSearchParams(location.search).get("gate_debug") === "1" || localStorage.getItem("nv_gate_debug") === "1";
       const details = v.gate_details || v.result?.motor_updrs_report?.gate_details || [];

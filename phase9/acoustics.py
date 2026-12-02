@@ -110,10 +110,10 @@ def decode(blob: bytes, *, max_seconds=MAX_SECONDS, max_bytes=MAX_BYTES) -> Samp
 
 
 def prepare(sample: Sample):
-    """Check quality and vowel identity before exposing a sample for analysis."""
-    from phase9.gate import evaluate_legacy_gate
+    """Check recording quality before exposing a sample for analysis."""
+    from phase9.gate import evaluate_gate
 
-    res = evaluate_legacy_gate(sample, check_hnr=False)
+    res = evaluate_gate(sample, check_hnr=False)
     if not res.passed or res.bounds is None:
         raise Retake(res.message, details=res.to_details(), reason_code=res.reason_code)
     return res.bounds

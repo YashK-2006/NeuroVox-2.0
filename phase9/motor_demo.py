@@ -69,17 +69,21 @@ def predict(
     }
     gate_details: list[dict[str, Any]] = []
     gate_ver = "legacy"
+    gate_outcome = "FAIL"
+    gate_warning = ""
     try:
         sample = audio if isinstance(audio, Sample) else decode(audio)
-        from phase9.gate import evaluate_legacy_gate, gate_version
+        from phase9.gate import evaluate_gate, gate_version
 
         gate_ver = gate_version()
-        gres = evaluate_legacy_gate(
+        gres = evaluate_gate(
             sample,
             check_hnr=True,
             bounds=checked_bounds if isinstance(audio, Sample) else None,
         )
         gate_details = gres.to_details()
+        gate_outcome = gres.outcome
+        gate_warning = gres.warning
         if not gres.passed:
             raise Retake(gres.message, details=gate_details, reason_code=gres.reason_code)
         pred = predict_updrs_and_symptoms(sample)
@@ -89,6 +93,7 @@ def predict(
             response,
             quality={"passed": False, "issues": [str(exc)], "snr_db": None},
             gate_version=gate_ver,
+            gate_outcome="FAIL",
             gate_details=details,
         )
 
@@ -123,7 +128,12 @@ def predict(
     )
     return dict(
         response,
-        quality={"passed": True, "snr_db": None, "issues": []},
+        quality={
+            "passed": True,
+            "snr_db": None,
+            "issues": [],
+            "warning": gate_warning or None,
+        },
         motor_updrs=score,
         raw_updrs=pred["raw_updrs"],
         severity_tier=pred["severity_tier"],
@@ -136,5 +146,6 @@ def predict(
         cv_metrics=pred["cv_metrics"],
         history=[*past, point],
         gate_version=gate_ver,
+        gate_outcome=gate_outcome,
         gate_details=gate_details,
     )

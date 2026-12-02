@@ -1,6 +1,9 @@
 PYTHON := .venv-neurovoz/bin/python
 
-.PHONY: neurovoz train-neurovoz test-neurovoz
+.PHONY: neurovoz train-neurovoz test-neurovoz gate-eval
+
+gate-eval:
+	$(PYTHON) scripts/eval_gate.py --split locked_eval --modes legacy v2
 
 neurovoz: train-neurovoz
 
