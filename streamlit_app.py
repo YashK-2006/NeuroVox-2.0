@@ -66,12 +66,23 @@ def handle_audio():
         st.session_state.pop("view", None)
         st.session_state.pop("audio_sample", None)
         return
+    import importlib
+
     import parselmouth
 
+    import phase9.acoustics as _acoustics_mod
+    import phase9.gate as _gate_mod
+    import phase9.motor_demo as _motor_mod
     from accounts.workspace.audio import limits, validated
     from neurovoz.inference import classify_sample as classify_maxaccuvocal
-    from phase9.acoustics import Retake, measure, prepare
-    from phase9.motor_demo import predict
+
+    if not hasattr(_acoustics_mod.Retake("check"), "details"):
+        _gate_mod = importlib.reload(_gate_mod)
+        _acoustics_mod = importlib.reload(_acoustics_mod)
+        _motor_mod = importlib.reload(_motor_mod)
+
+    Retake, measure, prepare = _acoustics_mod.Retake, _acoustics_mod.measure, _acoustics_mod.prepare
+    predict = _motor_mod.predict
     from phase9.recording_trace import recording_trace
     from screening.duevoci import analyze_passage
     from screening.figshare_inference import classify, classify_bigvsan
@@ -177,7 +188,7 @@ def handle_audio():
             error=str(exc)
             if isinstance(exc, Retake)
             else "The sample could not be measured. Try recording again or upload a fresh PCM WAV.",
-            gate_details=exc.details if isinstance(exc, Retake) else [],
+            gate_details=getattr(exc, "details", []) if isinstance(exc, Retake) else [],
         )
 
     except (OSError, ValueError):
