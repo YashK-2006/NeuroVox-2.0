@@ -9,9 +9,8 @@ from pathlib import Path
 
 import streamlit as st
 
-from phase9.ui_shell import footer, header, shell
-
 from accounts.workspace import instrument_gateway, portal
+from phase9.ui_shell import footer, header, shell
 
 if "PHASE8_UNLOCK" in os.environ:
     raise RuntimeError("Launch the app with PHASE8_UNLOCK unset.")
@@ -70,12 +69,12 @@ def handle_audio():
     import parselmouth
 
     from accounts.workspace.audio import limits, validated
+    from neurovoz.inference import classify_sample as classify_maxaccuvocal
     from phase9.acoustics import Retake, measure, prepare
-    from phase9.recording_trace import recording_trace
     from phase9.motor_demo import predict
+    from phase9.recording_trace import recording_trace
     from screening.duevoci import analyze_passage
     from screening.figshare_inference import classify, classify_bigvsan
-    from neurovoz.inference import classify_sample as classify_maxaccuvocal
 
     try:
         token = str(uuid.UUID(token))
@@ -178,6 +177,7 @@ def handle_audio():
             error=str(exc)
             if isinstance(exc, Retake)
             else "The sample could not be measured. Try recording again or upload a fresh PCM WAV.",
+            gate_details=exc.details if isinstance(exc, Retake) else [],
         )
 
     except (OSError, ValueError):

@@ -454,6 +454,14 @@ function makeWorkspace(root, emit, options) {
       if (motorMode() && view === "voice") location.hash = "results";
     }
     status(v.status === "retake" && !v.playback ? "error" : v.status, v.error || "");
+    if ($("gateDebugPanel")) {
+      const devGate = new URLSearchParams(location.search).get("gate_debug") === "1" || localStorage.getItem("nv_gate_debug") === "1";
+      const details = v.gate_details || v.result?.motor_updrs_report?.gate_details || [];
+      $("gateDebugPanel").hidden = !(devGate && details.length);
+      if (!$("gateDebugPanel").hidden) {
+        $("gateDebugBody").textContent = details.map((d) => `${d.passed ? "PASS" : "FAIL"} ${d.name}: ${d.measured} ${d.unit} (req ${d.threshold})`).join("\n");
+      }
+    }
     if (sample)
       $("wavnote").textContent =
         sample.name +

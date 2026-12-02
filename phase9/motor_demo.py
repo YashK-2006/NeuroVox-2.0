@@ -67,14 +67,29 @@ def predict(
         "cv_metrics": None,
         "history": list(history),
     }
+    gate_details: list[dict[str, Any]] = []
+    gate_ver = "legacy"
     try:
         sample = audio if isinstance(audio, Sample) else decode(audio)
-        # Only the internal decoded-sample path supplies the existing vowel gate bounds.
-        quality_window(sample, checked_bounds if isinstance(audio, Sample) else None)
+        from phase9.gate import evaluate_legacy_gate, gate_version
+
+        gate_ver = gate_version()
+        gres = evaluate_legacy_gate(
+            sample,
+            check_hnr=True,
+            bounds=checked_bounds if isinstance(audio, Sample) else None,
+        )
+        gate_details = gres.to_details()
+        if not gres.passed:
+            raise Retake(gres.message, details=gate_details, reason_code=gres.reason_code)
         pred = predict_updrs_and_symptoms(sample)
     except (Retake, pm.PraatError, OSError, ValueError) as exc:
+        details = exc.details if isinstance(exc, Retake) and exc.details else gate_details
         return dict(
-            response, quality={"passed": False, "issues": [str(exc)], "snr_db": None}
+            response,
+            quality={"passed": False, "issues": [str(exc)], "snr_db": None},
+            gate_version=gate_ver,
+            gate_details=details,
         )
 
     score = float(pred["motor_updrs"])
@@ -120,4 +135,6 @@ def predict(
         limitation_note=pred["limitation_note"],
         cv_metrics=pred["cv_metrics"],
         history=[*past, point],
+        gate_version=gate_ver,
+        gate_details=gate_details,
     )

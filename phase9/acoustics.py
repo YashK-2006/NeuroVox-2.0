@@ -9,8 +9,6 @@ import parselmouth as pm
 import soundfile as sf
 from parselmouth.praat import call
 
-from phase9.vowel import TIP, accepts_ah
-
 MAX_BYTES = 12 * 1024 * 1024
 MAX_SECONDS = 30
 STEP = 0.01
@@ -55,7 +53,10 @@ SETTINGS = [
 
 
 class Retake(ValueError):
-    pass
+    def __init__(self, message: str, details: list[dict] | None = None, reason_code: str = ""):
+        super().__init__(message)
+        self.details = details or []
+        self.reason_code = reason_code
 
 
 @dataclass
@@ -110,36 +111,12 @@ def decode(blob: bytes, *, max_seconds=MAX_SECONDS, max_bytes=MAX_BYTES) -> Samp
 
 def prepare(sample: Sample):
     """Check quality and vowel identity before exposing a sample for analysis."""
-    if sample.clipping >= 0.005:
-        raise Retake(
-            f"{sample.clipping:.1%} of frames reach near full scale. Move farther from the microphone or lower the input gain."
-        )
-    rms = np.sqrt(np.mean(sample.mono**2))
-    if rms < 10 ** (-50 / 20):
-        raise Retake(
-            "Signal level is too low. Check the microphone input, move closer and sustain a comfortable “ah”."
-        )
-    if sample.duration < MIN_VOICED:
-        raise Retake(
-            "The clip is too short for a stable voiced segment. Hold one steady “ah” for 2–4 seconds."
-        )
-    sound = pm.Sound(sample.mono, sampling_frequency=sample.rate)
-    pitch = sound.to_pitch_ac(time_step=STEP, pitch_floor=FLOOR, pitch_ceiling=CEILING)
-    voiced = pitch.selected_array["frequency"] > 0
-    edges = np.diff(np.r_[False, voiced, False].astype(int))
-    starts, ends = np.where(edges == 1)[0], np.where(edges == -1)[0]
-    if not len(starts) or (ends - starts).max() * STEP < MIN_VOICED - 1e-9:
-        raise Retake(
-            "Too little continuous voiced sound. Hold one steady “ah” for 2–4 seconds without pauses or whispering."
-        )
-    best = int(np.argmax(ends - starts))
-    start = max(0.0, pitch.xs()[starts[best]] - STEP / 2)
-    end = min(sample.duration, pitch.xs()[ends[best] - 1] + STEP / 2)
-    center, half = (start + end) / 2, min(3.0, end - start) / 2
-    i, j = round((center - half) * sample.rate), round((center + half) * sample.rate)
-    if not accepts_ah(sound, pitch, i / sample.rate, j / sample.rate):
-        raise Retake("We couldn’t verify a single sustained /a/. " + TIP)
-    return i, j
+    from phase9.gate import evaluate_legacy_gate
+
+    res = evaluate_legacy_gate(sample, check_hnr=False)
+    if not res.passed or res.bounds is None:
+        raise Retake(res.message, details=res.to_details(), reason_code=res.reason_code)
+    return res.bounds
 
 
 def analyze(sample: Sample):
