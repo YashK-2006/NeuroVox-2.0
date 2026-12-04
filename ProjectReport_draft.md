@@ -23,13 +23,14 @@ The current contribution is a reproducible data-preparation and evaluation syste
 ## Contents
 
 1. [Research purpose and Phase 1](#phase-1--research-definition-and-review-0)
-2. [Phase 2 — Dataset audit and exploration](#phase-2--dataset-ingestion-partitioning-and-exploration)
-3. [Phase 3 — Prediction table and targets](#phase-3--patient-day-table-targets-and-causal-features)
-4. [Phase 4 — Evaluation protocol and baselines](#phase-4--evaluation-protocol-and-baselines)
-5. [Phase 5 — Models, ablations and frozen fits](#phase-5--voice-models-ablations-and-freeze)
-6. [Expanded search](#phase-5-extension--expanded-exploratory-search)
-7. [Software, verification and reproducibility](#software-verification-and-reproducibility)
-8. [Limitations and remaining phases](#limitations-and-remaining-phases)
+2. [Literature review & key inferences (2023–2026)](#literature-review--key-inferences-20232026)
+3. [Phase 2 — Dataset audit and exploration](#phase-2--dataset-ingestion-partitioning-and-exploration)
+4. [Phase 3 — Prediction table and targets](#phase-3--patient-day-table-targets-and-causal-features)
+5. [Phase 4 — Evaluation protocol and baselines](#phase-4--evaluation-protocol-and-baselines)
+6. [Phase 5 — Models, ablations and frozen fits](#phase-5--voice-models-ablations-and-freeze)
+7. [Expanded search](#phase-5-extension--expanded-exploratory-search)
+8. [Software, verification and reproducibility](#software-verification-and-reproducibility)
+9. [Limitations and remaining phases](#limitations-and-remaining-phases)
 
 ## Phase 1 — Research definition and Review-0
 
@@ -50,6 +51,35 @@ Three rules guided the implementation. All records from a patient stay within on
 ### Phase 1 outcome
 
 Phase 1 produced the problem definition, project title, two target tasks, dataset choice, evaluation principles and proposed architecture through the Review-0 presentation. The phase definition follows the user's project context and presentation. The implemented evaluation details were subsequently fixed in the Phase 4 protocol. [Frozen protocol](docs/evaluation_protocol.md)
+
+## Literature review & key inferences (2023–2026)
+
+To ground NeuroVox 2.0 in current peer-reviewed evidence, we conducted a reproducible systematic survey covering **2023-01-01 to 2026-12-02** across Europe PMC, OpenAlex, arXiv, and Crossref, yielding **72 verified new full-text papers** (22.2% preprints, 27 Tier-1 venues) alongside **5 seed base papers (B1–B5)** (`77` total library records; full synthesis in [LITERATURE_SURVEY.md](docs/literature/LITERATURE_SURVEY.md)). Below are the **key inferences** drawn from this literature and how each directly shapes our methodology.
+
+### Highlighted Inferences Drawn from Research Papers
+
+> **Key Inference 1 — Clinical Voice Prevalence & Scale Confounding (`[B5]`, `[1]`, `[2]`, `[3]`, `[14]`):**  
+> Approximately **70–90%** of people with Parkinson's disease develop hypokinetic dysarthria and vocal fold perturbation (`[B5]` Sedigh Malekroodi et al., *Bioengineering* 2025; `[1]` Dudek et al., *Sensors* 2025 — replacing non-peer-reviewed news citations). However, clinical motor scales—UPDRS Part III (`0–108`), MDS-UPDRS Part III (`0–132`), and Hoehn & Yahr (`1–5`)—suffer from episodic rater subjectivity and **medication ON/OFF** or **deep brain stimulation (DBS)** confounding (`[2]` Majda-Zdancewicz et al., 2024; `[3]` Tysz et al., 2026; `[14]` Yang et al., *Front. Aging Neurosci.* 2025). In UCI Telemonitoring (`N=42`), linear interpolation between clinic visits smooths day-to-day variation, making **28-day future `ΔUPDRS` (`T2`)** a harder and more honest test than current-day estimation (`T1`).
+
+> **Key Inference 2 — Binary Screening Is Saturated, While Progression Forecasting Remains Sparse (`[B1]`, `[B3]`, `[B4]`, `[4]`, `[5]`):**  
+> Self-supervised speech foundation models (`[B1]` Dao et al., *IEEE JBHI* 2025, DOI `10.1109/JBHI.2025.3548917`; `[B3]` Siniukov et al., `arXiv:2501.03581` achieving `92.13%` specificity and `91.22%` sensitivity across PC-GITA, NeuroVoz, ItalianPVS, and MDVR-KCL; `[4]` Loaiza-Bonilla et al., *npj Digit. Med.* 2026) achieve strong cross-corpus binary detection, **but** `[B3]` explicitly notes it does not assess symptom severity and large SSL models (~100M–1.5B parameters) are ill-suited for lightweight `<45 MB RAM` edge deployment. Longitudinal studies (`[B4]` Tong et al., `arXiv:2507.20058`: GAMM `MSE 6.56 / MAE 2.00` on UCI last-time-point; `[5]` Johnson & Logeswari, *Front. Digit. Health* 2026: DAT-PD on mPower reducing MDS-UPDRS MAE from `5.21` to `2.74`, 95% CI `2.44–3.01`) estimate **current** severity rather than **strictly out-of-subject 28-day change (`C1`)**.
+
+> **Key Inference 3 — Data Leakage & The Persistence/LOCF Ceiling Explain High Reported `R²` (`[B5]`, `[6]`, `[7]`, `[8]`):**  
+> Systematic review `[B5]` (69 studies, 2020–2025) found **`53/69 (76.8%)`** relied solely on internal validation and only **`9/69 (13.0%)`** used external/federated validation, while SMOTE oversampling inflated accuracy over specificity (`88.8%` acc vs. `71.1%` spec). Dedicated leakage audits show that leaky pipelines produce an artificial `AUC = 1.0` that drops to `0.8836` under strict subject splits and `0.556` under label permutation (`[6]` Casado et al., 2026), and removing overt clinical diagnostic features collapses specificity (`[7]` Starcke et al., *Bioengineering* 2025). Crucially, `[8]` Shahriar (*PLOS One*, 2026) evaluated longitudinal UCI Telemonitoring under a patient-wise split (`MAE 0.561, R² 0.989`) and revealed that a simple **Last Observation Carried Forward (LOCF)** persistence baseline achieves **`MAE 0.591, R² 0.999`**. **Inference for our project:** This directly validates our strict patient-level `GroupKFold` + causal cutoff (`C2`) and explains why our honest negative result (`T2 MAE 1.3122` vs. time-only `1.3025`) reflects true out-of-subject difficulty once interpolation leakage and persistence inertia are controlled.
+
+> **Key Inference 4 — Interpretability, Conformal Uncertainty, Quality Gating & Edge Readiness (`[9]`–`[13]`):**  
+> Across all **72** verified 2023–2026 papers, **0/72** integrate Praat/MDVP biomarkers with **TreeSHAP** (`[9]` *PLOS One* 2025), **subject-grouped conformal prediction intervals** (`[10]` *Appl. Intell.* 2025; `[11]` Long et al., 2026), **automated home-audio quality gating** (`[B5]`; `[12]` van den Bergh, 2024), and **Raspberry Pi 4 edge deployment** (`[13]` Abadade et al., *IEEE Access* 2023). Furthermore, our empirical audit of the legacy sustained-`/a/` classifier gate on 246 locked evaluation clips confirmed a **57.8% false-reject rate** (`53.1%` PD, `61.4%` HC), directly motivating our `v2` steady-phonation gate (`2.04%` FRR) with a soft vowel-quality warning (`C5`).
+
+### Summary Matrix: Literature Inferences Mapped to Project Design (`C1–C6`)
+
+| Core Goal | Literature Inference & Evidence | Design Decision in NeuroVox 2.0 |
+| :--- | :--- | :--- |
+| **C1: Time-aware progression** | `[B3]`, `[B4]`, `[5]`, `[8]` focus on binary detection or current-day UPDRS (`LOCF R²=0.999` in `[8]`). | Causal patient-day rolling features predicting **28-day `ΔUPDRS` (`T2`)** alongside `T1`. |
+| **C2: Subject-independent validation** | `76.8%` internal-only splits (`[B5]`); leaky `AUC=1.0` vs. strict `0.8836` (`[6]`). | Patient-level partitions (`25/13/4`), nested patient-grouped CV, and mandatory time-only/persistence baselines. |
+| **C3: Interpretable biomarkers** | SSL models (`[B1]`, `[B3]`, `[4]`) are opaque and heavy (`~1.5B` params). | Praat/Parselmouth acoustic biomarkers (`jitter`, `shimmer`, `HNR`, `NHR`) with TreeSHAP explanations (`[9]`). |
+| **C4: Calibrated uncertainty** | `0/72` PD voice papers provide finite-sample conformal coverage (`[10]`, `[11]`). | Subject-grouped conformal prediction intervals targeting 90% empirical coverage. |
+| **C5: Audio quality gate** | Home telemonitoring suffers SNR/mic variance (`[B5]`, `[12]`), while rigid vowel classifiers reject `57.8%` of valid `/a/`. | `v2` steady-phonation gate (`2.04%` FRR on locked split) with DC removal and soft vowel-quality warning. |
+| **C6: Edge deployment** | Telemedicine workflows are rarely built end-to-end (`[B4]`, `[13]`). | Lightweight tree models (`<45 MB RAM`, `<150 ms`), SQLite patient history, and CUSUM trend alerts. |
 
 ## Phase 2 — Dataset ingestion, partitioning and exploration
 
@@ -559,4 +589,27 @@ The Review-0 source is `Project_Review_0.pptx`, supplied from the neighboring `M
 
 The dataset citation is Athanasios Tsanas and Max Little, *Parkinsons Telemonitoring*, UCI Machine Learning Repository, DOI 10.24432/C5ZS3N. The study citation is Tsanas et al., *Accurate Telemonitoring of Parkinson’s Disease Progression by Noninvasive Speech Tests*. [UCI dataset](https://archive.ics.uci.edu/dataset/189/parkinsons+telemonitoring) · [Study record](https://pubmed.ncbi.nlm.nih.gov/19932995/)
 
-The phase-specific reports provide the supporting artifact paths and details for the cumulative narrative. [Phase 2](reports/phase_02/audit_report.md) · [Phase 3](reports/phase_03/phase_03_report.md) · [Phase 4](reports/phase_04/report.md) · [Phase 5](reports/phase_05/report.md) · [Expanded search](reports/phase_05_extension/report.md)
+The phase-specific reports provide the supporting artifact paths and details for the cumulative narrative. [Phase 2](reports/phase_02/audit_report.md) · [Phase 3](reports/phase_03/phase_03_report.md) · [Phase 4](reports/phase_04/report.md) · [Phase 5](reports/phase_05/report.md) · [Expanded search](reports/phase_05_extension/report.md) · [Literature Survey](docs/literature/LITERATURE_SURVEY.md) · [Gate Decision](docs/gate/DECISION.md)
+
+### Cited Literature References (Verified 2023–2026 Corpus)
+
+- **[B1]** Dao et al., "Detection of Early Parkinson's Disease by Leveraging Speech Foundation Models," *IEEE J. Biomed. Health Inform.*, 29(7):5181–5190, Jul. 2025. DOI: `10.1109/JBHI.2025.3548917`.
+- **[B3]** Siniukov et al., "Towards a Generalizable Speech Marker for Parkinson's Disease Diagnosis," `arXiv:2501.03581`, 2025.
+- **[B4]** Tong et al., "Predicting Parkinson's Disease Progression Using Statistical and Neural Mixed Effects Models," `arXiv:2507.20058`, 2025.
+- **[B5]** Sedigh Malekroodi, Lee, and Yi, "Voice-Based Detection of Parkinson's Disease Using Machine and Deep Learning Approaches: A Systematic Review," *Bioengineering*, 12(11):1279, 2025. DOI: `10.3390/bioengineering12111279`.
+- **[1]** Dudek et al., "Analysis of Voice, Speech, and Language Biomarkers of Parkinson's Disease," *Sensors*, 2025 (`2025_Dudek_AnalysisVoiceSpeechAnd`).
+- **[2]** Majda-Zdancewicz et al., "Speech Signal Analysis in Patients with Parkinson's Disease, Taking into Account Levodopa," *Applied Sciences*, 2024 (`2024_MajdaZdancewicz_SpeechSignalAnalysisPatients`).
+- **[3]** Tysz et al., "Impact of subthalamic nucleus deep brain stimulation on voice and speech in Parkinson's disease," *Eur. Arch. Otorhinolaryngol.*, 2026 (`2026_Tysz_ImpactSubthalamicNucleusDeep`).
+- **[4]** Loaiza-Bonilla et al., "A voice-biomarker foundation model for ALS monitoring and Parkinson's screening," *npj Digital Medicine*, 2026. DOI: `10.1038/s41746-026-03206-z`.
+- **[5]** Johnson and Logeswari, "Longitudinal voice biomarker trajectory modelling for Parkinson's disease severity: domain-adaptive transfer learning on mPower real-world smartphone data," *Front. Digit. Health*, 2026. DOI: `10.3389/fdgth.2026.1864460`.
+- **[6]** Casado et al., "An Interpretable and Auditable Pipeline for Robust Multi-Cohort Detection of Parkinson's Disease from Voice Data with Data Leakage Prevention," *Research Square* (preprint), 2026. DOI: `10.21203/rs.3.rs-9430849/v1`.
+- **[7]** Starcke et al., "The Effect of Data Leakage and Feature Selection on Machine Learning Performance for Early Parkinson's Disease Detection," *Bioengineering*, 12(8):845, 2025. DOI: `10.3390/bioengineering12080845`.
+- **[8]** Shahriar, "Uncertainty-aware personalized estimation of Parkinson's disease severity from longitudinal speech," *PLOS One*, 21(8):e0343191, 2026. DOI: `10.1371/journal.pone.0343191`.
+- **[9]** "An interpretable and balanced machine learning framework for Parkinson's disease detection," *PLOS One*, 2025 (`2025_NM_InterpretableAndBalancedMach`).
+- **[10]** "Conformal prediction for out-of-distribution time-series classification," *Applied Intelligence*, 2025 (`2025_Unknown_ConformalPredictionForOut`).
+- **[11]** Long et al., "A Unified Perspective on Conformal Prediction and Wasserstein Distributionally Robust Optimization," `arXiv`, 2026 (`2026_Long_UnifiedPerspectiveConformalP`).
+- **[12]** van den Bergh, *Telemedicine and remote monitoring for people with Parkinson's disease*, Radboud University Press, 2024 (`2024_Bergh_TelemedicineAndRemoteMonitor`).
+- **[13]** Abadade et al., "A Comprehensive Survey on TinyML," *IEEE Access*, 2023 (`2023_Abadade_ComprehensiveSurveyTinyml`).
+- **[14]** Yang et al., "Motor symptoms of Parkinson's disease: critical markers for early AI-assisted diagnosis," *Front. Aging Neurosci.*, 2025. DOI: `10.3389/fnagi.2025.1602426`.
+
+*(Complete 77-entry bibliography available in [references.bib](literature/references.bib) and [references_ieee.txt](literature/references_ieee.txt).)*
